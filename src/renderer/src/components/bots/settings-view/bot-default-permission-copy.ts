@@ -11,7 +11,6 @@ import { isAgentFullAccessBlocked } from '#shared/agent-launch/permissions/agent
 import type { AgentPickerKeptDefaultPermission } from '#shared/agent-launch/picker/agent-launch-picker'
 import type { BotAgent } from '#shared/bot-types'
 import { botAgentLabel } from '../core/bot-presentation'
-import type { HostStructuredAgentsStatuses } from '@/runtime/native-chat/agent-catalogs/host-structured-agents'
 import type { BotHostPermissionState } from './use-bot-new-chat-permission'
 
 export function botDefaultPermissionBadgeLabel(t: Translate): string {
@@ -29,16 +28,12 @@ export function botDefaultPermissionTooltip({
   fellBackFrom,
   resolvedLabel,
   hostLabel,
-  executionHostId,
-  statuses,
   t
 }: {
   agent: BotAgent
   fellBackFrom: AgentChatPermissionMode | null
   resolvedLabel: string
   hostLabel: string | null
-  executionHostId?: string
-  statuses?: HostStructuredAgentsStatuses
   t: Translate
 }): string {
   if (fellBackFrom) {
@@ -51,7 +46,7 @@ export function botDefaultPermissionTooltip({
         { configured, mode: resolvedLabel }
       )
     }
-    const agentName = botAgentLabel(agent, executionHostId, statuses)
+    const agentName = botAgentLabel(agent)
     return hostLabel
       ? t(
           'settings.bots.permissionDefaultTooltipFallbackOnHost',
@@ -85,7 +80,6 @@ export function botKeptDefaultPermission({
   hostLabel,
   hostName,
   badgeLabel,
-  executionHostId,
   t
 }: {
   agent: BotAgent
@@ -93,7 +87,6 @@ export function botKeptDefaultPermission({
   hostLabel: string | null
   hostName: string
   badgeLabel: string
-  executionHostId?: string
   t: Translate
 }): AgentPickerKeptDefaultPermission {
   if (hostPermission.status === 'offline') {
@@ -116,7 +109,6 @@ export function botKeptDefaultPermission({
           fellBackFrom: resolved.fellBackFrom,
           resolvedLabel,
           hostLabel,
-          executionHostId,
           t
         })
       }

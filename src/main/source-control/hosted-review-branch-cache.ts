@@ -67,9 +67,7 @@ export function hostedReviewBranchCacheKey(identity: HostedReviewBranchCacheIden
     identity.linkedBitbucketPR ?? '',
     identity.linkedAzureDevOpsPR ?? '',
     identity.linkedGiteaPR ?? '',
-    // Not admissionTier: it only queues the work, and one card's polls switch between tiers.
-    identity.localGitExecOptions?.wslDistro ?? '',
-    JSON.stringify(identity.localGitExecOptions?.ghAccount ?? null),
+    identity.localGitExecOptions ? JSON.stringify(identity.localGitExecOptions) : '',
     // A selected-base miss cannot answer a branch-wide read or authorize another base.
     identity.creationBaseBranch ?? ''
   ].join(KEY_SEPARATOR)

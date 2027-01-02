@@ -1,6 +1,6 @@
 import type { editor } from 'monaco-editor'
 
-function diffEditorWordWrapMode(diffWordWrap: boolean | undefined): 'on' | 'off' {
+export function diffEditorWordWrapMode(diffWordWrap: boolean | undefined): 'on' | 'off' {
   return diffWordWrap === true ? 'on' : 'off'
 }
 

@@ -2,6 +2,7 @@ import {
   getCompletedFeatureTipIds,
   getOrderedUnseenFeatureTips,
   type FeatureTip,
+  type FeatureTipId,
   type FeatureTipSeenId
 } from '#shared/feature-education/feature-tips'
 import { resolveAiVaultSearchSettings } from '#shared/ai-vault/search/ai-vault-search-settings'
@@ -10,11 +11,20 @@ import type { CliInstallStatus } from '#shared/cli/cli-install-types'
 import type { FeatureInteractionState } from '#shared/feature-education/interactions/feature-interactions'
 import type { GlobalSettings } from '#shared/settings/global-settings-types'
 import type { ChatUiLaunchTipVariant } from '#shared/feature-education/chat-ui-launch-tip-audience'
-import { isOrcaCliAvailableOnPath } from '@/lib/skills/installation/agent-skill-cli-prerequisite'
+import type { OnboardingState } from '#shared/onboarding/onboarding-state-types'
+import { shouldShowOnboarding } from '../onboarding/should-show-onboarding'
+
+export type FeatureTipsAppOpenDecision =
+  | { kind: 'open'; tipId: FeatureTipId }
+  | { kind: 'skip' }
+  // Everything is known and no tip is due: this launch is free for another one-time surface.
+  | { kind: 'idle' }
+  | { kind: 'suppress-for-onboarding' }
 
 export function isCliFeatureTipCompleted(status: CliInstallStatus): boolean {
-  // Unsupported launch modes cannot complete setup.
-  return !status.supported || isOrcaCliAvailableOnPath(status)
+  // Why: unsupported launch modes cannot complete setup, but an installed
+  // launcher still needs attention until it is reachable on PATH.
+  return !status.supported || (status.state === 'installed' && status.pathConfigured === true)
 }
 
 export type FeatureTipSettings = {
@@ -24,7 +34,7 @@ export type FeatureTipSettings = {
   telemetry?: GlobalSettings['telemetry']
 }
 
-function isSessionSearchFeatureTipCompleted(
+export function isSessionSearchFeatureTipCompleted(
   settings: FeatureTipSettings | null | undefined,
   webClient: boolean
 ): boolean {
@@ -72,23 +82,57 @@ export function getPendingFeatureTips(args: {
   })
 }
 
-/** Every tip that may wait for its turn in the corner. An audience not yet known holds back only its own tip. */
-export function getDueFeatureTips(args: {
+export function getFeatureTipsAppOpenDecision(args: {
+  activeModal: string
   cliInstalled: boolean | null
-  /** Null until this computer's bot list is first read. */
   hasBot: boolean | null
   featureTipsSeenIds: readonly FeatureTipSeenId[]
   featureInteractions: FeatureInteractionState
   /** Null until main answers. */
   chatUiLaunchTipVariant: ChatUiLaunchTipVariant | null
-  settings: FeatureTipSettings
+  onboarding: OnboardingState | null
+  /** Main marks onboarding settled at launch; launch tips wait for it. */
+  onboardingSettled: boolean
+  contextualTourActive: boolean
+  persistedUIReady: boolean
+  promptedThisSession: boolean
+  settings: FeatureTipSettings | null | undefined
+  suppressedByOnboardingThisSession: boolean
   webClient: boolean
   botsEnabled?: boolean
-}): FeatureTip[] {
-  return getPendingFeatureTips({
-    ...args,
-    cliInstalled: args.cliInstalled ?? true,
-    chatUiLaunchTipVariant: args.chatUiLaunchTipVariant ?? 'none',
-    seenTipIds: args.featureTipsSeenIds
-  })
+}): FeatureTipsAppOpenDecision {
+  if (args.onboarding !== null && shouldShowOnboarding(args.onboarding)) {
+    return { kind: 'suppress-for-onboarding' }
+  }
+
+  if (
+    args.promptedThisSession ||
+    args.suppressedByOnboardingThisSession ||
+    !args.onboardingSettled ||
+    args.contextualTourActive ||
+    !args.persistedUIReady ||
+    !args.settings ||
+    args.onboarding === null ||
+    args.activeModal !== 'none' ||
+    args.cliInstalled === null ||
+    args.chatUiLaunchTipVariant === null ||
+    (args.hasBot === null &&
+      !args.featureTipsSeenIds.includes('bots-teammate') &&
+      botsTipAudience(args.settings, args.webClient, args.botsEnabled)) ||
+    shouldShowOnboarding(args.onboarding)
+  ) {
+    return { kind: 'skip' }
+  }
+
+  const nextTip = getPendingFeatureTips({
+    seenTipIds: args.featureTipsSeenIds,
+    cliInstalled: args.cliInstalled,
+    hasBot: args.hasBot,
+    featureInteractions: args.featureInteractions,
+    chatUiLaunchTipVariant: args.chatUiLaunchTipVariant,
+    settings: args.settings,
+    webClient: args.webClient,
+    botsEnabled: args.botsEnabled
+  })[0]
+  return nextTip ? { kind: 'open', tipId: nextTip.id } : { kind: 'idle' }
 }

@@ -1,4 +1,3 @@
-import { NO_MOVING_BOTS } from '../move/no-moving-bots.test-fixture'
 import { randomUUID } from 'node:crypto'
 import { rm } from 'node:fs/promises'
 import { expect, it, onTestFinished, vi } from 'vitest'
@@ -97,14 +96,7 @@ async function switchRoom() {
   })
   const power = { on: true }
   const made = setup({
-    bots: {
-      records: {
-        departures: NO_MOVING_BOTS,
-        assertEnabled() {},
-        enabled: () => power.on,
-        list: () => [env.bot()]
-      }
-    },
+    bots: { records: { assertEnabled() {}, enabled: () => power.on, list: () => [env.bot()] } },
     parts: {
       host: { requireStore: () => ({ getSettings: () => ({}) }) },
       chatHost: { ensureStructuredAgentSessionHost: async () => {} }

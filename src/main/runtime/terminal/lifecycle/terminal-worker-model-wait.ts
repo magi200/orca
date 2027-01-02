@@ -146,8 +146,7 @@ export class TerminalWorkerModelWait {
         from: handle,
         kind: 'waiting',
         stretchKey: `${wait.turnKey}:${wait.since}`,
-        since: wait.since,
-        waitedMs: Date.now() - wait.countsFrom,
+        waitedMs: Date.now() - wait.since,
         ...(toolReturnedAt !== null ? { toolReturnedAt } : {}),
         ...(recordStall
           ? {

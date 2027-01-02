@@ -1,7 +1,5 @@
-import { useTerminalPaneEndActions } from './use-terminal-pane-end-actions'
-import { Fragment, useState, type CSSProperties } from 'react'
-import { lazyWithLocalRetry } from '@/app-shell/startup/lazy-with-retry'
-import { LazyOverlayBoundary } from '@/components/error-boundaries/LazyOverlayBoundary'
+import { Fragment, Suspense, useState, type CSSProperties } from 'react'
+import { lazyWithRetry as lazy } from '@/app-shell/startup/lazy-with-retry'
 import { TerminalRestoringPlaceholder } from '../mounting/TerminalRestoringPlaceholder'
 import { terminalPaneMenuAgentIdProps } from '../context-menu/terminal-pane-menu-agent-session-actions'
 import { TerminalPaneFileDropOwners } from '../input/file-drop/TerminalPaneFileDropOwner'
@@ -22,9 +20,10 @@ import { TerminalPaneSshReconnectPortals } from '../pty-transport/recovery/ssh/T
 import { TerminalPaneRecoveryPortals } from '../pty-transport/remote-runtime/recovery/TerminalPaneRecoveryPortals'
 import { TerminalUrlHover } from '../links/http/TerminalUrlHover'
 import { TerminalLinkTooltip } from '../links/TerminalLinkTooltip'
-import { TerminalAccountRefusalPortals } from '../account-refusal/TerminalAccountRefusalPortals'
 import { TerminalPaneLazyOverlays } from './TerminalPaneLazyOverlays'
 import type { TerminalPaneGroups } from './terminal-pane-groups'
+// oxfmt-ignore
+import { canCloseTerminalPane, terminalPaneCloseLabel } from '../layout/close/terminal-pane-close-affordance'
 import { useAppStoreFieldsWhen, useAppStoreKey } from '@/store/use-app-store-keys'
 import { getKnownExecutionHostIdForWorktree } from '@/lib/workspace/ownership/worktree-runtime-owner'
 import { workspaceOwnerKeys } from '@/lib/workspace/ownership/worktree-runtime-owner-state'
@@ -34,11 +33,12 @@ import { terminalPaneRecoveryController } from './terminal-pane-recovery-control
 import { useWslHostStartCardReplacesPaneError } from '../pty-transport/recovery/wsl/use-wsl-host-stopped-pane'
 import { terminalPaneMenuAddToChat } from '../clipboard/terminal-pane-menu-copy-actions'
 import { useDocumentDarkTheme } from '@/hooks/theme/use-document-dark-theme'
+import { useTranslate } from '@/i18n/use-translate'
 
-const TerminalContextMenu = lazyWithLocalRetry(() => import('../context-menu/TerminalContextMenu'))
+const TerminalContextMenu = lazy(() => import('../context-menu/TerminalContextMenu'))
 
 export function TerminalPaneSurface({ groups }: { groups: TerminalPaneGroups }): React.JSX.Element {
-  const paneEndActions = useTerminalPaneEndActions(groups)
+  const t = useTranslate()
   const { cwd, isActive, isVisible, showSplitButton, tabId, worktreeId } = groups.tabSurface
   const { managerRef, paneCount, paneTransportsRef } = groups.paneHost
   const { expandedPaneId } = groups.expansion
@@ -59,7 +59,7 @@ export function TerminalPaneSurface({ groups }: { groups: TerminalPaneGroups }):
   const { expectedLayoutLeafIdsAttr } = groups.launch
   const { sessionRestoredBannerPaneIds } = groups.restoredBanner
   const { openQuickCommandEditor, quickCommandRepoId, quickCommandRepoLabel } = groups.quickCommands
-  const { handleCancelClose, handleConfirmClose } = groups.closeActions
+  const { handleCancelClose, handleConfirmClose, handleRequestClosePane } = groups.closeActions
   const { terminalMountPhase, terminalManager } = groups.mount
   const { handleRemoveTitle, handleRenameBlur, handleRenameCancel, handleRenameSubmit } =
     groups.renameActions
@@ -240,13 +240,6 @@ export function TerminalPaneSurface({ groups }: { groups: TerminalPaneGroups }):
             />
           </Fragment>
         ))}
-      <TerminalAccountRefusalPortals
-        paneHost={groups.paneHost}
-        errors={groups.errors}
-        appearance={groups.appearance}
-        activeView={groups.activeView}
-        ptyCallbacks={groups.ptyCallbacks}
-      />
       <TerminalPaneLazyOverlays
         tabSurface={groups.tabSurface}
         paneHost={groups.paneHost}
@@ -270,7 +263,6 @@ export function TerminalPaneSurface({ groups }: { groups: TerminalPaneGroups }):
         <SessionRestoredBannerPortals panes={managedPanes} paneIds={sessionRestoredBannerPaneIds} />
       )}
       <TerminalPaneNativeChatPortal
-        paneEndActions={paneEndActions}
         tabSurface={groups.tabSurface}
         expansion={groups.expansion}
         chat={groups.chat}
@@ -279,22 +271,24 @@ export function TerminalPaneSurface({ groups }: { groups: TerminalPaneGroups }):
         chatView={groups.chatView}
       />
       {Boolean(terminalManager) && (contextMenu.open || (isActive && hasOpenedContextMenu)) ? (
-        <LazyOverlayBoundary
-          boundaryId="terminal.context-menu"
-          openKey={contextMenu.open}
-          onFail={() => contextMenu.setOpen(false)}
-        >
+        <Suspense fallback={null}>
           <TerminalContextMenu
-            fallback={null}
             open={contextMenu.open}
             onOpenChange={contextMenu.setOpen}
             onRestoreTerminalFocus={contextMenu.onRestoreTerminalFocus}
             menuPoint={contextMenu.point}
             menuOpenedAtRef={contextMenu.menuOpenedAtRef}
-            paneActions={
-              contextMenu.menuPaneId === null ? undefined : paneEndActions(contextMenu.menuPaneId)
-            }
+            canClosePane={canCloseTerminalPane({
+              paneCount: contextMenu.paneCount,
+              showSplitButton,
+              isTabPinned
+            })}
+            closePaneLabel={terminalPaneCloseLabel(contextMenu.paneCount, t)}
+            canExpandPane={contextMenu.paneCount > 1}
             canEqualizePaneSizes={contextMenu.paneCount > 1 && expandedPaneId === null}
+            menuPaneIsExpanded={
+              contextMenu.menuPaneId !== null && contextMenu.menuPaneId === expandedPaneId
+            }
             onCopy={() => void contextMenu.onCopy()}
             addToChat={
               contextMenu.open
@@ -307,6 +301,7 @@ export function TerminalPaneSurface({ groups }: { groups: TerminalPaneGroups }):
             onSplitDown={contextMenu.onSplitDown}
             keybindings={keybindings}
             onEqualizePaneSizes={contextMenu.onEqualizePaneSizes}
+            onClosePane={contextMenu.onClosePane}
             onClearScreen={contextMenu.onClearScreen}
             onResetTerminal={contextMenu.onResetTerminal}
             canContinueAgentSessionInNewSession={contextMenuCanContinueInNewSession}
@@ -329,11 +324,12 @@ export function TerminalPaneSurface({ groups }: { groups: TerminalPaneGroups }):
                 ? openQuickCommandEditor({ type: 'repo', repoId: quickCommandRepoId }, hostId)
                 : openQuickCommandEditor({ type: 'global' }, hostId)
             }
+            onToggleExpand={contextMenu.onToggleExpand}
             onCopyTerminalId={() => void contextMenu.onCopyTerminalId()}
             onCopyPaneId={contextMenu.onCopyPaneId}
             {...terminalPaneMenuAgentIdProps(contextMenu, menuAgentIds)}
           />
-        </LazyOverlayBoundary>
+        </Suspense>
       ) : null}
       {(isActive || isVisible) && (
         <TerminalPaneHeaderOverlay
@@ -373,7 +369,7 @@ export function TerminalPaneSurface({ groups }: { groups: TerminalPaneGroups }):
           onPaneTitleContextMenu={contextMenu.onPaneTitleContextMenu}
           onStartRename={handleStartRename}
           onRemoveTitle={handleRemoveTitle}
-          paneEndActions={paneEndActions}
+          onClosePane={handleRequestClosePane}
           onRenameValueChange={setRenameValue}
           onRenameSubmit={handleRenameSubmit}
           onRenameCancel={handleRenameCancel}

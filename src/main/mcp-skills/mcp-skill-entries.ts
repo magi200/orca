@@ -13,7 +13,7 @@ const MAX_URI_LENGTH = 2048
 const MAX_RESOURCES = 512
 const DIGEST = /^sha256:[0-9a-f]{64}$/
 
-type McpSkillResource = { uri: string; digest: string; size: number }
+export type McpSkillResource = { uri: string; digest: string; size: number }
 
 export type McpSkillEntry = {
   uri: string

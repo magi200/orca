@@ -29,7 +29,6 @@ export type PtyEnding = {
       providerExitObserved?: boolean
       viewShown?: boolean
       hostLost?: boolean
-      hostCrashed?: boolean
       paneRespawning?: boolean
     }
   ): Promise<void>

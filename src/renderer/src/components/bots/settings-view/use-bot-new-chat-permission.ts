@@ -1,6 +1,3 @@
-import { useSyncExternalStore } from 'react'
-import { subscribeToBotChanges } from '@/lib/bot-catalog-snapshot'
-import { sharedBotOnHost } from '@/lib/workspace/ownership/bot-member-limit'
 import { useShallow } from '@/store/shallow'
 import { isWebClientLocation } from '@/app-shell/platform/web-client-location'
 import { useOrcaTeamFeatureBlocked } from '@/lib/orca-team-policy'
@@ -40,10 +37,9 @@ export function useBotHostPermissionSettings(
   const host = parseExecutionHostId(hostId)
   // This computer's setting only for its own bots; a paired web window's local host is its server.
   const ownComputer = host?.kind === 'local' && !isWebClientLocation()
-  const shared = useSyncExternalStore(subscribeToBotChanges, () => sharedBotOnHost(hostId))
   const offline = useBotHostOffline(hostId)
   const environmentId = useAppStoreKey('runtimeEnvironments', (runtimeEnvironments) =>
-    !enabled || ownComputer || offline || shared
+    !enabled || ownComputer || offline
       ? null
       : host?.kind === 'runtime'
         ? host.environmentId
@@ -72,19 +68,6 @@ export function useBotHostPermissionSettings(
   }
   if (offline) {
     return { status: 'offline' }
-  }
-  if (shared) {
-    // It comes with the bot: a teammate can't read its owner's settings.
-    const permission = shared.shareViewer?.agentPermission
-    return permission
-      ? {
-          status: 'ready',
-          settings: {
-            agentPermissionDefault: permission.default,
-            agentPermissionOverrides: permission.overrides
-          }
-        }
-      : { status: 'unknown' }
   }
   if (!hostSettings) {
     return { status: 'unknown' }

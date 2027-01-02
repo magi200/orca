@@ -7,10 +7,7 @@ import {
   keepOpenedDirectoryLinks,
   clearFailedOpenedDirectoryLink
 } from './file-explorer-directory-listing'
-import {
-  fileExplorerListingToDirCache,
-  keepUnchangedFileExplorerListing
-} from './file-explorer-dir-pages'
+import { fileExplorerListingToDirCache } from './file-explorer-dir-pages'
 import {
   clearFileExplorerDirsLoading,
   markFileExplorerDirsLoading,
@@ -119,16 +116,13 @@ export async function loadFileExplorerDir({
       setSourceWorkspaceId(activeWorktreeId?.trim() || null)
     }
     const listed = fileExplorerListingToDirCache(listing, dirPath, depth, worktreePath)
-    setDirCache((prev) => {
-      const shown = prev[dirPath]
-      return {
-        ...prev,
-        [dirPath]: keepUnchangedFileExplorerListing(shown, {
-          ...listed,
-          children: keepOpenedDirectoryLinks(shown?.children, listed.children, prev)
-        })
+    setDirCache((prev) => ({
+      ...prev,
+      [dirPath]: {
+        ...listed,
+        children: keepOpenedDirectoryLinks(prev[dirPath]?.children, listed.children, prev)
       }
-    })
+    }))
     updateLoadingDirPaths((prev) => clearFileExplorerDirsLoading(prev, [dirPath]))
     settleWakeRead?.('listed')
     return true

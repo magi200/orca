@@ -2,10 +2,6 @@ import type { MobileSessionGroups } from './mobile-session-groups'
 import { useCallback, useMemo, useRef } from 'react'
 import type { ToastContent } from '../components/feedback/toast-content'
 import { useHostUpdateToast } from '../host-update-notice/HostUpdateNotice'
-import {
-  mobileAgentHostKey,
-  UNRESOLVED_MOBILE_AGENT_HOST
-} from '../agents/mobile-agent-host-context'
 import { botGroupRouteHref } from '../bots/bot-group-room-host'
 import { useRouteHandoff } from '../navigation/route-handoff'
 import { useWorkspaceExecutionHost } from '../navigation/workspace-execution-host'
@@ -94,11 +90,7 @@ export function useMobileAgentMessageNavigation(
         client?.getGeneration?.() === generation &&
         selectedSessionTabIdRef.current === selected &&
         pendingSelectionRef.current === pending
-      const failure = (
-        outcome: StructuredSessionOpenFailure,
-        redirected = false,
-        failureHostScope?: string
-      ) => {
+      const failure = (outcome: StructuredSessionOpenFailure, redirected = false) => {
         if (current()) {
           showToast(
             {
@@ -107,11 +99,7 @@ export function useMobileAgentMessageNavigation(
                 sender.name ?? '',
                 outcome.surface,
                 outcome.workspaceKind,
-                redirected ? undefined : hostUpdate.message,
-                failureHostScope ??
-                  (redirected
-                    ? UNRESOLVED_MOBILE_AGENT_HOST
-                    : (client?.getHostScope?.() ?? mobileAgentHostKey(hostId, executionHost)))
+                redirected ? undefined : hostUpdate.message
               ),
               // Only an update reopens it: the shared notice's Update.
               action: !redirected && outcome.reason === 'unsupported' ? hostUpdate.action : null
@@ -162,7 +150,7 @@ export function useMobileAgentMessageNavigation(
             )
           )
         } else {
-          failure(result.failure, result.redirected, result.hostScope)
+          failure(result.failure, result.redirected)
         }
       })()
         .catch((error) => failure(structuredSessionOpenFailure(error)))

@@ -5,7 +5,8 @@ import type {
 import { memo, useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { shallow, useShallow } from '@/store/shallow'
 import { useUiLanguageRevision } from '@/i18n/use-ui-language-revision'
-import { useAppStoreFields } from '@/store/use-app-store-keys'
+import { useAppStoreFields, useAppStoreKey } from '@/store/use-app-store-keys'
+import { getIndexedReposById } from '@/store/repos/repository-catalog-index'
 import { useTranslate } from '@/i18n/use-translate'
 import {
   getRepoExecutionHostId,
@@ -84,7 +85,11 @@ const TextActionPicker = memo(
           }
       )
     )
-    const repo = props.repo
+    const repoId = props.repoId
+    // The cached index keeps store publications from rescanning every repository per card.
+    const repo = useAppStoreKey('repos', (repos) =>
+      repoId ? getIndexedReposById(repos, repoId)[0] : undefined
+    )
     const operation = AI_TEXT_ACTION_IDS.find((id) => id === props.actionId)
     if (!operation) {
       throw new Error('Text action required')
@@ -107,16 +112,15 @@ const TextActionPicker = memo(
       remoteEnvironmentId: props.remoteEnvironmentId,
       catalog: discoveryCatalog
     })
-    const scope = repo ? 'repo' : 'global'
+    const scope = props.repoId ? 'repo' : 'global'
     const [menuOpen, setMenuOpen] = useState(false)
     const discovery = useTextActionModelDiscovery(
       hostKey,
-      repo?.id,
+      props.repoId,
       props.writeSourceControlAiSettings,
       props.remoteEnvironmentId,
       source,
-      discoveryCatalog,
-      repo && executionHostId
+      discoveryCatalog
     )
     const { hiddenOmpModelIds } = discovery
     const choice = props.draft.modelChoice
@@ -285,7 +289,7 @@ const TextActionPicker = memo(
     const { entries: detectedEntries, model: pickerModel } = useCommitMessagePickerDetection(
       catalogEntries,
       host?.id,
-      menuOpen && !(repo && !host),
+      menuOpen && !(props.repoId && (!repo || !host)),
       props.remoteEnvironmentId ? disabledAgents : undefined
     )
     const entries = detectedEntries.map((entry) =>
@@ -353,7 +357,7 @@ const TextActionPicker = memo(
         {...{
           draftScope: props.draftScope,
           agent: activeAgent,
-          disabled: props.disabled || !settings || Boolean(repo && !host),
+          disabled: props.disabled || !settings || Boolean(props.repoId && (!repo || !host)),
           entries,
           draftForEntry,
           triggerLabel: triggerLabel || t('settings.agents.defaultAgentTitle', 'Default agent'),
@@ -371,7 +375,7 @@ const TextActionPicker = memo(
             const saved = saveSourceControlTextPickerDraft({
               source,
               repoAi,
-              repoId: repo?.id,
+              repoId: props.repoId,
               choice,
               agentArgs,
               operation,
@@ -381,7 +385,7 @@ const TextActionPicker = memo(
               draft,
               edits: props.draft.modelEdits,
               // Save covers these hosts plus any registered when it writes.
-              hostKeys: repo
+              hostKeys: props.repoId
                 ? [hostKey]
                 : discoveryCatalog === 'host'
                   ? []

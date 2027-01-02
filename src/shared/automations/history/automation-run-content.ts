@@ -4,6 +4,7 @@ type AutomationRunContentSource = {
   outputSnapshot?: { content: string } | null
   precheckResult?: { stdout: string; stderr: string } | null
   error?: string | null
+  usage?: { unavailableMessage?: string | null } | null
 }
 
 export function getAutomationRunContent(
@@ -22,7 +23,7 @@ export function getAutomationRunContent(
       return output
     }
   }
-  return run.error ?? noOutputContent
+  return run.error ?? run.usage?.unavailableMessage ?? noOutputContent
 }
 
 // Whitespace collapsed, without a leading "Error:" or a trailing period or truncation "...".

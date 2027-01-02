@@ -35,8 +35,7 @@ export function createHeadlessTabEdits(
   })
   const headlessTabMoves = new HeadlessTabMoves(savedHeadlessTabs, tabOrder, {
     publicGroupsOf: (snapshot) => tabs.toMobileSessionTabsResult(snapshot).tabGroups,
-    publish: (worktreeId, snapshot) => tabs.publishSessionTabs(worktreeId, snapshot),
-    shouldEqualizeSplits: () => host.store?.getSettings().terminalEqualizeSplits !== false
+    publish: (worktreeId, snapshot) => tabs.publishSessionTabs(worktreeId, snapshot)
   })
 
   const headlessPaneMoves = new HeadlessPaneMoves(savedHeadlessTabs, {

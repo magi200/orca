@@ -1,8 +1,6 @@
 // Host RPC methods for local Feishu/Lark setup, approval checks, people lookup, and disconnect.
 import {
   LARK_APP_ID_PATTERN,
-  larkAppKey,
-  larkAppOfKey,
   type ConnectorLarkAppStatus,
   type ConnectorLarkCheckApprovalResult,
   type ConnectorLarkDiagnosticsResult,
@@ -27,7 +25,6 @@ import { reportLarkConnectError } from '../../../../../lark/lark-probe-error'
 import { LarkRestClient } from '../../../../../lark/lark-rest-client'
 import { checkLarkHearsApps } from '../../../../../lark/lark-send-permission'
 import { listLarkCandidatePeople } from '../../../../../lark/lark-people-directory'
-import { botMcpAppHost } from '#shared/bots/connectors/bot-mcp-apps'
 import { botLarkApps } from '../../../../../../shared/bot-types'
 import {
   cancelLarkQrSession,
@@ -87,7 +84,6 @@ export const BOT_LARK_METHODS = [
         if (started.ok) {
           const { sessionId } = started.value
           endSignInWithAccess(ctx, {
-            ownerConnects: true,
             isOpen: () => larkQrBotId(sessionId) !== undefined,
             end: () => cancelLarkQrSession(sessionId)
           })
@@ -145,8 +141,6 @@ export const BOT_LARK_METHODS = [
         if (!targetBot) {
           return fail('bot_not_found')
         }
-        const appId = params.replaceAppId ?? larkAppKey(params.appId, params.serverAddress)
-        const { appId: wireAppId, serverAddress } = larkAppOfKey(appId)
         let existingApp: ReturnType<typeof botLarkApps>[number] | undefined
         if (params.replaceAppId) {
           if (params.replaceAppId !== params.appId) {
@@ -162,24 +156,20 @@ export const BOT_LARK_METHODS = [
         }
         if (
           bots.some(
-            (bot) => bot.id !== params.botId && botLarkApps(bot).some((app) => app.appId === appId)
+            (bot) =>
+              bot.id !== params.botId && botLarkApps(bot).some((app) => app.appId === params.appId)
           )
         ) {
           return fail('app_already_linked')
         }
-        // The SDK's socket never starts for any other shape, with no error to show. What is typed as
-        // an App ID can't name a server either: only the id of a linked app does.
-        if (
-          !LARK_APP_ID_PATTERN.test(params.replaceAppId ? wireAppId : params.appId) ||
-          (serverAddress && botMcpAppHost(serverAddress) !== serverAddress)
-        ) {
+        // The SDK's socket never starts for any other shape, with no error to show.
+        if (!LARK_APP_ID_PATTERN.test(params.appId)) {
           return ok({ status: 'auth_error', error: 'invalid_credentials' })
         }
         // Stops it before the secret is saved, as a cancelled scan: past that, linking has to finish.
         const ended = new AbortController()
         let isOpen = true
         endSignInWithAccess(ctx, {
-          ownerConnects: true,
           isOpen: () => isOpen,
           end: () => ended.abort(new Error('denied'))
         })
@@ -189,7 +179,6 @@ export const BOT_LARK_METHODS = [
             (id, u) => ctx.runtime.parts.bots.records.update(id, u),
             {
               ...params,
-              appId,
               ...(!host && existingApp
                 ? {
                     ownerOpenId: existingApp.ownerOpenId,
@@ -211,12 +200,7 @@ export const BOT_LARK_METHODS = [
                 app: res.app
               })
         } catch (error) {
-          return reportLarkConnectError(
-            params.region,
-            error,
-            params.appSecret,
-            serverAddress !== undefined
-          )
+          return reportLarkConnectError(params.region, error, params.appSecret)
         } finally {
           isOpen = false
         }

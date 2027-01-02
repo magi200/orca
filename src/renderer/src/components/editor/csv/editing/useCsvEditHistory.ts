@@ -12,19 +12,20 @@ import {
   EditorViewStateCache,
   setWithLRU
 } from '@/lib/editor/view-state/editor-view-state-cache'
-import { matchHistoryShortcut } from '@/lib/keyboard/history-shortcut'
+import { getShortcutPlatform } from '@/lib/keyboard/shortcut-platform'
 import { isEditableTarget } from '@/lib/text-input/focus/editable-target'
 import { useAppStore } from '@/store'
 import { editorBufferIdentityOf } from '@/store/slices/editor/buffers/editor-buffer-identity'
 import { firstOpenFileById } from '@/store/slices/editor/tabs/workspace-editor-files'
+import { keybindingMatchesInput } from '#shared/keybindings/matching'
 import { moveCsvSelection, type CsvCellSelection } from '../grid/csv-cell-selection'
-import { csvSourceRow, undoneCsvRowChange, type CsvRowChange } from './csv-inspection'
+import { csvSourceRow } from './csv-inspection'
 
 export type CsvColumnWidthChange = Record<CsvHistoryDirection, CsvColumnWidths>
-type CsvEditEffects = { rowChange?: CsvRowChange; columnWidths?: CsvColumnWidthChange }
-type CsvEditView = CsvEditEffects & {
+type CsvEditView = {
   /** Rows are file rows: a sort or filter can change before the step is undone. */
   selection: CsvCellSelection | null
+  columnWidths?: CsvColumnWidthChange
 }
 
 const csvEditHistoryCache = new EditorViewStateCache<CsvEditHistory<CsvEditView>>()
@@ -37,7 +38,6 @@ export function useCsvEditHistory({
   ownerId,
   selection,
   inspectionRows,
-  onRowsRestore,
   onColumnWidthsRestore,
   apply
 }: {
@@ -47,13 +47,12 @@ export function useCsvEditHistory({
   ownerId: string
   selection: CsvCellSelection | null
   inspectionRows: readonly number[] | null
-  onRowsRestore: (change: CsvRowChange, restoredSource: string) => void
   onColumnWidthsRestore: (widths: CsvColumnWidths) => void
   apply: (source: string, restoredSelection: CsvCellSelection | null) => void
 }) {
   const store = (historyKey: string, history: CsvEditHistory<CsvEditView>): void =>
     setWithLRU(csvEditHistoryCache, historyKey, history, MAX_CLOSED_FILE_HISTORIES, viewStateOwner)
-  const record = (before: string, after: string, effects?: CsvEditEffects): void => {
+  const record = (before: string, after: string, columnWidths?: CsvColumnWidthChange): void => {
     const historyKey = csvHistoryKey(viewStateOwner)
     if (historyKey === null) {
       return
@@ -63,7 +62,7 @@ export function useCsvEditHistory({
         selection && inspectionRows
           ? focusCell(selection, csvSourceRow(selection.focus.row, inspectionRows))
           : selection,
-      ...effects
+      columnWidths
     })
     if (history) {
       store(historyKey, history)
@@ -79,24 +78,17 @@ export function useCsvEditHistory({
       return
     }
     store(historyKey, result.history)
-    const restoredSource = result.history.text
-    const { selection: edited, rowChange, columnWidths } = result.view
+    const { selection: edited, columnWidths } = result.view
     apply(
-      restoredSource,
+      result.history.text,
       edited && direction === 'redo' ? focusCell(edited, edited.focus.row) : edited
     )
-    if (rowChange) {
-      onRowsRestore(
-        direction === 'undo' ? undoneCsvRowChange(rowChange) : rowChange,
-        restoredSource
-      )
-    }
     if (columnWidths) {
       onColumnWidthsRestore(columnWidths[direction])
     }
   }
   const keyDown = (event: KeyboardEvent<HTMLElement>): void => {
-    const direction = matchHistoryShortcut(event)
+    const direction = csvHistoryShortcut(event)
     if (!direction || event.defaultPrevented || !ownsHistoryTarget(event.target, ownerId)) {
       return
     }
@@ -141,4 +133,13 @@ function ownsHistoryTarget(target: EventTarget | null, ownerId: string): boolean
     !isEditableTarget(target) &&
     target.closest('[data-csv-editor]')?.getAttribute('data-csv-editor') === ownerId
   )
+}
+
+function csvHistoryShortcut(event: KeyboardEvent<HTMLElement>): CsvHistoryDirection | null {
+  const platform = getShortcutPlatform()
+  const matches = (binding: string): boolean => keybindingMatchesInput(binding, event, platform)
+  if (matches('Mod+Z')) {
+    return 'undo'
+  }
+  return matches('Mod+Shift+Z') || (platform !== 'darwin' && matches('Ctrl+Y')) ? 'redo' : null
 }

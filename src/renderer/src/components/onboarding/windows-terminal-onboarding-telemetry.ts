@@ -11,7 +11,7 @@ type WindowsTerminalSnapshotArgs = {
   advancedVia: NonNullable<WindowsTerminalSnapshot['advanced_via']>
 }
 
-function bucketWindowsTerminalShell(
+export function bucketWindowsTerminalShell(
   shell: string | null | undefined
 ): WindowsTerminalSnapshot['default_shell'] {
   // Bucket explicit shell paths without sending paths or WSL distro names.

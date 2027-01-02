@@ -213,19 +213,17 @@ export function shadowTreeSelection(selection: Selection): { host: Element; rang
   return { host, range }
 }
 
-/** `source` is the marked reply the selection sits in. */
 export function readNativeChatQuotableSelection(
   root: HTMLElement
-): { text: string; range: Range; source: Element } | null {
+): { text: string; range: Range } | null {
   const selection = window.getSelection()
   const shadow = selection ? shadowTreeSelection(selection) : null
   if (selection && shadow) {
-    const source = root.contains(shadow.host) ? shadow.host.closest(QUOTE_SOURCE_SELECTOR) : null
-    if (!source) {
+    if (!root.contains(shadow.host) || !shadow.host.closest(QUOTE_SOURCE_SELECTOR)) {
       return null
     }
     const text = selection.toString().trim()
-    return text ? { text, range: shadow.range, source } : null
+    return text ? { text, range: shadow.range } : null
   }
   if (!selection || selection.isCollapsed || selection.rangeCount !== 1) {
     return null
@@ -248,11 +246,11 @@ export function readNativeChatQuotableSelection(
       listMarkers: selectedTextEntersListItem(edges),
       codeFences: selectedTextTouchesCodeBlock(edges)
     }).trim()
-    return text === '' ? null : { text, range, source }
+    return text === '' ? null : { text, range }
   }
   const clamped = clampRangeTo(range, source)
   const text = nativeChatRangeText(clamped, source)
-  return text === '' ? null : { text, range: clamped, source }
+  return text === '' ? null : { text, range: clamped }
 }
 
 /** The part of `range` inside `root` as a quote reads it, with list markers and code fences. */

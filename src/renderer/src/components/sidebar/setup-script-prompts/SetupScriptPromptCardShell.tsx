@@ -1,7 +1,6 @@
 import { useSubmitAttempt } from '@/components/ui/field-error'
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { RepoBadgeMark } from '@/components/repo/RepoBadgeLabel'
-import { setSetupScriptPromptVisible } from './setup-script-prompt-visibility'
 import {
   ConfigureOnlyAction,
   DetectedSetupPreview,
@@ -57,10 +56,6 @@ export function SetupScriptPromptCardShell({
     showDetected && detectedSetupPreview.editable && !detectedSetupPreview.setup.trim()
   const [attempted, setAttempted] = useSubmitAttempt(missingSetup)
   const isImport = showDetected && !detectedSetupPreview.editable
-  useEffect(() => {
-    setSetupScriptPromptVisible(true)
-    return () => setSetupScriptPromptVisible(false)
-  }, [])
   return (
     <div
       data-setup-script-prompt-layer=""

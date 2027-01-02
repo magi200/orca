@@ -20,7 +20,7 @@ import {
 import { normalizeLinearIdentifier } from '../../../../lib/work-items/linear/linear-issue-workspace-attachment'
 import {
   includesComposedSearchText,
-  toSearchWords
+  toComposedSearchQuery
 } from '#shared/quick-open/quick-open-path-search'
 import { foldSearchText } from '#shared/locale-lowercase-index'
 import { linearIssueKey } from './task-page-linear-cache-selectors'
@@ -191,22 +191,15 @@ export function filterLinearIssuesBySearchQuery(
   if (!trimmed) {
     return [...issues]
   }
-  const searchWords = toSearchWords(trimmed)
+  const searchQuery = toComposedSearchQuery(foldSearchText(trimmed))
   const intent = parseLinearIssueUrlIntent(trimmed)
-  return issues.filter((issue) => {
-    if (intent && isLinearIssueUrlResolutionMatch(intent, issue)) {
-      return true
-    }
-    const fields = [
-      issue.identifier,
-      issue.title,
-      issue.team.name,
-      issue.assignee?.displayName ?? ''
-    ].map((value) => foldSearchText(value))
-    return searchWords.every((word) =>
-      fields.some((field) => includesComposedSearchText(field, word))
-    )
-  })
+  return issues.filter(
+    (issue) =>
+      (intent && isLinearIssueUrlResolutionMatch(intent, issue)) ||
+      [issue.identifier, issue.title, issue.team.name, issue.assignee?.displayName ?? ''].some(
+        (value) => includesComposedSearchText(foldSearchText(value), searchQuery)
+      )
+  )
 }
 
 export function linkedLinearIssueRefsSignature(refs: readonly LinkedLinearIssueRef[]): string {

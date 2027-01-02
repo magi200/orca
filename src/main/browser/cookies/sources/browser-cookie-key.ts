@@ -59,7 +59,7 @@ export async function getEncryptionKey(
   return null
 }
 
-async function getMacEncryptionKey(
+export async function getMacEncryptionKey(
   keychainService: string,
   keychainAccount: string
 ): Promise<EncryptionKeyResult | null> {
@@ -80,7 +80,7 @@ async function getMacEncryptionKey(
   }
 }
 
-async function getLinuxEncryptionKey(
+export async function getLinuxEncryptionKey(
   keychainService: string,
   keychainAccount: string,
   applications: readonly string[],
@@ -124,7 +124,7 @@ async function getLinuxEncryptionKey(
   }
 }
 
-async function getWindowsEncryptionKey(
+export async function getWindowsEncryptionKey(
   browser: Pick<DetectedBrowser, 'family'>
 ): Promise<EncryptionKeyResult | null> {
   const browserDef = CHROMIUM_BROWSERS.find((b) => b.family === browser.family)

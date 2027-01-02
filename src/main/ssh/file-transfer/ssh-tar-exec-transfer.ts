@@ -115,26 +115,36 @@ export async function tryUploadDirectoryViaSsh2Tar(
     return false
   }
   const compress = await shouldCompressLocalTarTree(localDir, signal)
-  let unavailable: TarExecUnavailableError | undefined
-  // A second, uncompressed try, in case gzip was the missing remote tool, before falling back to SFTP.
-  for (const compressed of compress ? [true, false] : [false]) {
-    try {
-      await uploadDirectoryViaSsh2Tar(host, localDir, remoteDir, hostPlatform, {
-        signal,
-        compress: compressed
-      })
-      return true
-    } catch (error) {
-      if (!(error instanceof TarExecUnavailableError)) {
-        throw error
+  try {
+    await uploadDirectoryViaSsh2Tar(host, localDir, remoteDir, hostPlatform, { signal, compress })
+    return true
+  } catch (error) {
+    if (!(error instanceof TarExecUnavailableError)) {
+      throw error
+    }
+    if (!compress) {
+      if (error.scope === 'remote' && host.connectionKey) {
+        tarExecUnavailableGeneration.set(host.connectionKey, generation)
       }
-      unavailable = error
+      return false
     }
   }
-  if (unavailable?.scope === 'remote' && host.connectionKey) {
-    tarExecUnavailableGeneration.set(host.connectionKey, generation)
+  // Retry uncompressed tar once if gzip was the missing remote tool before falling back to SFTP.
+  try {
+    await uploadDirectoryViaSsh2Tar(host, localDir, remoteDir, hostPlatform, {
+      signal,
+      compress: false
+    })
+    return true
+  } catch (error) {
+    if (!(error instanceof TarExecUnavailableError)) {
+      throw error
+    }
+    if (error.scope === 'remote' && host.connectionKey) {
+      tarExecUnavailableGeneration.set(host.connectionKey, generation)
+    }
+    return false
   }
-  return false
 }
 
 async function uploadDirectoryViaSsh2Tar(
@@ -189,7 +199,21 @@ async function uploadDirectoryViaSsh2Tar(
   }
 
   if (remoteError !== undefined) {
-    throw tarUploadFailure(remoteError, localTar.localFailure, options?.signal)
+    if (isRemoteTarUnavailableError(remoteError)) {
+      throw new TarExecUnavailableError('Remote host lacks tar or gzip', {
+        cause: remoteError,
+        scope: 'remote'
+      })
+    }
+    if (options?.signal?.aborted && !isUnconfirmedSshCommandTermination(remoteError)) {
+      throw createSshOperationAbortError()
+    }
+    // Preserve genuine local validation errors (e.g. path escape, file changed) that occurred before remote abort.
+    const producerError = localTar.localFailure()
+    if (producerError && !isUnconfirmedSshCommandTermination(remoteError)) {
+      throw producerError
+    }
+    throw remoteError
   }
 
   if (options?.signal?.aborted) {
@@ -203,26 +227,6 @@ async function uploadDirectoryViaSsh2Tar(
   if (localError !== undefined) {
     throw localError
   }
-}
-
-/** The error to report when the remote command failed, which a local failure or the caller may have caused. */
-function tarUploadFailure(
-  remoteError: unknown,
-  localFailure: () => Error | null,
-  signal: AbortSignal | undefined
-): unknown {
-  if (isRemoteTarUnavailableError(remoteError)) {
-    return new TarExecUnavailableError('Remote host lacks tar or gzip', {
-      cause: remoteError,
-      scope: 'remote'
-    })
-  }
-  if (signal?.aborted && !isUnconfirmedSshCommandTermination(remoteError)) {
-    return createSshOperationAbortError()
-  }
-  // Preserve genuine local validation errors (e.g. path escape, file changed) that occurred before remote abort.
-  const localError = localFailure()
-  return localError && !isUnconfirmedSshCommandTermination(remoteError) ? localError : remoteError
 }
 
 function isRemoteTarUnavailableError(error: unknown): boolean {

@@ -10,8 +10,6 @@ import { translate } from '@/i18n/i18n'
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
 import { botAgentLabel } from '@/components/bots/core/bot-presentation'
-import { recomputeOn } from '@/lib/recompute-on'
-import { useHostAgentCatalogRevision } from '@/runtime/native-chat/agent-catalogs/use-host-structured-agent'
 import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
 import { firstLookRows, type FirstLookRow } from '#shared/bots/look-around/bot-first-look'
 import { firstLookRowText } from '#shared/bots/look-around/bot-first-look-words'
@@ -172,7 +170,6 @@ function BotSetupSteps({
   isVisible: boolean
 }): React.JSX.Element {
   const t = useTranslate()
-  const { revision, statuses } = useHostAgentCatalogRevision(bot.hostId)
   const agentReady =
     useStructuredAgentSessionHostExecutionPhase(bot.chatSessionId ?? '', botTarget(bot)) === 'ready'
   const { start, reply } = botSetupSteps({
@@ -181,9 +178,7 @@ function BotSetupSteps({
     agentReady,
     refused: firstScreen.refused
   })
-  const agent = recomputeOn([revision, statuses], () =>
-    botAgentLabel(bot.agent, bot.hostId, statuses)
-  )
+  const agent = botAgentLabel(bot.agent)
   const steps = [
     {
       id: 'create',
@@ -279,7 +274,6 @@ export function BotFirstScreen({
 }): React.JSX.Element | null {
   const t = useTranslate()
   const bot = useBotForChat(useNativeChatVisualOwner())
-  const { revision, statuses } = useHostAgentCatalogRevision(bot?.hostId)
   const failed = firstScreen.phase === 'failed'
   const rows = useMemo(() => firstLookRows(firstScreen.turn, failed), [firstScreen.turn, failed])
   if (!bot) {
@@ -303,9 +297,7 @@ export function BotFirstScreen({
             {failed
               ? t('bots.firstScreen.failed', 'Couldn’t finish setting up')
               : t('bots.firstScreen.subtitle', 'Your new bot · runs your {{agent}}', {
-                  agent: recomputeOn([revision, statuses], () =>
-                    botAgentLabel(bot.agent, bot.hostId, statuses)
-                  )
+                  agent: botAgentLabel(bot.agent)
                 })}
           </p>
         </div>

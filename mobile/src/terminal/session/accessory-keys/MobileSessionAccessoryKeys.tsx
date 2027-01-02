@@ -17,11 +17,11 @@ import {
   terminalAccessoryKeyAccessibilityLabel
 } from '../../key-input/terminal-key-definitions'
 import { TERMINAL_KEY_REACH, terminalDockStylesSheet } from './terminal-dock-styles'
-import { RAIL_PANEL_MAX_WIDTH } from './terminal-rail-styles'
 import { useMobileColors } from '../../../theme/use-mobile-color-scheme'
 import { useThemedStyles } from '../../../theme/themed-styles'
 import { useMobileTranslation } from '../../../i18n/use-mobile-translation'
 import { useKeyboardPersistingTaps } from '../../../platform/keyboard/keyboard-persisting-taps'
+import type { AgentSmartKey } from '#shared/terminal/input/agent-smart-keys'
 import type { TerminalAccessoryKey } from '../../key-input/terminal-accessory-keys'
 import { resolveMobileTerminalTabSmartKeys } from '../../../session/tabs/mobile-terminal-tab-agent'
 import { KeyReach } from './KeyReach'
@@ -32,7 +32,7 @@ import {
   useTerminalKeyRowTouch,
   type KeyRowTouch
 } from './use-terminal-key-row-touch'
-import { useAgentSmartKeySend } from './send-agent-smart-key'
+import { sendAgentSmartKey } from './send-agent-smart-key'
 import {
   MobileSessionRowCustomKeys,
   type MobileSessionRowCustomKeysController
@@ -94,17 +94,13 @@ export function MobileSessionAccessoryKeys({
   /** The phone bar's open keys under it, and their height; null while closed. */
   dockHeight?: number | null
   onCollapseDock?: () => void
-  /** The toolbar's mic and keyboard keys, dictation status and bounds. */
+  /** The phone toolbar's mic and keyboard keys, dictation status and bounds. */
   toolbar?: {
     trailing: ReactNode
     status: ReactNode
     statusShown: boolean
     width: number
     maxPadBottom: number
-    /** The pill stands in the iPhone Duo's side strip. */
-    rail: boolean
-    /** There the open keys keep to the strip's side, on this ground. */
-    panel?: { side: 'left' | 'right'; ground: string }
   }
 }) {
   const styles = useThemedStyles(terminalDockStylesSheet)
@@ -127,16 +123,12 @@ export function MobileSessionAccessoryKeys({
       smartRailEnabled ? resolveMobileTerminalTabSmartKeys(activeSessionTab, terminals) : null,
     [smartRailEnabled, activeSessionTab, terminals]
   )
-  const rail = toolbar?.rail ?? false
-  const panel = toolbar?.panel
   const touch = useTerminalKeyRowTouch({
     scrollRef,
     latest: latestSmartKeys,
-    cancelAccessoryRepeat,
-    vertical: rail
+    cancelAccessoryRepeat
   })
   const smartKeys = touch.shown
-  const sendSmartKey = useAgentSmartKeySend(controller, latestSmartKeys)
   const keyboardHold = useKeyboardHoldRelease(stopAccessoryRepeat, keyboardPresses, touch.disarm)
   const keepsKeyboard = useKeyboardPersistingTaps('always')
   // An unmounting Pressable never fires onPressOut, so a held key would outlive its row.
@@ -168,6 +160,7 @@ export function MobileSessionAccessoryKeys({
       }
     }
   }
+  const sendSmartKey = (key: AgentSmartKey) => sendAgentSmartKey(controller, key)
   // A key fires on release; ⌫ and the arrows repeat while held. The open keys pass their own touch.
   const builtInPressProps = (key: TerminalAccessoryKey, keyTouch: KeyRowTouch = touch) => ({
     disabled: !canSend,
@@ -224,20 +217,14 @@ export function MobileSessionAccessoryKeys({
   )
   if (variant === 'phoneBar') {
     const expanded = dockHeight !== null
-    const panelWidth = Math.min(toolbar?.width ?? 0, RAIL_PANEL_MAX_WIDTH)
     return (
       <>
         {/* Before the toolbar, so assistive tech reads the open keys before the pill. */}
-        <PhoneDockPanelSlide
-          height={dockHeight}
-          insets={controller.screenLayout.insets}
-          beside={panel}
-        >
+        <PhoneDockPanelSlide height={dockHeight} insets={controller.screenLayout.insets}>
           {(height) => (
             <MobileTerminalPhoneDockKeys
               controller={controller}
               height={height}
-              width={panel && panelWidth}
               smartKeys={latestSmartKeys}
               preparePress={prepareBuiltInPress}
               keyboardPresses={keyboardPresses}
@@ -262,8 +249,6 @@ export function MobileSessionAccessoryKeys({
           maxPadBottom={toolbar?.maxPadBottom ?? 0}
           smartKeys={smartKeys}
           onSmartKey={sendSmartKey}
-          rail={rail}
-          onEnter={() => void prepareBuiltInPress(builtIn('enter')).tap()}
         />
       </>
     )

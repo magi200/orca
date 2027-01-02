@@ -5,7 +5,6 @@
 import { useCallback, useMemo, useRef, useState } from 'react'
 import { ScrollView, Text, View, type HostInstance, type TextInputInstance } from 'react-native'
 import { House, MessageSquare } from 'lucide-react-native'
-import { usePageSurface } from '../../components/bottom-drawer/use-page-surface'
 import type { ExecutionHostId } from '../../../../src/shared/execution-host/execution-host'
 import type { Bot } from '../../../../src/shared/bot-types'
 import {
@@ -29,7 +28,6 @@ import { useRouteCapability } from '../../worktree/execution-hosts/use-route-cap
 import { intlLocaleFor } from '../../i18n/ui-intl-locale'
 import { useMobileTranslation, useMobileUiLocale } from '../../i18n/use-mobile-translation'
 import type { RpcClient } from '../../transport/rpc/rpc-client-contract'
-import { useNavRailHasRoom } from '../../layout/nav-rail'
 import { useThemedStyles } from '../../theme/themed-styles'
 import { useMobileColors } from '../../theme/use-mobile-color-scheme'
 import { MobileNativeChatFloatingControls } from '../../session/native-chat/lower-region/MobileNativeChatFloatingControls'
@@ -105,7 +103,6 @@ export function MobileBotItemPage({
   stepper,
   rowOf,
   isNew,
-  onRead,
   showToast
 }: {
   client: RpcClient | null
@@ -126,7 +123,6 @@ export function MobileBotItemPage({
   rowOf: (uid: string) => BotItem | null
   /** It changed since the owner last looked. */
   isNew: (row: BotItem) => boolean
-  onRead: (item: BotItem) => void
   showToast: (message: string) => void
   reads: number
   online: boolean
@@ -145,7 +141,6 @@ export function MobileBotItemPage({
 }) {
   const colors = useMobileColors()
   const styles = useThemedStyles(mobileBotItemPageStyles)
-  const surface = usePageSurface()
   const t = useMobileTranslation()
   const intlLocale = intlLocaleFor(useMobileUiLocale())
   // One item on one host: its view, its pending comments and its asks' held answers.
@@ -153,7 +148,7 @@ export function MobileBotItemPage({
   const draftKey = botItemCommentDraftKey(itemKey)
   useSavedBotItemCommentDrafts(draftKey)
   const row = rowOf(uid)
-  const view = usePhoneBotItemView({ client, itemKey, uid, row, reads, isNew, onRead })
+  const view = usePhoneBotItemView({ client, itemKey, uid, row, reads })
   const closes = useHeldItemCloses(hostKey)
   const { draw: drawMove } = useHeldBotItemMoves(hostKey)
   const afterClose = useMemo(
@@ -282,7 +277,6 @@ export function MobileBotItemPage({
   const links = useMobileBotItemLinks({
     bot,
     links: view.item?.links,
-    showToast,
     onOpenWorker,
     onOpenFile: openLinkFile
   })
@@ -291,11 +285,10 @@ export function MobileBotItemPage({
   // The keyboard covers the row under the box, or in a sheet hides it; the header then names the place itself.
   const keyboardUp = useKeyboardOcclusion() > 0
   const [stepRowHeight, setStepRowHeight] = useState(0)
-  const inRail = useNavRailHasRoom()
-  const covered = stepper && !inRail ? stepRowHeight : 0
+  const covered = stepper ? stepRowHeight : 0
   const columnPad = rides ? Math.max(0, keyboardLift - covered) : undefined
   const stepRow =
-    stepper && !inRail && (rides || !keyboardUp) ? (
+    stepper && (rides || !keyboardUp) ? (
       <View onLayout={(event) => setStepRowHeight(event.nativeEvent.layout.height)}>
         <MobileBotItemStepRow stepper={stepper} online={online} />
       </View>
@@ -304,11 +297,6 @@ export function MobileBotItemPage({
     <MobileBotItemPageHeader
       item={shownItem}
       stepper={keyboardUp ? stepper : null}
-      steps={
-        inRail && stepper && !keyboardUp ? (
-          <MobileBotItemStepRow stepper={stepper} online={online} inRail />
-        ) : null
-      }
       titleScrolledAway={titleScroll.away}
       direct={direct}
       onBack={onBack}
@@ -317,7 +305,7 @@ export function MobileBotItemPage({
   )
   if (!item || !shownItem) {
     return (
-      <View style={[styles.page, { backgroundColor: surface }]}>
+      <View style={styles.page}>
         {back}
         <MobileBotItemPageMissing
           failed={view.failed}
@@ -352,7 +340,7 @@ export function MobileBotItemPage({
   return links.around(
     // Owner comments and description open host paths like chat; shared-bot teammates stay confined.
     <MobileNativeChatOpenFileContext value={openCommentFile}>
-      <View style={[styles.page, { backgroundColor: surface }]}>
+      <View style={styles.page}>
         {back}
         <MobileNativeChatRidingColumn
           columnRef={columnRef}
@@ -484,7 +472,7 @@ export function MobileBotItemPage({
               </MobileBotItemActivitySlot>
             </ScrollView>
             {/* A soft edge over the comment box: activity scrolling under it reads as more below. */}
-            <MobileEdgeFade edge="bottom" color={surface} />
+            <MobileEdgeFade edge="bottom" color={colors.sheetSurface} />
             <MobileNativeChatFloatingControls
               showJumpToTail={jump.tail.showJumpToTail}
               onJumpToTail={jump.jumpToTail}

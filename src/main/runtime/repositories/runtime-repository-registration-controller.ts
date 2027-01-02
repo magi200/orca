@@ -26,10 +26,7 @@ import type { RepoCreateFailure } from '#shared/repository/creation/repo-create-
 import { errorMessage } from '#shared/errors/error-message'
 import { getDefaultCreateProjectParent } from './default-create-project-parent'
 import { admitProjectFolder } from '../../wsl/host-lifecycle/wsl-offline-project-admission'
-import {
-  withoutDotSegments,
-  withoutWin32Namespace
-} from '../../filesystem/win32-namespaced-project-path'
+import { withoutWin32Namespace } from '../../filesystem/win32-namespaced-project-path'
 import { hasGitMarker } from '../files/server-browse/browse-git-repo-marker'
 
 type RuntimeRepositoryRegistrationDependencies = {
@@ -86,7 +83,7 @@ export class RuntimeRepositoryRegistrationController {
         : ((await gitRepoAccessDenied(path)) ?? new Error(`Not a valid git repository: ${path}`))
     }
     // Store Git's resolved toplevel; symlink aliases/subfolders hide the main checkout as external.
-    const repoPath = await withoutDotSegments(gitInfo?.rootPath ?? path)
+    const repoPath = gitInfo?.rootPath ?? path
     const sameHostRepos = (): Repo[] =>
       store.getRepos().filter((repo) => runtimeRepoIsRegistrationCandidate(repo, executionHostId))
     // Resolved toplevel lets symlink aliases find existing registrations.

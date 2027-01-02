@@ -39,7 +39,7 @@ export function AddRepoServerPathStartStep({
 }: AddRepoServerPathStartStepProps): React.JSX.Element {
   const t = useTranslate()
   const [browsing, setBrowsing] = useState(initialBrowsing)
-  // Show the path immediately for drops and accepted WSL host offers.
+  // Windows picks/Explorer drops arrive prefilled; expose their path immediately.
   const [pathEntryOpen, setPathEntryOpen] = useState(initialBrowsing || serverPath.trim() !== '')
 
   const [attempted, setAttempted] = useSubmitAttempt(pathEntryOpen)

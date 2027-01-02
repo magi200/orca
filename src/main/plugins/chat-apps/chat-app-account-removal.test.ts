@@ -159,8 +159,7 @@ describe('Removing the accounts of a chat app', () => {
       getSettings: () => ({}),
       getFolderWorkspaces: () => [],
       getProjectGroups: () => [],
-      flushPendingOrThrowAsync: async (): Promise<void> => undefined,
-      parts: { bots: { getBotOfferRow: () => undefined } }
+      flushPendingOrThrowAsync: async (): Promise<void> => undefined
     }
     const messaging: Partial<BotMessagingHosts> = {}
     const runtime = {

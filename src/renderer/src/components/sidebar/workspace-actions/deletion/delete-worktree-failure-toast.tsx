@@ -11,7 +11,6 @@ import {
   getDeleteWorktreeToastCopy
 } from './delete-worktree-toast'
 import { isSameWorktreeInstance } from './worktree-delete-request'
-import { outcomeUnknownText } from '@/runtime/errors/ipc-error'
 import { useTranslate } from '@/i18n/use-translate'
 import { WorktreeForceDeleteButton } from './WorktreeForceDeleteButton'
 import { isNestedWorktreeRemovalError } from '#shared/worktree/removal/nested-removal'
@@ -216,7 +215,7 @@ function DeleteWorktreeFailureToastBody({
   return (
     <div className="flex w-full min-w-0 flex-col gap-3">
       {description ? (
-        <p className="scrollbar-sleek -mx-1 max-h-[min(13.125rem,100vh-9rem)] min-w-0 overflow-y-auto rounded-sm px-1 text-sm leading-5 break-words whitespace-pre-wrap text-popover-foreground/80 outline-none select-text focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset">
+        <p className="min-w-0 max-w-full break-words text-sm leading-5 text-popover-foreground/80">
           {description}
         </p>
       ) : null}
@@ -303,8 +302,7 @@ export function showDeleteWorktreeFailureToast({
     !sessionRefusal && isNestedWorktreeRemovalError(error) ? nestedRemovalTarget : undefined
 
   // Custom content gives multiline errors their own line instead of squeezing them into Sonner’s action/title row.
-  const mayBeDone = error === outcomeUnknownText()
-  showToast(mayBeDone ? error : <DeleteWorktreeFailureToastTitle worktreeName={worktreeName} />, {
+  showToast(<DeleteWorktreeFailureToastTitle worktreeName={worktreeName} />, {
     id,
     description: (
       <DeleteWorktreeFailureToastBody
@@ -312,7 +310,7 @@ export function showDeleteWorktreeFailureToast({
         executionHostId={executionHostId}
         dismissWhenRowRemoved={dismissWhenRowRemoved === true}
         instanceId={instanceId}
-        description={mayBeDone ? worktreeName : toastCopy.description}
+        description={toastCopy.description}
         canForceDelete={canForceDelete}
         canWaiveArchiveHook={canWaiveArchiveHook === true}
         showViewChanges={

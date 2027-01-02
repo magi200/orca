@@ -17,13 +17,13 @@ import type { MobileSessionWorktreeInputs } from './types'
 import { isEditorSurfaceTab } from './mobile-session-surfaces'
 import { pruneTabGroupLayout } from '#shared/workspace-layout/tab-groups/tab-group-moves'
 
-function getEditorUnifiedTabsForWorktree(
+export function getEditorUnifiedTabsForWorktree(
   inputs: Pick<MobileSessionWorktreeInputs, 'unifiedTabs'>
 ): Tab[] {
   return inputs.unifiedTabs.filter(isEditorSurfaceTab)
 }
 
-function applyUnifiedEditorTabIdsToLegacyOrder(
+export function applyUnifiedEditorTabIdsToLegacyOrder(
   order: readonly VisibleTabRef[],
   inputs: Pick<MobileSessionWorktreeInputs, 'unifiedTabs'>
 ): VisibleTabRef[] {
@@ -227,7 +227,7 @@ export function buildMobileSessionGroupProjection(
   }
 }
 
-function collectTabGroupLayoutIds(layout: TabGroupLayoutNode | undefined): string[] {
+export function collectTabGroupLayoutIds(layout: TabGroupLayoutNode | undefined): string[] {
   const result: string[] = []
   const visit = (node: TabGroupLayoutNode | undefined): void => {
     if (!node) {

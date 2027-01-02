@@ -1,4 +1,3 @@
-import type { ClaudeUpdateTarget } from './continuation/journal-sql-claude-update'
 import type { JournalRestartCut } from './history/journal-sql-restart-cut'
 import type { JournalPreviewKind } from './items/journal-preview-item-projection'
 import type {
@@ -177,8 +176,8 @@ export type AgentSessionJournalReads = {
     signal?: AbortSignal
   ): Promise<readonly JournalHistoryPrompt[]>
   submission(clientMessageId: string): Promise<AgentJournalSubmission | undefined>
-  /** `family`: the current send a queued card of that id was handed over as (its admission family),
-   *  else the send of that id. */
+  /** `family`: when no send has that id, the current send a queued card of that id was handed over
+   *  as (its admission family). */
   submissionBody(
     clientMessageId: string,
     options?: { family?: true }
@@ -210,7 +209,6 @@ export type AgentSessionJournalReads = {
   /** The newest presented root user prompt, excluding commands, as restart offers preview it. */
   latestPrompt(): Promise<string>
   restartProgress(cursor: AgentJournalCursor): Promise<JournalRestartProgress>
-  claudeUpdate(): Promise<ClaudeUpdateTarget | null>
   outgrownChild(input: JournalOutgrownChildRead): Promise<JournalOutgrownChild>
   executionOutputMatches(
     probe: JournalExecutionOutputProbe,

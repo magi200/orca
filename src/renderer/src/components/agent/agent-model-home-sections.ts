@@ -210,23 +210,16 @@ export function agentModelHomeSections({
     }
     const key = `line:${entry.agent}`
     const open = expanded.has(key)
-    const listed = open || isIn(entry) ? listedRows(entry, true) : []
-    const picked = listed.find((row) => row.current)
-    const opened = (picked ?? listed[0])?.key
-    const row = agentRow(entry)
     return [
       {
         // The same key as before its models came, so the highlight and check stay on it.
-        ...row,
-        // Its card sets the picked model, which only this names while folded.
-        detail: open ? row.detail : (picked?.label ?? row.detail),
+        ...agentRow(entry),
         disabled: false,
         current: !open && isIn(entry),
         toggles: open ? 'open' : 'closed',
-        opened,
-        onSelect: () => onToggle(key, open ? row.key : (opened ?? listedRows(entry, true)[0]?.key))
+        onSelect: () => onToggle(key)
       },
-      ...(open ? listed : [])
+      ...(open ? listedRows(entry, true) : [])
     ]
   }
   const contacts = choices.filter((choice) => choice.id !== AGENT_SETTINGS_CHOICE)

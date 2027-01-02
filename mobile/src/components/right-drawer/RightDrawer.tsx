@@ -1,3 +1,4 @@
+import { glassSurface } from '../../components/glass/glass-surface'
 import { type ReactNode, useEffect, useMemo, useState } from 'react'
 import { View, Pressable, StyleSheet, Platform, Keyboard } from 'react-native'
 import { useSafeAreaFrame, useSafeAreaInsets } from 'react-native-safe-area-context'
@@ -17,7 +18,6 @@ import {
 } from '../bottom-drawer/bottom-drawer-drag-motion'
 import { hideDrawer, showDrawer, useDrawerDrag } from '../bottom-drawer/use-bottom-drawer-drag'
 import { useReduceMotion } from '../../platform/accessibility/use-reduced-motion'
-import { OutsideNavRail } from '../../layout/nav-rail-scope'
 import { useResponsiveLayout } from '../../layout/responsive-layout'
 
 type Props = {
@@ -167,7 +167,7 @@ function MountedRightDrawer({
                   keyboardShouldPersistTaps="handled"
                   showsVerticalScrollIndicator={false}
                 >
-                  <OutsideNavRail>{children}</OutsideNavRail>
+                  {children}
                 </Animated.ScrollView>
               </GestureDetector>
             </Animated.View>
@@ -178,7 +178,7 @@ function MountedRightDrawer({
   )
 }
 
-const stylesSheet = themedStyleSheet((colors) => ({
+const stylesSheet = themedStyleSheet((colors, scheme) => ({
   overlay: {
     ...StyleSheet.absoluteFill,
     zIndex: 1000
@@ -198,8 +198,9 @@ const stylesSheet = themedStyleSheet((colors) => ({
   drawer: {
     height: '100%',
     backgroundColor: colors.bgBase,
-    borderTopLeftRadius: radii.surface,
-    borderBottomLeftRadius: radii.surface,
+    ...glassSurface('sheet', scheme, {}),
+    borderTopLeftRadius: radii.sheet,
+    borderBottomLeftRadius: radii.sheet,
     paddingHorizontal: spacing.md,
     borderLeftWidth: StyleSheet.hairlineWidth,
     borderLeftColor: colors.borderSubtle,

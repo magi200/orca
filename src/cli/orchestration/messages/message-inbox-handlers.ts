@@ -143,27 +143,16 @@ function isShortId(value: unknown): boolean {
   return typeof value === 'string' && value.length <= 64
 }
 
-// inbox is history, not delivery: rows preview the body and keep of the payload only its ids, a report's
-// outcome and a question's options; check and --full print it whole.
+// inbox is history, not delivery: rows preview the body and keep only payload ids; check and --full print it whole.
 function inboxRowView(view: MessageView): MessageView {
   const { body, payload, ...rest } = view
-  const kept =
+  const ids =
     payload && typeof payload === 'object'
-      ? Object.entries(payload).flatMap(([key, value]) => {
-          if (
-            key === 'options' &&
-            view.type === 'question' &&
-            Array.isArray(value) &&
-            value.length
-          ) {
-            const words = value.map((option) =>
-              previewBody(typeof option === 'string' ? option : JSON.stringify(option))
-            )
-            return [[key, words]]
-          }
-          const short = isShortId(value) || (Array.isArray(value) && value.every(isShortId))
-          return short && (/Ids?$/.test(key) || key === 'outcome') ? [[key, value]] : []
-        })
+      ? Object.entries(payload).filter(
+          ([key, value]) =>
+            /Ids?$/.test(key) &&
+            (isShortId(value) || (Array.isArray(value) && value.every(isShortId)))
+        )
       : []
   return {
     ...rest,
@@ -172,7 +161,7 @@ function inboxRowView(view: MessageView): MessageView {
           body: previewBody(body)
         }
       : {}),
-    ...(kept.length ? { payload: Object.fromEntries(kept) } : {})
+    ...(ids.length ? { payload: Object.fromEntries(ids) } : {})
   }
 }
 

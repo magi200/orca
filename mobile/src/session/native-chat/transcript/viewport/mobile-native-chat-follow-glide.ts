@@ -1,6 +1,7 @@
 import { readReduceMotion } from '../../../../platform/accessibility/use-reduced-motion.web'
 import { spacing } from '../../../../theme/mobile-theme'
 import { createMobileNativeChatGlideSpring } from './mobile-native-chat-glide-spring'
+import { underComposer } from './mobile-native-chat-send-pin'
 
 /** More of the view than this at once is a chat catching up, not a reply growing: it cuts. */
 const MAX_VIEW_SHARE = 2 / 3
@@ -50,7 +51,7 @@ export function markMobileNativeChatRows(
     box,
     rows,
     under: end - bottom + lowered,
-    viewHeight: scroller.clientHeight
+    viewHeight: scroller.clientHeight - underComposer(scroller)
   }
 }
 

@@ -54,8 +54,6 @@ import type { WslMovePathConflictWith } from '#shared/wsl-move/wsl-move-unverifi
 export type WslMoveHostHolding = {
   repoIds: readonly string[]
   folderWorkspaceIds: readonly string[]
-  /** Its own project groups. */
-  projectGroupIds?: readonly string[]
   /** The highest source generation it has received for this distro; 0 for none. */
   highestGeneration: number
   /** Its own repositories' folders: a project whose folder is another one there stays here. */
@@ -78,8 +76,6 @@ export type WslMovePlan = {
   generation: number
   repoIds: string[]
   folderWorkspaceIds: string[]
-  /** Groups the host already has: its copy stands, and a differing one sent along is refused. */
-  hostProjectGroupIds?: readonly string[]
   /** Taken earlier, then changed by an older build: listed for the user, not moved again. */
   changed: WslMoveRowRef[]
   /** Taken earlier, and no longer in this profile; the host keeps its copy. */
@@ -260,7 +256,6 @@ export function planWslMove(
       generation: Math.max(head?.manifest.source.generation ?? 0, host.highestGeneration) + 1,
       repoIds,
       folderWorkspaceIds: moving.filter((ref) => ref.kind === 'folder').map((ref) => ref.id),
-      ...(host.projectGroupIds?.length ? { hostProjectGroupIds: host.projectGroupIds } : {}),
       changed,
       removed,
       heldByHost,

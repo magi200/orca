@@ -149,9 +149,7 @@ export class DegradedDaemonPtyProvider extends RoutedPtyProvider implements IPty
   supportsForegroundObservation = (id: string) => this.ownerRecovery.observesForeground(id)
   inspectProcess(id: string, options?: Parameters<typeof inspectPtyProviderProcess>[2]) {
     const forwarded =
-      options?.foregroundOnly === true ||
-      options?.runningWorkSinceMs !== undefined ||
-      options?.includeForegroundCommandLines === true
+      options?.foregroundOnly === true || options?.runningWorkSinceMs !== undefined
         ? options
         : undefined
     return this.hasPty(id) || options?.includeUnattached === true

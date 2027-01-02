@@ -23,65 +23,6 @@ type OpenCodeRootModelRewrite = {
   probeExecutable?: string
 }
 
-type RootOptions = {
-  model: string
-  /** The model flags with their values and the space before each. */
-  modelSpans: { start: number; end: number }[]
-  /** No option that can change the primary agent. */
-  probeNeutral: boolean
-  hasStandalone: boolean
-}
-
-/** Null when the command has a positional, names another server, or sets no model it can read. */
-function readRootOptions(
-  tokens: readonly string[],
-  spans: readonly { start: number; end: number }[],
-  first: number
-): RootOptions | null {
-  const modelSpans: RootOptions['modelSpans'] = []
-  let model: string | undefined
-  let probeNeutral = true
-  let hasStandalone = false
-  for (let index = first; index < tokens.length; index += 1) {
-    const token = tokens[index]
-    // A positional (subcommand or directory) ends the root options; its own flags are not ours.
-    if (token === '--' || !token.startsWith('-')) {
-      return null
-    }
-    // Another server never reads this launch's config, so its model flag stays as typed.
-    if (token === '--server' || token.startsWith('--server=')) {
-      return null
-    }
-    const flag = MODEL_FLAGS.find((name) => token === name || token.startsWith(`${name}=`))
-    if (flag) {
-      const inline = token !== flag
-      const valueIndex = inline ? index : index + 1
-      const value = inline ? token.slice(flag.length + 1) : tokens[valueIndex]
-      if (value === undefined || value.startsWith('-') || !LITERAL_MODEL.test(value)) {
-        return null
-      }
-      model = value
-      modelSpans.push({ start: spans[index - 1].end, end: spans[valueIndex].end })
-      index = valueIndex
-      continue
-    }
-    hasStandalone ||= token === '--standalone'
-    if (VALUE_FLAGS.includes(token)) {
-      probeNeutral &&= token === '--prompt'
-      index += 1
-      continue
-    }
-    probeNeutral &&= PROBE_NEUTRAL_FLAGS.has(token) || token.startsWith('--prompt=')
-  }
-  return model ? { model, modelSpans, probeNeutral, hasStandalone } : null
-}
-
-/** cmd ends the line at a newline even inside quotes, and its quoting can split argv where it looks whole. */
-function cmdMaySplit(command: string): boolean {
-  const whole = tokenizeStartupCommand(command, 'cmd')
-  return /[\r\n]/.test(command) || !whole.ok || whole.spans.some((span) => span.divergesFromShell)
-}
-
 /**
  * OpenCode 2's root TUI has no `--model`; its per-launch model is config read by a server this launch starts.
  * Only Orca's own emitted shape is rewritten: every argument quoted by quoteStartupArg or a known bare flag,
@@ -92,8 +33,12 @@ export function planOpenCodeRootModelRewrite(
   shell: AgentStartupShell,
   promptBody?: string
 ): OpenCodeRootModelRewrite | null {
-  if (shell === 'cmd' && cmdMaySplit(command)) {
-    return null
+  if (shell === 'cmd') {
+    // cmd ends the line at a newline even inside quotes, and its quoting can split argv where it looks whole.
+    const whole = tokenizeStartupCommand(command, shell)
+    if (/[\r\n]/.test(command) || !whole.ok || whole.spans.some((span) => span.divergesFromShell)) {
+      return null
+    }
   }
   // The prompt operand is matched against the body Orca put in the env, never decoded.
   const promptSuffix =
@@ -123,21 +68,55 @@ export function planOpenCodeRootModelRewrite(
   ) {
     return null
   }
-  const options = readRootOptions(tokens, spans, executable + 1)
-  if (!options) {
+  const removals: { start: number; end: number }[] = []
+  let model: string | undefined
+  let probeNeutral = true
+  let standaloneOption = false
+  for (let index = executable + 1; index < tokens.length; index += 1) {
+    const token = tokens[index]
+    // A positional (subcommand or directory) ends the root options; its own flags are not ours.
+    if (token === '--' || !token.startsWith('-')) {
+      return null
+    }
+    // Another server never reads this launch's config, so its model flag stays as typed.
+    if (token === '--server' || token.startsWith('--server=')) {
+      return null
+    }
+    const flag = MODEL_FLAGS.find((name) => token === name || token.startsWith(`${name}=`))
+    if (flag) {
+      const inline = token !== flag
+      const valueIndex = inline ? index : index + 1
+      const value = inline ? token.slice(flag.length + 1) : tokens[valueIndex]
+      if (value === undefined || value.startsWith('-') || !LITERAL_MODEL.test(value)) {
+        return null
+      }
+      model = value
+      removals.push({ start: spans[index - 1].end, end: spans[valueIndex].end })
+      index = valueIndex
+      continue
+    }
+    standaloneOption ||= token === '--standalone'
+    if (VALUE_FLAGS.includes(token)) {
+      probeNeutral &&= token === '--prompt'
+      index += 1
+      continue
+    }
+    probeNeutral &&= PROBE_NEUTRAL_FLAGS.has(token) || token.startsWith('--prompt=')
+  }
+  if (!model) {
     return null
   }
   let stripped = prefix
-  for (const removal of options.modelSpans.toReversed()) {
+  for (const removal of removals.toReversed()) {
     stripped = `${stripped.slice(0, removal.start)}${stripped.slice(removal.end)}`
   }
   const headEnd = spans[executable].end
-  const standalone = options.hasStandalone
+  const standalone = standaloneOption
     ? stripped
     : `${stripped.slice(0, headEnd)} --standalone${stripped.slice(headEnd)}`
   return {
     command: `${standalone}${suffix}`,
-    model: options.model,
-    ...(options.probeNeutral ? { probeExecutable: head } : {})
+    model,
+    ...(probeNeutral ? { probeExecutable: head } : {})
   }
 }

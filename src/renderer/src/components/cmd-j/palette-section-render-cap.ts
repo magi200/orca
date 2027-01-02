@@ -51,13 +51,10 @@ function softSplitPaletteSection<T>(
   items: readonly T[],
   previewCount: number,
   hardCap: number = PALETTE_SECTION_RENDER_CAP,
-  retain?: (item: T) => boolean,
-  showsLoneRow = false
+  retain?: (item: T) => boolean
 ): SoftSplitSection<T> {
   const capped = capPaletteSection(items, hardCap, retain)
-  // A lone row left over takes no more room than its "1 more" hint.
-  const wanted = showsLoneRow && items.length === previewCount + 1 ? items.length : previewCount
-  const previewSize = Math.max(0, Math.min(wanted, capped.visible.length))
+  const previewSize = Math.max(0, Math.min(previewCount, capped.visible.length))
   return {
     preview: capped.visible.slice(0, previewSize),
     rest: capped.visible.slice(previewSize),
@@ -86,8 +83,7 @@ export function layoutMultiPrimaryPaletteSections<T>({
   leadingHardCap = hardCap ?? PALETTE_SECTION_RENDER_CAP,
   trailingHardCap = hardCap ?? PALETTE_SECTION_RENDER_CAP,
   leadingRetain,
-  trailingRetain,
-  showsLoneRow
+  trailingRetain
 }: {
   leadingItems: readonly T[]
   trailingItems: readonly T[]
@@ -98,21 +94,18 @@ export function layoutMultiPrimaryPaletteSections<T>({
   trailingHardCap?: number
   leadingRetain?: (item: T) => boolean
   trailingRetain?: (item: T) => boolean
-  showsLoneRow?: boolean
 }): MultiPrimarySectionLayout<T> {
   const leading = softSplitPaletteSection(
     leadingItems,
     leadingPreviewCount,
     leadingHardCap,
-    leadingRetain,
-    showsLoneRow
+    leadingRetain
   )
   const trailing = softSplitPaletteSection(
     trailingItems,
     trailingFloorCount,
     trailingHardCap,
-    trailingRetain,
-    showsLoneRow
+    trailingRetain
   )
   return {
     leadingPreview: leading.preview,

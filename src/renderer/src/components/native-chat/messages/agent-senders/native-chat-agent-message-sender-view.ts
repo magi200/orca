@@ -5,7 +5,6 @@ import {
   useStableSenderTarget
 } from '@/lib/agent-session/senders/native-chat-agent-message-sender-source'
 import type { AgentMessageSenderTarget } from '@/lib/agent-session/senders/native-chat-agent-message-sender-target'
-import { useOpensAgentAt } from '@/lib/bots/use-bot-member-limit'
 import type { AppState } from '@/store/types'
 import type { AgentMessageSender } from '#shared/agent-session/journal/agent-session-message-source'
 import type { RuntimeClientTarget } from '#shared/remote-runtime/host-catalog/runtime-client-target'
@@ -122,8 +121,7 @@ export function useAgentMessageSenderView(
   return useAgentMessageSenderSource(locate, savedAgent, activityLeaseLocate)
 }
 
-/** Whether the card's sender name is a link; a team Member's leads only to a chat in this workspace,
- *  as their host opens no other. Its kind check reads the located row, so it holds
+/** Whether the card's sender name is a link. Its kind check reads the located row, so it holds
  *  the same lease the avatar does: a name drawn without an avatar rebuilds no rows per write. */
 export function useAgentMessageSenderOpens(
   sender: AgentMessageSender,
@@ -137,18 +135,12 @@ export function useAgentMessageSenderOpens(
     target,
     dispatchId
   )
-  const opensAt = useOpensAgentAt(chatWorktreeId)
   const opens = useCallback(
     (state: AppState) => {
       const resolved = resolve(state)
-      return Boolean(
-        resolved &&
-        identity &&
-        opensAt(viewLocation(resolved)) &&
-        agentMessageSenderOpens(resolved, identity)
-      )
+      return Boolean(resolved && identity && agentMessageSenderOpens(resolved, identity))
     },
-    [resolve, identity, opensAt]
+    [resolve, identity]
   )
   return useLeasedSenderSelector(leaseLocate, opens)
 }

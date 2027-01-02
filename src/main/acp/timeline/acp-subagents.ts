@@ -84,10 +84,6 @@ export class AcpSubagents {
     return this.known.get(id)?.ended !== undefined
   }
 
-  isNonStoppable(id: string): boolean {
-    return this.known.get(id)?.stoppable === false
-  }
-
   /** Whether this session ever started a subagent, ended or not. */
   get anyStarted(): boolean {
     return this.known.size > 0
@@ -194,7 +190,6 @@ export class AcpSubagents {
         subagent.run = `acp-child-run:${randomUUID()}`
         subagent.ended = undefined
         subagent.liveState = undefined
-        subagent.stoppable = undefined
         subagent.replyDigest = undefined
         subagent.calls = undefined
       }
@@ -204,8 +199,6 @@ export class AcpSubagents {
       }
       if (update.stoppable === false) {
         subagent.stoppable = false
-      } else if (!ending) {
-        subagent.stoppable = undefined
       }
       // Late live reports must not resurrect an ended run after the host retires its record.
       if (ending || subagent.ended === undefined) {

@@ -15,7 +15,6 @@ type AutomationListToolbarProps = {
   listFilter: AutomationListFilter
   onListFilterChange: (filter: AutomationListFilter) => void
   hostEntries: readonly AutomationHostCatalogEntry[]
-  legacyHostScopeKey?: string | null
 }
 
 export function AutomationListToolbar({
@@ -26,8 +25,7 @@ export function AutomationListToolbar({
   onSearchEnter,
   listFilter,
   onListFilterChange,
-  hostEntries,
-  legacyHostScopeKey
+  hostEntries
 }: AutomationListToolbarProps): React.JSX.Element {
   return (
     <>
@@ -35,7 +33,6 @@ export function AutomationListToolbar({
         filter={listFilter}
         onChange={onListFilterChange}
         hostEntries={hostEntries}
-        legacyHostScopeKey={legacyHostScopeKey}
       />
       <AutomationListSearchField
         query={listSearchQuery}

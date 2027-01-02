@@ -2,7 +2,6 @@
 // the chat that made it; a change the item's chat didn't make shows where its mail lands. Display only.
 import {
   botItemNoteEntry,
-  botItemWriteNoteId,
   type AgentJournalBotItemNoteItem,
   type BotItemNoteBy
 } from '#shared/bots/items/bot-item-note'
@@ -76,20 +75,17 @@ function eventsOfOneWrite(
   )
 }
 
-/** Shows one bot write in the chat that made it, and returns its events; `links` names its new links,
- *  which draw a line of their own only with `linkCommand`. */
+/** Shows one bot write in the chat that made it, and returns its events; `links` names its new links. */
 export async function noteBotItemWrite(
   store: Pick<BotItemsRemote, 'events'>,
   sessionId: string,
   item: BotItemRecord,
   eventId: number,
-  links: readonly BotItemLinkView[] | undefined,
-  linkCommand = false
+  links: readonly BotItemLinkView[] | undefined
 ): Promise<BotItemEventRecord[]> {
   const recent = await store.events(item.uid, Math.max(0, eventId - 8), 16)
   const write = eventsOfOneWrite(recent, eventId)
   const changes = write.map((event) => ({ event, item, links }))
-  const noteId = botItemWriteNoteId(eventId, linkCommand)
-  await appendBotItemNote(sessionId, botItemNote(noteId, 'bot', changes))
+  await appendBotItemNote(sessionId, botItemNote(`w${eventId}`, 'bot', changes))
   return write
 }

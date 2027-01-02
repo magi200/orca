@@ -99,7 +99,7 @@ export class BrowserHostCommandLedger {
     if (this.closed) {
       throw new Error('browser_host_command_ledger_closed')
     }
-    if (!this.delivery && !input.allowDetached) {
+    if (!this.delivery) {
       throw new Error('browser_host_command_delivery_required')
     }
     if (this.outstandingCommands >= this.maxOutstandingCommands) {
@@ -140,10 +140,6 @@ export class BrowserHostCommandLedger {
     page.outstanding += 1
     this.outstandingCommands += 1
     onAdmitted?.()
-    if (!this.delivery) {
-      record.detached = true
-      return { event, result: record.result }
-    }
     try {
       this.delivery(event)
     } catch {
@@ -151,13 +147,6 @@ export class BrowserHostCommandLedger {
       throw new Error('browser_host_command_delivery_failed')
     }
     return { event, result: record.result }
-  }
-
-  unansweredAwayCloses(): BrowserClientHostCommandEvent[] {
-    return [...this.pages.values()].flatMap((page) => {
-      const last = page.records.get(page.nextIssueSequence - 1)
-      return last?.detached && !last.settled ? [last.event] : []
-    })
   }
 
   isReconciliationResult(params: BrowserHostCommandResultParams): boolean {
@@ -174,15 +163,6 @@ export class BrowserHostCommandLedger {
 
   isClosed(): boolean {
     return this.closed
-  }
-
-  hasOutstandingPageClose(browserPageId: string, generation: number): boolean {
-    const page = this.pages.get(browserPageId)
-    if (page?.generation !== generation || !page.terminalCommandIssued) {
-      return false
-    }
-    const close = page.records.get(page.nextIssueSequence - 1)
-    return close?.resultAdmission === 'placed-page' && !close.settled
   }
 
   hasOutstandingPageCreation(browserPageId: string, generation: number): boolean {

@@ -61,7 +61,17 @@ export function settingsForGitHubRepoOwner(
   }
   const parsed = parseExecutionHostId(getRepoExecutionHostId(repo))
   // Why: local and SSH-owned GitHub lookups run on the desktop client; host focus must not redirect them to the selected runtime.
-  return { activeRuntimeEnvironmentId: parsed?.kind === 'runtime' ? parsed.environmentId : null }
+  return withActiveRuntimeEnvironmentId(
+    settings,
+    parsed?.kind === 'runtime' ? parsed.environmentId : null
+  )
+}
+
+function withActiveRuntimeEnvironmentId(
+  settings: AppState['settings'],
+  activeRuntimeEnvironmentId: string | null
+): RuntimeFocusSettings {
+  return settings ? { ...settings, activeRuntimeEnvironmentId } : { activeRuntimeEnvironmentId }
 }
 
 function settingsForGitHubTaskSource(
@@ -70,12 +80,12 @@ function settingsForGitHubTaskSource(
   sourceContext: TaskSourceContext
 ): RuntimeFocusSettings {
   const sourceHost = parseExecutionHostId(sourceContext.hostId)
-  return {
-    activeRuntimeEnvironmentId:
-      sourceHost?.kind === 'runtime'
-        ? sourceHost.environmentId
-        : getHostlessSourceRepoOwnerEnvironmentId(state.repos, repo?.id)
-  }
+  return withActiveRuntimeEnvironmentId(
+    state.settings,
+    sourceHost?.kind === 'runtime'
+      ? sourceHost.environmentId
+      : getHostlessSourceRepoOwnerEnvironmentId(state.repos, repo?.id)
+  )
 }
 
 /** A source names its host even when two registered copies share an id and path. */

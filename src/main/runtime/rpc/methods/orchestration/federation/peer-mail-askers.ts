@@ -18,9 +18,7 @@ const CarriedPerson = lazyZodSchema(() =>
     placeKind: z.enum(CONNECTOR_ASKER_PLACE_KINDS).optional().catch(undefined),
     // One it can't read still brings no permission of theirs.
     relayed: z.literal(true).optional().catch(true),
-    asked: z.literal(true).optional().catch(undefined),
-    viaAccount: z.string().min(1).max(128).optional().catch(undefined),
-    sharedAccount: z.string().min(1).max(128).optional().catch(undefined)
+    asked: z.literal(true).optional().catch(undefined)
   })
 )
 
@@ -28,7 +26,7 @@ const CarriedUnknown = lazyZodSchema(() =>
   z.object({ kind: z.literal('unknown'), notOwner: z.literal(true) })
 )
 
-function readAsker(carried: unknown, ownComputer: boolean): BotRequestAsker[] {
+function readAsker(carried: unknown): BotRequestAsker[] {
   const kind =
     typeof carried === 'object' && carried !== null && 'kind' in carried ? carried.kind : null
   if (kind === 'unknown') {
@@ -41,9 +39,7 @@ function readAsker(carried: unknown, ownComputer: boolean): BotRequestAsker[] {
   if (!person) {
     return []
   }
-  const { name, placeKind, relayed, asked, viaAccount, sharedAccount, ...identity } = person
-  // Only for what a team lets them change here; whose a chat is stays as without it.
-  const account = ownComputer ? (viaAccount ?? sharedAccount) : undefined
+  const { name, placeKind, relayed, asked, ...identity } = person
   return [
     {
       ...identity,
@@ -53,18 +49,13 @@ function readAsker(carried: unknown, ownComputer: boolean): BotRequestAsker[] {
       ...(name ? { name } : {}),
       ...(placeKind ? { placeKind } : {}),
       ...(relayed ? { relayed } : {}),
-      ...(asked ? { asked } : {}),
-      ...(account ? { sharedAccount: account } : {})
+      ...(asked ? { asked } : {})
     }
   ]
 }
 
 /** The askers the sender carried. Only an entry with no readable identity is dropped, so the
- *  request reads as it did before askers were carried. `ownComputer`: the owner's own sent it, so the
- *  accounts it names count. */
-export function readPeerMailAskers(
-  carried: readonly unknown[],
-  ownComputer: boolean
-): BotRequestAsker[] {
-  return distinctAskers(carried.flatMap((one) => readAsker(one, ownComputer)))
+ *  request reads as it did before askers were carried. */
+export function readPeerMailAskers(carried: readonly unknown[]): BotRequestAsker[] {
+  return distinctAskers(carried.flatMap(readAsker))
 }

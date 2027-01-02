@@ -125,8 +125,7 @@ export class ClientTabNavigation {
   async selectCreated(
     worktreeId: string,
     surface: { tabId: string; leafId: string } | { sessionId: string },
-    clientNavigationId: string,
-    options?: { follow?: boolean }
+    clientNavigationId: string
   ): Promise<boolean> {
     const resolvedWorktreeId =
       'sessionId' in surface ? this.host.resolveChatRowsKey(worktreeId) : worktreeId
@@ -141,7 +140,7 @@ export class ClientTabNavigation {
     if (!tab) {
       return false
     }
-    this.apply(snapshot, tab.id, 'caller', clientNavigationId, options?.follow === true)
+    this.apply(snapshot, tab.id, 'caller', clientNavigationId)
     return true
   }
 
@@ -151,17 +150,16 @@ export class ClientTabNavigation {
     clientNavigationId: string
   ): Promise<boolean> {
     const resolvedWorktreeId = this.host.resolveChatRowsKey(worktreeId)
-    const snapshot = this.host.withHolds(
-      await this.host.readListOfClient(resolvedWorktreeId, clientNavigationId),
-      clientNavigationId
-    )
+    const snapshot = await this.host.readListOfClient(resolvedWorktreeId, clientNavigationId)
     const tab = snapshot.tabs.find(
       (candidate) => candidate.type === 'agent-session' && candidate.sessionId === sessionId
     )
     if (!tab) {
       return false
     }
-    const projected = this.host.getSelections().reopen(snapshot, clientNavigationId, tab.id)
+    const projected = this.host
+      .getSelections()
+      .reopen(this.host.withHolds(snapshot, clientNavigationId), clientNavigationId, tab.id)
     if (!projected.tabs.some((candidate) => candidate.id === tab.id)) {
       return false
     }

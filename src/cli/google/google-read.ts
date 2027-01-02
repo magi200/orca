@@ -18,11 +18,7 @@ import {
   formatGmailRead,
   formatGmailSearch
 } from './google-read-format'
-import {
-  refuseForwardedShell,
-  refuseOutWithoutDownload,
-  saveDownload
-} from '../slack/slack-action-files'
+import { refuseForwardedShell, saveDownload } from '../slack/slack-action-files'
 import { followUpServerFlag } from '../hosts/remote-server-selection'
 
 export const GOOGLE_READ_HANDLERS: Record<string, CommandHandler> = {
@@ -41,7 +37,6 @@ export const GOOGLE_READ_HANDLERS: Record<string, CommandHandler> = {
     )
   },
   'gmail read': async ({ flags, client, json, cwd }) => {
-    refuseOutWithoutDownload(flags)
     const download = getOptionalStringFlag(flags, 'download')
     if (download) {
       refuseForwardedShell()

@@ -12,6 +12,7 @@ import { appStoreActions } from '@/store/actions'
 import { readRuntimeStatuses } from '@/store/slices/runtime-status/views/runtime-status-owner'
 import { useRuntimeHostStatusViewSelector } from '@/store/slices/runtime-status/views/use-runtime-status-view'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
+import type { TuiAgent } from '#shared/agent-launch/catalog/tui-agent'
 import { resolveStructuredNativeChatSupport } from '#shared/agent-launch/choices/structured-native-chat-launch-route'
 import { isAgentSessionHandleProvider } from '#shared/agent-session/lifecycle/provider-handles/agent-session-provider-handle'
 import {
@@ -75,7 +76,7 @@ function tooOldForChat({
 type StartPageHostUpdateArgs = {
   enabled: boolean
   hostId: string | null | undefined
-  agent: string | null
+  agent: TuiAgent | null
   wantsChat: boolean
   hostCapabilities: readonly string[] | null | undefined
 }

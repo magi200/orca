@@ -66,14 +66,12 @@ export function useHomeWorktreeInfo(
 }
 
 /** Adds each desktop's WSL hosts' agents, read only while focused and after a row notice; no unwatch. */
-export function useHomeWslAgents(
+function useHomeWslAgents(
   homeHosts: readonly HomeHost[],
   isLive: (hostId: string, readAt: number) => boolean,
   subscribed: boolean,
   worktreeInfo: Readonly<Record<string, HostWorktreeInfo>>,
-  hostStates: Readonly<Record<string, ConnectionState>>,
-  /** False for a reader of one desktop, whose picks say nothing of the rows Home keeps in the same cache. */
-  retires = true
+  hostStates: Readonly<Record<string, ConnectionState>>
 ): Readonly<Record<string, HostWorktreeInfo>> {
   const hostQueries = useMemo(
     () =>
@@ -169,9 +167,6 @@ export function useHomeWslAgents(
   const rows = useQueries({ queries: rowQueries, combine: combineRows, subscribed })
   // WSL rows stay fresh indefinitely. Retire them when the host disappears or restarts.
   useEffect(() => {
-    if (!retires) {
-      return
-    }
     const current = new Map<string, HostQueryKey>()
     for (const { queryKey: key } of rowQueries) {
       if ('wslInstall' in key[4]) {
@@ -186,7 +181,7 @@ export function useHomeWslAgents(
       }
     }
     previousKeys.set(cache, current)
-  }, [cache, retires, rowQueries, reads])
+  }, [cache, rowQueries, reads])
   const pairings = useDirectPairingInstallations()
   return useMemo(
     () => withWslHostAgents(withStores, picks, rows, { pairings, hostStates }),

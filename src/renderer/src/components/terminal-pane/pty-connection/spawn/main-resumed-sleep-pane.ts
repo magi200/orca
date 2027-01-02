@@ -1,6 +1,5 @@
 // A slept workspace's pane: main resumes its agent, and this window only attaches to that terminal.
 
-import { isDataAccountRefusal } from '#shared/agent-launch/environment/managed-data-account-resume'
 import { useAppStore } from '@/store/index'
 import { readTerminalSpawnDeferral } from '#shared/terminal/pty/admission/spawn-admission-contract'
 import {
@@ -17,8 +16,7 @@ import {
 } from '#shared/workspace/lifecycle/workspace-sleep'
 import { readIpcErrorDetail } from '@/runtime/errors/ipc-error'
 import type { ColdRestoreAgentResumeStartup, FreshSpawnOptions } from '../startup/fresh-spawn-types'
-import { showPaneStartFailure, showPaneTerminalEnded } from './main-pane-start-wait'
-import { armPaneOwnerRetry } from '../host-ownership/pane-owner-recovery'
+import { showPaneTerminalEnded } from './main-pane-start-wait'
 import { mainStartsLocalPane } from './main-starts-pane'
 import { reattachMainStartedPane, type MainPaneAttachSession } from '../attach/main-pane-attach'
 import type { ConnectPanePtySession } from '../connect-pane-pty-session'
@@ -104,17 +102,7 @@ export async function attachToMainResumedSleepPane(
       session.enterSpawnDeferredSleep(deferral, startup, options, visibleAtSpawn)
       return null
     }
-    const detail = readIpcErrorDetail(error)
-    if (detail && isDataAccountRefusal(detail)) {
-      showPaneStartFailure(session, detail)
-      armPaneOwnerRetry(session, generation, async () => {
-        return (await attachToMainResumedSleepPane(session, pane, startup, options)) !== null
-      })
-      releaseDeferredCwdFence(session)
-      session.settlePaneAttachAttempt?.('failed')
-      return null
-    }
-    if (automatic && detail !== WORKTREE_TERMINALS_SLEEPING_ERROR) {
+    if (automatic && readIpcErrorDetail(error) !== WORKTREE_TERMINALS_SLEEPING_ERROR) {
       throw error
     }
   }

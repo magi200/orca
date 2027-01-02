@@ -11,8 +11,6 @@ type HandoverJournal = AgentSessionJournal | Pick<UnopenedSendJournal, 'snapshot
 
 type HandoverInput = {
   owner: () => void
-  /** What the send carries was read: from here a client's wait for its hand-over is answered. */
-  prepared?: true
   unadmitted: boolean
   compilerPermission?: 'auto'
   signal?: AbortSignal
@@ -105,24 +103,6 @@ export function markStructuredAgentSessionInputUnadmitted(
         : {})
     })
   }
-}
-
-export function markStructuredAgentSessionHandoverPrepared(
-  journal: HandoverJournal,
-  clientMessageId: string,
-  owner: () => void
-): void {
-  const input = handingOver.get(journal)?.get(clientMessageId)?.input
-  if (input?.owner === owner) {
-    input.prepared = true
-  }
-}
-
-export function structuredAgentSessionHandoverPrepared(
-  journal: HandoverJournal,
-  clientMessageId: string
-): boolean {
-  return handingOver.get(journal)?.get(clientMessageId)?.input?.prepared === true
 }
 
 export function continuingStructuredAgentSessionCompilerPermission(

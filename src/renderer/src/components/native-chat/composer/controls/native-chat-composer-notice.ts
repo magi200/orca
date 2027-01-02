@@ -3,7 +3,6 @@
 import { translate } from '@/i18n/i18n'
 import { readIpcErrorDetail } from '@/runtime/errors/ipc-error'
 import { isClipboardTextTooLargeError } from '#shared/clipboard/clipboard-text'
-import type { NativeChatTextBlock } from '#shared/native-chat/native-chat-types'
 import type { NativeChatSignInNoticeView } from '../../host-access/native-chat-sign-in-notice'
 
 export type NativeChatComposerNoticeContent = {
@@ -22,19 +21,17 @@ export type NativeChatComposerNotice = NativeChatComposerNoticeContent & {
     title?: string
     onClick: () => void
     disabled?: boolean
-    wraps?: boolean
+    primary?: boolean
     /** Shown before the button, e.g. a failed run's chip. */
     status?: React.ReactNode
   }
   onDismiss?: () => void
   /** A not-signed-in notice: one neutral line whose own button signs in. */
   signIn?: NativeChatSignInNoticeView
-  /** The host's fuller words under the notice, collapsed so it stays short. */
-  details?: string
-  /** The failure this notice says, so an Antigravity sign-in problem offers its way around. */
-  failure?: { block: NativeChatTextBlock; agentName: string }
+  /** The host's fuller words under a sign-in notice, collapsed so the notice stays one line. */
+  signInDetails?: string
 } & (
-    | { kind: 'error' | 'attachment' | 'device' | 'hidden-characters' | 'move' | 'chat-share' }
+    | { kind: 'error' | 'attachment' | 'device' | 'hidden-characters' }
     | { kind: 'host'; tone: 'warning' | 'muted' }
   )
 

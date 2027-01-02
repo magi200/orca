@@ -59,7 +59,6 @@ function routeReply(
 export function requestRendererReply<TReply extends { requestId: string }>(
   mainWindow: RendererRelayWindow,
   options: {
-    requestId?: string
     requestChannel: string
     replyChannel: string
     replySource: RendererReplySource
@@ -79,7 +78,7 @@ export function requestRendererReply<TReply extends { requestId: string }>(
   }
   const webContents = mainWindow.webContents
   const targetWebContentsId = webContents.id
-  const requestId = options.requestId ?? randomUUID()
+  const requestId = randomUUID()
   return new Promise<TReply>((resolve, reject) => {
     let settled = false
     const releaseListeners: (() => void)[] = []

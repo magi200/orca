@@ -42,7 +42,7 @@ export function createOpenConflictFile(
         conflictFileId = id
         intent.register(id)
         const existing = s.openFiles.find((f) => f.id === id)
-        const conflict = toOpenConflictMetadata(entry, existing?.isDirty)
+        const conflict = toOpenConflictMetadata(entry, existing)
         const targetGroupId =
           resolveEditorOpenTargetGroupId(s, placementId, options?.targetGroupId) ?? undefined
         editorItemTargetGroupId = targetGroupId

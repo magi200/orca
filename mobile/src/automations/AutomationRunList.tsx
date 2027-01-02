@@ -1,4 +1,4 @@
-import { memo, useContext, useMemo, useState } from 'react'
+import { memo, useMemo, useState } from 'react'
 import { StyleSheet, Text, View } from 'react-native'
 import { History, ListFilter } from 'lucide-react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
@@ -18,7 +18,6 @@ import { SheetHeader } from '../components/nav-bar/SheetHeader'
 import { SettingsEmptyRow, SettingsNote, SettingsSection } from '../settings/settings-screen-frame'
 import { useNow } from '../hooks/use-now'
 import { createMobileUsageLimitClock } from '../bots/core/mobile-usage-limit-copy'
-import { PickedRowContext } from '../layout/list-beside'
 import { spacing, type } from '../theme/mobile-theme'
 import { themedStyleSheet, useThemedStyles } from '../theme/themed-styles'
 import type { MobileAutomationRow, MobileAutomationRun } from './automation-reply-schema'
@@ -32,7 +31,6 @@ import {
   includesComposedSearchText,
   toComposedSearchQuery
 } from '../../../src/shared/quick-open/quick-open-path-search'
-import { NewInSearchBarContext } from './AutomationList'
 import { automationRunStatusLabel, runMatchesOutcome } from './automation-run-presentation'
 import { automationRunPrecheckSkipText } from './automation-run-precheck-text'
 
@@ -46,7 +44,6 @@ const AutomationRunRow = memo(function AutomationRunRow(props: {
   const t = useMobileTranslation()
   const runStyles = useThemedStyles(runStylesSheet)
   const { run, time } = props
-  const current = useContext(PickedRowContext) === run.id
   const status = automationRunStatusLabel(run.status, t)
   const trigger =
     run.trigger === 'manual'
@@ -63,7 +60,6 @@ const AutomationRunRow = memo(function AutomationRunRow(props: {
   })
   return (
     <ListRow
-      current={current}
       title={props.ownPage ? status : run.title}
       subtitle={summary}
       subtitleLines={1}
@@ -294,7 +290,6 @@ export function AutomationRunsBar(props: {
           badge: count
         }}
         onCoveredHeightChange={filters.setBarHeight}
-        primary={useContext(NewInSearchBarContext)}
       />
       <AutomationRunsFilterSheet
         visible={open}
@@ -333,13 +328,18 @@ function AutomationRunsFilterSheet(props: {
           title={t('automations.mobile.filter', 'Filter')}
           leading={{
             label: t('automations.mobile.reset', 'Reset'),
+            symbol: 'reset',
             onPress: () => {
               filters.selectAutomation('')
               filters.setOutcome('all')
             },
             disabled: !filters.scope && filters.outcome === 'all'
           }}
-          trailing={{ label: t('automations.mobile.done', 'Done'), onPress: props.onClose }}
+          trailing={{
+            label: t('automations.mobile.done', 'Done'),
+            symbol: 'check',
+            onPress: props.onClose
+          }}
         />
       </View>
       <SectionHeader title={t('automations.mobile.outcome', 'Outcome')} first />

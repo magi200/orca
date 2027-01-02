@@ -12,7 +12,6 @@ import {
   CONNECTOR_SOURCES
 } from '#shared/connectors/external-conversation-link'
 import type { Translate } from '../../i18n/mobile-i18n'
-import { lookAroundEveryLabel } from '../look-around/look-around-every-label'
 
 function lineWords(t: Translate, intlLocale: string): BotSettingsLineWords {
   return { t, format: (at, options) => new Intl.DateTimeFormat(intlLocale, options).format(at) }
@@ -25,10 +24,7 @@ export function lookAroundLine(
   t: Translate,
   intlLocale: string
 ): string {
-  return botLookAroundLine(setting, lastLookedAt, {
-    ...lineWords(t, intlLocale),
-    lookEvery: (every) => lookAroundEveryLabel(every, t)
-  })
+  return botLookAroundLine(setting, lastLookedAt, lineWords(t, intlLocale))
 }
 
 /** "Every day after 3:00 AM · last tidied today". */

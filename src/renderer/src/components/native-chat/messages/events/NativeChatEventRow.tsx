@@ -99,6 +99,7 @@ export function NativeChatEventDetails({
   rows,
   flush = false,
   footer,
+  preview,
   children
 }: {
   id: string
@@ -111,11 +112,14 @@ export function NativeChatEventDetails({
   flush?: boolean
   /** Under the details, never cut with them. */
   footer?: React.ReactNode
+  /** The start of long details, drawn in their place while cut. */
+  preview?: React.ReactNode
   children: React.ReactNode
 }) {
   const t = useTranslate()
   const body = useRef<HTMLDivElement | null>(null)
   const [overflows, setOverflows] = useState(false)
+  const previewed = preview !== undefined
   const [chosenFull, setFull] = useState(!clamp)
   const full = chosenFull || findActive
   useLayoutEffect(() => {
@@ -127,7 +131,7 @@ export function NativeChatEventDetails({
     measure()
     // A narrower transcript or an image that loads later can push the words past the cut.
     return observeElementsResize([node, ...Array.from(node.children)], measure)
-  }, [children, full, rows])
+  }, [children, preview, full, rows])
   if (rows) {
     return (
       <div id={id} className={cn('mt-1', !flush && 'ml-5')}>
@@ -154,9 +158,9 @@ export function NativeChatEventDetails({
             '[mask-image:linear-gradient(to_bottom,#000_calc(100%-44px),transparent)]'
         )}
       >
-        {children}
+        {previewed && !full ? preview : children}
       </div>
-      {clamp && !findActive && (overflows || full) ? (
+      {clamp && !findActive && (previewed || overflows || full) ? (
         <button
           type="button"
           data-native-chat-message-fold=""
@@ -212,6 +216,7 @@ export function NativeChatEventRow({
   action,
   timestamp,
   details,
+  detailsPreview,
   detailsFooter,
   disclosureKey,
   defaultOpen = false,
@@ -243,6 +248,8 @@ export function NativeChatEventRow({
   action?: React.ReactNode
   timestamp?: number | null
   details?: React.ReactNode
+  /** The start of long details, so a cut row need not draw all of them. */
+  detailsPreview?: React.ReactNode
   detailsFooter?: React.ReactNode
   /** Where the transcript remembers whether this row's details are open. */
   disclosureKey?: string
@@ -418,6 +425,7 @@ export function NativeChatEventRow({
             rows={detailsAreRows}
             flush={icon === undefined}
             footer={detailsFooter}
+            preview={detailsPreview}
           >
             {details}
           </NativeChatEventDetails>

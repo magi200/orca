@@ -24,7 +24,6 @@ import type {
   JournalShutdownCutInput,
   JournalCommandSettlementInput,
   JournalCommandOpenInput,
-  JournalHandoverClaimInput,
   JournalHandoverInput,
   JournalSubmissionConsume,
   JournalSubmissionInput,
@@ -126,8 +125,6 @@ type JournalWriterInputOperation =
       fence: number
       /** Switching is released, so a card picked for another agent can't join the batch. */
       picksApply?: true
-      /** The host asked about every teammate's message in it; without, one stops the batch. */
-      teammatesMayRun?: true
     }
   | { kind: 'edit-lease'; operation: JournalDomainEditLeaseOperation }
   | {
@@ -141,7 +138,7 @@ type JournalWriterInputOperation =
   | { kind: 'shutdown-cut'; input: JournalShutdownCutInput }
   | { kind: 'command-settle'; input: JournalCommandSettlementInput }
   | { kind: 'command-open'; input: JournalCommandOpenInput }
-  | { kind: 'handover'; input: JournalHandoverInput | JournalHandoverClaimInput }
+  | { kind: 'handover'; input: JournalHandoverInput }
   | {
       kind: 'queue-insert'
       input: {
@@ -157,12 +154,7 @@ type JournalWriterInputOperation =
   | { kind: 'queue-update'; input: QueuedMessageUpdate }
   | { kind: 'queue-hold'; messageIds: readonly string[]; reason: QueuedMessageHoldReason }
   | { kind: 'queue-return'; messageIds: readonly string[] }
-  | {
-      kind: 'queue-withdraw'
-      messageIds: readonly string[]
-      systemMail?: true
-      expectedBodyFingerprint?: string
-    }
+  | { kind: 'queue-withdraw'; messageIds: readonly string[] }
   | { kind: 'queue-move'; input: { messageId: string } & AgentSessionQueuedMessageMoveAnchor }
   /** keepQueued releases a hold only: a card picked for another agent never joins the running turn. */
   | { kind: 'queue-steer'; messageId: string; keepQueued?: true }

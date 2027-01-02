@@ -2,7 +2,6 @@
 // record or hook row of its own, so a lost host state still restores what the client last saw.
 
 import { getAgentResumeArgv } from '../../../agent-launch/startup/agent-resume-argv'
-import { customAgentIdOfLaunch } from './custom-agent-resume'
 import {
   isResumableTuiAgent,
   normalizeAgentProviderSession,
@@ -69,7 +68,7 @@ export function paneResumeHintRecord(
 
 /** The hint a client's saved record offers its host, or undefined when it names no conversation. */
 export function paneResumeHintFromRecord(
-  record: Pick<SleepingAgentSessionRecord, 'agent' | 'providerSession' | 'launchConfig'>
+  record: Pick<SleepingAgentSessionRecord, 'agent' | 'providerSession'>
 ): PaneResumeHint | undefined {
   const providerSession = normalizeAgentProviderSession({
     key: record.providerSession.key,
@@ -78,9 +77,7 @@ export function paneResumeHintFromRecord(
   if (
     !providerSession ||
     !isHintSessionId(providerSession.id) ||
-    !isHintResumableAgent(record.agent) ||
-    // A hint has no room for the custom agent, and plain Claude may use another login.
-    customAgentIdOfLaunch(record.launchConfig)
+    !isHintResumableAgent(record.agent)
   ) {
     return undefined
   }

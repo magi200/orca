@@ -20,7 +20,6 @@ import {
 } from '#shared/source-control/review-comments/pr-comment-audience'
 import { groupPRComments } from '#shared/source-control/review-comments/pr-comment-groups'
 import { resolveCommentReplyTarget } from '@/components/github/comment-reply-target-state'
-import { resolvePRReviewReplyTarget } from '@/components/right-sidebar/checks-panel/comments/pr-comments-ai-launch-ack'
 import { runWorkItemBodyUpdate } from '@/components/github/github-work-item-edit-mutations'
 import { resolvePullRequestRepo } from '@/components/github/github-work-item-identity'
 import { parseGitHubItemRepository as parseOwnerRepoFromItemUrl } from '#shared/github/work-items/work-item-target'
@@ -184,11 +183,11 @@ export function ConversationTab({
         repoPath,
         sourceContext,
         prRepo,
-        comment: item.type === 'pr' ? resolvePRReviewReplyTarget(comments, comment) : comment,
+        comment,
         replyBody,
         onCommentAdded
       }),
-    [canUseRepoMutationContext, comments, item, onCommentAdded, prRepo, repoPath, sourceContext]
+    [canUseRepoMutationContext, item, onCommentAdded, prRepo, repoPath, sourceContext]
   )
 
   const rightPanel =

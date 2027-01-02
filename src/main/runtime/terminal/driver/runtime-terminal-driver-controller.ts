@@ -19,9 +19,6 @@ type MobileInputFloorState = {
   pending: Map<symbol, { clientId: string; generation: number }>
 }
 
-// One value, so a write that began on an idle terminal can tell it is still idle.
-const IDLE: RuntimeTerminalDriverState = { kind: 'idle' }
-
 export class RuntimeTerminalDriverController {
   private readonly current = new Map<string, RuntimeTerminalDriverState>()
   private readonly listeners = new Map<string, Set<(driver: RuntimeTerminalDriverState) => void>>()
@@ -31,7 +28,7 @@ export class RuntimeTerminalDriverController {
   constructor(private readonly deps: RuntimeTerminalDriverDependencies) {}
 
   get(ptyId: string): RuntimeTerminalDriverState {
-    return this.current.get(ptyId) ?? IDLE
+    return this.current.get(ptyId) ?? { kind: 'idle' }
   }
 
   getAll(): Map<string, RuntimeTerminalDriverState> {

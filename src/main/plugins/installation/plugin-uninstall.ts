@@ -18,7 +18,7 @@ type UninstallingPluginService = Pick<
   readonly options: Pick<PluginService['options'], 'userDataPath' | 'bundledPluginRoot'>
 }
 
-function canRemoveInstalledPlugin(
+export function canRemoveInstalledPlugin(
   pluginService: Pick<PluginService, 'getDiscovered'>,
   pluginKey: string,
   lock?: PluginLockfile

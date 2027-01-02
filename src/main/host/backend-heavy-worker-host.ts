@@ -60,8 +60,7 @@ export function installBackendHeavyWorkerHost(control: Pick<BackendPortRpc, 'cal
           terminating() {
             void call({ op: 'terminating', id, unanswered: worker.unanswered }).catch(() => {})
           },
-          ack() {},
-          outdated: () => false
+          ack() {}
         }
       )
       const admission = new AbortController()

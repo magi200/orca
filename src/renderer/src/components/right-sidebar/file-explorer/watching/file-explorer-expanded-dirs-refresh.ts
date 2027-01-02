@@ -1,10 +1,7 @@
 import type { Dispatch, SetStateAction } from 'react'
 import type { DirCache } from '@/lib/files/explorer/file-explorer-types'
 import type { FileExplorerDirLoadTracker } from '../tree/file-explorer-dir-load-tracker'
-import {
-  fileExplorerListingToDirCache,
-  keepUnchangedFileExplorerListing
-} from '../tree/file-explorer-dir-pages'
+import { fileExplorerListingToDirCache } from '../tree/file-explorer-dir-pages'
 import {
   keepOpenedDirectoryLinks,
   clearFailedOpenedDirectoryLink,
@@ -103,14 +100,21 @@ export async function refreshFileExplorerExpandedDirs({
     setDirCache((prev) => {
       let next = { ...prev }
       for (const result of currentResults) {
-        const shown = prev[result.dirPath]
         next[result.dirPath] =
           result.cache.error !== undefined
-            ? { ...shown, children: shown?.children ?? [], error: result.cache.error }
-            : keepUnchangedFileExplorerListing(shown, {
+            ? {
+                ...prev[result.dirPath],
+                children: prev[result.dirPath]?.children ?? [],
+                error: result.cache.error
+              }
+            : {
                 ...result.cache,
-                children: keepOpenedDirectoryLinks(shown?.children, result.cache.children, prev)
-              })
+                children: keepOpenedDirectoryLinks(
+                  prev[result.dirPath]?.children,
+                  result.cache.children,
+                  prev
+                )
+              }
       }
       // Clear links preserved by a parent before this wave discovered their target was gone.
       for (const result of currentResults) {

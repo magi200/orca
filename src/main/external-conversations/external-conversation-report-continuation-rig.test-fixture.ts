@@ -1,8 +1,3 @@
-import { journalTurnAnsweredMessages } from '#shared/agent-session/journal/journal-turn-answered-messages'
-import { findLinkForSession } from './external-conversation-links'
-import { SlackMirror } from './slack-mirror'
-import { agentJournalSubmissionKey } from '#shared/agent-session/journal/agent-session-journal-item-key'
-import { readAgentJournalTurn } from '#shared/agent-session/lifecycle/records/agent-session-turn-record'
 import type { AgentSessionFailureFact } from '#shared/agent-session/failures/agent-session-failure'
 import type { AgentPaneChange } from '../agent-hooks/observations/agent-transition-detector'
 import type { AgentStatusIpcPayload } from '#shared/agent-status/contracts/agent-status-ipc-payload'
@@ -92,21 +87,13 @@ export function createReportContinuationRig() {
       }),
       canonicalItemIds: async (ids: readonly string[]) =>
         ids.map((itemId) => ({ itemId, canonicalItemId: itemId })),
-      acceptedSendOfRow: async (id: string) =>
-        submissions.find((s) => agentJournalSubmissionKey(s.clientMessageId) === id),
-      turnAttribution: async (id: string) => {
-        const row = items.find((i) => i.itemId === id)
-        const opener = row
-          ? items.find((i) => i.itemId === readAgentJournalTurn(row.body)?.userItemId)
-          : activeTurnOpener
-        return {
-          cursor: { epoch: 'e1', sequence },
-          turnItemId: items.at(-1)?.itemId ?? 'turn',
-          opener,
-          stamps: [],
-          messages: opener ? journalTurnAnsweredMessages({ items, submissions }, opener, id) : []
-        }
-      }
+      turnAttribution: async () => ({
+        cursor: { epoch: 'e1', sequence },
+        turnItemId: items.at(-1)?.itemId ?? 'turn',
+        opener: activeTurnOpener,
+        stamps: [],
+        messages: activeTurnOpener ? [activeTurnOpener] : []
+      })
     })
   } as unknown as ConversationChat
 
@@ -139,7 +126,6 @@ export function createReportContinuationRig() {
 
   let recovery: ConnectorReplyRecovery
   let seam: ExternalConversationSeam
-  let mirror: SlackMirror
   let events: ConversationEvent[] = []
   let release: () => void
 
@@ -168,18 +154,6 @@ export function createReportContinuationRig() {
       recovery.turnEnded(turn.sessionId)
       return filledTurn
     }
-    mirror = new SlackMirror({
-      store: backing.store,
-      cloud: () => ({
-        cloudFeatures: () => new Set(['slack.mirror']),
-        call: async (_path, _sent, schema) => ({ ok: true, value: schema.parse({ ts: '1' }) })
-      }),
-      orcaName: () => 'Owner',
-      botSetting: () => true,
-      readMessage: async () => null,
-      emitTurnEnd: (event) => seam.tellTurnEnd(event),
-      signal: new AbortController().signal
-    })
     seam = new ExternalConversationSeam(
       quietSeamDeps({
         store: backing.store,
@@ -190,9 +164,6 @@ export function createReportContinuationRig() {
           return () => paneListeners.delete(listener)
         },
         replyFill: () => liveFill,
-        slackNotice: recovery.slackNotice,
-        flushSlackHolds: recovery.flushSlackHolds,
-        slackMirror: () => mirror,
         actsForOf: () => 'owner',
         promptsAudience: () => true
       })
@@ -215,8 +186,6 @@ export function createReportContinuationRig() {
     messageId: string,
     body: AgentJournalMessageItem,
     options?: {
-      origin?: AgentJournalSubmission['origin']
-      continuesTurnItemId?: string
       answeredInTurn?: { turnItemId: string; via: 'start' | 'steer' }
       dispatchState?: AgentJournalSubmission['dispatchState']
       rejection?: AgentJournalSubmission['rejection']
@@ -229,8 +198,6 @@ export function createReportContinuationRig() {
       ...submissions,
       {
         ...submission,
-        origin: options?.origin ?? 'client',
-        continuesTurnItemId: options?.continuesTurnItemId,
         ...(options?.rejection
           ? {
               origin: 'host' as const,
@@ -335,12 +302,9 @@ export function createReportContinuationRig() {
   }
 
   return {
-    statusChanged: () => recovery.statusChanged(SESSION_ID),
     recover: () => recovery.boot(),
     journalDb: backing.journalDb,
     admitMessage,
-    mirror: () => mirror,
-    link: () => findLinkForSession(backing.store, SESSION_ID)?.link,
     buildRealWorkerDoneBody: backing.buildRealWorkerDoneBody,
     seam: () => seam,
     chatHost: host.chat,
@@ -349,7 +313,6 @@ export function createReportContinuationRig() {
     simulateRestartAfterCut,
     postedThreadReplies,
     setLinks: backing.setLinks,
-    store: backing.store,
     setDisposition: (next: string | undefined, turn?: string) => {
       root = turn
       disposition = next

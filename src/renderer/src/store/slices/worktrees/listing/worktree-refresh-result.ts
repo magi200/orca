@@ -13,7 +13,7 @@ import type {
   WorktreeCatalogAuthority
 } from './worktree-slice-types'
 
-// A fallback listing can clear catalog authority. Keep scan order only while someone waits for one.
+// A fallback listing can clear catalog authority. Keep scan order only while a dialog waits.
 const watching = new Map<string, { users: number; lastApplied: number }>()
 
 function scanKey(repoId: string, hostId: ExecutionHostId): string {
@@ -33,10 +33,6 @@ export function watchWorktreeScans(repoId: string, hostId: ExecutionHostId | nul
       watching.delete(key)
     }
   }
-}
-
-export function lastAppliedWorktreeScan(repoId: string, hostId: ExecutionHostId): number {
-  return watching.get(scanKey(repoId, hostId))?.lastApplied ?? 0
 }
 
 export function noteAppliedWorktreeScan(
@@ -82,7 +78,7 @@ export function isCurrentRefreshFailure(
     !('path' in owner) ||
     owner.path !== failure.path ||
     getRepoSshConnectionId(owner) !== failure.connectionId ||
-    lastAppliedWorktreeScan(repoId, executionHostId) > failure.requestedAfter ||
+    (watching.get(scanKey(repoId, executionHostId))?.lastApplied ?? 0) > failure.requestedAfter ||
     (!failure.directSshAuthority && getCurrentDirectSshAuthority(state, executionHostId))
   ) {
     return false

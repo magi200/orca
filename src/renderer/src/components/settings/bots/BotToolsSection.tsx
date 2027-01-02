@@ -16,8 +16,6 @@ import { useBotTools } from '@/components/bots/tools/bot-tool-checks'
 import { retryToolsFor } from '@/components/bots/tools/bot-tool-reads'
 import { useIntlLocale, useTranslate, type Translate } from '@/i18n/use-translate'
 import { botAgentLabel } from '@/components/bots/core/bot-presentation'
-import { recomputeOn } from '@/lib/recompute-on'
-import { useHostAgentCatalogRevision } from '@/runtime/native-chat/agent-catalogs/use-host-structured-agent'
 import { toolsLine } from '@/components/bots/settings-view/bot-settings-row-states'
 import type { Bot } from '#shared/bot-types'
 import {
@@ -86,12 +84,11 @@ function OwnToolRow(props: {
       <ConnectorPageBrowserPicker
         bot={bot}
         service={botToolTitle(tool.name)}
-        label={<span className="py-0.5">{signIn.action.label}</span>}
+        label={signIn.action.label}
         choices={signIn.action.choices}
         onChoose={signIn.action.run}
         size="xs"
-        // In the narrowest panel the label wraps, so the button grows with it.
-        className="relative h-auto min-h-6 w-auto shrink whitespace-normal [&>button]:h-auto [&>button]:min-h-6"
+        className="relative w-auto"
         disabled={busy || signIn.action.busy}
       />
     ) : null
@@ -201,16 +198,12 @@ function OwnToolRow(props: {
 /** The owner's own tools, folded into one read-only row. */
 function InheritedToolsRow(props: {
   agent: Bot['agent']
-  executionHostId: Bot['hostId']
   tools: readonly BotInheritedTool[]
 }): React.JSX.Element {
   const t = useTranslate()
-  const { revision, statuses } = useHostAgentCatalogRevision(props.executionHostId)
   const [open, setOpen] = useState(false)
   const panelId = useId()
-  const agent = recomputeOn([revision, statuses], () =>
-    botAgentLabel(props.agent, props.executionHostId, statuses)
-  )
+  const agent = botAgentLabel(props.agent)
   const count = props.tools.length
   return (
     <div data-state={open ? 'open' : 'closed'} className="group">
@@ -254,7 +247,7 @@ function InheritedToolsRow(props: {
           {props.tools.map((tool) => (
             <li
               key={`${tool.plugin ? 'plugin' : 'server'}:${tool.name}`}
-              className="flex min-h-7 items-center gap-2 py-0.5 text-sm"
+              className="flex min-h-7 items-center gap-2 text-sm"
             >
               {tool.plugin ? (
                 <span className="flex size-5 shrink-0 items-center justify-center rounded bg-muted">
@@ -263,15 +256,10 @@ function InheritedToolsRow(props: {
               ) : (
                 <BotToolLogo name={tool.name} size="sm" />
               )}
-              {/* The badge drops below only when the name would get under 88px and less than its own width. */}
-              <span className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2 gap-y-0.5">
-                <span className="min-w-0 grow basis-[calc-size(max-content,min(size,5.5rem))] wrap-anywhere">
-                  {botToolTitle(tool.name)}
-                </span>
-                {tool.plugin ? (
-                  <Badge variant="compactMuted">{t('settings.bots.tools.plugin', 'Plugin')}</Badge>
-                ) : null}
-              </span>
+              <span className="min-w-0 flex-1 wrap-anywhere">{botToolTitle(tool.name)}</span>
+              {tool.plugin ? (
+                <Badge variant="compactMuted">{t('settings.bots.tools.plugin', 'Plugin')}</Badge>
+              ) : null}
             </li>
           ))}
         </ul>
@@ -311,10 +299,6 @@ function hostMcpLine(t: Translate, line: string | null, tools: BotTools): string
 export function BotToolsSection({ bot }: { bot: Bot }): React.JSX.Element {
   const t = useTranslate()
   const intlLocale = useIntlLocale()
-  const { revision, statuses } = useHostAgentCatalogRevision(bot.hostId)
-  const agentLabel = recomputeOn([revision, statuses], () =>
-    botAgentLabel(bot.agent, bot.hostId, statuses)
-  )
   const { view, refreshing } = useBotTools(bot)
   // Held here, not in the tool's row: a rename or removal elsewhere drops the row mid-edit.
   const [editor, setEditor] = useState<{ name?: string; open: boolean }>({ open: false })
@@ -337,8 +321,8 @@ export function BotToolsSection({ bot }: { bot: Bot }): React.JSX.Element {
           refreshing && tools?.own.length === 0 && tools.inherited.length === 0
             ? t('common.loading', 'Loading…')
             : tools && hostMcpServers && !refreshing
-              ? hostMcpLine(t, toolsLine(tools, agentLabel, intlLocale), tools)
-              : toolsLine(tools, agentLabel, intlLocale)
+              ? hostMcpLine(t, toolsLine(tools, botAgentLabel(bot.agent), intlLocale), tools)
+              : toolsLine(tools, botAgentLabel(bot.agent), intlLocale)
         }
       />
       <div className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-card shadow-xs">
@@ -368,11 +352,7 @@ export function BotToolsSection({ bot }: { bot: Bot }): React.JSX.Element {
             />
           ))}
           {tools && tools.inherited.length > 0 ? (
-            <InheritedToolsRow
-              agent={bot.agent}
-              executionHostId={bot.hostId}
-              tools={tools.inherited}
-            />
+            <InheritedToolsRow agent={bot.agent} tools={tools.inherited} />
           ) : null}
         </SettingsGroupScrollRows>
         {view.status === 'error' ? (

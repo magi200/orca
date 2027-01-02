@@ -40,7 +40,7 @@ export type GlobalSubscriptionRefs = {
   ownerRevisions: Ref<Map<string, number | undefined>>
 }
 
-type GlobalSubscriptionInstallArgs = {
+export type GlobalSubscriptionInstallArgs = {
   runtimeSessionMirrorEnvironmentKey: string | null
   workspaceSessionReady: boolean
   refs: GlobalSubscriptionRefs

@@ -128,7 +128,7 @@ function resolveInitialCwdForDefaultCheckout(
   return relativePath && relativePath.length > 0 ? selectedPath : undefined
 }
 
-async function openProjectDefaultCheckout({
+export async function openProjectDefaultCheckout({
   repoId,
   source,
   selectedPath,

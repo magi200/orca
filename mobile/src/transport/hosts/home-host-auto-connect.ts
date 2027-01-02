@@ -2,7 +2,6 @@ import type { ConnectionState } from '../connection/connection-state'
 import type { RelayHostReachability } from '../relay/relay-host-reachability'
 import { RPC_RECONNECT_ATTEMPT_LIMIT } from '../rpc/rpc-client-reconnect-schedule'
 import type { HostProfile } from '../../host-catalog/host-profile'
-import { setsEqual } from '#shared/collections/sets-equal'
 
 export const HOME_AUTO_CONNECT_LIMIT = 3
 // Cap spillover admissions when many paired hosts are offline while admitting reachable hosts past slot 3.
@@ -68,6 +67,18 @@ function hasHostStalledAutoConnect(
   const threshold =
     snapshot.lastConnectedAt === null ? DIRECT_COLD_STALL_ATTEMPTS : DIRECT_RECONNECT_STALL_ATTEMPTS
   return snapshot.state === 'reconnecting' && effectiveAttempts >= threshold
+}
+
+function sameStringSet(left: ReadonlySet<string>, right: ReadonlySet<string>): boolean {
+  if (left.size !== right.size) {
+    return false
+  }
+  for (const id of left) {
+    if (!right.has(id)) {
+      return false
+    }
+  }
+  return true
 }
 
 export function reconcileHomeStallState(
@@ -181,7 +192,7 @@ export function reconcileHomeStallState(
   }
 
   const finalStalled =
-    nextStalled && !setsEqual(nextStalled, previous.stalledHostIds)
+    nextStalled && !sameStringSet(nextStalled, previous.stalledHostIds)
       ? nextStalled
       : previous.stalledHostIds
   const finalBaselines = nextBaselines ?? previous.offlineBaselines

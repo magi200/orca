@@ -63,8 +63,7 @@ function listen(): void {
               asking: false,
               awaitsPerson: false,
               takesInput: false,
-              working: working.has(handle),
-              succeeded: false
+              working: working.has(handle)
             }
     }
   ))
@@ -194,7 +193,6 @@ async function resumeElsewhere(
     getDb: () => db,
     resumeWorkOnRestart: () => true,
     reopen: async () => ({ handle: RESUMED }),
-    startPane: async () => true,
     terminalAuthority: () => ({ paneKey: 'pane_resumed', processIncarnation: 'inc_resumed' }),
     handleForPane: () => RESUMED,
     paneConversation: () => 'own',

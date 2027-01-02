@@ -1,10 +1,13 @@
-import { useCallback, useState, type ReactNode, type RefObject } from 'react'
+import { useCallback, useEffect, useState, type ReactNode, type RefObject } from 'react'
+import type { HostInstance } from 'react-native'
 import { radii } from '../../theme/mobile-theme'
 import { themedStyleSheet, useThemedStyles } from '../../theme/themed-styles'
+import { glassSurface } from '../glass/glass-surface'
 import { MotionView } from '../motion/css-transition'
 import { MOTION_ROLES } from '../motion/motion-roles'
 import { useMotionState } from '../motion/page-motion'
 import { EASE_OUT } from '../motion/sheet-motion-values'
+import { setCoveredButton } from './menu-button-cover'
 import type { PullDownMenuPlacement } from './pull-down-menu-placement'
 
 const { menuOpen, menuClose } = MOTION_ROLES
@@ -15,52 +18,65 @@ export function PullDownMenuPanel({
   visible,
   placement,
   align,
-  role = 'menu',
+  anchorRef,
   children
 }: {
   nodeRef: RefObject<unknown>
   visible: boolean
   placement: PullDownMenuPlacement
   align: 'start' | 'center' | 'end' | undefined
-  /** What it is to a screen reader; null for a card that is not a menu. */
-  role?: 'menu' | null
+  anchorRef: RefObject<HostInstance | null>
   children: ReactNode
 }) {
   const styles = useThemedStyles(stylesSheet)
+  const { covers, ...box } = placement
   // Drawn small and clear first, then grows: its motion needs a drawn element to start from.
   const [drawn, setDrawn] = useState(false)
   const open = visible && drawn
+  // Only once the menu is there to stand in for it, and back as soon as the menu starts to leave.
+  useEffect(() => {
+    const button = anchorRef.current
+    if (!covers || !open || !button) {
+      return
+    }
+    setCoveredButton(button, true)
+    return () => setCoveredButton(button, false)
+  }, [anchorRef, covers, open])
   const fade = useMotionState(
     { opacity: open ? 1 : 0 },
     { duration: open ? menuOpen.opacityMs : menuClose.opacityMs, curve: EASE_OUT }
   )
   const grow = useMotionState(
     { scale: open ? 1 : visible ? menuOpen.fromScale : menuClose.toScale },
-    { duration: open ? menuOpen.scaleMs : menuClose.opacityMs, curve: EASE_OUT }
+    open ? { spring: menuOpen.spring } : { duration: menuClose.scaleMs, curve: EASE_OUT }
   )
-  const fadeRef = fade.ref
+  const growRef = grow.ref
   const outerRef = useCallback(
     (node: unknown) => {
-      fadeRef(node)
+      growRef(node)
       nodeRef.current = node
       setDrawn(node != null)
     },
-    [fadeRef, nodeRef]
+    [growRef, nodeRef]
   )
   return (
-    <MotionView ref={outerRef} style={[styles.placed, placement, fade.style]}>
+    <MotionView
+      ref={outerRef}
+      style={[
+        styles.placed,
+        box,
+        // Grows out of the button it hangs from rather than from its own middle.
+        {
+          transformOrigin: `${'top' in placement ? 'top' : 'bottom'} ${align === 'center' ? 'center' : align === 'start' ? 'left' : 'right'}`
+        },
+        grow.style
+      ]}
+    >
+      {/* The glass fades itself: under a fading wrapper it would lose its blur until the end. */}
       <MotionView
-        ref={grow.ref}
-        style={[
-          styles.menu,
-          { maxHeight: placement.maxHeight },
-          // Grows out of the button it hangs from rather than from its own middle.
-          {
-            transformOrigin: `${'top' in placement ? 'top' : 'bottom'} ${align === 'center' ? 'center' : align === 'start' ? 'left' : 'right'}`
-          },
-          grow.style
-        ]}
-        accessibilityRole={role ?? undefined}
+        ref={fade.ref}
+        style={[styles.menu, { maxHeight: placement.maxHeight }, fade.style]}
+        accessibilityRole="menu"
       >
         {children}
       </MotionView>
@@ -72,12 +88,14 @@ const stylesSheet = themedStyleSheet((colors, scheme) => ({
   placed: { position: 'absolute' },
   // Casts the shadow without overflow: 'hidden', which clips CALayer shadows on iOS.
   menu: {
-    borderRadius: radii.surface,
-    backgroundColor: colors.sheetGroup,
-    shadowColor: '#000',
-    shadowOpacity: scheme === 'dark' ? 0.45 : 0.18,
-    shadowRadius: 24,
-    shadowOffset: { width: 0, height: 10 },
-    elevation: 12
+    borderRadius: radii.menu,
+    ...glassSurface('menu', scheme, {
+      backgroundColor: colors.sheetGroup,
+      shadowColor: '#000',
+      shadowOpacity: scheme === 'dark' ? 0.45 : 0.18,
+      shadowRadius: 24,
+      shadowOffset: { width: 0, height: 10 },
+      elevation: 12
+    })
   }
 }))

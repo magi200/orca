@@ -34,8 +34,7 @@ export const GRAB_GUEST_DOM_NAV_SCRIPT = `  var NAV_SKIP_TAGS = { HTML: 1, BODY:
         lists.push(shadow.children);
       }
     } catch (e) {}
-    var children = pickerFrameDom.children(el);
-    if (children) lists.push(children);
+    if (el.children) lists.push(el.children);
     var fallback = null;
     for (var l = 0; l < lists.length; l++) {
       var list = lists[l];

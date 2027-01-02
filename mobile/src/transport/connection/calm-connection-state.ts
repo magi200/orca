@@ -4,7 +4,6 @@ import {
   stepCalmStatusReveal,
   type CalmStatusReveal
 } from '#shared/remote-runtime/connection-status/calm-status-reveal'
-import { recomputeOn } from '../../hooks/recompute-on'
 import type { RpcClient } from '../rpc/rpc-client-contract'
 import type { ConnectionState } from './connection-state'
 import {
@@ -149,9 +148,6 @@ export function useCalmOnline(
   client: Pick<RpcClient, 'getLastConnectedAt'> | null
 ): boolean {
   const state = online ? 'connected' : 'disconnected'
-  const shown = useCalmConnectionState(
-    state,
-    recomputeOn([state], () => client?.getLastConnectedAt() ?? null)
-  )
+  const shown = useCalmConnectionState(state, client?.getLastConnectedAt() ?? null)
   return online || shown === 'connected'
 }

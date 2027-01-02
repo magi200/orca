@@ -6,7 +6,7 @@ import {
 } from './pty-shutdown-data-suspension'
 import { shouldApplyHostSleepPhase } from './pty-shutdown-host-generation'
 
-type PtyShutdownSettlement = 'committed' | 'rolled-back'
+export type PtyShutdownSettlement = 'committed' | 'rolled-back'
 
 type DeferredExit = (settlement: PtyShutdownSettlement) => void
 const deferredExitCallbacksByPtyId = new Map<string, Set<DeferredExit>>()

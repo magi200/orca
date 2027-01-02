@@ -1,4 +1,3 @@
-import { BaseWindow } from 'electron'
 import { normalizeExternalBrowserUrl } from '#shared/browser/navigation/browser-url'
 import {
   trackBrowserGuestInputGesture,
@@ -49,7 +48,6 @@ type BrowserGuestPopupsDeps = {
     | 'creditPageInput'
     | 'releaseAgentLead'
     | 'inheritAgentLead'
-    | 'isAgentLedGuest'
     | 'isAgentLeadingGuest'
     | 'isAgentCommandShownHere'
   >
@@ -96,8 +94,7 @@ export class BrowserGuestPopups {
     guest.on('did-create-window', handleDidCreateWindow)
     guest.setWindowOpenHandler(({ url, frameName, disposition, postBody, features, referrer }) => {
       // Spend activation even on popups so it cannot fund a later tab.
-      const popupGesture = gesture.consumeForPopup()
-      const observed = popupGesture && !popupGesture.late ? popupGesture : null
+      const observed = gesture.consume()
       const request: NewBrowserTabPopupRequest = { url, frameName, disposition, postBody, features }
       const noOpener = resolveGuestNoOpenerPopup({ source: guest, gesture, ...request, referrer })
       request.referrer = noOpener.httpReferrer
@@ -125,11 +122,6 @@ export class BrowserGuestPopups {
       // Hidden, not offscreen: Electron never sizes or paints an offscreen window.open child (electron/electron#55565).
       // Native popups must not target local files.
       if (browserTabId && normalizeBrowserPopupUrl(url) !== null) {
-        const allowImmediatePopupFocus =
-          observed?.byAgent === false ||
-          (popupGesture?.byAgent === false &&
-            !this.deps.control.isAgentLedGuest(guest.id) &&
-            BaseWindow.getFocusedWindow() !== null)
         return buildManagedGuestChildPopupResponse({
           guest,
           url,
@@ -139,8 +131,8 @@ export class BrowserGuestPopups {
           referrer,
           noOpener,
           shownToViewers,
-          // Only the desktop user's own click may bring a popup forward; agents and unfocused late opens wait.
-          showWhenAppActive: !allowImmediatePopupFocus,
+          // Only the desktop user's own click may bring a popup forward; agents and late opens wait.
+          showWhenAppActive: observed?.byAgent !== false,
           hasOwner: () => Boolean(this.deps.guests.popupOwner(guest.id)),
           tryOpenAsTabWithoutOpener: (childOpener) =>
             this.openNewTabPopup(guest, request, observed, childOpener),

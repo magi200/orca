@@ -9,8 +9,6 @@ type RendererRecoveryPromptFailure = RecoveryExhaustionCause
 type RendererRecoveryPromptDeps = {
   recentRecoveryCount: number
   failure?: RendererRecoveryPromptFailure
-  /** Windows renderer crashes with exit code 5 may indicate external interference. */
-  childrenEnded?: boolean
   /** Shown with failure 'low-commit'. */
   availableCommitMB?: number
   isQuitting: () => boolean
@@ -40,13 +38,9 @@ export async function presentRendererRecoveryPrompt(
   while (!deps.isQuitting() && !deps.restart?.dismissIfStale()) {
     const diagnosis = lowCommit ? null : deps.diagnose()
     const restart =
-      (launchProbe === 'ok' || deps.childrenEnded) &&
-      !diagnosis &&
-      !restartFailed &&
-      deps.restart?.available()
+      launchProbe === 'ok' && !diagnosis && !restartFailed && deps.restart?.available()
         ? deps.restart
         : undefined
-    const restartState = restartFailed ? 'failed' : restart ? 'available' : undefined
     // Restart needs a free process slot and app.relaunch silently fails without one.
     const buttons = [
       launchFailed
@@ -60,16 +54,19 @@ export async function presentRendererRecoveryPrompt(
     }
     buttons.push(translateMain('rendererRecovery.quit', 'Quit'))
     const content = launchFailed
-      ? describeLaunchFailure(deps.recentRecoveryCount, launchProbe, diagnosis, restartState)
+      ? describeLaunchFailure(
+          deps.recentRecoveryCount,
+          launchProbe,
+          diagnosis,
+          restartFailed ? 'failed' : restart ? 'available' : undefined
+        )
       : lowCommit
         ? describeLowCommit(deps.availableCommitMB ?? 0)
-        : deps.childrenEnded && !diagnosis
-          ? describeChildrenEnded(deps.recentRecoveryCount, restartState)
-          : describeRendererCrash(stalled, deps.recentRecoveryCount, diagnosis)
+        : describeRendererCrash(stalled, deps.recentRecoveryCount, diagnosis)
     const { response } = await deps.showMessageBox({
       type: 'error',
       buttons,
-      defaultId: deps.childrenEnded && restart ? 1 : 0,
+      defaultId: 0,
       // Escape retries instead of destroying the session.
       cancelId: 0,
       title: translateMain('rendererRecovery.title', 'Orca keeps failing to load'),
@@ -83,7 +80,7 @@ export async function presentRendererRecoveryPrompt(
       continue
     }
     if (response === 1 && restart) {
-      if (!restart.available() || deps.diagnose()) {
+      if (!restart.available()) {
         continue
       }
       try {
@@ -161,43 +158,6 @@ function describeLaunchFailure(
           'The system refused to start it. Free up memory or close other apps, then click Try Again. If this keeps happening, reinstall Orca.'
         ))
   return { message, detail: `${retried}\n\n${cause}` }
-}
-
-function describeChildrenEnded(
-  recoveryCount: number,
-  restart: 'available' | 'failed' | undefined
-): PromptContent {
-  const retried = translateMain(
-    'rendererRecovery.crashLoopDetail',
-    'Orca tried to recover {{recoveryCount}} times in a row without success.',
-    { recoveryCount }
-  )
-  const cause = translateMain(
-    'rendererRecovery.childrenEndedDetail',
-    "Security software or the app that opened Orca may be closing Orca's processes."
-  )
-  const advice =
-    restart === 'available'
-      ? translateMain(
-          'rendererRecovery.childrenEndedRestart',
-          'Restart Orca. If that does not help, quit Orca and open it from the Start menu. Restarting closes all Orca windows.'
-        )
-      : restart === 'failed'
-        ? translateMain(
-            'rendererRecovery.childrenEndedRestartFailed',
-            'Orca could not restart. Quit Orca, then open it from the Start menu.'
-          )
-        : translateMain(
-            'rendererRecovery.childrenEndedReopen',
-            'Quit Orca, then open it from the Start menu.'
-          )
-  return {
-    message: translateMain(
-      'rendererRecovery.crashLoopMessage',
-      'The app window crashed repeatedly and stopped reloading automatically.'
-    ),
-    detail: `${retried}\n\n${cause}\n\n${advice}`
-  }
 }
 
 function describeRendererCrash(

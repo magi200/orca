@@ -7,6 +7,7 @@ import { dirname, join, relative, resolve, sep } from 'node:path'
 import { isDefinitiveAbsence } from '#shared/errors/definitive-filesystem-absence'
 import { isNativeChatVisualImageFileName } from '#shared/native-chat/visuals/native-chat-visual-directive'
 import { NATIVE_CHAT_VISUAL_IMAGE_MAX_BYTES } from '#shared/native-chat/visuals/native-chat-visual-image-source'
+import { findNativeChatVisualImageRefs } from '#shared/native-chat/visuals/native-chat-visual-images'
 import { isDescendantOrEqualExact } from '../../filesystem/local-file-io/filesystem-path-containment'
 import { readLocalFileBounded } from '../../filesystem/local-file-io/local-regular-file-read'
 import type { StructuredAgentSessionLogger } from '../agent-session-wire/host/structured-agent-session-logger'
@@ -138,8 +139,6 @@ async function copyImage(ctx: CopyCtx, src: string, rel: string): Promise<boolea
 }
 
 async function copyReferencedImages(ctx: CopyCtx, html: string): Promise<void> {
-  const { findNativeChatVisualImageRefs } =
-    await import('#shared/native-chat/visuals/native-chat-visual-images')
   for (const { src } of findNativeChatVisualImageRefs(html)) {
     if (ABSOLUTE_SRC.test(src)) {
       continue
@@ -198,7 +197,7 @@ export async function copyNativeChatScratchFolder(
       seen: new Set(),
       logger
     }
-    for (const file of [...visualFiles].slice(-limits.visuals).toReversed()) {
+    for (const file of [...visualFiles].slice(-limits.visuals)) {
       if (ctx.files <= 0 || ctx.bytes <= 0) {
         break
       }

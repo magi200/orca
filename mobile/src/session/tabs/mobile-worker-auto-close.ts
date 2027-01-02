@@ -24,7 +24,7 @@ import {
 import type { MobileSessionTab } from './mobile-session-tabs'
 import { failToast } from '../../components/feedback/fail-toast'
 
-type MobileWorkerSubject = { terminal: string } | { sessionId: string }
+export type MobileWorkerSubject = { terminal: string } | { sessionId: string }
 
 export function workerSubjectOf(tab: MobileSessionTab | undefined): MobileWorkerSubject | null {
   if (tab?.type === 'agent-session') {
@@ -63,7 +63,7 @@ const workerKeepOpenSet = bindDeferredRpcOperation(
 
 const REQUEST_OPTIONS = { timeoutMs: 5_000, budgetSpansConnect: true }
 
-function readMobileWorkerAutoClose(
+export function readMobileWorkerAutoClose(
   client: RpcClient,
   subject: MobileWorkerSubject
 ): Promise<{ state: WorkerAutoCloseState | null; worker?: boolean }> {
@@ -73,7 +73,7 @@ function readMobileWorkerAutoClose(
     .catch(() => ({ state: null }))
 }
 
-function setMobileWorkerKeptOpen(
+export function setMobileWorkerKeptOpen(
   client: RpcClient,
   subject: MobileWorkerSubject,
   keep: boolean

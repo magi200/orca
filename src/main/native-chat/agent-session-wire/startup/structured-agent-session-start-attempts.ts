@@ -269,11 +269,10 @@ export async function structuredAgentSessionStartStillQueued(
   const input = structuredAgentSessionHandingOver(session.journal).get(startedFor)?.input
   return (
     entry !== undefined &&
-    (input
-      ? entry.dispatchState === 'pending' &&
-        input.unadmitted === true &&
-        input.signal?.aborted !== true
-      : isQueuedAgentJournalSubmission(entry))
+    (isQueuedAgentJournalSubmission(entry) ||
+      (entry.dispatchState === 'pending' &&
+        input?.unadmitted === true &&
+        input.signal?.aborted !== true))
   )
 }
 

@@ -31,7 +31,7 @@ function claudeAmbiguousUserMessageError(cause: Error): Error {
   return new ClaudeUserMessageFailure('write-outcome-unknown', cause)
 }
 
-type ClaudeUserMessageQueue = {
+export type ClaudeUserMessageQueue = {
   /** The SDK's streaming-input prompt; it stays open until `end`. */
   messages: AsyncIterable<SDKUserMessage>
   /** Resolves once the SDK has finished writing the frame to the child. */

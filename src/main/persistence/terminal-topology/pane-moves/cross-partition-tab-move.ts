@@ -89,7 +89,6 @@ export function moveTabAcrossPartitions(
   from: PartitionSession,
   to: PartitionSession,
   command: CommandOf<'moveTabToWorkspace'>,
-  equalizeGroupSplits: boolean,
   visibility?: LayoutClientVisibility
 ): CrossPartitionTabMove {
   if (
@@ -99,7 +98,7 @@ export function moveTabAcrossPartitions(
     return runWithSlicedOracle(
       'sliced-cross-partition-move',
       `${command.workspace}->${command.toWorkspace}`,
-      () => moveTabAcrossPartitions(from, to, command, equalizeGroupSplits, visibility)
+      () => moveTabAcrossPartitions(from, to, command, visibility)
     )
   }
   const fromLoad = loadSlicedLayout(
@@ -149,7 +148,6 @@ export function moveTabAcrossPartitions(
   )
   const moved = applyLayoutCommand(joined, command, {
     visibility,
-    equalizeGroupSplits,
     mintId:
       import.meta.env.MODE === 'e2e' || import.meta.env.MODE === 'test' ? oracleMintId : randomUUID,
     mintLeafId:

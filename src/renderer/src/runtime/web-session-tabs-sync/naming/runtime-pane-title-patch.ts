@@ -22,64 +22,11 @@ import type {
 } from '../state'
 import type { RuntimeMobileSessionTerminalClientTab } from '#shared/remote-runtime/session-graph/runtime-mobile-session-tab-contracts'
 
-type HostSurface = RuntimeMobileSessionTerminalClientTab
-
-/** A pruned leaf's surface is also found under the local leaf that kept its pane. */
-function hostSurfacesOfTab(
-  hostSurfaces: ReadonlyMap<string, HostSurface> | undefined,
-  retainedSurfaceByPrunedLeafId: MirroredTerminalTab['retainedSurfaceByPrunedLeafId']
-): ReadonlyMap<string, HostSurface> {
-  const byLeaf = new Map(hostSurfaces)
-  for (const [hostLeafId, retainedSurface] of retainedSurfaceByPrunedLeafId ?? []) {
-    const surface = byLeaf.get(hostLeafId)
-    if (surface) {
-      byLeaf.set(retainedSurface.leafId, surface)
-    }
-  }
-  return byLeaf
-}
-
-/** The title the host gives a pane now. Null where its surface must not replace the saved one. */
-function paneTitleFromHost(
-  state: WebSessionTabsSyncState,
-  tab: MirroredTerminalTab['tab'],
-  leafId: string,
-  surface: HostSurface,
-  now: number
-): string | null {
-  // A pending handle's placeholder carries no new title evidence.
-  if (
-    !surface.title.trim() ||
-    (surface.status === 'pending-handle' && surface.title === 'Terminal')
-  ) {
-    return null
-  }
-  const paneKey = makePaneKey(tab.id, leafId)
-  // Keep the existing byte-stream ownership fence while that writer is fresh.
-  if (
-    clientAgentStatusFencesHost(
-      paneKey,
-      state.agentStatusByPaneKey.get(paneKey),
-      surface.agentStatus,
-      now
-    )
-  ) {
-    return null
-  }
-  const owner = resolvePaneAgentOwnerRecord({
-    launchAgent: surface.launchAgent ?? tab.launchAgent,
-    hookAgent: surface.agentStatus?.agentType
-  })
-  return normalizeCompatibleAgentTitleForOwner(surface.title, owner?.agent, {
-    ownerIsLaunch: owner?.ownerIsLaunch === true
-  })
-}
-
 /** Reconcile saved pane titles with the accepted host inventory, including inactive tabs. */
 export function buildMirroredRuntimePaneTitlePatch(
   state: WebSessionTabsSyncState,
   tabs: readonly MirroredTerminalTab[],
-  surfaces: readonly HostSurface[],
+  surfaces: readonly RuntimeMobileSessionTerminalClientTab[],
   now: number,
   batchContext?: WebSessionTabsBatchContext
 ): Partial<WebSessionTabsSyncState> | null {
@@ -94,9 +41,11 @@ export function buildMirroredRuntimePaneTitlePatch(
   if (titledTabs.length === 0) {
     return null
   }
-  const surfacesByTab = new Map<string, Map<string, HostSurface>>()
+  const surfacesByTab = new Map<string, Map<string, RuntimeMobileSessionTerminalClientTab>>()
   for (const surface of surfaces) {
-    const byLeaf = surfacesByTab.get(surface.parentTabId) ?? new Map<string, HostSurface>()
+    const byLeaf =
+      surfacesByTab.get(surface.parentTabId) ??
+      new Map<string, RuntimeMobileSessionTerminalClientTab>()
     byLeaf.set(surface.leafId, surface)
     surfacesByTab.set(surface.parentTabId, byLeaf)
   }
@@ -109,10 +58,13 @@ export function buildMirroredRuntimePaneTitlePatch(
       .sort((a, b) => a - b)
     const liveSlotsAreDense = liveSlotIdsAreDense(liveSlotIds, leaves.size)
     const manager = findRegisteredTerminalTab(tab.id, tab.worktreeId)?.tab.getManager()
-    const hostSurfaces = hostSurfacesOfTab(
-      surfacesByTab.get(hostTabId),
-      retainedSurfaceByPrunedLeafId
-    )
+    const hostSurfacesByLeaf = new Map(surfacesByTab.get(hostTabId))
+    for (const [hostLeafId, retainedSurface] of retainedSurfaceByPrunedLeafId ?? []) {
+      const surface = hostSurfacesByLeaf.get(hostLeafId)
+      if (surface) {
+        hostSurfacesByLeaf.set(retainedSurface.leafId, surface)
+      }
+    }
     let nextPaneTitles: Record<string, string> = paneTitles
     for (const [runtimePaneId, title] of Object.entries(paneTitles)) {
       const leafId = isTerminalLeafId(runtimePaneId)
@@ -129,30 +81,59 @@ export function buildMirroredRuntimePaneTitlePatch(
       if (leafId === null) {
         continue
       }
-      const surface = leaves.has(leafId) ? hostSurfaces.get(leafId) : undefined
-      if (surface) {
-        const nextTitle = paneTitleFromHost(state, tab, leafId, surface, now)
-        if (nextTitle !== null && nextTitle !== title) {
-          if (nextPaneTitles === paneTitles) {
-            nextPaneTitles = { ...paneTitles }
-          }
-          // Runtime slots remain numeric until the pane manager migrates; refresh their values in place.
-          nextPaneTitles[runtimePaneId] = nextTitle
+      const hostSurface = leaves.has(leafId) ? hostSurfacesByLeaf.get(leafId) : undefined
+      let hostTitle: string | undefined
+      if (hostSurface) {
+        // A pending handle's placeholder carries no new title evidence.
+        if (
+          !hostSurface.title.trim() ||
+          (hostSurface.status === 'pending-handle' && hostSurface.title === 'Terminal')
+        ) {
+          continue
+        }
+        const paneKey = makePaneKey(tab.id, leafId)
+        // Keep the existing byte-stream ownership fence while that writer is fresh.
+        if (
+          clientAgentStatusFencesHost(
+            paneKey,
+            state.agentStatusByPaneKey.get(paneKey),
+            hostSurface.agentStatus,
+            now
+          )
+        ) {
+          continue
+        }
+        const owner = resolvePaneAgentOwnerRecord({
+          launchAgent: hostSurface.launchAgent ?? tab.launchAgent,
+          hookAgent: hostSurface.agentStatus?.agentType
+        })
+        hostTitle = normalizeCompatibleAgentTitleForOwner(hostSurface.title, owner?.agent, {
+          ownerIsLaunch: owner?.ownerIsLaunch === true
+        })
+        if (title === hostTitle) {
+          continue
         }
       } else if (
-        // Only a durable leaf absent from both the host layout and local panes proves removal.
-        isRuntimePaneTitleOrphan(runtimePaneId, leaves) &&
-        manager?.getNumericIdForLeaf(runtimePaneId) == null
+        !isRuntimePaneTitleOrphan(runtimePaneId, leaves) ||
+        manager?.getNumericIdForLeaf(runtimePaneId) != null
       ) {
-        if (nextPaneTitles === paneTitles) {
-          nextPaneTitles = { ...paneTitles }
-        }
+        // Only a durable leaf absent from both the host layout and local panes proves removal.
+        continue
+      }
+      if (nextPaneTitles === paneTitles) {
+        nextPaneTitles = { ...paneTitles }
+      }
+      // Runtime slots remain numeric until the pane manager migrates; refresh their values in place.
+      if (hostTitle !== undefined) {
+        nextPaneTitles[runtimePaneId] = hostTitle
+      } else {
         delete nextPaneTitles[runtimePaneId]
       }
     }
-    if (nextPaneTitles !== paneTitles) {
-      draft.set(tab.id, nextPaneTitles)
+    if (nextPaneTitles === paneTitles) {
+      continue
     }
+    draft.set(tab.id, nextPaneTitles)
   }
   const nextTitles = finishPresentationRecord(
     state,

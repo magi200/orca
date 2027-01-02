@@ -1,8 +1,5 @@
 import type { editor } from 'monaco-editor'
-import {
-  isClipboardTextTooLargeError,
-  type ReadClipboardTextOptions
-} from '#shared/clipboard/clipboard-text'
+import type { ReadClipboardTextOptions } from '#shared/clipboard/clipboard-text'
 import { measureTextControlPasteByteLength } from '@/lib/text-input/paste/text-control-paste'
 import {
   MONACO_PASTE_DIRECT_MAX_BYTES,
@@ -87,10 +84,7 @@ async function performOrcaContextMenuPaste(
   try {
     text = await deps.readClipboardText({ maxBytes: MONACO_PASTE_MAX_BYTES })
   } catch (error) {
-    if (isClipboardTextTooLargeError(error)) {
-      deps.onTooLarge?.()
-      return { status: 'noop', reason: 'too-large' }
-    }
+    // Report oversized/rejected IPC reads like DOM paste instead of inserting truncated text.
     deps.onReadError?.(error)
     return { status: 'noop', reason: 'read-failed' }
   }

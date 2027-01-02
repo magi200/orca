@@ -6,7 +6,7 @@ import {
   ContextMenuItem,
   ContextMenuShortcut
 } from '@/components/ui/context-menu'
-import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Columns2 } from 'lucide-react'
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Columns2, FolderInput } from 'lucide-react'
 import type { TabSplitDirection } from '../../../store/slices/tabs/tabs-slice-contract'
 import { translate } from '@/i18n/i18n'
 import { useTranslate, type Translate } from '@/i18n/use-translate'
@@ -15,7 +15,7 @@ import { TabWindowMenuItems } from './TabWindowMenuItems'
 import { findWorktreeOfGroup, useTabWindowMenuModel } from './tab-window-menu-model'
 import { canMoveTabToAnotherWorkspace } from '@/lib/workspace/tab-moves/tab-move-targets'
 import { useAppStore } from '@/store'
-import { TabWorkspaceSubmenu } from './TabWorkspaceSubmenu'
+import { appStoreActions } from '@/store/actions'
 
 const PANE_COLUMN_DIRECTIONS: TabSplitDirection[] = ['right', 'left', 'down', 'up']
 
@@ -115,7 +115,16 @@ export function TabWorkspaceLayoutMenuSection({
         </ContextMenuSub>
       ) : null}
       {windowModel ? <TabWindowMenuItems model={windowModel} menuKind="context" /> : null}
-      {worktreeId ? <TabWorkspaceSubmenu worktreeId={worktreeId} tabId={unifiedTabId} /> : null}
+      {worktreeId ? (
+        <ContextMenuItem
+          onSelect={() =>
+            appStoreActions.openModal('move-tab-to-workspace', { worktreeId, tabId: unifiedTabId })
+          }
+        >
+          <FolderInput className="size-3.5 shrink-0" />
+          {t('tabMove.menuItem', 'Move to Workspace…')}
+        </ContextMenuItem>
+      ) : null}
       {trailingSeparator ? <ContextMenuSeparator /> : null}
     </>
   )

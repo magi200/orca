@@ -4,7 +4,6 @@ import { warmGitCheckpointIndex } from './git/git-checkpoint-capture'
 import { CheckpointDiskSpaceError } from './git/git-checkpoint-disk-space'
 import { checkpointWslDistro } from './git/git-checkpoint-env'
 import { combineCheckpointSignals, type CheckpointTimeoutTracker } from './rewind-checkpoint-budget'
-import { withCheckpointGitCause } from './rewind-checkpoint-git-cause'
 import { resolveWorkspaceScope, workspaceScopesOverlap } from './rewind-checkpoint-workspace-scope'
 
 /** Stays below the scratch sweep age, so a running warm-up never loses its files. */
@@ -68,7 +67,7 @@ export class RewindCheckpointIndexWarmer {
       done: Promise.resolve()
     }
     this.running = run
-    run.done = withCheckpointGitCause('checkpoint-warmup', () => this.warm(run))
+    run.done = this.warm(run)
     return run.done
   }
 

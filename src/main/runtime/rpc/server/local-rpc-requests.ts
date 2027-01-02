@@ -20,8 +20,7 @@ const DISCONNECT_FORWARDED_METHODS = new Set([
   'google.drive.move',
   'google.drive.upload',
   'linear.commentEdit',
-  'linear.commentDelete',
-  'terminal.reveal'
+  'linear.commentDelete'
 ])
 
 function stopsOnDisconnect({ method, params }: RpcRequest): boolean {

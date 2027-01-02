@@ -20,14 +20,16 @@ import {
 } from 'react-native'
 import { ChevronLeft, X } from 'lucide-react-native'
 import { useMobileTranslation } from '../../i18n/use-mobile-translation'
-import { useNavRail } from '../../layout/nav-rail'
 import { pressedStyle, spacing, type } from '../../theme/mobile-theme'
 import { themedStyleSheet, useThemedStyles } from '../../theme/themed-styles'
 import { useLargeSystemText } from '../../theme/use-large-system-text'
-import { usePageSurface } from '../bottom-drawer/use-page-surface'
 import { useDrawerPageBack } from '../bottom-drawer/bottom-drawer-modal-host-scope'
-import { NAV_BAR_BUTTON_SIZE, NavBarButton, NavBarButtonOnSheetContext } from './NavBarButton'
-import { RailSheetHeader, SheetHeaderInRailContext } from './RailSheetHeader'
+import {
+  NAV_BAR_BUTTON_SIZE,
+  NavBarButton,
+  NavBarButtonGroup,
+  NavBarButtonOnSheetContext
+} from './NavBarButton'
 import {
   HeaderAction,
   sheetHeaderActionStylesSheet,
@@ -37,7 +39,7 @@ import { SheetPageBarContext, useSheetPageTop } from './sheet-page-scroll'
 
 const SIDE_WIDTH = 84
 
-export type SheetHeaderProps = {
+type SheetHeaderProps = {
   /** Text, or Text-compatible nodes such as a fork's marked name. */
   title: ReactNode
   /** What a screen reader hears for a title that is not plain text. */
@@ -74,35 +76,31 @@ function oneButton(node: ReactNode): boolean {
 }
 
 // The one sheet header: a centred title, with a text action or a round button on either side.
-export function SheetHeader(props: SheetHeaderProps) {
-  const {
-    title,
-    titleLeading,
-    titleAccessibilityLabel,
-    subtitle,
-    subtitleAccessibilityLabel,
-    subtitleLeading,
-    onTitlePress,
-    leading,
-    onBack,
-    leadingButton,
-    trailing,
-    onClose,
-    trailingButtons,
-    titleAboveActions,
-    belowTitle
-  } = props
+export function SheetHeader({
+  title,
+  titleLeading,
+  titleAccessibilityLabel,
+  subtitle,
+  subtitleAccessibilityLabel,
+  subtitleLeading,
+  onTitlePress,
+  leading,
+  onBack,
+  leadingButton,
+  trailing,
+  onClose,
+  trailingButtons,
+  titleAboveActions,
+  belowTitle
+}: SheetHeaderProps) {
   const styles = useThemedStyles(stylesSheet)
   const t = useMobileTranslation()
   useSheetPageTop(typeof title === 'string' ? title : (titleAccessibilityLabel ?? ''))
   const bar = useContext(SheetPageBarContext)
-  const back = leading?.takesBack ? leading : onBack
+  const back = leading?.symbol === 'back' || leading?.takesBack ? leading : onBack
   useDrawerPageBack(back ? () => !back.disabled && back.onPress() : null)
-  const hasTextAction = Boolean(leading || trailing)
+  const hasTextAction = [leading, trailing].some((action) => action && !action.symbol)
   const largeText = useLargeSystemText()
-  const ground = usePageSurface()
-  const wholePage = useContext(SheetHeaderInRailContext)
-  const inRail = useNavRail() && wholePage
   const { crowded, ruler } = useCrowdedActions({
     title,
     leading,
@@ -110,7 +108,8 @@ export function SheetHeader(props: SheetHeaderProps) {
     fixed: Boolean(titleAboveActions || titleLeading || onTitlePress),
     largeText
   })
-  const titleAbove = titleAboveActions || crowded
+  // Only words need the title out of their way; round buttons leave it room between them.
+  const stacked = hasTextAction && (titleAboveActions === true || crowded)
   const titleLines = largeText ? 2 : 1
   // Sides as narrow as one round button when that's all either holds, so the title gets the room.
   const narrow =
@@ -119,26 +118,18 @@ export function SheetHeader(props: SheetHeaderProps) {
     (trailingButtons === undefined || oneButton(trailingButtons))
   const side = [styles.side, narrow && styles.sideNarrow, hasTextAction && styles.textSide]
   const center = [styles.center, !hasTextAction && styles.centerFill]
-  const frame = bar && [
-    styles.bar,
-    PINNED,
-    { marginHorizontal: -bar.inset, paddingHorizontal: bar.inset }
-  ]
-  const edge = bar ? (
-    <Animated.View pointerEvents="none" style={[styles.divider, { opacity: bar.dividerOpacity }]} />
-  ) : null
-  if (inRail) {
-    return (
-      <View style={[frame, bar && { backgroundColor: ground }]}>
-        <RailSheetHeader {...props} />
-        {edge}
-      </View>
-    )
-  }
   return (
     <NavBarButtonOnSheetContext value>
-      <View style={frame}>
-        {titleAbove ? (
+      <View
+        style={
+          bar && [
+            styles.bar,
+            PINNED,
+            { marginHorizontal: -bar.inset, paddingHorizontal: bar.inset }
+          ]
+        }
+      >
+        {stacked ? (
           <View style={styles.heading}>
             <Text
               style={styles.title}
@@ -159,25 +150,27 @@ export function SheetHeader(props: SheetHeaderProps) {
             ) : null}
           </View>
         ) : null}
-        {titleAbove ? belowTitle : null}
+        {stacked ? belowTitle : null}
         <View style={styles.header}>
           {ruler}
           <View style={side}>
-            {leading ? (
-              <HeaderAction action={leading} emphasis={false} />
-            ) : onBack ? (
-              <NavBarButton
-                icon={ChevronLeft}
-                accessibilityLabel={onBack.label}
-                onPress={onBack.onPress}
-                size={onBack.size}
-                disabled={onBack.disabled}
-              />
-            ) : (
-              (leadingButton ?? null)
-            )}
+            <NavBarButtonGroup>
+              {leading ? (
+                <HeaderAction action={leading} emphasis={false} />
+              ) : onBack ? (
+                <NavBarButton
+                  icon={ChevronLeft}
+                  accessibilityLabel={onBack.label}
+                  onPress={onBack.onPress}
+                  size={onBack.size}
+                  disabled={onBack.disabled}
+                />
+              ) : (
+                (leadingButton ?? null)
+              )}
+            </NavBarButtonGroup>
           </View>
-          {!titleAbove ? (
+          {!stacked ? (
             // Without onTitlePress it is disabled and takes no touches, as a View. With it, screen readers hear
             // one header (title and subtitle) that a double tap activates.
             <Pressable
@@ -226,26 +219,34 @@ export function SheetHeader(props: SheetHeaderProps) {
             <View style={center} />
           )}
           <View style={[...side, styles.trailing]}>
-            {trailing ? (
-              <HeaderAction action={trailing} emphasis />
-            ) : trailingButtons ? (
-              trailingButtons
-            ) : onClose ? (
-              <NavBarButton
-                icon={X}
-                accessibilityLabel={t('components.sheetHeader.close', 'Close')}
-                onPress={onClose}
-              />
-            ) : null}
+            <NavBarButtonGroup>
+              {trailing ? (
+                <HeaderAction action={trailing} emphasis />
+              ) : trailingButtons ? (
+                trailingButtons
+              ) : onClose ? (
+                <NavBarButton
+                  icon={X}
+                  accessibilityLabel={t('components.sheetHeader.close', 'Close')}
+                  onPress={onClose}
+                />
+              ) : null}
+            </NavBarButtonGroup>
           </View>
         </View>
-        {edge}
+        {titleAboveActions && !stacked ? belowTitle : null}
+        {bar ? (
+          <Animated.View
+            pointerEvents="none"
+            style={[styles.divider, { opacity: bar.dividerOpacity }]}
+          />
+        ) : null}
       </View>
     </NavBarButtonOnSheetContext>
   )
 }
 
-/** Whether two text actions leave the title no room between them, with the ruler that finds out. */
+/** Whether the actions' words leave the title no room between them, with the ruler that finds out. */
 function useCrowdedActions({
   title,
   leading,
@@ -257,7 +258,7 @@ function useCrowdedActions({
   largeText: boolean
 }): { crowded: boolean; ruler: ReactNode } {
   const [crowded, setCrowded] = useState(false)
-  if (fixed || !leading || !trailing) {
+  if (fixed || !leading || !trailing || (leading.symbol && trailing.symbol)) {
     return { crowded: false, ruler: null }
   }
   if (largeText || !title) {
@@ -268,8 +269,8 @@ function useCrowdedActions({
     ruler: (
       <HeaderRuler
         title={title}
-        leading={leading.label}
-        trailing={trailing.label}
+        leading={leading.symbol ? '' : leading.label}
+        trailing={trailing.symbol ? '' : trailing.label}
         onCrowdedChange={setCrowded}
       />
     )

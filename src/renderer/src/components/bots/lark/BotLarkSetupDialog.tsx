@@ -1,23 +1,17 @@
 // @protected-copy: drawn inside the security-surface setup dialog
 import React, { useCallback, useEffect, useReducer, useRef, useState } from 'react'
-import { ChevronLeft } from 'lucide-react'
-import { Button } from '@/components/ui/button'
-import { LarkIcon } from '@/components/icons/LarkIcon'
 import { useConfirmationDialog } from '@/lib/confirmation/confirmation-dialog-context'
+import { LarkIcon } from '@/components/icons/LarkIcon'
 import { useTranslate } from '@/i18n/use-translate'
 import { refreshBotHost } from '@/lib/bot-catalog'
 import { useBotHostHas } from '@/lib/bot-host-status'
 import { botLarkCalls } from '@/lib/bot-lark-calls'
 import { refreshBotLark } from '@/lib/bot-lark-state'
-import { preventOutsideDismissWhenDirty } from '@/lib/overlay-interaction/outside-dismiss-guard'
 import { useConnectorSetupOpen } from '@/lib/connector-setup-open'
 import { installWindowVisibilityInterval } from '@/lib/window-activity/window-visibility-interval'
-import {
-  BOTS_LARK_ACCOUNT_SCAN_RUNTIME_CAPABILITY,
-  BOTS_LARK_SERVER_ADDRESS_RUNTIME_CAPABILITY
-} from '#shared/bot-runtime-capabilities'
+import { BOTS_LARK_ACCOUNT_SCAN_RUNTIME_CAPABILITY } from '#shared/bot-runtime-capabilities'
 import type { Bot, BotLarkApp } from '#shared/bot-types'
-import { larkAppKey, type LarkRegion } from '#shared/connector-bot-lark-contract'
+import type { LarkRegion } from '#shared/connector-bot-lark-contract'
 import { LOCAL_EXECUTION_HOST_ID } from '#shared/execution-host/execution-host'
 import {
   ConnectorSetupHeader,
@@ -32,13 +26,7 @@ import {
   manualConnectedEvent,
   pollManualFinish
 } from './BotLarkManualFinishStep'
-import {
-  EMPTY_LARK_MANUAL_DRAFT,
-  LarkManualSteps,
-  type LarkManualDraft
-} from './BotLarkManualSteps'
-import { LarkFinishLine } from './LarkSetupHeaderLines'
-import { LarkUpdateCredentialsStep } from './BotLarkUpdateCredentialsStep'
+import { LarkManualStep } from './BotLarkManualStep'
 import {
   LarkPendingAdminStep,
   LarkPendingEnableStep,
@@ -96,13 +84,8 @@ export function BotLarkSetupDialog(p: {
       : INITIAL_LARK_SETUP_STEP)
   const [step, dispatch] = useReducer(reduceLarkSetupStep, startStep)
   const hostScansLark = useBotHostHas(bot.hostId, BOTS_LARK_ACCOUNT_SCAN_RUNTIME_CAPABILITY)
-  const takesServerAddress = useBotHostHas(bot.hostId, BOTS_LARK_SERVER_ADDRESS_RUNTIME_CAPABILITY)
   const canScan = larkRegionSupportsQr(step.region, hostScansLark)
   const [busy, setBusy] = useState(false)
-  const [draft, setDraft] = useState(EMPTY_LARK_MANUAL_DRAFT)
-  const onDraft = (patch: Partial<LarkManualDraft>) =>
-    setDraft((current) => ({ ...current, ...patch }))
-  const typed = [draft.appId, draft.appSecret, draft.address].some(Boolean)
   const initExp = startStep.kind === 'qr' && startStep.session ? startStep.session.expiresAt : 0
   const [remainingMs, setRemainingMs] = useState(() => Math.max(0, initExp - Date.now()))
   const [poll, setPoll] = useState({ seq: 0, delayMs: 5_000, failures: 0 })
@@ -223,7 +206,6 @@ export function BotLarkSetupDialog(p: {
         v.status === 'pending_admin' ||
         v.status === 'pending_enable'
       ) {
-        setDraft(EMPTY_LARK_MANUAL_DRAFT)
         void refreshBotLark(bot.hostId)
         return dispatch({ type: v.status, app: v.app })
       }
@@ -255,12 +237,7 @@ export function BotLarkSetupDialog(p: {
           ? t('bots.lark.manualFinish.title', 'Finish in {{service}}', sv)
           : updatingCredentials
             ? t('bots.lark.setup.updateCredentialsTitle', 'Update {{service}} credentials', sv)
-            : t('components.native-chat.connectorOffer.connectService', 'Connect {{service}}', {
-                service:
-                  step.kind === 'region'
-                    ? t('bots.lark.service.combined', 'Feishu / Lark')
-                    : service
-              })
+            : t('bots.lark.setup.connectBotTitle', 'Connect {{name}} to {{service}}', sv)
   const signedApp =
     step.kind === 'connected' || step.kind === 'pending-admin' || step.kind === 'pending-enable'
       ? step.app
@@ -300,12 +277,11 @@ export function BotLarkSetupDialog(p: {
     }
     void refreshBotLark(bot.hostId)
     setReplaceAppId(undefined)
-    setDraft(EMPTY_LARK_MANUAL_DRAFT)
     dispatch({ type: 'not_you' })
   }
-  const onManualConnect = async (appId: string, appSecret: string, serverAddress?: string) => {
+  const onManualConnect = async (appId: string, appSecret: string) => {
     const replacing = replaceAppId
-    const targetAppId = replacing ?? larkAppKey(appId, serverAddress)
+    const targetAppId = replacing ?? appId
     const duplicate = replacing ? null : findDuplicateLarkAppError(bot, targetAppId)
     if (duplicate) {
       return dispatch({ type: 'error', error: duplicate })
@@ -314,9 +290,8 @@ export function BotLarkSetupDialog(p: {
       calls.connectManual({
         botId: bot.id,
         region: replacing && replaceApp ? replaceApp.region : step.region,
-        appId: replacing ?? appId,
+        appId: targetAppId,
         appSecret,
-        ...(serverAddress ? { serverAddress } : {}),
         ...(replacing ? { replaceAppId: replacing } : {})
       })
     )
@@ -334,7 +309,6 @@ export function BotLarkSetupDialog(p: {
       return dispatch({ type: 'error', error: v.error })
     }
     setReplaceAppId(undefined)
-    setDraft(EMPTY_LARK_MANUAL_DRAFT)
     void refreshBotHost(bot.hostId)
     void refreshBotLark(bot.hostId)
     if (replacing && v.status !== 'pairing_needed') {
@@ -345,11 +319,10 @@ export function BotLarkSetupDialog(p: {
   const checkAgain = (s: PendingApprovalStep) =>
     void withBusy(setBusy, () => probeLarkApproval(bot.hostId, s, dispatch, true, approvalRef))
   const common = { botName: bot.name, hostLabel: computerLabel, service, busy, onClose: close }
-  const pickRegion = (region: LarkRegion) =>
-    larkRegionSupportsQr(region, hostScansLark)
-      ? void startQr(region)
-      : dispatch({ type: 'open_manual', region })
-  const canGoBack = !replaceAppId && ['qr', 'manual'].includes(step.kind)
+  const pickRegion = (region: LarkRegion) => {
+    cancelActiveQr()
+    dispatch({ type: 'pick_region', region })
+  }
   return (
     <ConnectorSetupDialog
       open={open}
@@ -361,7 +334,6 @@ export function BotLarkSetupDialog(p: {
       waiting={open && step.kind === 'qr' && !step.expired && step.error === null}
       pillAboveWorkspace
       contentClassName={isCompactStep ? 'sm:max-w-[456px]' : undefined}
-      onInteractOutside={preventOutsideDismissWhenDirty(() => typed && step.kind === 'manual')}
       onOpenAutoFocus={(event) => {
         if (isCompactStep) {
           event.preventDefault()
@@ -371,21 +343,6 @@ export function BotLarkSetupDialog(p: {
         }
       }}
     >
-      {canGoBack ? (
-        <Button
-          variant="ghost"
-          size="xs"
-          className="-mt-2 -ml-2 justify-self-start"
-          disabled={busy}
-          onClick={() => {
-            cancelActiveQr()
-            dispatch({ type: 'open_region' })
-          }}
-        >
-          <ChevronLeft className="size-3.5" />
-          {t('bots.apps.back', 'Back')}
-        </Button>
-      ) : null}
       <ConnectorSetupHeader
         connector={LARK}
         title={title}
@@ -397,7 +354,7 @@ export function BotLarkSetupDialog(p: {
         done={step.kind === 'connected' || step.kind === 'pending-admin'}
         line={
           step.kind === 'manual-finish' ? (
-            <LarkFinishLine app={step.app} />
+            t('bots.lark.manualFinish.connectedLine', 'Connected · persistent connection is live')
           ) : who ? (
             <SignedInAs who={who} disabled={busy} onNotYou={() => void onNotYou()} />
           ) : undefined
@@ -413,7 +370,7 @@ export function BotLarkSetupDialog(p: {
           onShowQr={() => void startQr(step.region)}
           onManual={() => {
             cancelActiveQr()
-            dispatch({ type: 'open_manual', region: step.region })
+            dispatch({ type: 'open_manual' })
           }}
         />
       ) : step.kind === 'connected' ? (
@@ -429,30 +386,16 @@ export function BotLarkSetupDialog(p: {
         <LarkPendingAdminStep {...common} step={step} onCheckAgain={() => checkAgain(step)} />
       ) : step.kind === 'pending-enable' ? (
         <LarkPendingEnableStep {...common} step={step} onCheckAgain={() => checkAgain(step)} />
-      ) : step.kind === 'manual' && replaceAppId ? (
-        <LarkUpdateCredentialsStep
-          {...common}
-          step={step}
-          appId={replaceAppId}
-          secret={draft.appSecret}
-          onSecret={(appSecret) => {
-            onDraft({ appSecret })
-            dispatch({ type: 'clear_error' })
-          }}
-          onConnect={(id, sec) => void onManualConnect(id, sec)}
-        />
       ) : step.kind === 'manual' ? (
-        <LarkManualSteps
+        <LarkManualStep
           {...common}
           step={step}
-          draft={draft}
-          onDraft={onDraft}
-          takesServerAddress={takesServerAddress}
-          onConsoleInOrca={aside.stepAside}
+          replaceAppId={replaceAppId}
           canScan={canScan}
-          onConnect={(id, sec, address) => void onManualConnect(id, sec, address)}
+          onPickRegion={pickRegion}
+          onConnect={(id, sec) => void onManualConnect(id, sec)}
           onClearError={() => dispatch({ type: 'clear_error' })}
-          onUseQr={() => void startQr(step.region)}
+          onUseQr={() => (canScan ? void startQr(step.region) : dispatch({ type: 'open_region' }))}
         />
       ) : (
         <LarkManualFinishStep {...common} step={step} />

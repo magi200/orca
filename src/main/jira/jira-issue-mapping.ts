@@ -22,7 +22,7 @@ import {
   type JiraRecord
 } from './jira-record-pages'
 
-const ISSUE_FIELDS = [
+export const ISSUE_FIELDS = [
   'summary',
   'description',
   'project',
@@ -263,7 +263,7 @@ function sprintState(value: unknown): string | undefined {
 }
 
 // Sprints are ordered by ID; the last entry may be closed.
-function mapSprint(value: unknown): string | undefined {
+export function mapSprint(value: unknown): string | undefined {
   const sprints = Array.isArray(value) ? value : value ? [value] : []
   const active = sprints.find((sprint) => sprintState(sprint)?.toLowerCase() === 'active')
   return sprintName(active ?? sprints.at(-1))

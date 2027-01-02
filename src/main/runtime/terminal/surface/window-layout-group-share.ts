@@ -43,12 +43,11 @@ export type GroupShareChange = {
 /** Names the other windows' files too: a tab that went there was not closed. */
 function windowPart(
   full: PublishedWorkspaceLayout,
-  groups: ReadonlySet<string>,
-  equalizeSplits: boolean
+  groups: ReadonlySet<string>
 ): PublishedWorkspaceLayout {
   const others = full.groups.flatMap(({ id }) => (groups.has(id) ? [] : [id]))
   return {
-    ...projectLayoutGroups(full, groups, equalizeSplits),
+    ...projectLayoutGroups(full, groups),
     filesInOtherWindows: projectLayoutGroups(full, new Set(others)).editorFiles.map(
       (file) => file.filePath
     )
@@ -146,8 +145,6 @@ function applySent<T>(
 export class WindowGroupShareProjector {
   private readonly views = new Map<string, GroupView>()
 
-  constructor(private readonly equalizeSplits: () => boolean = () => true) {}
-
   has(key: string): boolean {
     return this.views.has(key)
   }
@@ -166,7 +163,7 @@ export class WindowGroupShareProjector {
     full: PublishedWorkspaceLayout,
     groups: ReadonlySet<string>
   ): PublishedWorkspaceLayout {
-    const projected = windowPart(full, groups, this.equalizeSplits())
+    const projected = windowPart(full, groups)
     this.views.set(key, viewOf(full, groups, projected))
     return projected
   }
@@ -188,7 +185,7 @@ export class WindowGroupShareProjector {
     groups: ReadonlySet<string>
   ): GroupShareChange {
     const before = this.views.get(key)
-    const projected = windowPart(full, groups, this.equalizeSplits())
+    const projected = windowPart(full, groups)
     const after = viewOf(full, groups, projected)
     this.views.set(key, after)
     // A tab that was another window's arrives whole, so its drafts and browser state come with it.
@@ -217,30 +214,28 @@ export class WindowGroupShareProjector {
       <K extends 'tabs' | 'paneTrees' | 'bindings' | 'editorDrafts'>(kind: K) =>
       (id: string) =>
         view.sent?.[kind].byKey.has(id) ?? true
+    for (const tree of change.paneTrees?.set ?? []) {
+      if (view.tabs.has(tree.tabId)) {
+        this.setLeaves(
+          view,
+          tree.tabId,
+          tree.panes.map((pane) => pane.leafId)
+        )
+      }
+    }
     const filtered: WorkspaceLayoutRecordChanges = {}
     const tabs = keep(change.tabs, (tab) => view.tabs.has(tab.id), held('tabs'))
     const paneTrees = keep(change.paneTrees, (tree) => view.tabs.has(tree.tabId), held('paneTrees'))
-    if (paneTrees) {
-      // A moved pane can reach its destination earlier in the frame than it leaves its source.
-      for (const id of paneTrees.removed ?? []) {
-        this.dropLeaves(view, id)
-      }
-      for (const tree of paneTrees.set ?? []) {
-        this.dropLeaves(view, tree.tabId)
-      }
-      for (const tree of paneTrees.set ?? []) {
-        const ids = tree.panes.map((pane) => pane.leafId)
-        view.leavesByTab.set(tree.tabId, ids)
-        for (const id of ids) {
-          view.leaves.add(id)
-        }
-      }
-      filtered.paneTrees = paneTrees
-    }
     const bindings = keep(change.bindings, (b) => view.leaves.has(b.leafId), held('bindings'))
     const drafts = keep(change.editorDrafts, (d) => view.files.has(d.key), held('editorDrafts'))
+    for (const id of paneTrees?.removed ?? []) {
+      this.setLeaves(view, id, [])
+    }
     if (tabs) {
       filtered.tabs = tabs
+    }
+    if (paneTrees) {
+      filtered.paneTrees = paneTrees
     }
     if (bindings) {
       filtered.bindings = bindings
@@ -270,7 +265,7 @@ export class WindowGroupShareProjector {
     if (view && sameGroups(view.groups, groups)) {
       return view
     }
-    return full ? viewOf(full, groups, windowPart(full, groups, this.equalizeSplits())) : view
+    return full ? viewOf(full, groups, windowPart(full, groups)) : view
   }
 
   drafts(
@@ -305,10 +300,13 @@ export class WindowGroupShareProjector {
     }
   }
 
-  private dropLeaves(view: GroupView, tabId: string): void {
+  private setLeaves(view: GroupView, tabId: string, ids: readonly string[]): void {
     for (const id of view.leavesByTab.get(tabId) ?? []) {
       view.leaves.delete(id)
     }
-    view.leavesByTab.delete(tabId)
+    for (const id of ids) {
+      view.leaves.add(id)
+    }
+    view.leavesByTab.set(tabId, ids)
   }
 }

@@ -65,11 +65,6 @@ export function subscribeClaudeAgentViews(
             publish(parsed.data)
           }
         },
-        onLost: () => {
-          if (live()) {
-            publish(EMPTY)
-          }
-        },
         onError: lose,
         onClose: lose
       }).then((handle) => {

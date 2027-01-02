@@ -1,4 +1,3 @@
-import type { CustomCliAgentRowInput } from '#shared/agent-launch/picker/agent-launch-picker-rows'
 import type { AppState } from '../../../types'
 import type {
   AgentStatusEntry,
@@ -9,14 +8,16 @@ import type {
 } from '../../../../../../shared/agent-status/contracts/agent-status-types'
 import type { AgentStatusObservation } from '../../../../../../shared/agent-status/contracts/agent-status-observation'
 import type { ProgramStatusFacet } from '../../../../../../shared/program-status/facet'
-import type { ExecutionHostId } from '#shared/execution-host/execution-host'
 import type {
   AgentProviderSessionMetadata,
   ResumableTuiAgent,
   SleepingAgentLaunchConfig
 } from '../../../../../../shared/agent-session/lifecycle/agent-session-resume'
 
-export type AgentStatusWorktreeShutdownReason = 'manual-sleep' | 'remove-worktree'
+export type AgentStatusWorktreeShutdownReason =
+  | 'manual-sleep'
+  | 'remove-worktree'
+  | 'auto-hibernate-completed-agent'
 
 export type AllAgentSessionCaptureMode = 'periodic' | 'quit'
 
@@ -38,7 +39,6 @@ export type DropAgentStatusByTabPrefixOptions = {
 }
 
 export type AgentLaunchConfigRegistrationMetadata = {
-  customCliAgent?: CustomCliAgentRowInput
   agentType?: AgentType
   launchToken?: string
   tabId?: string
@@ -90,8 +90,6 @@ export type AgentStatusRouting = {
   worktreeId?: string
   terminalHandle?: string
   connectionId?: string | null
-  /** The paired server this row's structured update came from; null clears the stamp. */
-  mirroredFromHostId?: ExecutionHostId | null
 }
 
 export type AgentStatusMetadata = {

@@ -4,11 +4,13 @@ import { getIndexedAllWorktrees } from '@/store/slices/worktrees/listing/worktre
 import { SEAM_TAB_MAP_FIELDS } from '@/store/workspace-layout/seam-record-fields'
 import { selectWorktreesByRepo } from '@/store/workspaces/catalog/workspace-record-fields'
 import { getAgentStatusEpochNow } from '@/lib/agent-status/evidence/agent-status-epoch-clock'
-import { createLiveAgentWorktreeIdsSelector } from '@/lib/workspace/activity/worktree-activity-state'
+import {
+  createLiveAgentWorktreeIdsSelector,
+  sameWorktreeIdSet
+} from '@/lib/workspace/activity/worktree-activity-state'
 import { splitWindowsElsewhere } from '@/lib/workspace/ownership/window-ownership-client'
 import { getWorkspaceMarkerWindowKey } from '@/lib/workspace/ownership/window-ownership-index'
 import { getWorktreeExecutionHostId } from '#shared/execution-host/execution-host'
-import { setsEqual } from '#shared/collections/sets-equal'
 import type { WindowOwnershipLookup } from '#shared/window-ownership/window-ownership-lookup'
 import { getWorktreeHostIdentity } from '#shared/worktree/host-qualified-identity'
 import type { Worktree } from '#shared/worktree/types'
@@ -69,7 +71,7 @@ export function selectUnusedBareStores(
     )
   }
   const unused = new Set(rows.filter((row) => !hasOpenWork(row)).map(getWorktreeHostIdentity))
-  if (!setsEqual(lastUnusedBareStores, unused)) {
+  if (!sameWorktreeIdSet(lastUnusedBareStores, unused)) {
     lastUnusedBareStores = unused
   }
   return lastUnusedBareStores

@@ -213,7 +213,7 @@ async function persistWslCliRegistration(
   }
 }
 
-async function hydrateLocalShellPathForCli(force = false): Promise<string | undefined> {
+async function hydrateLocalShellPathForCli(force = false): Promise<void> {
   if (process.platform === 'win32') {
     return
   }
@@ -222,18 +222,17 @@ async function hydrateLocalShellPathForCli(force = false): Promise<string | unde
   if (hydration.ok) {
     mergePathSegments(hydration.segments)
   }
-  return hydration.rawPath
 }
 
 /** Status without the stale-AppImage repair, which would re-register the command. */
 export async function readLocalCliInstallStatus(): Promise<CliInstallStatus> {
-  const shellPath = await hydrateLocalShellPathForCli()
-  return new CliInstaller({ shellPath }).getStatus()
+  await hydrateLocalShellPathForCli()
+  return new CliInstaller().getStatus()
 }
 
 export async function removeLocalCliRegistration(): Promise<CliInstallStatus> {
-  const shellPath = await hydrateLocalShellPathForCli()
-  return runLocalCliRegistrationOperation(() => new CliInstaller({ shellPath }).remove())
+  await hydrateLocalShellPathForCli()
+  return runLocalCliRegistrationOperation(() => new CliInstaller().remove())
 }
 
 export function registerCliHandlers(ipc: IpcHandleRegistrar = ipcMain): void {
@@ -242,50 +241,44 @@ export function registerCliHandlers(ipc: IpcHandleRegistrar = ipcMain): void {
     retryAfter: number
   } | null = null
 
-  ipc.handle(
-    'cli:getInstallStatus',
-    async (_event, args?: { refreshShellPath?: boolean }): Promise<CliInstallStatus> => {
-      const shellPath = await hydrateLocalShellPathForCli(args?.refreshShellPath === true)
-      const installer = new CliInstaller({ shellPath })
-      const status = await installer.getStatus()
-      // AppImage updates replace the outer file while managed links can retain the old extracted payload.
-      const repairKey = resolveStaleAppImageRepairKey(status)
-      if (!repairKey || installer.isAppImageRegistrationOwnedBySibling(status)) {
-        return status
-      }
-
-      if (!staleAppImageRepairAttempt || Date.now() >= staleAppImageRepairAttempt.retryAfter) {
-        const promise = runLocalCliRegistrationOperation(async () => {
-          const currentInstaller = new CliInstaller({ shellPath })
-          const currentStatus = await currentInstaller.getStatus()
-          return resolveStaleAppImageRepairKey(currentStatus) === repairKey &&
-            !currentInstaller.isAppImageRegistrationOwnedBySibling(currentStatus)
-            ? currentInstaller.install()
-            : currentStatus
-        }).catch((error) => {
-          console.warn('[cli] Failed to repair stale AppImage registration:', errorMessage(error))
-          return null
-        })
-        staleAppImageRepairAttempt = { promise, retryAfter: Number.POSITIVE_INFINITY }
-        void promise.then((result) => {
-          if (staleAppImageRepairAttempt?.promise !== promise) {
-            return
-          }
-          staleAppImageRepairAttempt = result
-            ? null
-            : {
-                ...staleAppImageRepairAttempt,
-                retryAfter: Date.now() + APPIMAGE_REPAIR_RETRY_MS
-              }
-        })
-      }
-      return (await staleAppImageRepairAttempt.promise) ?? status
+  ipc.handle('cli:getInstallStatus', async (): Promise<CliInstallStatus> => {
+    await hydrateLocalShellPathForCli()
+    const installer = new CliInstaller()
+    const status = await installer.getStatus()
+    // AppImage updates replace the outer file while managed links can retain the old extracted payload.
+    const repairKey = resolveStaleAppImageRepairKey(status)
+    if (!repairKey || installer.isAppImageRegistrationOwnedBySibling(status)) {
+      return status
     }
-  )
+
+    if (!staleAppImageRepairAttempt || Date.now() >= staleAppImageRepairAttempt.retryAfter) {
+      const promise = runLocalCliRegistrationOperation(async () => {
+        const currentInstaller = new CliInstaller()
+        const currentStatus = await currentInstaller.getStatus()
+        return resolveStaleAppImageRepairKey(currentStatus) === repairKey &&
+          !currentInstaller.isAppImageRegistrationOwnedBySibling(currentStatus)
+          ? currentInstaller.install()
+          : currentStatus
+      }).catch((error) => {
+        console.warn('[cli] Failed to repair stale AppImage registration:', errorMessage(error))
+        return null
+      })
+      staleAppImageRepairAttempt = { promise, retryAfter: Number.POSITIVE_INFINITY }
+      void promise.then((result) => {
+        if (staleAppImageRepairAttempt?.promise !== promise) {
+          return
+        }
+        staleAppImageRepairAttempt = result
+          ? null
+          : { ...staleAppImageRepairAttempt, retryAfter: Date.now() + APPIMAGE_REPAIR_RETRY_MS }
+      })
+    }
+    return (await staleAppImageRepairAttempt.promise) ?? status
+  })
 
   ipc.handle('cli:install', async (): Promise<CliInstallStatus> => {
-    const shellPath = await hydrateLocalShellPathForCli(true)
-    return runLocalCliRegistrationOperation(() => new CliInstaller({ shellPath }).install())
+    await hydrateLocalShellPathForCli(true)
+    return runLocalCliRegistrationOperation(() => new CliInstaller().install())
   })
 
   ipc.handle('cli:remove', removeLocalCliRegistration)

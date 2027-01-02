@@ -4,8 +4,7 @@ import {
 } from '../mcp-apps/native-chat-mcp-app-chat'
 import type { NativeChatStructuredComposerTransport } from '../composer/submit/native-chat-structured-composer-transport'
 import { NativeChatWaitingAgentMailRowsContext } from '../queue/NativeChatWaitingAgentMailActions'
-import type { AgentSessionHistoryPage } from '#shared/agent-session/agent-session-wire'
-import { chatPeopleSeed, slackPeopleOf } from '#shared/connectors/slack-mention-tokens'
+import { slackPeopleOf } from '#shared/connectors/slack-mention-tokens'
 import { useCallback, useContext, useEffect, useId, useMemo, useRef, useState } from 'react'
 import {
   projectionBesideStreamedText,
@@ -14,11 +13,7 @@ import {
 import { NativeChatMessageList } from '../NativeChatMessageList'
 import { NativeChatHostClockOffsetContext } from '../conversation/turns/native-chat-host-clock-context'
 import { NativeChatSideChatForkPointContext } from '../messages/actions/native-chat-fork-context'
-import {
-  NativeChatInvocationsContext,
-  NativeChatSlackPeopleContext
-} from '../native-chat-markdown-mentions'
-import { nativeChatInvocations } from '#shared/native-chat/input/commands/native-chat-skill-visibility'
+import { NativeChatSlackPeopleContext } from '../native-chat-markdown-mentions'
 import { focusNativeChatPromptCard } from '@/lib/text-input/focus/use-native-chat-prompt-card-focus'
 import { NativeChatToolRunWindowProvider } from '../tools/runs/native-chat-tool-run-window-context'
 import { NativeChatGalleryCoveredFocusContext } from '../media/images/gallery/native-chat-image-gallery-context'
@@ -90,7 +85,6 @@ export function NativeChatSubagentTranscripts({
   transport,
   workflowAgents,
   hostClockOffsetMs = 0,
-  askers,
   ...props
 }: React.ComponentProps<typeof NativeChatMessageList> & {
   /** The chat's status pane key, which also names it to the sidebar's subagent rows. */
@@ -102,18 +96,12 @@ export function NativeChatSubagentTranscripts({
   workflowAgents?: NativeChatWorkflowAgentSource
   /** Client minus host clock, for the rows' running times; a workflow agent's bring their own. */
   hostClockOffsetMs?: number
-  askers?: AgentSessionHistoryPage['askers']
 }): React.JSX.Element {
   const mcpAppChat = useNativeChatMcpAppChat(
     transport,
     props.session.agent,
     props.journalHostWork,
     props.session.sessionId ?? null
-  )
-  const sessionCommands = transport?.sessionCommands
-  const invocations = useMemo(
-    () => nativeChatInvocations(props.session.agent, sessionCommands),
-    [props.session.agent, sessionCommands]
   )
   const host = useContext(NativeChatSubagentSheetHost)
   const stop = host?.stop
@@ -170,8 +158,7 @@ export function NativeChatSubagentTranscripts({
         : { ...props.session, messages: mainMessages },
     [mainMessages, props.session]
   )
-  const seed = useMemo(() => chatPeopleSeed(askers), [askers])
-  const slackPeople = useMemo(() => slackPeopleOf(mainMessages, seed), [mainMessages, seed])
+  const slackPeople = useMemo(() => slackPeopleOf(mainMessages), [mainMessages])
   const mainRef = useRef<HTMLDivElement>(null)
   const sheetView = useCallback(
     () =>
@@ -249,7 +236,6 @@ export function NativeChatSubagentTranscripts({
                     expandSignal={props.expandSignal}
                     structuredAttachments={props.structuredAttachments}
                     runtimeContext={props.runtimeContext}
-                    executionHostId={props.executionHostId}
                   />
                 ) : (
                   <NativeChatHostClockOffsetContext key={openId} value={hostClockOffsetMs}>
@@ -265,7 +251,6 @@ export function NativeChatSubagentTranscripts({
                       expandSignal={props.expandSignal}
                       structuredAttachments={props.structuredAttachments}
                       runtimeContext={props.runtimeContext}
-                      executionHostId={props.executionHostId}
                     />
                   </NativeChatHostClockOffsetContext>
                 )}
@@ -276,9 +261,5 @@ export function NativeChatSubagentTranscripts({
       ) : null}
     </NativeChatToolRunWindowProvider>
   )
-  return (
-    <NativeChatInvocationsContext value={invocations}>
-      <NativeChatMcpAppChatContext value={mcpAppChat}>{transcripts}</NativeChatMcpAppChatContext>
-    </NativeChatInvocationsContext>
-  )
+  return <NativeChatMcpAppChatContext value={mcpAppChat}>{transcripts}</NativeChatMcpAppChatContext>
 }

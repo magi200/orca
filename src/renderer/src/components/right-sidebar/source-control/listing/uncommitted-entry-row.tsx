@@ -85,9 +85,6 @@ export const UncommittedEntryRow = React.memo(function UncommittedEntryRow({
   useUiLanguageRevision()
   const { fileName, dirPath } = getGitPathDisplay(entry.path)
   const isUnresolvedConflict = entry.conflictStatus === 'unresolved'
-  // A change made after the resolution was staged, or the resolution unstaged again, still has to be staged.
-  const showsConflictBadge =
-    isUnresolvedConflict || (entry.conflictStatus === 'resolved_locally' && entry.area === 'staged')
   const isSubmoduleWorktreeOnly = isSubmoduleWorktreeOnlyChange(entry)
   const conflictLabel = entry.conflictKind
     ? getLocalizedConflictKindLabel(entry.conflictKind, t)
@@ -219,7 +216,7 @@ export const UncommittedEntryRow = React.memo(function UncommittedEntryRow({
             <span className="tabular-nums">{commentCount}</span>
           </span>
         )}
-        {showsConflictBadge ? (
+        {entry.conflictStatus ? (
           <ConflictBadge entry={entry} />
         ) : (
           <>
@@ -236,7 +233,7 @@ export const UncommittedEntryRow = React.memo(function UncommittedEntryRow({
           className={cn(
             SOURCE_CONTROL_ROW_ACTION_OVERLAY_CLASS,
             // Leaves the conflict badge's slot free so its tooltip stays reachable.
-            showsConflictBadge && 'pr-7 pl-1'
+            entry.conflictStatus && 'pr-7 pl-1'
           )}
         >
           {conflictResolutions.map((resolution) => (

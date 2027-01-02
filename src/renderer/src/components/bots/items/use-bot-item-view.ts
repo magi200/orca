@@ -115,10 +115,9 @@ export function useBotItemView(bot: BotRef, uid: string, listed?: BotItem): BotI
     setForbidden(false)
     setRefreshed(false)
     if (loaded) {
-      // `lastEventId` stays with the activity on screen: the row may know of newer, still unread events.
-      const { description, doneMeans, closeNote, lastEventId } = loaded.item
+      const { description, doneMeans, closeNote } = loaded.item
       const item = listed
-        ? { ...loaded.item, ...listed, description, doneMeans, closeNote, lastEventId }
+        ? { ...loaded.item, ...listed, description, doneMeans, closeNote }
         : { ...loaded.item, owner: { botId: id, name: null } }
       setLoaded({ ...loaded, item })
     }

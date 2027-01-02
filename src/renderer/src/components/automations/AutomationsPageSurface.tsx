@@ -1,6 +1,5 @@
 import { useBots } from '@/lib/bot-catalog'
 import { automationTargetLabel } from './authoring/automation-bot-target-label'
-import { automationCatalogRefExecutionHostId } from './authoring/automation-bot-runs-in-chat'
 import React, { useMemo, useRef } from 'react'
 import { RailPage } from '@/components/rail-page/RailPage'
 import { RailPageHeader, RailPageRefreshButton } from '@/components/rail-page/RailPageHeader'
@@ -257,9 +256,6 @@ export function AutomationsPageSurface({
           history={local.selectedAutomationRuns}
           relativeNow={relativeNow}
           hostLabel={selectedHostLabel}
-          executionHostId={automationCatalogRefExecutionHostId(
-            selectedRecoveryHost?.stableRef ?? selectedRow?.catalogRef
-          )}
           workspaceName={runPage.selectedAutomationRunPageWorkspaceName}
           workspaceActionLabel={runPage.selectedAutomationRunPageWorkspaceActionLabel}
           linkTarget={runPage.selectedAutomationRunPageLinkTarget}

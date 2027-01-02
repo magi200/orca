@@ -32,7 +32,7 @@ export type BitbucketStoredSecret = {
   baseUrl?: string | null
 }
 
-type BitbucketCredentialSaveInput = {
+export type BitbucketCredentialSaveInput = {
   authMode: BitbucketAuthMode
   email: string | null
   baseUrl: string | null

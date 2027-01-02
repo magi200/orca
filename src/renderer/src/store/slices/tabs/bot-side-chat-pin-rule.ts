@@ -1,8 +1,7 @@
 // A bot's Home holds the left of its page; a side chat its host would not keep pinned never pins, whichever path asks.
 import { readBots } from '@/lib/bot-catalog-snapshot'
-import { botHostHasCapability, botPinRule, type BotPinRule } from '@/lib/bot-host-capability'
+import { botPinRule, type BotPinRule } from '@/lib/bot-host-capability'
 import { selectBotsEnabled } from '@/lib/bots-enabled'
-import { BOTS_HOME_PIN_SESSION_TABS_SIDE_CHATS_RUNTIME_CAPABILITY } from '#shared/bot-runtime-capabilities'
 import { isHostedBotChatTab, isPinRefusedSideChatTab } from '#shared/bots/chats/bot-home-tab'
 import { hostlessChatsAreLocal } from '@/lib/workspace/ownership/recorded-workspace-owner'
 import { runtimeEnvironmentIdUnlessTwin } from '@/lib/workspace/ownership/resolve-owner'
@@ -23,32 +22,23 @@ export function sideChatPinRefusedByRule(tab: Pick<Tab, 'worktreeId'>, rule: Bot
 
 /** Whether the pin goes to the host's main, which keeps it with Home first; drawn in this window
  *  alone, the host's next tab list would unpin it. */
-function sideChatPinReachesHost(
-  state: AppState,
-  tab: Tab,
-  statuses: RuntimeStatuses,
-  opts?: TabPinOptions
-): boolean {
+function sideChatPinReachesHost(state: AppState, tab: Tab, opts?: TabPinOptions): boolean {
+  if (opts?.layoutOwnerHandled) {
+    return false
+  }
   // The sender's own resolver: a twin's workspace goes to local main, never the chat's host.
   const environmentId = runtimeEnvironmentIdUnlessTwin(state, tab.worktreeId)
   const host = parseRoutableExecutionHostId(tab.executionHostId)
-  if (environmentId === null || host?.kind !== 'runtime' || host.environmentId !== environmentId) {
-    return false
-  }
-  // A pin main's layout does not take is drawn here and mirrored by session.tabs.setTabProps.
   return (
-    botHostHasCapability(
-      host.id,
-      BOTS_HOME_PIN_SESSION_TABS_SIDE_CHATS_RUNTIME_CAPABILITY,
-      statuses
-    ) ||
-    (!opts?.layoutOwnerHandled &&
-      serverLayoutApplyFor(
-        environmentId,
-        tab.worktreeId,
-        { type: 'setTabProps', tabId: tab.id, isPinned: true },
-        state
-      ) !== null)
+    environmentId !== null &&
+    host?.kind === 'runtime' &&
+    host.environmentId === environmentId &&
+    serverLayoutApplyFor(
+      environmentId,
+      tab.worktreeId,
+      { type: 'setTabProps', tabId: tab.id, isPinned: true },
+      state
+    ) !== null
   )
 }
 
@@ -68,11 +58,10 @@ export function refusingBotSideChats(
         null)
       : null
     if (tab && selectBotsEnabled(state) && isPinRefusedSideChatTab(tab, bot, hostlessAreLocal)) {
-      const statuses = readStatuses()
-      const rule = botPinRule(bot, statuses)
+      const rule = botPinRule(bot, readStatuses())
       if (
         sideChatPinRefusedByRule(tab, rule) ||
-        (rule === 'home' && !sideChatPinReachesHost(state, tab, statuses, opts))
+        (rule === 'home' && !sideChatPinReachesHost(state, tab, opts))
       ) {
         return
       }

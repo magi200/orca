@@ -1,7 +1,5 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
-import { flushSync } from 'react-dom'
+import { useEffect, useRef, useState } from 'react'
 import { toast } from 'sonner'
-import { VirtualizedList } from '@/components/ui/virtualized-list'
 import { useTranslate } from '@/i18n/use-translate'
 import { getShortcutPlatform } from '@/lib/keyboard/shortcut-platform'
 import { keyTokenFromInput } from '#shared/keybindings/input-key-identities'
@@ -19,9 +17,17 @@ import {
   skillDeleteEligibilityReason
 } from '../deletion/skill-delete-selection'
 
-const SKILL_ROW_HEIGHT_PX = 61
+const OPTION_SELECTOR = '[role="option"]'
 
-const skillRowKey = (skill: DiscoveredSkill): string => skill.id
+function moveOptionFocus(listbox: HTMLElement | null, from: HTMLElement, step: number): void {
+  const options = [...(listbox?.querySelectorAll<HTMLElement>(OPTION_SELECTOR) ?? [])]
+  options[options.indexOf(from) + step]?.focus()
+}
+
+function focusEdgeOption(listbox: HTMLElement | null, edge: 'first' | 'last'): void {
+  const options = [...(listbox?.querySelectorAll<HTMLElement>(OPTION_SELECTOR) ?? [])]
+  ;(edge === 'first' ? options.at(0) : options.at(-1))?.focus()
+}
 
 export function SkillsList({
   skills,
@@ -32,7 +38,6 @@ export function SkillsList({
   sourceLabels,
   selectedIds,
   selectionMode,
-  scrollElement,
   deleteSupported,
   deleteUnsupportedReason,
   onSelectedChange,
@@ -49,7 +54,6 @@ export function SkillsList({
   sourceLabels: ReadonlyMap<string, string>
   selectedIds: ReadonlySet<string>
   selectionMode: 'share' | 'delete' | null
-  scrollElement: HTMLDivElement | null
   /** Disable deletion with a reason until the target resolves and advertises skills.delete.v1. */
   deleteSupported: boolean
   deleteUnsupportedReason: string | null
@@ -82,8 +86,7 @@ export function SkillsList({
     }
   }
   const selectedNames = selectedShareSkillNameKeys(allSkills, selectedIds)
-  const indexById = useMemo(() => new Map(skills.map(({ id }, index) => [id, index])), [skills])
-  const focusTargetId = focusedId !== null && indexById.has(focusedId) ? focusedId : skills[0]?.id
+  const focusTargetId = skills.some((skill) => skill.id === focusedId) ? focusedId : skills[0]?.id
 
   const platform = getShortcutPlatform()
 
@@ -102,31 +105,20 @@ export function SkillsList({
     onSelectedChange(skill.id, selected)
   }
 
-  const focusRow = (index: number): void => {
-    const skill = skills[index]
-    if (!skill) {
-      return
-    }
-    // A windowed list mounts the focus target even far outside the viewport.
-    flushSync(() => setFocusedId(skill.id))
-    listRef.current
-      ?.querySelector<HTMLElement>(`[data-skill-row="${CSS.escape(skill.id)}"]`)
-      ?.focus()
-  }
-
-  const onListKeyDown = (event: React.KeyboardEvent<HTMLDivElement>, index: number): void => {
+  const onListKeyDown = (event: React.KeyboardEvent<HTMLDivElement>): void => {
+    const option = event.currentTarget
     if (event.key === 'ArrowDown') {
       event.preventDefault()
-      focusRow(index + 1)
+      moveOptionFocus(listRef.current, option, 1)
     } else if (event.key === 'ArrowUp') {
       event.preventDefault()
-      focusRow(index - 1)
+      moveOptionFocus(listRef.current, option, -1)
     } else if (event.key === 'Home') {
       event.preventDefault()
-      focusRow(0)
+      focusEdgeOption(listRef.current, 'first')
     } else if (event.key === 'End') {
       event.preventDefault()
-      focusRow(skills.length - 1)
+      focusEdgeOption(listRef.current, 'last')
     } else if (
       selectionMode &&
       (platform === 'darwin' ? event.metaKey : event.ctrlKey) &&
@@ -179,57 +171,48 @@ export function SkillsList({
         aria-label={t('auto.components.skills.SkillsList.listLabel', 'Skills')}
         aria-orientation="vertical"
       >
-        <VirtualizedList
-          rows={skills}
-          getRowKey={skillRowKey}
-          scrollElement={scrollElement}
-          estimateRowHeightPx={SKILL_ROW_HEIGHT_PX}
-          activeRowKey={focusTargetId}
-          revealActiveRow={false}
-          renderRow={(skill) => {
-            const duplicateNameSelected =
-              !selectedIds.has(skill.id) && selectedNames.has(skill.name.toLocaleLowerCase('en-US'))
-            const shareEligible = isSkillShareEligible(skill, local)
-            const deleteEligible = isSkillDeleteEligible(skill)
-            const deleting = selectionMode === 'delete'
-            return (
-              <SkillRow
-                key={skill.id}
-                skill={skill}
-                index={indexById.get(skill.id) ?? 0}
-                setSize={skills.length}
-                selectionMode={selectionMode !== null}
-                selected={selectedIds.has(skill.id)}
-                selectable={deleting ? deleteEligible : shareEligible && !duplicateNameSelected}
-                shareable={shareEligible}
-                deletable={deleteSupported && deleteEligible}
-                deleteDisabledReason={deleteReasonFor(skill)}
-                disabledLabel={
-                  deleting
-                    ? t('auto.components.skills.SkillRow.notDeletable', 'Not deletable')
-                    : t('auto.components.skills.SkillRow.notShareable', 'Not shareable')
-                }
-                // Remote sharing has one page-level cause; valid remote deletion keeps row-specific reasons.
-                disabledReason={
-                  deleting
-                    ? skillDeleteEligibilityReason(skill, t)
-                    : local
-                      ? skillShareEligibilityReason(skill, local, duplicateNameSelected, t)
-                      : null
-                }
-                focusable={focusTargetId === skill.id}
-                onFocus={setFocusedId}
-                onOpenDetail={setDetailSkill}
-                onSelectionChange={handleSelection}
-                onShare={shareSkill}
-                onDelete={deleteSkill}
-                onReveal={revealSkill}
-                ownerHostId={ownerHostId}
-                onKeyDown={onListKeyDown}
-              />
-            )
-          }}
-        />
+        {skills.map((skill, index) => {
+          const duplicateNameSelected =
+            !selectedIds.has(skill.id) && selectedNames.has(skill.name.toLocaleLowerCase('en-US'))
+          const shareEligible = isSkillShareEligible(skill, local)
+          const deleteEligible = isSkillDeleteEligible(skill)
+          const deleting = selectionMode === 'delete'
+          return (
+            <SkillRow
+              key={skill.id}
+              skill={skill}
+              index={index}
+              selectionMode={selectionMode !== null}
+              selected={selectedIds.has(skill.id)}
+              selectable={deleting ? deleteEligible : shareEligible && !duplicateNameSelected}
+              shareable={shareEligible}
+              deletable={deleteSupported && deleteEligible}
+              deleteDisabledReason={deleteReasonFor(skill)}
+              disabledLabel={
+                deleting
+                  ? t('auto.components.skills.SkillRow.notDeletable', 'Not deletable')
+                  : t('auto.components.skills.SkillRow.notShareable', 'Not shareable')
+              }
+              // Remote sharing has one page-level cause; valid remote deletion keeps row-specific reasons.
+              disabledReason={
+                deleting
+                  ? skillDeleteEligibilityReason(skill, t)
+                  : local
+                    ? skillShareEligibilityReason(skill, local, duplicateNameSelected, t)
+                    : null
+              }
+              focusable={focusTargetId === skill.id}
+              onFocus={setFocusedId}
+              onOpenDetail={setDetailSkill}
+              onSelectionChange={handleSelection}
+              onShare={shareSkill}
+              onDelete={deleteSkill}
+              onReveal={revealSkill}
+              ownerHostId={ownerHostId}
+              onKeyDown={onListKeyDown}
+            />
+          )
+        })}
       </div>
     </>
   )

@@ -21,7 +21,6 @@ import {
   AcpAgentError,
   AcpAuthRequiredError,
   AcpRpcError,
-  acpAuthRequiredError,
   isAcpAuthenticateFailure,
   temporaryAcpProviderAnswer
 } from '../../transport/acp-errors'
@@ -62,10 +61,7 @@ export async function reopenAcpSession<Opened>(input: {
   warn: Parameters<typeof acpReopenTakeover>[2]['warn']
   reopenIn: (cwd: string) => Promise<Opened>
   catchUpOnRestoreFailure?: boolean
-}): Promise<
-  | { reopened: Opened }
-  | { takeover: Awaited<ReturnType<typeof acpReopenTakeover>>; refusal?: AcpAgentError }
-> {
+}): Promise<{ reopened: Opened } | { takeover: Awaited<ReturnType<typeof acpReopenTakeover>> }> {
   const { resume, dialect, cwd, connection, assertStarting, signal, reopenIn } = input
   const retry = { signal, assertCurrent: assertStarting }
   // A failed listing says nothing about whether the session can reopen.
@@ -97,9 +93,8 @@ export async function reopenAcpSession<Opened>(input: {
       return { takeover: acpReplacement(resume.key, 'backend-changed', input.now()) }
     }
     withAcpStartupDiagnostic(error, connection, dialect)
-    const refusal = error instanceof AcpAgentError ? error : undefined
-    if (refusal && dialect.reopenRefusedKeepSession?.(refusal)) {
-      throw new AgentSessionStartFailure(refusal, 'never')
+    if (error instanceof AcpAgentError && dialect.reopenRefusedKeepSession?.(error)) {
+      throw new AgentSessionStartFailure(error, 'never')
     }
     return {
       takeover: await acpReopenTakeover(error, resume, {
@@ -107,27 +102,9 @@ export async function reopenAcpSession<Opened>(input: {
         now: input.now(),
         warn: input.warn,
         ...(input.catchUpOnRestoreFailure ? { catchUp: true } : {})
-      }),
-      refusal
+      })
     }
   }
-}
-
-/** Closes the unused replacement session, then fails the start so the chat keeps its saved one. */
-export async function failKeepingSavedAcpSession(
-  reason: 'listed' | 'signedOut',
-  refusal: AcpAgentError,
-  connection: Pick<AcpStructuredConnection, 'closeSession'>,
-  initialized: InitializeResponse,
-  replacementSessionId: string
-): Promise<never> {
-  if (initialized.agentCapabilities?.sessionCapabilities?.close != null) {
-    // OMP deletes a never-prompted session only on session/close, not when its process ends.
-    await connection.closeSession(replacementSessionId, 2_000).catch(() => undefined)
-  }
-  throw reason === 'signedOut'
-    ? acpAuthRequiredError(refusal, initialized.authMethods)
-    : new AgentSessionStartFailure(refusal, 'never')
 }
 
 export async function acpReopenTakeover(

@@ -67,10 +67,6 @@ export class CrewDatabaseWatch {
         return
       }
       publishSources()
-      // A paired worker's dock-only notice has no crew or approval changes.
-      if (facets.size === 0 && facets.sessionIds) {
-        return
-      }
       this.changes.notify(facets)
       this.crewChanges.notify(facets)
     })

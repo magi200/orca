@@ -11,7 +11,7 @@ import type { ProspectiveWorkspace } from '@/lib/agent-session/launch/routing/ag
 import type { AgentPickerDefaultSettings } from '#shared/agent-launch/picker/agent-launch-picker-defaults'
 
 export type NewTabAgentMenuModel =
-  | { state: 'loading'; placeholderCount: number; executionHostId?: string }
+  | { state: 'loading'; placeholderCount: number }
   | {
       state: 'settled'
       rows: ReturnType<typeof buildNewTabAgentMenuRows>
@@ -46,10 +46,7 @@ export function sameAgentLaunchPickerModel(a: NewTabAgentMenuModel, b: NewTabAge
   }
   if (a.state !== 'settled' || b.state !== 'settled') {
     return (
-      a.state === 'loading' &&
-      b.state === 'loading' &&
-      a.placeholderCount === b.placeholderCount &&
-      a.executionHostId === b.executionHostId
+      a.state === 'loading' && b.state === 'loading' && a.placeholderCount === b.placeholderCount
     )
   }
   const x = a.pickerContext

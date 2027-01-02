@@ -1,17 +1,15 @@
 import { Agent } from 'node:http'
 import { connect as netConnect, isIP, type LookupFunction } from 'node:net'
 import type { Duplex } from 'node:stream'
-import { connect as tlsConnect, type SecureContext, type TLSSocket } from 'node:tls'
+import { connect as tlsConnect } from 'node:tls'
 import {
   formatHostForAuthority,
   HttpConnectProxyAgent,
   invokeConnectError,
   targetTlsOptions,
   unbracketHost,
-  WEBSOCKET_DIAL_OPTIONS,
   type ConnectRequestOptions
 } from './env-proxy-websocket-agent'
-import { connectWithSystemTrust, mayUseSystemTrust } from '../system-trust-fallback'
 import { toError } from '../../errors/to-error'
 
 const MAX_CACHED_TLS_SESSIONS = 16
@@ -67,7 +65,6 @@ export class RoutedWebSocketAgent extends Agent {
   /** Fallback-route proxies that just failed, by proxy authority: dialled around for a while. */
   private readonly failedProxies = new Map<string, number>()
   private readonly now: () => number
-  private readonly closed = new AbortController()
   /** Resolves target and proxy hostnames; Node's dns.lookup when unset. */
   private readonly lookup: LookupFunction | undefined
 
@@ -83,11 +80,6 @@ export class RoutedWebSocketAgent extends Agent {
     this.resolveProxy = options.resolveProxy
     this.now = options.now ?? Date.now
     this.lookup = options.lookup
-  }
-
-  override destroy(): void {
-    this.closed.abort()
-    super.destroy()
   }
 
   override createConnection(
@@ -110,16 +102,10 @@ export class RoutedWebSocketAgent extends Agent {
     const openDirect = (): Duplex =>
       secure
         ? this.connectTls(options, host, port)
-        : netConnect({ host, port, lookup: this.lookup, ...WEBSOCKET_DIAL_OPTIONS })
+        : netConnect({ host, port, lookup: this.lookup })
     const direct = (): void => {
       let socket: Duplex
       try {
-        if (secure && mayUseSystemTrust(options)) {
-          const connect = (trust?: SecureContext): TLSSocket =>
-            this.connectTls(options, host, port, trust)
-          connectWithSystemTrust(options, this.closed.signal, connect, callback)
-          return
-        }
         socket = openDirect()
       } catch (error) {
         invokeConnectError(callback, toError(error))
@@ -138,9 +124,7 @@ export class RoutedWebSocketAgent extends Agent {
           tunnel.createConnection(options, callback)
           return
         }
-        // The race would take a cancelled tunnel for a failed proxy.
-        const raced = { ...options, connectSignal: undefined }
-        this.raceTunnelAndDirect(tunnel, route.proxy, raced, secure, callback, openDirect)
+        this.raceTunnelAndDirect(tunnel, route.proxy, options, secure, callback, openDirect)
       },
       (error: unknown) => invokeConnectError(callback, toError(error))
     )
@@ -302,7 +286,7 @@ export class RoutedWebSocketAgent extends Agent {
           return
         }
         tunnelSocket = stream
-        if (!secure || ('authorized' in stream && stream.authorized)) {
+        if (!secure) {
           finish('tunnel', stream)
           return
         }
@@ -320,27 +304,19 @@ export class RoutedWebSocketAgent extends Agent {
     }
   }
 
-  private connectTls(
-    options: ConnectRequestOptions,
-    host: string,
-    port: number,
-    secureContext?: SecureContext
-  ): TLSSocket {
+  private connectTls(options: ConnectRequestOptions, host: string, port: number): Duplex {
     const servername =
       typeof options.servername === 'string' && options.servername.length > 0
         ? options.servername
         : host
-    // A session accepted with the system's list must not stand in for Node's own.
-    const sessionKey = secureContext ? null : tlsSessionKey(options, host, port, servername)
+    const sessionKey = tlsSessionKey(options, host, port, servername)
     const session = sessionKey === null ? undefined : this.tlsSessions.get(sessionKey)
     const socket = tlsConnect({
       host,
       port,
       lookup: this.lookup,
-      ...WEBSOCKET_DIAL_OPTIONS,
       servername: isIP(servername) ? '' : servername,
       ...targetTlsOptions(options),
-      ...(secureContext ? { secureContext } : {}),
       ...(session ? { session } : {})
     })
     if (sessionKey === null) {

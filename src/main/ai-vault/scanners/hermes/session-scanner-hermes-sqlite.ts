@@ -307,13 +307,9 @@ export function captureHermesSqliteSession(args: {
   dbPath: string
   sessionId: string
   platform: NodeJS.Platform
-  keepOrcaContext?: boolean
 }): { session: AiVaultSession | null; messages: TranscriptMessage[] } {
   const { result, messages } = captureWithTextBudget('Hermes', (sink) =>
-    parseHermesSqliteSession({
-      ...args,
-      messages: { ...sink, keepOrcaContext: args.keepOrcaContext }
-    })
+    parseHermesSqliteSession({ ...args, messages: sink })
   )
   return { session: result, messages }
 }

@@ -32,8 +32,7 @@ export class WorkerThreadRequestQueue<
       onExit: (code) => this.onWorkerExit(code),
       isIdle: () => !this.active && this.queue.size === 0,
       onUnavailable: options.onUnavailable,
-      awaitRetirement: options.awaitRetirement,
-      gracefulClose: options.gracefulClose
+      awaitRetirement: options.awaitRetirement
     })
   }
 

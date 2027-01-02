@@ -125,8 +125,7 @@ function validRequest(value: unknown): value is OpenCodeSqliteWorkerRequest {
       'cygwin',
       'netbsd'
     ].includes(value.platform) &&
-    isOptional(value, 'fullFirstUserPrompt', 'boolean') &&
-    isOptional(value, 'keepOrcaContext', 'boolean')
+    (!('fullFirstUserPrompt' in value) || typeof value.fullFirstUserPrompt === 'boolean')
   )
 }
 

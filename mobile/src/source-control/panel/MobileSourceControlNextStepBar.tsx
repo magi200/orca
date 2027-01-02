@@ -20,21 +20,14 @@ import { KEYBOARD_COMMIT_BAR_CLEARANCE } from '../changes/mobile-source-control-
 import type { MobileSourceControlState } from '../use-mobile-source-control-state'
 import type { MobileSourceControlPrimaryAction } from '../workflows/mobile-source-control-primary-action'
 import { AgentLaunchNotice } from '../../agents/presentation/AgentLaunchNotice'
-import { ReadFirst } from '../../components/bottom-drawer/ReadFirst'
-import { usePressOnce } from '../../components/bottom-drawer/second-tap-guard'
-import { RailMainAction } from '../../components/nav-bar/RailMainAction'
 import { ConfirmModal } from '../../components/sheets/ConfirmModal'
 import {
   SheetPrimaryButton,
   sheetPrimaryButtonStylesSheet
 } from '../../components/sheets/SheetPrimaryButton'
 import { MobilePendingButton } from '../../components/controls/MobilePendingButton'
-import { useNavRail } from '../../layout/nav-rail'
 import type { MobileMergeConfirm } from './use-mobile-source-control-next-step'
-import {
-  saysAgentLaunch,
-  type MobileAgentLaunchAvailability
-} from '../../session/agent-launch/mobile-agent-launch-availability'
+import type { MobileAgentLaunchAvailability } from '../../session/agent-launch/mobile-agent-launch-availability'
 import type { PrAiTriageLaunchNotice } from '../review/agent-launch/use-mobile-pr-ai-triage'
 import type {
   MobileNextStepBarView,
@@ -73,8 +66,6 @@ type ComposerState = Pick<
 
 type Props = {
   view: MobileNextStepBarView
-  /** The one it all happens to. */
-  branch: string | null
   composer: ComposerState
   primaryAction: MobileSourceControlPrimaryAction
   keyboardLift: number
@@ -93,7 +84,6 @@ type Props = {
 /** The one next action for the branch, at the foot of both Source Control tabs. */
 export function MobileSourceControlNextStepBar({
   view,
-  branch,
   composer,
   primaryAction,
   keyboardLift,
@@ -109,21 +99,12 @@ export function MobileSourceControlNextStepBar({
   const frameStyles = useThemedStyles(nextStepBarFrameStylesSheet)
   const t = useMobileTranslation()
   const keepsKeyboard = useKeyboardPersistingTaps('always')
-  // Each step comes up where the last one was: Push after Commit, Merge when ready after Ready for review.
-  // So does another branch's, once the agent has checked that out.
-  const step = 'id' in view ? view.id : view.kind === 'composer' ? primaryAction.kind : view.kind
-  const once = usePressOnce(`${branch}:${step}`)
   // The bar rides the keyboard only for its own commit box; for any other field it steps aside.
   const bodyRef = useRef<HostInstance>(null)
   const ownKeyboard = useWindowBottomKeyboardHeight(bottomInset, bodyRef)
   const lift = ownKeyboard > 0 ? ownKeyboard + KEYBOARD_COMMIT_BAR_CLEARANCE - bottomInset : 0
   const follow = useKeyboardFollow(lift)
-  const reason = view.kind === 'button' ? view.reason : null
-  const railStep = stepInRail(view, useNavRail())
-  const empty = railStep
-    ? !reason && !(agentNotice && saysAgentLaunch(agentNotice))
-    : view.kind === 'hidden'
-  const hidden = (empty && !notice) || (keyboardLift > 0 && lift === 0)
+  const hidden = (view.kind === 'hidden' && !notice) || (keyboardLift > 0 && lift === 0)
   const [barHeight, setBarHeight] = useState(0)
   // A dictation pill floats above this bar instead of over its buttons.
   useMobileDictationClearance(hidden ? 0 : barHeight + lift)
@@ -138,7 +119,11 @@ export function MobileSourceControlNextStepBar({
       onHeightChange(0)
     }
   }, [hidden, onHeightChange])
-  const bar = hidden ? null : (
+  if (hidden) {
+    return null
+  }
+  const reason = view.kind === 'button' ? view.reason : null
+  return (
     <MotionView
       ref={keepsKeyboard}
       onLayout={(event) => {
@@ -164,7 +149,7 @@ export function MobileSourceControlNextStepBar({
           animateIn={hiddenBefore}
           swapKey={view.kind === 'button' ? `button:${view.icon}` : view.kind}
         >
-          <ReadFirst style={styles.body}>
+          <View style={styles.body}>
             {reason ? (
               <Text style={styles.reason} numberOfLines={2}>
                 {reason.lead ? <Text style={styles.reasonLead}>{reason.lead} </Text> : null}
@@ -172,20 +157,16 @@ export function MobileSourceControlNextStepBar({
               </Text>
             ) : null}
             {view.kind === 'composer' ? (
-              <CommitComposer
-                composer={composer}
-                primaryAction={{ ...primaryAction, onPress: once(primaryAction.onPress) }}
-              />
-            ) : railStep ? null : view.kind === 'button' ? (
+              <CommitComposer composer={composer} primaryAction={primaryAction} />
+            ) : view.kind === 'button' ? (
               <BarButton
-                key={view.id}
                 label={view.label}
                 Icon={ICONS[view.icon]}
                 tone={view.tone}
                 disabled={view.disabled}
                 loading={view.loading}
                 accessibilityHint={view.accessibilityHint ?? reason?.text}
-                onPress={once(view.onPress)}
+                onPress={view.onPress}
               />
             ) : view.kind === 'auto_merge_on' ? (
               <View style={styles.row}>
@@ -204,7 +185,7 @@ export function MobileSourceControlNextStepBar({
                     'sourceControl.nextStep.cancelAutoMergeLabel',
                     'Cancel auto-merge'
                   )}
-                  onPress={once(view.onCancel)}
+                  onPress={view.onCancel}
                 />
               </View>
             ) : view.kind === 'merged' ? (
@@ -219,7 +200,7 @@ export function MobileSourceControlNextStepBar({
                 </Text>
               </View>
             ) : null}
-          </ReadFirst>
+          </View>
         </NextStepBarBodySwap>
       </View>
       <ConfirmModal
@@ -231,34 +212,6 @@ export function MobileSourceControlNextStepBar({
         onCancel={() => mergeConfirm?.onCancel()}
       />
     </MotionView>
-  )
-  return (
-    <>
-      {bar}
-      {railStep ? (
-        <RailStep key={railStep.id} step={railStep} onPress={once(railStep.onPress)} />
-      ) : null}
-    </>
-  )
-}
-
-type ButtonView = Extract<MobileNextStepBarView, { kind: 'button' }>
-
-/** Merge when ready asks nothing before it lets a pull request merge itself, so it stays on the page. */
-function stepInRail(view: MobileNextStepBarView, inRail: boolean): ButtonView | null {
-  return inRail && view.kind === 'button' && view.tone !== 'secondary' ? view : null
-}
-
-function RailStep({ step, onPress }: { step: ButtonView; onPress: () => void }) {
-  return (
-    <RailMainAction
-      label={step.label}
-      icon={ICONS[step.icon]}
-      busy={step.loading}
-      disabled={step.disabled}
-      accessibilityHint={step.accessibilityHint ?? step.reason?.text}
-      onPress={onPress}
-    />
   )
 }
 
@@ -406,7 +359,7 @@ function CommitComposer({
           {primaryAction.loading ? (
             <ActivityIndicator
               size="small"
-              color={primaryAction.disabled ? colors.textPrimary : colors.bgBase}
+              color={primaryAction.disabled ? colors.textPrimary : colors.onAccent}
             />
           ) : (
             <Text
@@ -438,15 +391,15 @@ const stylesThemedSheet = themedStyleSheet((colors) => ({
   // "Will merge when ready": a status in the button's frame, not a control.
   status: {
     minHeight: 48,
-    borderRadius: radii.control,
-    backgroundColor: colors.bgRaised,
+    borderRadius: radii.button,
+    backgroundColor: colors.translucentFill,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: spacing.sm,
     paddingHorizontal: spacing.lg
   },
-  buttonSecondary: { backgroundColor: colors.bgRaised },
+  buttonSecondary: { backgroundColor: colors.translucentFill },
   labelSecondary: { ...type.button, color: colors.textPrimary },
   merged: {
     minHeight: 48,

@@ -18,7 +18,6 @@ import {
   isBrowserPasswordFillClickAllowed,
   useBrowserPasswordPageState
 } from './browser-password-page-store'
-import { returnFocusFromBody } from '@/components/languages/focus-return'
 import { useGuestEscape } from '../host-guest/input/use-guest-escape'
 
 function hostOf(origin: string): string {
@@ -87,7 +86,6 @@ export function BrowserPasswordFillDropdown({
       shownAt={focusedFieldShownAt}
       anchor={style}
       onEscape={() => webviewRef.current?.focus()}
-      onFilled={() => returnFocusFromBody(webviewRef.current)}
     />
   )
 }
@@ -97,15 +95,13 @@ function BrowserPasswordFillList({
   field,
   shownAt,
   anchor,
-  onEscape,
-  onFilled
+  onEscape
 }: {
   browserPageId: string
   field: BrowserPasswordFieldFocusEvent
   shownAt: number
   anchor: React.CSSProperties
   onEscape: () => void
-  onFilled: () => void
 }): React.JSX.Element {
   const t = useTranslate()
   const [selectedEntryId, setSelectedEntryId] = useState(field.suggestions[0]?.entryId ?? '')
@@ -125,13 +121,11 @@ function BrowserPasswordFillList({
       return
     }
     clearBrowserPasswordFocusedField(browserPageId)
-    void window.api.browserPasswords
-      .fillLogin({
-        browserPageId,
-        fieldToken: field.fieldToken,
-        entryId: suggestion.entryId
-      })
-      .then(onFilled)
+    void window.api.browserPasswords.fillLogin({
+      browserPageId,
+      fieldToken: field.fieldToken,
+      entryId: suggestion.entryId
+    })
   }
 
   const renderRow = (suggestion: BrowserPasswordSuggestion): React.JSX.Element => (

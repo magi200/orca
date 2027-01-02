@@ -1,15 +1,11 @@
 // An orcad's browser engine is an Orca app it starts without pairing; orcad is the caller on its socket.
-let sidecarAppName: string | undefined
+let launchedAsBrowserEngineSidecar = false
 
-export function markBrowserEngineSidecarLaunch(appName: string): void {
-  sidecarAppName = appName
-}
-
-export function getBrowserEngineSidecarAppName(): string | undefined {
-  return sidecarAppName
+export function markBrowserEngineSidecarLaunch(): void {
+  launchedAsBrowserEngineSidecar = true
 }
 
 /** True in an orcad's browser engine, whose runtime calls come from that orcad, not from agents. */
 export function isBrowserEngineSidecarLaunch(): boolean {
-  return sidecarAppName !== undefined
+  return launchedAsBrowserEngineSidecar
 }

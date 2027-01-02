@@ -1,4 +1,3 @@
-import { BOT_IS_MOVING } from '#shared/bots/move/bot-move'
 import { withTimeout } from '#shared/concurrency/promise-timeout-fallback'
 import type { ChatPress, ChatPressed } from '#shared/plugins/workers/plugin-chat-protocol'
 import { localSenderRole, refusedText } from '../../local-connectors/sender-role'
@@ -19,7 +18,7 @@ export class ChatAppPresses {
   constructor(
     private readonly deps: Pick<
       ChatAppInboxDeps,
-      'bot' | 'turnsAway' | 'seam' | 'host' | 'outbox' | 'questions' | 'state' | 'working'
+      'bot' | 'seam' | 'host' | 'outbox' | 'questions' | 'state' | 'working'
     >
   ) {}
 
@@ -72,9 +71,6 @@ export class ChatAppPresses {
     const seam = this.deps.seam()
     if (!botOf(account.botId) || !seam) {
       return isStop(press) ? NOT_STOPPED : { note: UNSURE }
-    }
-    if (this.deps.turnsAway?.(account.botId)) {
-      return { note: BOT_IS_MOVING }
     }
     const live = outbox.connectionOf(account.id)
     const roleOnList = () => {

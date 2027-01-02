@@ -1,6 +1,5 @@
 import type { EventProps } from '#shared/telemetry/telemetry-event-classification'
 import {
-  CHAT_MESSAGE_SEARCH_OUTCOMES,
   isSlowWorkspaceOpenBand,
   openPerformanceCountSchema,
   type OpenPerformanceCountInput,
@@ -48,9 +47,7 @@ export function resetOpenPerformanceSummary(): void {
   clearOpenPerformanceSummary()
 }
 
-function countKeyFor(
-  input: Exclude<OpenPerformanceCountInput, { kind: 'chat_history' }>
-): OpenPerformanceCountKey {
+function countKeyFor(input: OpenPerformanceCountInput): OpenPerformanceCountKey {
   if (input.kind === 'chat') {
     const key: OpenPerformanceCountKey = `${seenChatLoad ? 'chat_later' : 'chat_first'}_${input.band}`
     seenChatLoad = true
@@ -128,24 +125,6 @@ export function recordOpenPerformanceCount(payload: unknown): boolean {
     flushOpenPerformanceSummary()
   }
   const data = parsed.data
-  if (data.kind === 'chat_history') {
-    // Rides on a summary the other counts send; leaving the day unset never sends one for this alone.
-    const add = (key: OpenPerformanceCountKey, times = 1): void => {
-      counts[key] = (counts[key] ?? 0) + times
-    }
-    if (data.shown) {
-      add('chat_history_shown')
-    }
-    if (data.picked) {
-      add(`chat_history_${data.picked}_picked`)
-    }
-    for (const outcome of CHAT_MESSAGE_SEARCH_OUTCOMES) {
-      if (data.searches[outcome]) {
-        add(`chat_messages_${outcome}`, data.searches[outcome])
-      }
-    }
-    return true
-  }
   const key = countKeyFor(data)
   usageDay = day
   counts[key] = (counts[key] ?? 0) + 1

@@ -1,21 +1,12 @@
 import type { Terminal } from '@xterm/xterm'
 import { readTerminalCursorLineContext } from '#shared/terminal/input/terminal-cursor-line-context'
 import {
-  detectTerminalComposerDraft,
   isFramedTerminalComposerEmpty,
   readTerminalComposerTypedText
 } from '#shared/terminal/input/terminal-composer-draft'
 
-type ReadTerminalDraftOptions = {
-  /** Also report '' for empty Grok and Muse boxes, which sends treat as unreadable. */
-  detectEmptyFrame?: boolean
-  /** Report the visible part of a draft too tall to show whole, which otherwise reads as null; empty
-   *  lines stand for its hidden rows. */
-  scrolledPart?: boolean
-}
-export type ReadTerminalDraft = (options?: ReadTerminalDraftOptions) => string | null
-/** A chat send's read of the agent's input line: '' when it is empty, null or undefined when unreadable. */
-export type ReadAgentInputLine = (options?: ReadTerminalDraftOptions) => string | null | undefined
+/** `detectEmptyFrame` also reports '' for empty Grok and Muse boxes, which sends treat as unreadable. */
+export type ReadTerminalDraft = (options?: { detectEmptyFrame?: boolean }) => string | null
 
 type DraftReadCache = { revision: number; key: string; value: string | null | undefined }
 
@@ -39,7 +30,7 @@ function revisionOf(terminal: Terminal): number {
 }
 
 /** The user's text in the agent's input line; re-projects the screen only after new output. */
-function readTypedText(terminal: Terminal): string | null {
+export function readTerminalComposerDraft(terminal: Terminal): string | null {
   const revision = revisionOf(terminal)
   const buffer = terminal.buffer.active
   // Buffer length catches terminal.clear(), which parses no output.
@@ -57,17 +48,6 @@ function readTypedText(terminal: Terminal): string | null {
   return value
 }
 
-export function readTerminalComposerDraft(
-  terminal: Terminal,
-  options?: ReadTerminalDraftOptions
-): string | null {
-  const typed = readTypedText(terminal)
-  if (typed !== null || (!options?.detectEmptyFrame && !options?.scrolledPart)) {
-    return typed
-  }
-  const context = readTerminalCursorLineContext(terminal, terminal.rows)
-  if (options.detectEmptyFrame && isFramedTerminalComposerEmpty(context)) {
-    return ''
-  }
-  return (options.scrolledPart && detectTerminalComposerDraft(context)?.scrolledText) || null
+export function isTerminalComposerFrameEmpty(terminal: Terminal): boolean {
+  return isFramedTerminalComposerEmpty(readTerminalCursorLineContext(terminal, terminal.rows))
 }

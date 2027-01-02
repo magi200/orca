@@ -18,11 +18,9 @@ import type { ProjectHostSetup } from '#shared/project/project-types'
 import type { Repo, RepoKind } from '#shared/repository/repo-types'
 import {
   getRepoHostIdentity,
-  getRepoHostIdentityForParts,
-  type HostScopedRepoKey
+  getRepoHostIdentityForParts
 } from '#shared/repository/repo-host-identity'
 import { getRepoKind } from '#shared/repository/repo-kind'
-import { compareDisplayName } from '#shared/worktree/display-name-order'
 import { translateHostDisplayLabel } from '@/runtime/hosts/display/execution-host-label'
 import {
   dedupeReadySetupRows,
@@ -167,17 +165,6 @@ function getPendingSetupByHost(
   return setups
 }
 
-/** Whether the setup has a checkout; `repoIdentities` holds each repo's `getRepoHostIdentity`. */
-export function isReadyProjectHostSetup(
-  setup: ProjectHostSetup,
-  repoIdentities: ReadonlySet<HostScopedRepoKey>
-): boolean {
-  return (
-    setup.setupState === 'ready' &&
-    repoIdentities.has(getRepoHostIdentityForParts(setup.repoId, setup.hostId))
-  )
-}
-
 function buildReadySetupOptions({
   projectId,
   projectHostSetups,
@@ -192,7 +179,8 @@ function buildReadySetupOptions({
     const host = hostById.get(setup.hostId)
     return (
       setup.projectId === projectId &&
-      isReadyProjectHostSetup(setup, eligibleRepoIds) &&
+      setup.setupState === 'ready' &&
+      eligibleRepoIds.has(getRepoHostIdentityForParts(setup.repoId, setup.hostId)) &&
       Boolean(host) &&
       !isEphemeralVmProjectHost(host) &&
       !isRuntimeOwnedSshSetupHost(setup.hostId)
@@ -313,5 +301,5 @@ export function compareProjectHostSetupOptions(
   }
   const aDetail = a.kind === 'ready' ? a.path : a.detail
   const bDetail = b.kind === 'ready' ? b.path : b.detail
-  return compareDisplayName(a.label, b.label) || aDetail.localeCompare(bDetail)
+  return a.label.localeCompare(b.label) || aDetail.localeCompare(bDetail)
 }

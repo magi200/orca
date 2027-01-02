@@ -15,7 +15,6 @@ const shown = (signIn: Omit<ConnectorPluginSignIn, 'status' | 'signIn'>) =>
             service="Acme Chat"
             title="Connect Scout to Acme Chat"
             signIn={{ status: 'signing-in', signIn: 'sample', ...signIn }}
-            onUnsavedChange={() => undefined}
             onAnswer={() => undefined}
             onClose={() => undefined}
           />

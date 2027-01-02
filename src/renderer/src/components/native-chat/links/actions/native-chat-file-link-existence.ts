@@ -30,7 +30,7 @@ export const NativeChatFileLinkExistenceContext = createContext<NativeChatFileLi
   null
 )
 
-type NativeChatFileLinkHost = FileLinkHost & {
+export type NativeChatFileLinkHost = FileLinkHost & {
   /** The workspace's SSH connection; undefined while the store cannot name its host yet. */
   connectionId: string | null | undefined
   /** The chat ran here before its project moved: its Windows paths are checked at their Linux ones. */

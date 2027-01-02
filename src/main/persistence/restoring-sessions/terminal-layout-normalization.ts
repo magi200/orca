@@ -9,7 +9,7 @@ import {
   firstLayoutLeafId
 } from '#shared/workspace-layout/terminal-topology/terminal-pane-tree'
 
-type LayoutLeafNormalization = {
+export type LayoutLeafNormalization = {
   snapshot: TerminalLayoutSnapshot
   changed: boolean
   leafIdByInputLeafId: Map<string, string>
@@ -21,7 +21,7 @@ export function isNormalizedTerminalLayoutSnapshot(snapshot: TerminalLayoutSnaps
   return normalizedSnapshots.has(snapshot)
 }
 
-function collectLayoutLeafCounts(
+export function collectLayoutLeafCounts(
   node: TerminalPaneLayoutNode,
   counts = new Map<string, number>()
 ): Map<string, number> {
@@ -45,7 +45,7 @@ export function cloneLayoutNode(node: TerminalPaneLayoutNode): TerminalPaneLayou
   }
 }
 
-function cloneLayoutWithLeafIds(
+export function cloneLayoutWithLeafIds(
   node: TerminalPaneLayoutNode,
   leafIdByInputLeafId: Map<string, string>,
   duplicatedInputLeafIds: Set<string>
@@ -65,7 +65,7 @@ function cloneLayoutWithLeafIds(
   }
 }
 
-function remapLeafRecordForPersistence(
+export function remapLeafRecordForPersistence(
   source: Record<string, string> | undefined,
   leafIdByInputLeafId: Map<string, string>,
   duplicatedInputLeafIds: Set<string>
@@ -86,7 +86,7 @@ function remapLeafRecordForPersistence(
   return Object.keys(next).length > 0 ? next : undefined
 }
 
-function leafRecordEquivalent(
+export function leafRecordEquivalent(
   left: Record<string, string> | undefined,
   right: Record<string, string> | undefined
 ): boolean {

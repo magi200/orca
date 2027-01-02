@@ -154,10 +154,8 @@ export type UISlicePreferences = {
   setWorkspaceBoardOpacity: (opacity: number) => void
   workspaceBoardColumnWidth: number
   setWorkspaceBoardColumnWidth: (width: number) => void
-  /** Dragged size of the sidebar Bots section; null keeps the default 40% cap. */
+  /** Dragged cap on the sidebar Bots section; null keeps the default 40% cap. */
   sidebarBotsHeight: number | null
-  /** The Bots height is the section's real height; false means it is only a maximum. */
-  sidebarBotsHeightIsExact: boolean
   sidebarThreadsHeight: number | null
   /** The Threads height was dragged with the Projects list out of view, so it must leave that list room. */
   sidebarThreadsSizedWithoutProjects: boolean
@@ -165,7 +163,6 @@ export type UISlicePreferences = {
   setSidebarSectionHeights: (heights: {
     bots?: number | null
     threads?: number | null
-    botsHeightIsExact?: boolean
     threadsSizedWithoutProjects?: boolean
   }) => void
   sidebarProjectsFirst: boolean
@@ -196,8 +193,7 @@ export type UISlicePreferences = {
 export type UISliceSurfaces = {
   workspacePortScan: { key: string; result: WorkspacePortScanResult } | null
   workspacePortScansByKey: Record<string, WorkspacePortScanResult>
-  /** Running refreshes per scan key; idle keys are absent. */
-  workspacePortScanRefreshCountsByKey: Record<string, number>
+  workspacePortScanRefreshing: boolean
   setWorkspacePortScan: (scan: { key: string; result: WorkspacePortScanResult } | null) => void
   setWorkspacePortScanProjection: (
     scan: { key: string; result: WorkspacePortScanResult } | null
@@ -207,8 +203,8 @@ export type UISliceSurfaces = {
     projection: { key: string; result: WorkspacePortScanResult } | null
   ) => void
   setWorkspacePortScanForKey: (key: string, result: WorkspacePortScanResult | null) => void
-  /** Pair every true with a false; the key stays busy until all its overlapping refreshes end. */
-  setWorkspacePortScanRefreshing: (scanKey: string, refreshing: boolean) => void
+  /** Pair every true with a false; the flag stays set until all overlapping refreshes end. */
+  setWorkspacePortScanRefreshing: (refreshing: boolean) => void
   /** Persisted pet visibility, independent of the experimentalPet render gate. */
   petVisible: boolean
   setPetVisible: (v: boolean) => void

@@ -1,7 +1,6 @@
 import { useCallback, useLayoutEffect, useRef } from 'react'
 import { appStoreActions } from '@/store/actions'
 import { toast } from 'sonner'
-import { getPRCommentGroupId } from '#shared/source-control/review-comments/pr-comment-groups'
 import {
   acknowledgePRCommentsAfterAiLaunch,
   checksPanelReviewStableKey,
@@ -42,15 +41,13 @@ export function useChecksPanelAiAcknowledgement({
   const { fetchGitLabDetails } = polling
   const { fetchComments } = reviewData
   const clearSentCommentSelection = useCallback(
-    (contextKey: string, launchedGroupIds: readonly string[]): void => {
+    (reviewContextKey: string): void => {
+      clearPRCommentsListSelection(reviewContextKey)
       commentsSelectionClearTokenRef.current += 1
-      const request = {
-        contextKey,
-        launchedGroupIds,
+      setCommentsSelectionClearRequest({
+        contextKey: reviewContextKey,
         token: commentsSelectionClearTokenRef.current
-      }
-      clearPRCommentsListSelection(request)
-      setCommentsSelectionClearRequest(request)
+      })
     },
     [commentsSelectionClearTokenRef, setCommentsSelectionClearRequest]
   )
@@ -73,9 +70,9 @@ export function useChecksPanelAiAcknowledgement({
 
   const resolveSelectedThreadsAfterLaunch = useCallback(
     async (resolution: NonNullable<ChecksAgentComposerState['commentResolution']>) => {
+      clearSentCommentSelection(resolution.reviewContextKey)
       // Ignore headSha churn; abort only when the user leaves this review/panel.
       const launchStableKey = checksPanelReviewStableKey(resolution.reviewContextKey)
-      clearSentCommentSelection(launchStableKey, resolution.selectedGroups.map(getPRCommentGroupId))
       // Host calls keep the snapshotted target; gate UI writes so resolves cannot appear in another review.
       const isPanelStillOnLaunchReview = (): boolean =>
         checksPanelReviewStableKey(asyncResultKeyRef.current) === launchStableKey

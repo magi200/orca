@@ -105,8 +105,7 @@ export class ConnectorDeliveryAcks {
     const held = (delivery: { deliveryId: string; conversation: ConnectorConversation }) =>
       this.active.has(delivery.deliveryId) ||
       seam.receipts.known(delivery.conversation, delivery.deliveryId)
-    const taken = machine.deliveriesToTake?.(raws) ?? raws
-    for (const unit of connectorDeliveryUnits(taken, held)) {
+    for (const unit of connectorDeliveryUnits(raws, held)) {
       if ('raw' in unit) {
         this.deliver(unit.raw, msLeft, outbox)
         continue

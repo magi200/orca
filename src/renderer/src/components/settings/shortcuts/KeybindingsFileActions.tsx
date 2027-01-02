@@ -7,7 +7,6 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
-  DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger
 } from '../../ui/dropdown-menu'
@@ -80,14 +79,6 @@ export function KeybindingsFileActions(): React.JSX.Element {
     }
   }
 
-  const showKeybindingsFile = async (show: () => Promise<void>): Promise<void> => {
-    try {
-      await show()
-    } catch {
-      toast.error(openFailureMessage('open-failed', t))
-    }
-  }
-
   const openKeybindingsInExternalEditor = async (editorId: 'vscode' | 'cursor'): Promise<void> => {
     try {
       const filePath = await prepareKeybindingsPath()
@@ -147,12 +138,7 @@ export function KeybindingsFileActions(): React.JSX.Element {
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
-          {keybindingSnapshot?.path ? (
-            <DropdownMenuLabel className="max-w-xs wrap-anywhere">
-              <code>{keybindingSnapshot.path}</code>
-            </DropdownMenuLabel>
-          ) : null}
-          <DropdownMenuItem onSelect={() => void showKeybindingsFile(openKeybindingsFile)}>
+          <DropdownMenuItem onSelect={() => void openKeybindingsFile()}>
             <ExternalLink className="size-3.5" />
             {t(
               'auto.components.settings.KeybindingsFileActions.4bfe7a2e43',
@@ -168,7 +154,7 @@ export function KeybindingsFileActions(): React.JSX.Element {
             {t('auto.components.settings.KeybindingsFileActions.9e24c0e858', 'Open in Cursor')}
           </DropdownMenuItem>
           <DropdownMenuSeparator />
-          <DropdownMenuItem onSelect={() => void showKeybindingsFile(revealKeybindingsFile)}>
+          <DropdownMenuItem onSelect={() => void revealKeybindingsFile()}>
             <FolderOpen className="size-3.5" />
             {t(
               'auto.components.settings.KeybindingsFileActions.c322555264',

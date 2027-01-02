@@ -4,9 +4,7 @@ import { askableRead } from '../../query/askable-reads'
 import { defineHostQuery, prefetchHostQuery, readHostQueryLive } from '../../query/host-query'
 import { hostQueryKey, type HostQueryParams } from '../../query/host-query-key'
 import { holdsRestoredHostQueryData } from '../../query/host-query-persistence'
-import { failedWithConnection } from '../../transport/rpc/lost-reply'
 import type { RpcClient } from '../../transport/rpc/rpc-client-contract'
-import { keepUnreadRows } from '../task-list/keep-unread-rows'
 import { setScreenReadAhead } from '../../query/screen-read-ahead'
 import { settingsRead } from '../../settings/mobile-settings-read-operations'
 import {
@@ -236,9 +234,6 @@ export type GitHubStreamPagination = {
   nextPageByRepo: Record<string, number>
 }
 
-/** A repo a read got no rows from, or none of one type. */
-export type UnreadRepo = { repoId: string; type?: 'issue' | 'pr' | 'mr' }
-
 // The list a filter showed last, so going back to that filter paints it at once.
 export type TaskListSnapshot = (
   | { items: TaskItem[]; github?: undefined }
@@ -255,8 +250,6 @@ export type TaskListSnapshot = (
 ) & {
   // Some repos failed to read; shown with the rows.
   notice?: string
-  // What those were; the list keeps the rows it had from them.
-  unread?: UnreadRepo[]
   // Repos already missing rows on GitHub's first page; later pages do not wait for them.
   incompleteRepoIds?: string[]
   // Next page to load per repo for paginated streams; stripped on disk persist.
@@ -283,23 +276,9 @@ export function readTaskList(
   read: (signal: AbortSignal) => Promise<TaskListSnapshot>,
   query = taskListQuery
 ): Promise<TaskListSnapshot> {
-  const input = taskCacheParams(params)
-  return readHostQueryLive(queryClient, query, host, TASKS_TARGET, input, {
+  return readHostQueryLive(queryClient, query, host, TASKS_TARGET, taskCacheParams(params), {
     replace: true,
-    read: async (signal) => {
-      const snapshot = await askableRead(() => read(signal))
-      if (!snapshot.unread?.length) {
-        return snapshot
-      }
-      // Cut short, not refused: the whole list is read again once the computer is back.
-      if (await failedWithConnection(host.client)) {
-        throw new Error('Connection lost')
-      }
-      return keepUnreadRows(
-        snapshot,
-        queryClient.getQueryData(hostQueryKey(host.hostId, query.family, TASKS_TARGET, input))
-      )
-    }
+    read: (signal) => askableRead(() => read(signal))
   })
 }
 

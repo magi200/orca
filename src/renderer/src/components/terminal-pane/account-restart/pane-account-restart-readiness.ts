@@ -1,15 +1,10 @@
 import { PrioritySemaphore } from '#shared/concurrency/priority-semaphore'
 import type { TerminalTab } from '#shared/workspace-layout/terminal-tab-types'
 import { recognizeAgentProcess } from '#shared/agent-status/process/agent-process-recognition'
-import {
-  confirmRuntimeTerminalForegroundProcess,
-  isPromptEditorOpenInTerminal
-} from '@/runtime/hosted-terminals/inspection/runtime-terminal-process-inspection'
-import { announceHeldTerminal } from '@/lib/provider-accounts/restart-typing-hold'
+import { confirmRuntimeTerminalForegroundProcess } from '@/runtime/hosted-terminals/inspection/runtime-terminal-process-inspection'
 import { warnRunningSessionsUnchecked } from '@/lib/provider-accounts/account-switch-unchecked-toast'
 import { resolveCodexPaneSelectionLaneKey } from '@/lib/agent-session/accounts/codex-pane-selection-lane'
 import type { AppState } from '@/store/types'
-import type { AccountRestartAgent } from '@/store/terminals/terminal-contracts'
 import { useAppStore } from '@/store/index'
 
 /** PTYs whose queued account restart this tab runs: any Codex at once, and this tab's own Claude and agy panes. */
@@ -49,18 +44,7 @@ export function onQueuedRestartPaneBound(tabId: string, listener: () => void): (
   }
 }
 
-type Readiness = 'ready' | 'unchecked' | 'editing'
-
-async function readReadiness(ptyId: string, agent: AccountRestartAgent): Promise<Readiness> {
-  const process = await confirmRuntimeTerminalForegroundProcess(ptyId)
-  const running = recognizeAgentProcess(process)?.agent
-  if (running !== agent && !(agent === 'claude' && running === 'claude-agent-teams')) {
-    return 'unchecked'
-  }
-  return (await isPromptEditorOpenInTerminal(ptyId)) ? 'editing' : 'ready'
-}
-
-const confirming = new Map<string, Promise<Readiness>>()
+const confirming = new Map<string, Promise<string | null>>()
 const scans = new PrioritySemaphore(4)
 
 /** Mount and queue changes may wake the same pane while the host is answering. */
@@ -80,28 +64,23 @@ export async function confirmQueuedAccountRestart(
   ) {
     return true
   }
-  const key = `${agent}:${ptyId}`
-  let read = confirming.get(key)
+  let read = confirming.get(ptyId)
   if (!read) {
     read = scans
       .acquire(0)
-      .then((release) => readReadiness(ptyId, agent).finally(release))
-      .finally(() => confirming.delete(key))
-    confirming.set(key, read)
+      .then((release) => confirmRuntimeTerminalForegroundProcess(ptyId).finally(release))
+      .finally(() => confirming.delete(ptyId))
+    confirming.set(ptyId, read)
   }
-  const readiness = await read
+  const running = recognizeAgentProcess(await read)?.agent
   const current = useAppStore.getState()
   if (current.pendingPaneAccountRestarts[ptyId] !== agent) {
     return false
   }
-  if (readiness === 'ready') {
+  if (running === agent || (agent === 'claude' && running === 'claude-agent-teams')) {
     return true
   }
   current.consumePendingPaneAccountRestart(ptyId)
-  if (readiness === 'editing') {
-    announceHeldTerminal({ agent, worktreeId: tab?.worktreeId ?? '' })
-  } else {
-    warnRunningSessionsUnchecked(agent)
-  }
+  warnRunningSessionsUnchecked(agent)
   return false
 }

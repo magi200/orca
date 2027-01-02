@@ -37,12 +37,8 @@ export class RepoCatalog {
   }
 
   updateRepo(...args: Parameters<RepoUpdatePersistenceOperations['updateRepo']>): Repo | null {
-    const { runtime } = this
     this.repoUpdates ??= new RepoUpdatePersistenceOperations({
-      // Read each time: a load repair replaces the state, so a captured one goes stale.
-      get state() {
-        return runtime.state
-      },
+      state: this.runtime.state,
       bumpLocalWorktreeScanGeneration,
       syncProjectHostSetupCompatibilityState: () => this.syncProjectHostSetups(),
       scheduleSave: (options) =>
@@ -78,7 +74,7 @@ export class RepoCatalog {
 
   private order(): RepoOrderPersistenceOperations {
     this.repoOrder ??= new RepoOrderPersistenceOperations({
-      runtime: this.runtime,
+      state: this.runtime.state,
       syncProjectHostSetupCompatibilityState: () => this.syncProjectHostSetups(),
       scheduleSave: () => this.scheduling.scheduleSave(REPO_CATALOG_DOMAINS)
     })
@@ -87,7 +83,7 @@ export class RepoCatalog {
 
   private setups(): ProjectHostSetupPersistenceOperations {
     this.hostSetups ??= new ProjectHostSetupPersistenceOperations({
-      runtime: this.runtime,
+      state: this.runtime.state,
       updateRepo: (target, updates) => this.updateRepo(target, updates),
       scheduleSave: () => this.scheduling.scheduleSave(['projectHostSetups'])
     })

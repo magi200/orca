@@ -79,7 +79,7 @@ export const NO_WORKTREE_SIDEBAR_DROP_TARGET: WorktreeSidebarLineageDropTarget =
   lineageParentIdentity: null
 }
 
-function areWorktreeDragPreviewOffsetsEqual(
+export function areWorktreeDragPreviewOffsetsEqual(
   a: ReadonlyMap<string, number>,
   b: ReadonlyMap<string, number>
 ): boolean {

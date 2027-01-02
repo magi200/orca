@@ -173,7 +173,6 @@ export type WorktreeSlice = {
       startedAt?: number
       error?: string
       errorHelp?: string
-      outcomeUnknown?: true
       loaderVisible?: boolean
       request?: PendingWorktreeCreation['request']
       chatSessionOptions?: Readonly<Record<string, string>>
@@ -186,7 +185,6 @@ export type WorktreeSlice = {
       heldChatAttachments?: PendingWorktreeCreation['heldChatAttachments']
       heldChatSkills?: PendingWorktreeCreation['heldChatSkills']
       queuedChatMessages?: PendingWorktreeCreation['queuedChatMessages']
-      workspaceCreated?: boolean
       chatInputHandedOff?: boolean
       chatHandedOffAt?: number
     }

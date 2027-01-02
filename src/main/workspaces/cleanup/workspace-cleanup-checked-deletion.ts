@@ -16,7 +16,6 @@ import type { WorkspaceCleanupRunRow } from '../../../shared/workspace-cleanup/w
 import { tagCleanupFailure } from '../../telemetry/bot-cleanup-outcomes'
 import {
   collectWorktreeBotItemsCleanupQuery,
-  readBotItemsBotFolders,
   readBotItemsCleanupHolds
 } from './scan/workspace-cleanup-bot-item-holds'
 import {
@@ -153,8 +152,7 @@ export async function deleteCheckedWorkspace(args: {
     const checkedQuery = queryFor(beforeItems)
     const items = await readBotItemsCleanupHolds({
       ...checkedQuery,
-      existingStore: itemHost ? () => itemHost.existingStore(false) : undefined,
-      readBotFolders: () => readBotItemsBotFolders(store.getBotsWithHome())
+      existingStore: itemHost ? () => itemHost.existingStore(false) : undefined
     })
     assertCleanupRunning(signal)
     if (items.status === 'unverified') {

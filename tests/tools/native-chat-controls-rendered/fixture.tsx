@@ -23,8 +23,7 @@ function Fixture() {
           tabId="fixture"
           worktreeId="fixture"
           groupId="fixture"
-          sessionId="fixture"
-          agent={undefined}
+          nativeChat={{ sessionId: 'fixture', agent: undefined }}
           focused
           colorScheme="dark"
         />

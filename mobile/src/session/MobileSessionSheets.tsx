@@ -65,12 +65,9 @@ export type MobileSessionSheetsController = Pick<
   MobileSessionTabRenameModalController
 
 export const MobileSessionSheets = memo(function MobileSessionSheets({
-  controller,
-  onShowNote
+  controller
 }: {
   controller: MobileSessionSheetsController
-  /** Uncovers the session for a note that could not be saved. */
-  onShowNote: () => void
 }) {
   const t = useMobileTranslation()
   const { worktreeId, isFolderWorkspaceRoute, isFloatingWorkspaceRoute } = controller.route
@@ -220,13 +217,13 @@ export const MobileSessionSheets = memo(function MobileSessionSheets({
         // Back to the new-tab sheet, where the chosen profile now shows.
         onAfterClose={() => setShowCreateTabDrawer(true)}
       />
-      <MobileSessionUnsavedNotesSheet controller={controller} onShowNote={onShowNote} />
+      <MobileSessionUnsavedNotesSheet controller={controller} />
       <ConfirmModal
         visible={discardMarkdownTarget != null}
         title={t('session.sheets.discardChanges', 'Discard changes')}
         message={t(
           'session.sheets.discardMessage',
-          'Replace the phone draft with the latest file from your computer?'
+          'Replace the phone draft with the latest desktop file?'
         )}
         confirmLabel={t('session.sheets.discard', 'Discard')}
         destructive

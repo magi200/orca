@@ -6,16 +6,11 @@ import {
   type LocalWorktreeFilesystemOptions,
   getLocalWorktreePathAccess
 } from './local-worktree-filesystem'
-import { isWorktreeFolderProvenDeleted } from './worktree-folder-deletion-proof'
 import { readCheckoutRootState } from './worktree-removal-gitdir-identity'
 
-/** True only when a linked, unlocked, prunable worktree path (not ending in `.git`) is freshly verified absent (ENOENT/ENOTDIR) and not just on a drive that is away. Throws on unreadable/permission errors. */
+/** True only when a linked, unlocked, prunable worktree path (not ending in `.git`) is freshly verified absent (ENOENT/ENOTDIR). Throws on unreadable/permission errors. */
 export async function isMissingPrunableWorktreeRegistration(
-  worktree: Pick<
-    GitWorktreeInfo,
-    'path' | 'head' | 'prunable' | 'locked' | 'isMainWorktree' | 'isBare'
-  >,
-  repoPath: string,
+  worktree: Pick<GitWorktreeInfo, 'path' | 'prunable' | 'locked' | 'isMainWorktree' | 'isBare'>,
   options: LocalWorktreeFilesystemOptions = {}
 ): Promise<boolean> {
   if (
@@ -27,14 +22,7 @@ export async function isMissingPrunableWorktreeRegistration(
   ) {
     return false
   }
-  const isAbsent = async (): Promise<boolean> =>
-    (await readCheckoutRootState(worktree.path, options)).kind === 'absent'
-  // Absent again after the proof: the drive may have come back in between.
-  return (
-    (await isAbsent()) &&
-    (await isWorktreeFolderProvenDeleted(worktree, repoPath, options)) &&
-    (await isAbsent())
-  )
+  return (await readCheckoutRootState(worktree.path, options)).kind === 'absent'
 }
 
 /** Malformed .git paths must never resolve cleanup to a parent checkout. */

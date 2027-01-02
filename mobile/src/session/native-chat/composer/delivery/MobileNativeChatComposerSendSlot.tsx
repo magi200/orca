@@ -1,11 +1,8 @@
-import { useContext, type ReactNode } from 'react'
+import type { ReactNode } from 'react'
+import { View } from 'react-native'
 import { mobileNativeChatComposerStylesSheet as stylesSheet } from '../field/mobile-native-chat-composer-styles'
 import type { NativeChatSendFollowUp } from '#shared/native-chat/input/composer/native-chat-follow-up-behavior'
 import { MobileNativeChatStopButton } from '../../input/MobileNativeChatStopButton'
-import { NavRailButton } from '../../../../components/nav-bar/NavRailButton'
-import type { MobileNativeChatComposerRail } from '../field/use-mobile-native-chat-composer-rail'
-import { ComposerBackContext } from '../MobileNativeChatComposerSlot'
-import { ReadFirst } from '../../../../components/bottom-drawer/ReadFirst'
 import { ControlSwap } from '../../../../components/motion/ControlSwap'
 import type { MobileNativeChatSendIntent } from './mobile-native-chat-send'
 import { mobileNativeChatComposerShowsStop } from '../field/mobile-native-chat-composer-layout'
@@ -35,7 +32,6 @@ export function MobileNativeChatComposerSendSlot({
   stop,
   mic,
   micLive,
-  rail,
   onSend,
   onWidth
 }: {
@@ -55,8 +51,6 @@ export function MobileNativeChatComposerSendSlot({
   mic: ReactNode
   /** Dictation is starting, recording or transcribing: the mic keeps the slot. */
   micLive: boolean
-  /** Which of the slot's buttons stand in the side strip instead. */
-  rail: MobileNativeChatComposerRail
   onSend: (intent?: MobileNativeChatSendIntent, keepFocus?: boolean) => void
   /** The slot's width, which the idle pill's field stops short of. */
   onWidth: (width: number) => void
@@ -64,9 +58,8 @@ export function MobileNativeChatComposerSendSlot({
   const styles = useThemedStyles(stylesSheet)
   const guardStop = useMobileStopAfterSendGuard(sending, draftScopeKey)
   const dictationFailed = useMobileNativeChatDictationFailed()
-  const wasBack = useContext(ComposerBackContext)
   const showsStop = mobileNativeChatComposerShowsStop({
-    canStop: stop !== null && !micLive && !rail.stop,
+    canStop: stop !== null && !micLive,
     sendBlocked: sendDisabled,
     canSend,
     sending,
@@ -83,59 +76,37 @@ export function MobileNativeChatComposerSendSlot({
     !dictationFailed &&
     steerChord.preview &&
     (steerChord.preview === 'steer-queued' || canSend)
-  const control = stopping ? 'stop' : mic !== null && micHoldsSlot && !rail.message ? null : 'send'
-  const stopButton = stop && (
-    // Only this phone's own request holds Stop: a repeat is how a stuck stop escalates.
-    <MobileNativeChatStopButton
-      onStop={guardStop(stop.onStop)}
-      held={stop.held}
-      recording={micLive}
-    />
-  )
+  const control = stopping ? 'stop' : mic !== null && micHoldsSlot ? null : 'send'
   return (
-    <ReadFirst
-      inBox
-      style={[styles.trailingControls, rail.message && styles.trailingControlsBesideRail]}
+    <View
+      style={styles.trailingControls}
       onLayout={(event) => onWidth(event.nativeEvent.layout.width)}
     >
       {/* Always first, so a held mic is never remounted when Send, Stop or a preview comes or goes mid-hold. */}
       {mic}
-      {rail.stop && stopButton ? (
-        <NavRailButton slot="stop">
-          <ReadFirst>{stopButton}</ReadFirst>
-        </NavRailButton>
-      ) : null}
       {preview && steerChord.preview ? (
         // As desktop, the preview takes Send's slot at once, with no ease.
         <MobileNativeChatSteerPreviewButton
           preview={steerChord.preview}
           interrupts={steerHead?.interrupts === true}
-          onPress={() => {
-            if (wasBack()) {
-              steerChord.runPreview()
-            }
-          }}
+          onPress={steerChord.runPreview}
         />
       ) : control ? (
         <ControlSwap swapKey={control}>
-          {control === 'stop' ? (
-            stopButton
+          {stop && control === 'stop' ? (
+            // Only this phone's own request holds Stop: a repeat is how a stuck stop escalates.
+            <MobileNativeChatStopButton onStop={guardStop(stop.onStop)} held={stop.held} />
           ) : (
             <MobileNativeChatSendButton
               canSend={canSend}
               sending={sending}
               sendFollowUp={followUp}
               steerInterrupts={steerHead?.interrupts === true}
-              onSend={(intent) => {
-                if (wasBack()) {
-                  onSend(intent)
-                }
-              }}
-              rail={rail.message}
+              onSend={onSend}
             />
           )}
         </ControlSwap>
       ) : null}
-    </ReadFirst>
+    </View>
   )
 }

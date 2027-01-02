@@ -57,7 +57,7 @@ export function codexServiceTierForFastMode(
 }
 
 /** Codex's own replacement rule, plus the default where Codex would send a level below every listed one. */
-export function codexEffortToRun(
+function codexEffortToRun(
   effort: string,
   levels: readonly string[],
   defaultEffort: string | undefined

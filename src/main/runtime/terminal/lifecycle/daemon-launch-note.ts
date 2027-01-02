@@ -1,7 +1,6 @@
 import type { TuiAgent } from '#shared/agent-launch/catalog/tui-agent'
 import type { PtyIncarnationId } from '#shared/terminal/pty/lifecycle/pty-incarnation'
 import type { DaemonLaunchNote } from '../../../daemon/protocol/daemon-launch-note-protocol'
-import type { PtySpawnResult } from '../../../providers/pty/spawn-result'
 import type { LaunchedAgentForeground } from '../wait/launched-agent-foreground-verdict'
 import type { ExactAgentName } from '../wait/launched-agent-foreground'
 import type { RuntimePtyController } from './runtime-pty-controller-contract'
@@ -14,7 +13,6 @@ import {
   makePaneKey,
   parsePaneKey
 } from '#shared/workspace-layout/stable-pane-id'
-import { PrioritySemaphore } from '#shared/concurrency/priority-semaphore'
 import { isValidTerminalTabId } from '#shared/workspace-layout/terminal-surfaces/terminal-tab-id'
 import {
   holdLaunch,
@@ -41,9 +39,6 @@ type DaemonLaunchNotesHost = {
 
 /** Main's admitted launch, kept in the daemon so a reattach after a main restart can re-arm it. */
 export class DaemonLaunchNotes {
-  // A restart attaches every surviving terminal, and each read can start `ps`.
-  private readonly mainAttachReads = new PrioritySemaphore(4)
-
   constructor(private readonly host: DaemonLaunchNotesHost) {}
 
   /** Watch a launched agent's composer and keep its launch in the daemon. */
@@ -94,23 +89,6 @@ export class DaemonLaunchNotes {
     return pty
   }
 
-  /** Main attaches by itself after a restart, and on a server no pane ever does. A launch it
-   *  can't judge keeps its saved options, and never replaces what a pane's reattach recorded. */
-  recordMainAttach(
-    ptyId: string,
-    attach: Pick<PtySpawnResult, 'incarnationId' | 'launchNote' | 'launchAgent'>
-  ): void {
-    const { incarnationId, launchNote: note, launchAgent: agent } = attach
-    const pty = this.host.getPty(ptyId)
-    if (!pty || !note || !incarnationId || pty.incarnationId !== incarnationId) {
-      return
-    }
-    if (pty.launchEvidence || (note.handoverPgid !== undefined && !agent)) {
-      return
-    }
-    this.recordReattached(pty, incarnationId, note, agent, 'main')
-  }
-
   /** The agent's exit was reported while its terminal stays open: the shell in front proves its launch over. */
   async retireExited(ptyId: string): Promise<void> {
     const pty = this.host.getPty(ptyId)
@@ -128,26 +106,17 @@ export class DaemonLaunchNotes {
   private async readFenced(
     pty: RuntimePtyWorktreeRecord,
     agent: TuiAgent,
-    exact?: ExactAgentName,
-    slots?: PrioritySemaphore
+    exact?: ExactAgentName
   ): Promise<LaunchedAgentForeground | 'outranked'> {
     const { launchEvidence, incarnationId } = pty
-    const outranked = () =>
-      pty.launchEvidence !== launchEvidence ||
-      this.host.getPty(pty.ptyId) !== pty ||
-      pty.incarnationId !== incarnationId
-    const release = slots && (await slots.acquire(0))
-    try {
-      if (outranked()) {
-        return 'outranked'
-      }
-      const foreground = await this.host
-        .readLaunchedAgentForeground(pty.ptyId, agent, exact)
-        .catch(() => 'unknown' as const)
-      return outranked() ? 'outranked' : foreground
-    } finally {
-      release?.()
-    }
+    const foreground = await this.host
+      .readLaunchedAgentForeground(pty.ptyId, agent, exact)
+      .catch(() => 'unknown' as const)
+    return pty.launchEvidence === launchEvidence &&
+      this.host.getPty(pty.ptyId) === pty &&
+      pty.incarnationId === incarnationId
+      ? foreground
+      : 'outranked'
   }
 
   /** An unretired note is held only while its agent still holds the foreground. Main can't tell when
@@ -157,23 +126,21 @@ export class DaemonLaunchNotes {
     pty: RuntimePtyWorktreeRecord,
     incarnationId: PtyIncarnationId | undefined,
     note: DaemonLaunchNote | null | undefined,
-    agent: TuiAgent | undefined,
-    source: 'main' | 'pane' = 'pane'
+    agent: TuiAgent | undefined
   ): void {
-    if (recordReattachedLaunch(pty, incarnationId, note, source) && agent) {
-      void this.checkReattached(pty, note, agent, source)
+    if (recordReattachedLaunch(pty, incarnationId, note) && agent) {
+      void this.checkReattached(pty, note, agent)
     }
   }
 
   private async checkReattached(
     pty: RuntimePtyWorktreeRecord,
     note: DaemonLaunchNote | null | undefined,
-    agent: TuiAgent,
-    source: 'main' | 'pane'
+    agent: TuiAgent
   ): Promise<void> {
-    const job: ExactAgentName = { named: false }
-    const slots = source === 'main' ? this.mainAttachReads : undefined
-    const foreground = await this.readFenced(pty, agent, job, slots)
+    const job: ExactAgentName | undefined =
+      note?.handoverPgid === undefined ? undefined : { named: false }
+    const foreground = await this.readFenced(pty, agent, job)
     if (foreground === 'shell') {
       this.host.retireLaunch(pty.ptyId, true)
       return
@@ -181,26 +148,16 @@ export class DaemonLaunchNotes {
     if (!note || foreground === 'outranked') {
       return
     }
-    // A replacement in the same terminal can have the same agent name.
-    const pgid = note.handoverPgid ?? note.launchPgid
-    const handedOver = note.handoverPgid !== undefined
-    const knownGroup = pgid !== undefined && job.foregroundPgid !== undefined
-    const sameGroup = knownGroup && job.foregroundPgid === pgid
-    // An unproven group may be a setup step's, so the agent running in another one is no replacement.
-    const replaced = knownGroup && !sameGroup && note.launchPgidProven === true
-    const agentInFront = foreground === 'agent' && (pty.launchAgent ?? agent) === agent
-    const sameJob = agentInFront && job.launched && sameGroup
-    // Without a proven group a pane trusts the agent in front; main alone must not.
-    const paneTrusts =
-      source === 'pane' && !handedOver && !replaced && agentInFront && pty.launchAgent === agent
-    if (sameJob || paneTrusts) {
+    const agentInFront = foreground === 'agent' && pty.launchAgent === agent
+    // A surviving terminal alone doesn't prove the command survived the update.
+    if (job && !(agentInFront && job.named && job.foregroundPgid === note.handoverPgid)) {
+      this.retireHeld(pty.ptyId)
+    } else if (agentInFront) {
       holdLaunch(pty, pty.incarnationId, {
         agent,
         token: note.launchToken,
         config: note.launchConfig
       })
-    } else if (replaced || (source === 'pane' && handedOver)) {
-      this.retireHeld(pty.ptyId)
     }
   }
 }

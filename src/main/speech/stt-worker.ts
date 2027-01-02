@@ -51,27 +51,8 @@ async function handleFeed(msg: Extract<SttWorkerRequest, { type: 'feed' }>): Pro
   try {
     await recognizer?.feed(msg.streamId, msg.samples, msg.sampleRate)
   } catch (err) {
-    if (parentPort.backend && audioPorts.has(msg.streamId)) {
-      // Skip queued frames until the core discards the failed recording.
-      discarded.add(msg.streamId)
-    }
     parentPort.post({ type: 'error', streamId: msg.streamId, error: String(err) })
   }
-}
-
-function validAudio(value: unknown): value is SpeechAudioPortMessage {
-  if (!value || typeof value !== 'object' || !('type' in value)) {
-    return false
-  }
-  return (
-    value.type === 'end' ||
-    (value.type === 'feed' &&
-      'samples' in value &&
-      value.samples instanceof Float32Array &&
-      value.samples.buffer.byteLength <= 8 * 1024 * 1024 &&
-      'sampleRate' in value &&
-      value.sampleRate === 16000)
-  )
 }
 
 function attachAudioPort(streamId: string, port: MessagePortMain | undefined): void {
@@ -92,20 +73,7 @@ function attachAudioPort(streamId: string, port: MessagePortMain | undefined): v
     port.close()
     input.onEnded?.()
   }
-  port.on('message', ({ data, ports }) => {
-    if (parentPort.backend) {
-      for (const extra of ports) {
-        extra.close()
-      }
-      if (ports.length || input.ending || !validAudio(data)) {
-        if (!input.ending && !discarded.has(streamId)) {
-          discarded.add(streamId)
-          parentPort.post({ type: 'error', streamId, error: 'Invalid dictation audio.' })
-        }
-        port.close()
-        return
-      }
-    }
+  port.on('message', ({ data }) => {
     // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: only the desktop preload holds the other end, and it sends SpeechAudioPortMessage.
     const msg = data as SpeechAudioPortMessage
     input.ending ||= msg.type === 'end'
@@ -122,8 +90,7 @@ function attachAudioPort(streamId: string, port: MessagePortMain | undefined): v
   // The renderer closes its end right after 'end', so that close must leave the queued frames to decode.
   // A close alone means it canceled or went away.
   port.on('close', () => {
-    // The core discards an abandoned stream. A bare close must not release a pending stop.
-    if (!input.ending && !parentPort.backend) {
+    if (!input.ending) {
       end()
     }
   })

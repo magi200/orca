@@ -28,7 +28,6 @@ type PendingFrameDrawnFollow = {
   target: FrameDrawnFollowTarget
   selection: string
   recordedAt: number
-  expiresAt?: number
 }
 
 /** Drop unfulfilled frame-drawn follow intents after this window so a missing/moved tab cannot steal focus later. */
@@ -168,7 +167,7 @@ export function resolveFrameDrawnFollowTab(
   }
 }
 
-export function recordPendingFrameDrawnFollow(entry: PendingFrameDrawnFollow): () => void {
+export function recordPendingFrameDrawnFollow(entry: PendingFrameDrawnFollow): void {
   pendingFollowByWorktree.delete(entry.worktreeId)
   pendingFollowByWorktree.set(entry.worktreeId, entry)
   while (pendingFollowByWorktree.size > MAX_PENDING_FRAME_DRAWN_FOLLOWS) {
@@ -177,11 +176,6 @@ export function recordPendingFrameDrawnFollow(entry: PendingFrameDrawnFollow): (
       break
     }
     pendingFollowByWorktree.delete(oldest.value)
-  }
-  return () => {
-    if (pendingFollowByWorktree.get(entry.worktreeId) === entry) {
-      pendingFollowByWorktree.delete(entry.worktreeId)
-    }
   }
 }
 

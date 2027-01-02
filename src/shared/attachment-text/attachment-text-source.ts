@@ -7,7 +7,6 @@ import {
   MAX_FILE_RANGE_READ_BYTES,
   validateFileRangeRequest
 } from '../file-content/file-range-read'
-import { decodeBase64Bytes } from '../text/base64-bytes'
 
 export type AttachmentTextRequest = {
   path: string
@@ -44,7 +43,12 @@ export function attachmentTextBytes(contentBase64: string): Uint8Array<ArrayBuff
   if (!/^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/.test(contentBase64)) {
     throw new Error('Unreadable attachment reply. Try again.')
   }
-  return decodeBase64Bytes(contentBase64)
+  const binary = atob(contentBase64)
+  const bytes = new Uint8Array(binary.length)
+  for (let index = 0; index < binary.length; index += 1) {
+    bytes[index] = binary.charCodeAt(index)
+  }
+  return bytes
 }
 
 export class AttachmentTextSource {

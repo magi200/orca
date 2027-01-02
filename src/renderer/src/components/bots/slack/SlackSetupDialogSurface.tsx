@@ -4,12 +4,11 @@ import { SlackIcon } from '@/components/icons/SlackIcon'
 import { useTranslate } from '@/i18n/use-translate'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { useConnectorSetupOpen } from '@/lib/connector-setup-open'
-import { preventOutsideDismissWhenDirty } from '@/lib/overlay-interaction/outside-dismiss-guard'
 import { focusOpenedBrowserLink } from '@/lib/browser/navigation/browser-link-focus'
 import type { BrowserOpenResult } from '@/lib/browser/navigation/browser-link-destination'
 import { botSlackApps, type Bot } from '#shared/bot-types'
 import { inAnySlackWorkspace } from '#shared/bots/slack-orca-setup'
-import type { BotSlackView } from '@/lib/bots/connectors/bot-slack-state'
+import type { BotSlackView } from '@/lib/bot-slack-state'
 import { ConnectorSetupDialog, useSetupStepAside } from '../connectors/connector-setup-surface'
 import { OrcaCloudSignInGate, orcaCloudSignInReason } from '../connectors/orca-cloud-sign-in'
 import type { SlackBrowserHandoff, SlackConfigTokenForm } from './SlackConfigTokenForm'
@@ -33,7 +32,6 @@ export type SlackSetupFlowProps = {
   aside: ReturnType<typeof useSetupStepAside>
   tokenBrowser: NonNullable<ComponentProps<typeof SlackConfigTokenForm>['browser']>
   forgetTokenDraft: () => void
-  onUnsavedChange: (unsaved: boolean) => void
 }
 
 export function useSlackSetupTitle(
@@ -60,7 +58,6 @@ export function SlackSetupDialogSurface({
   const t = useTranslate()
   const [tokenPage, setTokenPage] = useState<{ local?: BrowserOpenResult } | null>(null)
   const [tokenDraft, setTokenDraft] = useState<string>()
-  const [unsaved, setUnsaved] = useState(false)
   const local = tokenPage?.local
   const localPageFailed = useAppStoreKey('browserPagesByWorkspace', (browserPagesByWorkspace) =>
     local
@@ -136,7 +133,6 @@ export function SlackSetupDialogSurface({
       service="Slack"
       botName={bot.name}
       waiting
-      onInteractOutside={preventOutsideDismissWhenDirty(() => unsaved)}
     >
       {tokenPageOpen ? null : (
         <OrcaCloudSignInGate
@@ -152,7 +148,6 @@ export function SlackSetupDialogSurface({
             aside={aside}
             tokenBrowser={tokenBrowser}
             forgetTokenDraft={() => setTokenDraft(undefined)}
-            onUnsavedChange={setUnsaved}
           />
         </OrcaCloudSignInGate>
       )}

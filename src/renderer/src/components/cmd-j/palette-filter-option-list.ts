@@ -1,9 +1,7 @@
-import { foldSearchText } from '#shared/locale-lowercase-index'
 import {
   includesComposedSearchText,
-  toSearchWords
+  toComposedSearchQuery
 } from '#shared/quick-open/quick-open-path-search'
-import { compareDisplayName } from '#shared/worktree/display-name-order'
 import type { PaletteFilterOption } from './palette-filter-options'
 
 export const FILTER_OPTION_ROW_HEIGHT = 32
@@ -11,11 +9,11 @@ export const FILTER_OPTION_ROW_HEIGHT = 32
 export const FILTER_OPTION_LIST_MAX_HEIGHT = 280
 
 /** Collapse large selected groups so unselected options remain discoverable; chips still remove individual selections. */
-const FILTER_OPTION_MAX_PINNED_SELECTED = 12
+export const FILTER_OPTION_MAX_PINNED_SELECTED = 12
 
 export type FilterOptionRankMode = 'registry' | 'popularity'
 
-type RankedPaletteFilterOptions = {
+export type RankedPaletteFilterOptions = {
   /** Selected (when not collapsed) then unselected — full list; UI virtualizes. */
   ordered: readonly PaletteFilterOption[]
   selectedCount: number
@@ -27,7 +25,7 @@ type RankedPaletteFilterOptions = {
 }
 
 export function buildPaletteFilterOptionSearchText(label: string, detail: string): string {
-  return foldSearchText(detail ? `${label} ${detail}` : label)
+  return detail ? `${label} ${detail}`.toLowerCase() : label.toLowerCase()
 }
 
 function compareByPopularity(a: PaletteFilterOption, b: PaletteFilterOption): number {
@@ -35,7 +33,7 @@ function compareByPopularity(a: PaletteFilterOption, b: PaletteFilterOption): nu
   if (countDelta !== 0) {
     return countDelta
   }
-  return compareDisplayName(a.label, b.label) || a.id.localeCompare(b.id)
+  return a.label.localeCompare(b.label) || a.id.localeCompare(b.id)
 }
 
 /** Keep selected rows undoable across search mismatches; rank the rest by popularity or registry order without capping the virtualized list. */
@@ -51,7 +49,7 @@ export function rankPaletteFilterOptions({
   query: string
   rankMode: FilterOptionRankMode
 }): RankedPaletteFilterOptions {
-  const searchWords = toSearchWords(query)
+  const composedQuery = toComposedSearchQuery(query)
   const selected: PaletteFilterOption[] = []
   const unselected: PaletteFilterOption[] = []
   for (const option of options) {
@@ -59,7 +57,8 @@ export function rankPaletteFilterOptions({
     // Selected rows must stay reachable for unchecking even when they miss the query.
     if (
       !isSelected &&
-      !searchWords.every((word) => includesComposedSearchText(option.searchText, word))
+      composedQuery.lower &&
+      !includesComposedSearchText(option.searchText, composedQuery)
     ) {
       continue
     }

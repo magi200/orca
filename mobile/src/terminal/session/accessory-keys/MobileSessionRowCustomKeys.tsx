@@ -3,7 +3,6 @@ import { Pressable, Text, type StyleProp, type ViewStyle } from 'react-native'
 import { triggerMediumImpact } from '../../../platform/haptics/haptics'
 import { useMobileTranslation } from '../../../i18n/use-mobile-translation'
 import { useThemedStyles } from '../../../theme/themed-styles'
-import { createTerminalLiveCustomKeyInput } from '../../live-input/terminal-live-accessory-input'
 import { KeyReach } from './KeyReach'
 import { TERMINAL_KEY_REACH, terminalDockStylesSheet } from './terminal-dock-styles'
 import type { KeyRowTouch } from './use-terminal-key-row-touch'
@@ -37,11 +36,7 @@ export function MobileSessionRowCustomKeys({
         disabled={!canSend}
         onPressIn={() => touch.arm(key.id)}
         onPress={(event) =>
-          touch.fire(
-            key.id,
-            event,
-            () => void handleAccessoryKey(createTerminalLiveCustomKeyInput(key))
-          )
+          touch.fire(key.id, event, () => void handleAccessoryKey({ bytes: key.bytes }))
         }
         onLongPress={() => {
           triggerMediumImpact()

@@ -46,8 +46,6 @@ export type MobileDiffReviewQueueItem = {
   filePath: string
   oldPath?: string
   status: GitStatus.GitFileStatus
-  /** A staged file edited again, so its working file is not what was staged. */
-  changedSinceStaged: boolean
   title: string
   added?: number
   removed?: number
@@ -196,7 +194,6 @@ function isPlaceableStatusEntry(entry: MobileGitStatusEntry): entry is Placeable
 
 function statusEntryToQueueItem(
   entry: PlaceableStatusEntry,
-  unstagedPaths: ReadonlySet<string>,
   comments: readonly DiffComment[],
   reviewState: MobileDiffReviewState
 ): MobileDiffReviewQueueItem {
@@ -215,7 +212,6 @@ function statusEntryToQueueItem(
     filePath: entry.path,
     oldPath: entry.oldPath,
     status: entry.status,
-    changedSinceStaged: scope === 'staged' && unstagedPaths.has(entry.path),
     title: entry.path,
     added: entry.added,
     removed: entry.removed,
@@ -251,7 +247,6 @@ function branchEntryToQueueItem(
     filePath: entry.path,
     oldPath: entry.oldPath,
     status: entry.status,
-    changedSinceStaged: false,
     title: entry.path,
     added: entry.added,
     removed: entry.removed,
@@ -275,7 +270,6 @@ function commitEntryToQueueItem(entry: MobileGitChangedFile): MobileDiffReviewQu
     filePath: entry.path,
     oldPath: entry.oldPath,
     status: entry.status ?? 'modified',
-    changedSinceStaged: false,
     title: entry.path,
     added: entry.added,
     removed: entry.removed,
@@ -301,19 +295,11 @@ export function buildMobileDiffReviewQueue(
     comments.push(comment)
     commentsByPath.set(comment.filePath, comments)
   }
-  const unstagedPaths = new Set(
-    input.statusEntries.filter(({ area }) => area === 'unstaged').map(({ path }) => path)
-  )
   const queue = [
     ...input.statusEntries
       .filter(isPlaceableStatusEntry)
       .map((entry) =>
-        statusEntryToQueueItem(
-          entry,
-          unstagedPaths,
-          commentsByPath.get(entry.path) ?? [],
-          input.reviewState
-        )
+        statusEntryToQueueItem(entry, commentsByPath.get(entry.path) ?? [], input.reviewState)
       ),
     ...input.branchEntries.map((entry) =>
       branchEntryToQueueItem(entry, input, commentsByPath.get(entry.path) ?? [])

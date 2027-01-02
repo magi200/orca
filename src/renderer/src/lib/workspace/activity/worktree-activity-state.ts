@@ -2,7 +2,6 @@ import type { AppState } from '@/store/types'
 import { getTabIdToWorktreeId } from '../tabs/tab-worktree-index'
 import { createAgentStatusEpochSelector } from '../../agent-status/evidence/agent-status-epoch-selector'
 import { tabHasLivePty } from '#shared/workspace-layout/terminal-surfaces/tab-has-live-pty'
-import { setsEqual } from '#shared/collections/sets-equal'
 import type { BrowserWorkspace } from '#shared/browser/workspaces/browser-workspace-types'
 import type { TerminalTab } from '#shared/workspace-layout/terminal-tab-types'
 import { isFreshNonDoneAgentStatus } from '#shared/agent-status/contracts/agent-status-freshness'
@@ -23,6 +22,21 @@ type BrowserTabsByWorktree = Record<string, readonly BrowserLikeTab[]>
 
 const EMPTY_WORKTREE_IDS: ReadonlySet<string> = new Set()
 
+export function sameWorktreeIdSet(a: ReadonlySet<string>, b: ReadonlySet<string>): boolean {
+  if (a === b) {
+    return true
+  }
+  if (a.size !== b.size) {
+    return false
+  }
+  for (const value of a) {
+    if (!b.has(value)) {
+      return false
+    }
+  }
+  return true
+}
+
 /** Keep only fresh in-progress agents; disconnected SSH/completed headless rows can outlive actual open sessions. */
 export function getWorktreeIdsWithLiveAgent(
   agentStatusByPaneKey: ReadonlyMap<string, AgentStatusEntry> | null | undefined,
@@ -42,7 +56,7 @@ export const createLiveAgentWorktreeIdsSelector = () => {
       now: number
     ) => {
       const next = getWorktreeIdsWithLiveAgent(state.agentStatusByPaneKey, tabsByWorktree, now)
-      if (previous && setsEqual(previous, next)) {
+      if (previous && sameWorktreeIdSet(previous, next)) {
         return previous
       }
       previous = next

@@ -1,5 +1,5 @@
 import { build } from 'esbuild'
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -205,15 +205,8 @@ class World {
   }
 
   savedLogins(): string {
-    try {
-      return readFileSync(join(this.folder, 'accounts.enc'), 'utf8')
-    } catch (error) {
-      // Orca deletes the file on another thread, so asking first whether it exists can be too early.
-      if (error instanceof Error && 'code' in error && error.code === 'ENOENT') {
-        return ''
-      }
-      throw error
-    }
+    const file = join(this.folder, 'accounts.enc')
+    return existsSync(file) ? readFileSync(file, 'utf8') : ''
   }
 
   get posts(): string[] {

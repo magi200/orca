@@ -1,4 +1,3 @@
-import { omitStoredFields } from '#shared/workspace-layout/persistence/stored-record-fields'
 import type { OpenFile } from '@/store/slices/editor/types/open-file'
 import { editorPlacementIndex } from '@/store/slices/editor/tabs/workspace-editor-files'
 import { getOpenFileExecutionHostId } from '@/lib/workspace/ownership/unified-tab-host-ownership'
@@ -120,9 +119,7 @@ function buildWorktreeTabSession(
   }
   const prunedLayout = pruneTabGroupLayout(layout, groupIds)
   return {
-    tabs: keptTabs.map((tab) =>
-      tab.serverEntityId ? omitStoredFields(tab, ['serverEntityId']) : tab
-    ),
+    tabs: keptTabs,
     groups,
     layout: prunedLayout ?? { type: 'leaf', groupId: groups[0].id },
     activeGroupId: activeGroupId && groupIds.has(activeGroupId) ? activeGroupId : groups[0].id

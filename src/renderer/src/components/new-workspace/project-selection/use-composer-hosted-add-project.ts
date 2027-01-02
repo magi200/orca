@@ -12,7 +12,7 @@ export function useComposerHostedAddProject({
 }: {
   nameInputRef?: RefObject<HTMLInputElement | null>
   defaultHostId?: ExecutionHostId | null
-  selectAddedProjectRepo: (repoId: string, hostId?: ExecutionHostId) => void
+  selectAddedProjectRepo: (repoId: string) => void
   selectAddedProjectGroup: (projectGroupId: string) => boolean | Promise<boolean>
 }): {
   addProjectOpen: boolean
@@ -49,8 +49,8 @@ export function useComposerHostedAddProject({
   )
 
   const handleProjectAdded = useCallback(
-    (repoId: string, hostId?: ExecutionHostId): void => {
-      selectAddedProjectRepo(repoId, hostId)
+    (repoId: string): void => {
+      selectAddedProjectRepo(repoId)
       // Direct local folder picks never open a dialog surface, so focus the name field explicitly too.
       requestAnimationFrame(() => nameInputRef?.current?.focus())
     },

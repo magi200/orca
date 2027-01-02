@@ -192,16 +192,7 @@ export async function composeForward(api: GoogleApi, args: GmailDraftArgs): Prom
   }
 }
 
-export function revisionMail(args: GmailDraftArgs, existing: Message) {
-  return {
-    to: args.to.length > 0 ? args.to : splitAddresses(header(existing, 'To')),
-    cc: args.cc.length > 0 ? args.cc : splitAddresses(header(existing, 'Cc')),
-    bcc: args.bcc.length > 0 ? args.bcc : splitAddresses(header(existing, 'Bcc')),
-    subject: args.subject ?? header(existing, 'Subject') ?? ''
-  }
-}
-
-/** Compose a revision that rebuilds the MIME for a body or attachment edit. */
+/** A revision keeps the draft's recipients, subject, thread, body and files unless given new ones. */
 export async function composeRevision(
   api: GoogleApi,
   args: GmailDraftArgs,
@@ -213,7 +204,10 @@ export async function composeRevision(
     kind: inReplyTo ? 'reply' : 'new',
     threadId: existing.threadId,
     mime: {
-      ...revisionMail(args, existing),
+      to: args.to.length > 0 ? args.to : splitAddresses(header(existing, 'To')),
+      cc: args.cc.length > 0 ? args.cc : splitAddresses(header(existing, 'Cc')),
+      bcc: args.bcc.length > 0 ? args.bcc : splitAddresses(header(existing, 'Bcc')),
+      subject: args.subject ?? header(existing, 'Subject') ?? '',
       body: args.body ?? (await gmailBodyText(api, existing, { preserveWhitespace: true })),
       ...(inReplyTo ? { inReplyTo } : {}),
       ...(references ? { references } : {}),

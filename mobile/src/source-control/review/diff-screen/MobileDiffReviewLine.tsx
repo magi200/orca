@@ -14,15 +14,14 @@ import {
   clipMobileCodeLineSegments,
   mobileCodeLinePrefixBudget
 } from '../../../files/session-documents/mobile-code-line-display'
-import {
-  DIFF_LINE_ID_PREFIX,
-  mobileDiffLineNumber,
-  mobileDiffLinePrefix
-} from '../diff-state/mobile-diff-format'
+import { mobileDiffLineNumber, mobileDiffLinePrefix } from '../diff-state/mobile-diff-format'
 import { spacing, type } from '../../../theme/mobile-theme'
 import { themedStyleSheet, useThemedStyles } from '../../../theme/themed-styles'
 import { useMobileColors } from '../../../theme/use-mobile-color-scheme'
 import { MobileSyntaxSegments } from '../../../components/code-presentation/MobileSyntaxSegments'
+
+// Each pickable line row carries this id, so a drag finds the row under the finger in the page itself.
+export const DIFF_LINE_ID_PREFIX = 'orca-review-diff-line-'
 
 type Props = {
   line: MobileHighlightedDiffLine<MobileDiffLine>
@@ -99,11 +98,6 @@ export const MobileDiffReviewLine = memo(function MobileDiffReviewLine({
   const colors = useMobileColors()
   const lineNumber = mobileDiffLineNumber(line)
   const canComment = onSelectLine !== undefined && canCommentOnLine(line)
-  const selectLine = () => {
-    if (canComment && line.newLineNumber !== undefined) {
-      onSelectLine(line.newLineNumber)
-    }
-  }
   const { segments: displaySegments, truncated: lineTruncated } = useMemo(
     () => clipMobileCodeLineSegments(line.text, line.segments, displayLimit),
     [displayLimit, line.segments, line.text]
@@ -131,10 +125,7 @@ export const MobileDiffReviewLine = memo(function MobileDiffReviewLine({
         : {})}
     >
       {/* Pinned while the file scrolls sideways, so it repaints the row's tint over an opaque ground. */}
-      <View
-        style={[styles.pinned, styles.pinnedLeft]}
-        onClick={canComment ? selectLine : undefined}
-      >
+      <View style={[styles.pinned, styles.pinnedLeft]}>
         <View style={[styles.gutter, ...ground]}>
           <Text
             style={[
@@ -162,7 +153,11 @@ export const MobileDiffReviewLine = memo(function MobileDiffReviewLine({
       <Pressable
         style={({ pressed }) => [styles.code, pressed && canComment && styles.codePressed]}
         disabled={!canComment}
-        onPress={selectLine}
+        onPress={() => {
+          if (canComment && line.newLineNumber !== undefined) {
+            onSelectLine?.(line.newLineNumber)
+          }
+        }}
         accessibilityRole={canComment ? 'button' : 'text'}
         accessibilityState={canComment ? { selected } : undefined}
         accessibilityLabel={
@@ -317,8 +312,9 @@ const stylesSheet = themedStyleSheet((colors) => ({
   deletedRow: {
     backgroundColor: colors.diffDeletedBg
   },
+  // The same blue tint the composer gives a picked skill.
   selectedRow: {
-    backgroundColor: colors.accentBlueSurface
+    backgroundColor: colors.skillTokenSurface
   },
   pinned: {
     ...webPinned,

@@ -194,22 +194,23 @@ export function useMcpServerActions(args: {
     [flipAgents, list, t]
   )
 
-  // Each tap edits a server's previous draft (`base`). Only that server's edits depend on it.
-  const workspaceWrites = useRef(new Map<string, { tail: Promise<boolean>; pending: number }>())
+  // Writes go one at a time in the order they were made; a tap's names the choice it edited
+  // (`base`), so the host keeps what another client saved meanwhile. If an earlier write in the
+  // same burst fails, later writes built on its draft stop instead of chaining onto a swallowed error.
+  const workspaceWrites = useRef<{ tail: Promise<boolean>; pending: number }>({
+    tail: Promise.resolve(true),
+    pending: 0
+  })
   const setWorkspaces = useCallback(
     (
       server: PhoneMcpServer,
       workspaces: PhoneMcpWorkspaces,
       base?: PhoneMcpWorkspaces
     ): Promise<void> => {
-      const queues = workspaceWrites.current
-      let queue = queues.get(server.id)
-      if (!queue) {
-        queue = { tail: Promise.resolve(true), pending: 0 }
-        queues.set(server.id, queue)
-      }
+      const queue = workspaceWrites.current
+      const prior = queue.pending === 0 ? Promise.resolve(true) : queue.tail
       queue.pending += 1
-      const write = queue.tail
+      const write = prior
         .then((prevOk): Promise<boolean> =>
           prevOk
             ? change(async (live) =>
@@ -225,9 +226,6 @@ export function useMcpServerActions(args: {
         )
         .finally(() => {
           queue.pending -= 1
-          if (queue.pending === 0) {
-            queues.delete(server.id)
-          }
         })
       queue.tail = write
       return write.then(() => undefined)

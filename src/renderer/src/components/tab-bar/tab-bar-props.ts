@@ -14,7 +14,7 @@ export type TabBarProps = {
   isFocused?: boolean
   worktreeId: string
   expandedPaneByTabId: Record<string, boolean>
-  onActivate: (tabId: string, leafId?: string) => void
+  onActivate: (tabId: string) => void
   onClose: (tabId: string) => void
   onCloseOthers: (tabId: string) => void
   onCloseToRight: (tabId: string) => void

@@ -357,10 +357,6 @@ export function quoteAcrossBreaks(quote: string): RegExp | undefined {
     : undefined
 }
 
-export function unescapeCellPipes(text: string): string {
-  return text.replaceAll('\\|', '|')
-}
-
 /**
  * Every passage `docs read` shows as `quote`, including overlapping occurrences, whether a line
  * break appears as `\n` outside a table cell or `<br>` inside one.
@@ -378,7 +374,7 @@ export function findQuote(texts: DocText[], quote: string): ReturnType<typeof fi
     return acrossBreaks ? [exact, acrossBreaks] : [exact]
   }
   const literalCell = cellPatterns(normalized)
-  const unescaped = unescapeCellPipes(normalized)
+  const unescaped = normalized.replaceAll('\\|', '|')
   const unescapedCell = unescaped === normalized ? [] : cellPatterns(unescaped)
   const literalVerticalTab = normalized.includes(VERTICAL_TAB)
   const found: ReturnType<typeof findInDocument> = []

@@ -12,8 +12,6 @@ import {
 import { projectGroupMatchesOwnerHost } from '@/store/project-groups/project-group-owner-routing'
 import { useAppStore } from '@/store'
 import { translate } from '@/i18n/i18n'
-import { projectGroupHookTrustKey } from '#shared/workspace-setup/hooks/workspace-hook-owner'
-import { copyUnsavedHookScripts } from './copy-unsaved-hook-script'
 import { areHookSettingsDraftsEqual, getHookSettingsDraft } from './repository-hook-settings-draft'
 import type { UpdateHookSettings } from './use-repository-hook-settings-draft'
 
@@ -93,26 +91,17 @@ export function useGroupHookSettings(
   // Stable, because the draft goes back to the stored settings whenever this changes.
   const updateHookSettings = useCallback<UpdateHookSettings>(
     (_settings, change) => {
-      const answered = lastSave.current.then(async () => {
+      const save: Promise<boolean> = lastSave.current.then(async () => {
         const saved = await useAppStore
           .getState()
           .updateProjectGroup(group.id, change, { hostId })
           .catch(() => false)
         if (!saved) {
-          const hookOwner = projectGroupHookTrustKey({ id: group.id, executionHostId: hostId })
-          for (const options of copyUnsavedHookScripts(`${hostId}\0${hookOwner}`, change)) {
-            toast.error(
-              translate('sessionHistory.settings.saveError', 'Could not save. Try again.'),
-              options
-            )
-          }
+          toast.error(translate('sessionHistory.settings.saveError', 'Could not save. Try again.'))
         }
-        return saved
-      })
-      const save: Promise<void> = answered.then(async (saved) => {
         // A save queued behind this one settles for both.
         if (lastSave.current !== save) {
-          return
+          return saved
         }
         if (!saved) {
           // The host may have stored it although its answer was lost.
@@ -121,11 +110,11 @@ export function useGroupHookSettings(
           setFailures((count) => count + 1)
         }
         setSaving(false)
+        return saved
       })
       lastSave.current = save
       setSaving(true)
-      // A closing window waits for the answer, not for the inspection after a failure.
-      return answered
+      return save
     },
     [group.id, hostId]
   )

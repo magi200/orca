@@ -158,7 +158,7 @@ export const pluginContributesFields = {
   panels: contributionList(
     pluginPanelContributionSchema,
     PLUGIN_PANEL_LIMIT,
-    'Sidebar panels and full pages.',
+    'Sidebar panels.',
     V1
   ),
   commands: contributionList(

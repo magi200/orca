@@ -39,7 +39,6 @@ let connecting:
       resolve(client: BackendPortRpc): void
       reject(error: Error): void
       abort: AbortController
-      retryAfterConnected: boolean
     }
   | undefined
 const connectionListeners = new Set<BackendConnectionListener>()
@@ -77,7 +76,6 @@ function runAttempt(
   const abort = new AbortController()
   entry.purpose = purpose
   entry.abort = abort
-  entry.retryAfterConnected = false
   void acquireBackendPort({
     ipc: ipcRenderer,
     purpose,
@@ -164,10 +162,6 @@ function runAttempt(
       if (connecting !== entry || entry.abort !== abort) {
         return
       }
-      if (entry.retryAfterConnected) {
-        runAttempt(entry, entry.purpose)
-        return
-      }
       connecting = undefined
       entry.reject(error instanceof Error ? error : new Error(String(error)))
     }
@@ -199,8 +193,7 @@ function connect(
     promise,
     resolve,
     reject,
-    abort: new AbortController(),
-    retryAfterConnected: false
+    abort: new AbortController()
   }
   connecting = entry
   runAttempt(entry, purpose)
@@ -209,9 +202,6 @@ function connect(
 
 ipcRenderer.on(BACKEND_CONNECTION_CHANGED, (_event, state: BackendConnectionStatus) => {
   publishConnection(state.connected)
-  if (documentIpcEnabled && state.connected && connecting) {
-    connecting.retryAfterConnected = true
-  }
   if (state.connected && (streamListeners.size || (credited && lastIncarnation)) && !connection) {
     void connect().catch(() => {})
   }
@@ -251,16 +241,10 @@ export function invokeDirect(method: string, params?: unknown): Promise<unknown>
 export function callDocument(
   method: string,
   params: unknown,
-  signal?: AbortSignal,
-  transfer?: MessagePort
+  signal?: AbortSignal
 ): Promise<unknown> {
   const call = (client: BackendPortRpc) =>
-    client.call(
-      method,
-      params,
-      signal,
-      transfer ? { transfer } : signal ? { idleExempt: true } : undefined
-    )
+    client.call(method, params, signal, signal ? { idleExempt: true } : undefined)
   return connection ? call(connection) : connect().then(call)
 }
 

@@ -16,7 +16,6 @@ import {
   stripRuntimeOwnedTomlSections,
   type TomlSection
 } from '../toml/config-toml-runtime-owned-sections'
-import { carryToolApprovals } from './codex-config-tool-approvals'
 import type { ResolvedCodexHome } from '../../trust/identity/codex-trust-identity'
 
 export type CodexConfigMirrorHomes = { system: ResolvedCodexHome; runtime: ResolvedCodexHome }
@@ -53,8 +52,7 @@ export function mergeSystemCodexConfigIntoRuntime(
   homes: CodexConfigMirrorHomes,
   mirroredMcpServerNames: ReadonlySet<string> = new Set(),
   mirroredMcpServerRoot = false,
-  previouslyMirroredRefusals: ReadonlySet<string> = new Set(),
-  previouslyMirroredToolApprovals?: ReadonlySet<string> | null
+  previouslyMirroredRefusals: ReadonlySet<string> = new Set()
 ): MirroredCodexConfig {
   const systemSections = deduplicateProjectTomlSections(getTomlSections(systemConfig))
   // Another spelling in ~/.codex (a [tui] key or inline table) would define the table twice.
@@ -138,13 +136,5 @@ export function mergeSystemCodexConfigIntoRuntime(
       mirroredRefusals.delete(getRevocationTomlSectionHeaderKey(section))
     }
   }
-  return {
-    content: carryToolApprovals(
-      content,
-      runtimeConfig,
-      systemConfig,
-      previouslyMirroredToolApprovals
-    ),
-    mirroredRefusals
-  }
+  return { content, mirroredRefusals }
 }

@@ -26,8 +26,6 @@ import { withoutByteOrderMark } from '#shared/text/byte-order-mark'
 // cursor-agent 2026.06+ stores tokens in Keychain instead of auth.json.
 const KEYCHAIN_SERVICE = 'cursor-access-token'
 const KEYCHAIN_ACCOUNT = 'cursor-user'
-const KEYCHAIN_PERMISSION_NEEDED =
-  "Refresh Cursor usage to let Orca read Cursor's Keychain entry on the Mac"
 
 export type CursorIdentity = {
   email: string | null
@@ -43,11 +41,7 @@ export type CursorAuthSession = CursorIdentity & {
 
 export type CursorAuthReadResult =
   | { status: 'missing' }
-  | {
-      status: 'error'
-      error: string
-      failureKind?: 'keychain-unavailable' | 'keychain-permission-needed'
-    }
+  | { status: 'error'; error: string; failureKind?: 'keychain-unavailable' }
   | { status: 'ok'; session: CursorAuthSession }
 
 const EMPTY_IDENTITY: CursorIdentity = {
@@ -234,8 +228,6 @@ function desktopIdentity(profile: CursorDesktopProfile): CursorIdentity {
 
 export type CursorAuthReadOptions = {
   prompt?: CursorKeychainPrompt
-  /** A person asked for this read, so macOS may ask them about Cursor's Keychain entry. */
-  asked?: boolean
   cliAuthPath?: string
   cliConfigPath?: string
   desktopStateDbPath?: string
@@ -322,16 +314,8 @@ export async function readCursorAuthSession(
       stored,
       desktopDbPath,
       options.retryLinuxKeyringError === true,
-      options.prompt,
-      options.asked === true || options.prompt !== undefined
+      options.prompt
     )
-    if (ideToken.status === 'needs-permission') {
-      return {
-        status: 'error',
-        error: KEYCHAIN_PERMISSION_NEEDED,
-        failureKind: 'keychain-permission-needed'
-      }
-    }
     if (process.platform === 'darwin' && ideToken.status !== 'ok') {
       const error = 'error' in ideToken ? ideToken.error : 'Unable to decrypt the Cursor IDE login'
       return { status: 'error', error, failureKind: 'keychain-unavailable' }

@@ -9,7 +9,8 @@ import {
 import { useRightSidebarTabSelection } from '@/components/right-sidebar/activity-bar/use-right-sidebar-tab-routing'
 import { preloadRightSidebarPanel } from '@/components/right-sidebar/right-sidebar-panel-loaders'
 import { useSharedBotPendingBot } from '@/lib/shared-bot-pending-open'
-import { useAppStoreKey } from '@/store/use-app-store-keys'
+import { selectPendingCreationShown } from '@/lib/workspace/creation/worktree-creation-surface'
+import { useAppStoreFields, useAppStoreKey } from '@/store/use-app-store-keys'
 import { cn } from '@/lib/class-names'
 import { appStoreActions } from '@/store/actions'
 import { useTranslate } from '@/i18n/use-translate'
@@ -43,7 +44,7 @@ import {
   RightSidebarPanelLoadingState
 } from '@/components/right-sidebar/RightSidebarPanelLoadingState'
 import type { AppChromeLayout } from './chrome/use-app-chrome-layout'
-import { useGitHubInstallMountWanted } from '@/lib/bots/connectors/bot-github-install-presence'
+import { useGitHubInstallMountWanted } from '@/lib/bot-github-install-presence'
 
 const HandToBotFlow = lazy(() =>
   import('../components/bots/hand-to-bot/HandToBotFlow').then((module) => ({
@@ -125,9 +126,13 @@ function RightSidebarLoadingFallback({
   const savedWidth = useAppStoreKey('rightSidebarWidth')
   const bot = useRightSidebarActivityBot(true)
   const items = useRightSidebarActivityItems({ rightSidebarOpen: true, bot })
-  const { effectiveTab, awaitsWorkspace } = useRightSidebarTabSelection(items)
+  const { effectiveTab } = useRightSidebarTabSelection(items)
   const pendingBot = useSharedBotPendingBot()
-  const panel = pendingBot ? 'bot-chats' : awaitsWorkspace ? null : effectiveTab
+  const creatingWorktree = useAppStoreFields(
+    ['activeView', 'activePendingCreationId', 'pendingWorktreeCreations', 'startPages'],
+    selectPendingCreationShown
+  )
+  const panel = pendingBot ? 'bot-chats' : creatingWorktree ? null : effectiveTab
   const hasWorkspace = useAppStoreKey('activeWorktreeId', (id) => id !== null)
   const isFolderWorkspace = items.activeFolderWorkspaceKey !== null
   useEffect(() => {

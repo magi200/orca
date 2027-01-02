@@ -1,4 +1,3 @@
-import { isWebClientLocation } from '@/app-shell/platform/web-client-location'
 import { hostRpcErrorText } from '@/lib/host-copy/host-copy-text'
 import { runWithFinally } from '@/lib/run-with-finally'
 import { useContext, useEffect, useRef, useState } from 'react'
@@ -28,10 +27,7 @@ import { AntigravityAccountSignIn, useSignInRefresh } from './AntigravityAccount
 import { AntigravityAddAccountMenu } from './AntigravityAddAccountMenu'
 import { clearAntigravityChatSignInError } from '@/runtime/provider-accounts/sign-in/antigravity-chat-sign-in-status'
 import { AntigravityChatAuthMethodRow } from '../../../provider-accounts/AntigravityChatAuthMethodRow'
-import {
-  useAntigravityChatAuth,
-  type AntigravityOtherChatAuthMethod
-} from '../../../provider-accounts/use-antigravity-chat-auth'
+import { useAntigravityChatAuth } from '../../../provider-accounts/use-antigravity-chat-auth'
 import { useAntigravityChatSignInControls } from '../../../provider-accounts/use-antigravity-chat-sign-in'
 import { ChatUnavailableOnWindowsNote } from '../../../agent/launch-settings/AgentChatChoiceControls'
 import { structuredChatUnavailableOnPlatform } from '#shared/agent-session/capabilities/structured-chat-platform-support'
@@ -90,7 +86,6 @@ export function AntigravityAccountsSection({
   const locale = useIntlLocale()
   const name = t('accounts.antigravity.title', 'Antigravity')
   const { query, match } = useAccountFilter(name)
-  const [choosing, setChoosing] = useState(false)
   const [actionError, setActionError] = useState<AntigravityAccountError | null>(null)
   const [selectingId, setSelectingId] = useState<string | null>(null)
   const [renameTarget, setRenameTarget] = useState<AntigravityAccountSummary | null>(null)
@@ -148,8 +143,6 @@ export function AntigravityAccountsSection({
     owner,
     label,
     disabled: !chatsHere || agyInstalled !== true,
-    // Web popups need a click once the host has supplied the URL.
-    openBrowser: !isWebClientLocation(),
     onStart: () => setActionError(null)
   })
   const directory = useContext(ProviderDirectory)
@@ -259,7 +252,7 @@ export function AntigravityAccountsSection({
     )
   }
 
-  useSignInRefresh(signIn, chats && shown, reread)
+  const finishingSignIn = useSignInRefresh(signIn, chats && shown, reread)
   useOnLaterChange(accountSwitchingEnabled ? 'on' : 'off', () => void reread())
   const view = agyAccountView(state, limits, accountUsage, inactiveReads)
   const login = state?.currentAccount
@@ -277,25 +270,6 @@ export function AntigravityAccountsSection({
       ? (ids: string[]) => void run('Reorder', ids)
       : undefined
 
-  const googleBlocked = antigravityAddDisabledReason(t, {
-    chats,
-    chatsHere,
-    state,
-    listFailed: Boolean(listError),
-    agyInstalled,
-    expired: view.currentExpiredAt !== undefined,
-    busy,
-    signIn
-  })
-  const pickOther = (method: AntigravityOtherChatAuthMethod): void => {
-    directory?.revealAddition(ACCOUNTS_SECTION_IDS.antigravity)
-    chatAuth.edit(method)
-  }
-  const startGoogle = (): void => {
-    setChoosing(false)
-    signIn.startForAccount({ changeAccount: Boolean(state?.currentAccount) })
-  }
-
   return (
     <AccountProvider
       id={ACCOUNTS_SECTION_IDS.antigravity}
@@ -310,19 +284,26 @@ export function AntigravityAccountsSection({
       headerAction={
         <AntigravityAddAccountMenu
           provider={name}
-          googleBlocked={googleBlocked}
-          working={busy || signIn.ownFlow || signIn.pending}
+          googleBlocked={antigravityAddDisabledReason(t, {
+            chats,
+            chatsHere,
+            state,
+            listFailed: Boolean(listError),
+            agyInstalled,
+            expired: view.currentExpiredAt !== undefined,
+            busy,
+            signIn
+          })}
           gateway={chatAuth.gateway}
           otherMethods={chatsHere ? chatAuth.otherMethods : []}
           onSignIn={() => {
             directory?.revealAddition(ACCOUNTS_SECTION_IDS.antigravity)
-            if (chatAuth.gateway) {
-              startGoogle()
-            } else {
-              setChoosing(true)
-            }
+            signIn.startForAccount({ changeAccount: Boolean(state?.currentAccount) })
           }}
-          onPick={pickOther}
+          onPick={(method) => {
+            directory?.revealAddition(ACCOUNTS_SECTION_IDS.antigravity)
+            chatAuth.edit(method)
+          }}
         />
       }
       refreshAction={
@@ -344,6 +325,7 @@ export function AntigravityAccountsSection({
             problem={{ lines: [expiredText] }}
             disabled={busy || signIn.signInDisabled}
             onSignIn={() => {
+              // The link, the pasted code and Cancel show inside the open provider.
               directory?.revealAddition(ACCOUNTS_SECTION_IDS.antigravity)
               signIn.addAccount()
             }}
@@ -352,21 +334,8 @@ export function AntigravityAccountsSection({
           <span className="text-xs text-muted-foreground">{expiredText}</span>
         )
       }
-      signIn={
-        google && (
-          <AntigravityAccountSignIn
-            signIn={signIn}
-            busy={busy}
-            otherMethods={chatAuth.otherMethods}
-            choice={
-              choosing
-                ? { blocked: googleBlocked, start: startGoogle, close: () => setChoosing(false) }
-                : undefined
-            }
-            onPickOther={pickOther}
-          />
-        )
-      }
+      signIn={google && <AntigravityAccountSignIn signIn={signIn} busy={busy} />}
+      finishingSignIn={finishingSignIn}
       current={current}
       configured={Boolean(count || login || listError || state?.agyAdcAuth || signIn.signingIn)}
       limits={launch && !expired && !state?.agyAdcAuth ? view.readings.get(launch.id) : undefined}

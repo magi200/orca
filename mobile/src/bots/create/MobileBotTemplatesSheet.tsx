@@ -163,11 +163,7 @@ export function MobileBotTemplatesSheet(props: {
     <BottomDrawer
       visible={props.visible}
       onClose={props.onClose}
-      onAfterClose={() => {
-        pager.forget()
-        setQuery('')
-        setCategory(null)
-      }}
+      onAfterClose={pager.forget}
       fillAvailable
       contentScrollable={false}
       dragContentToDismiss={false}

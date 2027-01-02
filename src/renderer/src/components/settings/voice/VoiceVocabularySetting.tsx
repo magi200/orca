@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useState } from 'react'
 import { toast } from 'sonner'
 import { Plus, X } from 'lucide-react'
 import type { VoiceSettings } from '../../../../../shared/speech/speech-types'
@@ -58,11 +58,10 @@ export function VoiceVocabularySetting({
     repoId: string,
     hostId: ExecutionHostId,
     next: DictationTerm[]
-  ): Promise<boolean> => {
+  ): Promise<void> => {
     const write = { repoId, hostId, terms: next }
     setPending(write)
-    const saved = await updateRepo(repoId, { dictationTerms: next }, { hostId })
-    if (!saved) {
+    if (!(await updateRepo(repoId, { dictationTerms: next }, { hostId }))) {
       toast.error(
         t(
           'components.settings.voice.vocabulary.repoSaveFailed',
@@ -71,15 +70,14 @@ export function VoiceVocabularySetting({
       )
     }
     setPending((current) => (current === write ? null : current))
-    return saved
   }
 
-  const saveTerms = async (next: DictationTerm[]): Promise<boolean> => {
+  const saveTerms = (next: DictationTerm[]): void => {
     if (scope === 'repo' && repo) {
-      return saveRepoTerms(repo.id, getRepoExecutionHostId(repo), next)
+      void saveRepoTerms(repo.id, getRepoExecutionHostId(repo), next)
+    } else {
+      onUpdateVoiceSettings({ dictationTerms: next })
     }
-    onUpdateVoiceSettings({ dictationTerms: next })
-    return true
   }
 
   return (
@@ -131,21 +129,22 @@ export function VoiceVocabularySetting({
             <VocabularyChip
               key={chip.term}
               chip={chip}
-              onRemove={() => void saveTerms(terms.filter((entry) => entry.term !== chip.term))}
+              onRemove={() => saveTerms(terms.filter((entry) => entry.term !== chip.term))}
             />
           ))}
         </ul>
       ) : null}
       <VocabularyAddRow
-        target={scope === 'repo' && repo ? `${getRepoExecutionHostId(repo)}:${repo.id}` : scope}
         full={terms.length >= MAX_DICTATION_TERMS}
-        onAdd={async (entry) => {
+        onAdd={(entry) => {
           // A term already keys its own spelling, so a bare one needs no second entry.
           const exists = terms.some(
             (other) =>
               other.term === entry.term && (!entry.heardAs || other.heardAs === entry.heardAs)
           )
-          return exists || saveTerms([...terms, entry])
+          if (!exists) {
+            saveTerms([...terms, entry])
+          }
         }}
       />
     </div>
@@ -201,46 +200,30 @@ function VocabularyChip({
   )
 }
 
-const NO_DRAFT = { term: '', heardAs: '' }
-
 function VocabularyAddRow({
-  target,
   full,
   onAdd
 }: {
-  /** Whose list an added term joins. */
-  target: string
   full: boolean
-  /** Resolves false when the term was not saved. */
-  onAdd: (entry: DictationTerm) => Promise<boolean>
+  onAdd: (entry: DictationTerm) => void
 }): React.JSX.Element {
   const t = useTranslate()
-  const [draft, setDraft] = useState(NO_DRAFT)
-  const { term, heardAs } = draft
-  const currentTarget = useRef(target)
-  useEffect(() => {
-    currentTarget.current = target
-  }, [target])
+  const [term, setTerm] = useState('')
+  const [heardAs, setHeardAs] = useState('')
   const canAdd = !full && term.trim() !== ''
 
-  const add = async (): Promise<void> => {
+  const add = (): void => {
     if (!canAdd) {
       return
     }
-    setDraft(NO_DRAFT)
-    const saved = await onAdd({
-      term: term.trim(),
-      ...(heardAs.trim() ? { heardAs: heardAs.trim() } : {})
-    })
-    if (!saved && currentTarget.current === target) {
-      // Hand the words back, unless the next term is being typed already.
-      setDraft((current) => (current.term || current.heardAs ? current : draft))
-    }
+    onAdd({ term: term.trim(), ...(heardAs.trim() ? { heardAs: heardAs.trim() } : {}) })
+    setTerm('')
+    setHeardAs('')
   }
   const addOnEnter = (event: React.KeyboardEvent<HTMLInputElement>): void => {
     if (event.key === 'Enter') {
       event.preventDefault()
-      void add()
+      add()
     }
   }
 
@@ -252,7 +235,7 @@ function VocabularyAddRow({
         maxLength={MAX_DICTATION_TERM_LENGTH}
         placeholder={t('components.settings.voice.vocabulary.term', 'Word or phrase')}
         aria-label={t('components.settings.voice.vocabulary.term', 'Word or phrase')}
-        onChange={(event) => setDraft({ term: event.target.value, heardAs })}
+        onChange={(event) => setTerm(event.target.value)}
         onKeyDown={addOnEnter}
       />
       <Input
@@ -261,16 +244,10 @@ function VocabularyAddRow({
         maxLength={MAX_DICTATION_TERM_LENGTH}
         placeholder={t('components.settings.voice.vocabulary.heardAs', 'Heard as (optional)')}
         aria-label={t('components.settings.voice.vocabulary.heardAsLabel', 'Heard as')}
-        onChange={(event) => setDraft({ term, heardAs: event.target.value })}
+        onChange={(event) => setHeardAs(event.target.value)}
         onKeyDown={addOnEnter}
       />
-      <Button
-        type="button"
-        variant="outline"
-        size="sm"
-        disabled={!canAdd}
-        onClick={() => void add()}
-      >
+      <Button type="button" variant="outline" size="sm" disabled={!canAdd} onClick={add}>
         <Plus className="size-3.5" />
         {t('components.settings.voice.vocabulary.add', 'Add')}
       </Button>

@@ -178,10 +178,7 @@ function buildPosixStartupScript(
     `echo ${quotePosixShellUnlessPlainNoAt(SETUP_WAIT_TIMEOUT_MESSAGE)} >&2;`,
     'exit 124;',
     'fi;',
-    // A pass this long means the computer slept, which must not use up the wait.
-    'from=$SECONDS;',
     'sleep 1;',
-    'if [ "$((SECONDS - from))" -gt 60 ]; then deadline=$((deadline + SECONDS - from)); fi;',
     'done'
   ].join(' ')
 
@@ -325,8 +322,7 @@ function buildWindowsStartupCommand(
     `    [Console]::Error.WriteLine(${quotePowerShellLiteral(SETUP_WAIT_TIMEOUT_MESSAGE)})`,
     '    exit 124',
     '  }',
-    '  $pass = Measure-Command { Start-Sleep 1 }',
-    '  if ($pass.TotalSeconds -gt 60) { $deadline += $pass }',
+    '  Start-Sleep -Seconds 1',
     '}'
   ]
     .map((line) => line.trimStart())

@@ -11,13 +11,13 @@ export type CreateOrAttachHistorySeedPayload = {
   historySeedAfterContent?: true
 }
 
-type StartHistorySeedTransferRequest = {
+export type StartHistorySeedTransferRequest = {
   id: string
   type: 'startHistorySeedTransfer'
   payload: TerminalHistorySeedTransferManifest
 }
 
-type AppendHistorySeedTransferRequest = {
+export type AppendHistorySeedTransferRequest = {
   id: string
   type: 'appendHistorySeedTransfer'
   payload: {
@@ -27,13 +27,13 @@ type AppendHistorySeedTransferRequest = {
   }
 }
 
-type FinishHistorySeedTransferRequest = {
+export type FinishHistorySeedTransferRequest = {
   id: string
   type: 'finishHistorySeedTransfer'
   payload: { transferId: string }
 }
 
-type AbortHistorySeedTransferRequest = {
+export type AbortHistorySeedTransferRequest = {
   id: string
   type: 'abortHistorySeedTransfer'
   payload: { transferId: string }

@@ -1,7 +1,6 @@
 /** Structured chats have no startup command to sequence after setup, so the start waits on Setup explicitly.
  * No applicable wait needs no receipt; a wait that loses sight of Setup records wait_unevaluated and fails the start. */
 
-import { setAwakeTimeout } from '../../../../../../../power/awake-deadline'
 import type { WorkspaceCreationsPart } from '../../../../../../workspaces/creation/workspace-creations-part'
 import type { WorkerEffect, WorkerSetupReceipt } from '../placement/worker-placement-topology'
 import { errorMessage } from '#shared/errors/error-message'
@@ -56,15 +55,12 @@ export function watchStructuredWorkerSetup(args: {
     )
   return {
     within: (timeoutMs, signal) => {
-      let cancelTimeout: (() => void) | undefined
+      let timer: ReturnType<typeof setTimeout> | undefined
       let onAbort: (() => void) | undefined
       return Promise.race([
         verdict,
         new Promise<StructuredWorkerSetupGate>((resolve, reject) => {
-          cancelTimeout = setAwakeTimeout(
-            () => resolve({ satisfied: false, status: 'timeout' }),
-            timeoutMs
-          )
+          timer = setTimeout(() => resolve({ satisfied: false, status: 'timeout' }), timeoutMs)
           onAbort = () => reject(signal?.reason)
           if (signal?.aborted) {
             onAbort()
@@ -72,7 +68,7 @@ export function watchStructuredWorkerSetup(args: {
           signal?.addEventListener('abort', onAbort, { once: true })
         })
       ]).finally(() => {
-        cancelTimeout?.()
+        clearTimeout(timer)
         if (onAbort) {
           signal?.removeEventListener('abort', onAbort)
         }

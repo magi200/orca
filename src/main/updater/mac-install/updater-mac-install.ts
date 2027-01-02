@@ -188,19 +188,11 @@ export function abandonDeferredMacInstall(): void {
   }
 }
 
-/** Asking for the restart again replaces a quit that was still waiting for Squirrel. */
-export function dropWaitingMacQuit(): void {
-  if (pendingQuitTimeout && isMacInstallRequested()) {
-    clearPendingQuitTimeout()
-    cancelDeferredMacQuit()
-  }
-}
-
 export function isMacInstallRequested(): boolean {
   return requestedActionAfterSquirrelReady === 'install'
 }
 
-function isMacQuitAndInstallInFlight(): boolean {
+export function isMacQuitAndInstallInFlight(): boolean {
   return quitAndInstallInFlight
 }
 

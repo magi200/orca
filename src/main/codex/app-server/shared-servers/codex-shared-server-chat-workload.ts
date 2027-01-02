@@ -31,15 +31,11 @@ export async function stopCodexSharedChatWorkload(input: {
   watcherPid?: number
   timeoutMs: number
   quietOnly?: () => void
-  /** False once this stop is cancelled: nothing more ends, and the workload is not reported gone. */
-  current?: () => boolean
   /** Stops and checks this lease's processes under the server; true only when none is left. */
   sweep?: CodexSharedServerProcessSweep
 }): Promise<boolean> {
-  let cancelled = false
-  const isCurrent = () => !(cancelled ||= input.current?.() === false)
-  const terminalsGone = await stopListedTerminals({ ...input, isCurrent })
-  if (input.serverPid === undefined || !isCurrent()) {
+  const terminalsGone = await stopListedTerminals(input)
+  if (input.serverPid === undefined) {
     return false
   }
   // Codex's own list misses a command that detached from it, and older Codex can't list at all.
@@ -93,7 +89,6 @@ async function stopListedTerminals(input: {
   threads: readonly string[]
   timeoutMs: number
   quietOnly?: () => void
-  isCurrent: () => boolean
 }): Promise<boolean | null> {
   try {
     // A thread whose listing failed doesn't stop the others' known terminals from being stopped.
@@ -111,9 +106,6 @@ async function stopListedTerminals(input: {
         return null
       }
       await forEachWithConcurrency(input.threads, CLOSE_RPC_CONCURRENCY, async (threadId) => {
-        if (!input.isCurrent()) {
-          return
-        }
         await input.rpc
           .request('thread/backgroundTerminals/clean', { threadId }, { timeoutMs: input.timeoutMs })
           .catch((error: unknown) => {
@@ -134,7 +126,7 @@ async function stopListedTerminals(input: {
     }
     const result = await terminateCodexBackgroundTerminals(input.rpc, terminals, {
       timeoutMs: input.timeoutMs,
-      isCurrent: input.isCurrent
+      isCurrent: () => true
     })
     return !result.survived && !unchecked
   } catch {

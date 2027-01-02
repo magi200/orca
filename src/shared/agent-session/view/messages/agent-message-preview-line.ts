@@ -1,7 +1,5 @@
-import { isGitHubCalloutMarker } from '../../../markdown/github-callout-marker-line'
 import { createMarkdownFenceTracker } from '../../../markdown/markdown-fence-scanner'
 import { replaceInlineCodeSpans } from '../../../markdown/markdown-inline-code-spans'
-import { sliceAtGraphemeCodeUnitLimit } from '../../../text/surrogate-safe-text-slice'
 
 /** Longer lines are cut: the row truncates far sooner, and the whole line is its button's name. */
 const PREVIEW_MAX_CHARS = 200
@@ -27,13 +25,10 @@ const SINGLE_UNDERSCORE_EMPHASIS = new RegExp(
 )
 
 type AgentMessagePreviewLine = {
-  /** The first line with words, as plain text; an alert's marker only when nothing
-   *  else has words; empty when the message has none outside code. */
+  /** The first line with words, as plain text; empty when the message has none outside code. */
   line: string
   /** Whether the message holds anything the line leaves out: more lines, markup, a link's address. */
   more: boolean
-  /** The first line of code, when nothing outside code has words. */
-  code?: string
 }
 
 /** A message between agents as its folded row shows it: the first line with words, Markdown marks
@@ -41,37 +36,20 @@ type AgentMessagePreviewLine = {
 export function agentMessagePreviewLine(text: string): AgentMessagePreviewLine {
   const whole = text.trim()
   const fences = createMarkdownFenceTracker()
-  const lines = whole.split(/\r?\n/)
-  let alertMarker = ''
-  let code = ''
-  for (const [index, raw] of lines.entries()) {
+  for (const raw of whole.split('\n')) {
     const line = raw.trim()
-    if (fences.consume(line)) {
-      continue
-    }
-    if (fences.insideFence) {
-      code ||= cutAtGrapheme(line, PREVIEW_MAX_CHARS)
+    if (fences.consume(line) || fences.insideFence) {
       continue
     }
     const plain = plainMarkdownLine(line)
-    if (isGitHubCalloutMarker(lines, index)) {
-      alertMarker ||= plain
-      continue
-    }
     if (/[\p{L}\p{N}]/u.test(plain)) {
-      const cut = cutAtGrapheme(plain, PREVIEW_MAX_CHARS)
+      const cut = cutAtCodePoint(plain, PREVIEW_MAX_CHARS)
       // A bare web address is a link only in the open message, so the row must open to reach it.
       const bareAddress = /(?:https?:\/\/|www\.)\S/.test(plain)
       return { line: cut, more: cut !== whole || bareAddress }
     }
   }
-  return { line: alertMarker, more: whole.length > 0, code }
-}
-
-/** How an answer starts: its first line with words, else its first line of code. */
-export function answerPreviewLine(answer: string): string {
-  const { line, code = '' } = agentMessagePreviewLine(answer)
-  return line || code
+  return { line: '', more: whole.length > 0 }
 }
 
 function plainMarkdownLine(line: string): string {
@@ -102,10 +80,12 @@ function plainMarkdownLine(line: string): string {
     .trim()
 }
 
-/** Cuts on a grapheme boundary so a clipped emoji keeps its whole cluster and no lone surrogate. */
-function cutAtGrapheme(text: string, maxChars: number): string {
+/** Cuts on a code-point boundary so a clipped emoji never leaves a lone surrogate. */
+function cutAtCodePoint(text: string, maxChars: number): string {
   if (text.length <= maxChars) {
     return text
   }
-  return `${sliceAtGraphemeCodeUnitLimit(text, maxChars).trimEnd()}…`
+  const last = text.charCodeAt(maxChars - 1)
+  const end = last >= 0xd800 && last <= 0xdbff ? maxChars - 1 : maxChars
+  return `${text.slice(0, end).trimEnd()}…`
 }

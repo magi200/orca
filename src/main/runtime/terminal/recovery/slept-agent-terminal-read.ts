@@ -28,7 +28,6 @@ export function readSleptAgentTerminal(
     partialLine: keptTail ? leaf.tailPartialLine : '',
     completedLineCount: sleptCursorCount(slept.pty, leaf),
     bufferTruncated: keptTail ? leaf.tailTruncated : false,
-    cutLineNumbers: keptTail ? leaf.tailCutLineNumbers : [],
     cursor: opts.cursor,
     limit: opts.limit
   })

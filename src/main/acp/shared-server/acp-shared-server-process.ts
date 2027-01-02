@@ -11,7 +11,6 @@ import {
   STDERR_TAIL_MAX_CHARS,
   type ProviderProcessExit
 } from '../../provider-process/managed-provider-process'
-import { awaitProviderChildSpawn } from '../../provider-process/provider-child'
 import { withProviderSpawnAbsence } from '../../provider-process/provider-executable-missing'
 import { withLostProviderOutcome } from '../../provider-process/provider-process-exit-status'
 import type { ProviderProcessLaunch } from '../../provider-process/provider-process-launch'
@@ -86,9 +85,7 @@ export function createSharedServerPeer(input: {
 
 export { afterProviderOutputDrains }
 
-export function awaitSharedServerSpawn(
-  child: AcpSharedServerProcess['child'] & { readonly ready?: Promise<void> }
-): Promise<void> {
+export function awaitSharedServerSpawn(child: AcpSharedServerProcess['child']): Promise<void> {
   return new Promise((resolve) => {
     if (child.pid !== undefined) {
       resolve()
@@ -97,15 +94,10 @@ export function awaitSharedServerSpawn(
     const done = (): void => {
       child.removeListener('spawn', done)
       child.removeListener('error', done)
-      child.removeListener('close', done)
       resolve()
     }
     child.once('spawn', done)
     child.once('error', done)
-    child.once('close', done)
-    if (child.ready) {
-      void awaitProviderChildSpawn(child).then(done)
-    }
   })
 }
 

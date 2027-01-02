@@ -2,7 +2,7 @@ import React, { useId, useState } from 'react'
 import { ChevronDown } from 'lucide-react'
 import { lazyWithRetry } from '@/app-shell/startup/lazy-with-retry'
 import { useLatchedOpen } from '@/hooks/use-latched-open'
-import { ComposerSetupSection } from '../setup/ComposerSetupSection'
+import { WorkspaceSetupSection } from '../setup/WorkspaceSetupSection'
 import { selectWorkspaceSetupCopy } from '../setup/workspace-setup-section-model'
 import {
   getComposerWorkspaceSetupLabels,
@@ -248,7 +248,8 @@ export function NewWorkspaceComposerAdvancedSection({
             ) : null}
 
             {showSetupRow && setupConfig ? (
-              <ComposerSetupSection
+              <WorkspaceSetupSection
+                layout="compact"
                 setupConfig={setupConfig}
                 setupFailure={setupFailure}
                 copy={selectWorkspaceSetupCopy(setupConfig, getComposerWorkspaceSetupLabels(t))}

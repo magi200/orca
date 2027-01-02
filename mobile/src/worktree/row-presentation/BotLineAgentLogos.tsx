@@ -3,9 +3,7 @@ import {
   BOT_WORKSPACE_LINE_LOGO,
   type BotWorkspaceLineAgent
 } from '#shared/bots/sidebar/bot-sidebar-workspaces'
-import { useMobileAgentHostScope } from '../../agents/mobile-agent-host-context'
-import { formatMobileAgentTypeLabel } from '../../agents/mobile-tui-agents'
-import { useMobileRegisteredAgentLabelsVersion } from '../../agents/use-mobile-tui-agent-label'
+import { formatAgentTypeLabel } from '#shared/agent-status/presentation/agent-type-label'
 import { themedStyleSheet, useThemedStyles } from '../../theme/themed-styles'
 import { useMobileColors } from '../../theme/use-mobile-color-scheme'
 import { MobileAgentIcon } from '../../components/icons/MobileAgentIcon'
@@ -21,16 +19,12 @@ export function BotLineAgentLogos({
 }) {
   const colors = useMobileColors()
   const styles = useThemedStyles(stylesSheet)
-  const hostScope = useMobileAgentHostScope()
-  useMobileRegisteredAgentLabelsVersion(hostScope)
   const surface = ringColor ?? colors.bgBase
   const { size, step, gap } = BOT_WORKSPACE_LINE_LOGO
   return (
     <View
       style={{ width: (agent.agentTypes.length - 1) * step + size, height: size }}
-      accessibilityLabel={agent.agentTypes
-        .map((type) => formatMobileAgentTypeLabel(type, hostScope))
-        .join(', ')}
+      accessibilityLabel={agent.agentTypes.map((type) => formatAgentTypeLabel(type)).join(', ')}
     >
       {agent.agentTypes.map((type, index) => {
         // Later logos sit on earlier ones; a ring in the row's colour keeps them apart.

@@ -84,7 +84,6 @@ export class StarNagService {
   }
 
   registerIpcHandlers(ipc: IpcHandleRegistrar): void {
-    ipc.handle('star-nag:displayed', () => this.recordDisplayed())
     ipc.handle('star-nag:dismiss', () => this.dismiss())
     ipc.handle('star-nag:later', () => this.defer('later'))
     ipc.handle('star-nag:complete', () => this.completeAnswer())
@@ -181,18 +180,9 @@ export class StarNagService {
     this.promptSession = createStarNagPromptContext(this.store, this.stats, source, mode)
     this.promptVisible = true
     this.canRecover = false
-    return true
-  }
-
-  /** The renderer's card can wait its turn for days, so a prompt counts as shown only from here. */
-  private recordDisplayed(): void {
-    const session = this.promptSession
-    if (!session || session.shownTracked) {
-      return
-    }
-    session.shownTracked = true
     this.trackOutcome('shown')
-    logStarNagConsoleEvent(this.store, this.stats, 'star_nag_shown', session.source)
+    logStarNagConsoleEvent(this.store, this.stats, 'star_nag_shown', source)
+    return true
   }
 
   private trackOutcome(

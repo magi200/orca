@@ -63,19 +63,15 @@ type CompleteHandoverRetirementRequest = {
   type: 'completeHandoverRetirement'
 }
 
-export type RebindEndpointRequest = {
+type RebindEndpointRequest = {
   id: string
   type: 'rebindEndpoint'
   payload: {
     socketPath: string
     tokenPath: string
     pidPath?: string
-    /** Answer hellos as this version from now on; the older one is refused unless chats hold the daemon. */
-    protocolVersion?: number
   }
 }
-
-export type RebindEndpointResult = { rebound: true } | { rebound: false; reason: string }
 
 export type DaemonHandoverRequest =
   | CanImportHandoverRequest

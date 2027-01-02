@@ -1,9 +1,7 @@
 import { Button } from '@/components/ui/button'
-import { cn } from '@/lib/class-names'
 
 export function NativeChatActionButton({
   primary = false,
-  wraps = false,
   label,
   icon,
   title,
@@ -13,8 +11,6 @@ export function NativeChatActionButton({
   onClick
 }: {
   primary?: boolean
-  /** Takes a second line where the row is too narrow for its label. */
-  wraps?: boolean
   label?: string
   icon?: React.ReactNode
   title?: string
@@ -38,11 +34,7 @@ export function NativeChatActionButton({
       type={href ? undefined : 'button'}
       variant={primary ? 'default' : 'outline'}
       size={primary ? 'lg' : 'xs'}
-      className={cn(
-        (primary || wraps) && 'h-auto max-w-full whitespace-normal',
-        primary && 'min-h-10',
-        wraps && 'min-h-6 text-start [overflow-wrap:anywhere]'
-      )}
+      className={primary ? 'h-auto min-h-10 max-w-full whitespace-normal' : undefined}
       asChild={Boolean(href)}
       disabled={disabled}
       title={title}

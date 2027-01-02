@@ -29,8 +29,6 @@ async function readProfilesIniFromDir(
   }
 }
 
-export type FirefoxRegistrations = Awaited<ReturnType<typeof readFirefoxRegistrations>>
-
 // Collect labels and deduplicate registrations before probing external folders.
 export async function readFirefoxRegistrations(
   fsApi: FirefoxDiscoveryFs,

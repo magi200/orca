@@ -1,4 +1,4 @@
-import { useCallback, useMemo } from 'react'
+import { useMemo } from 'react'
 import type {
   AgentJournalRenderItem,
   AgentJournalSubmission
@@ -10,8 +10,6 @@ import { useStructuredAgentSessionMessages } from '../../conversation/projection
 import type { StructuredAgentSessionLoadOlder } from '@/runtime/native-chat/session-read/structured-agent-session-read-owner-contract'
 import { useStructuredAgentSessionTranscriptPending } from './delivery/use-structured-agent-session-transcript-pending'
 import { useStructuredAgentSessionHistoryWindow } from './read/use-structured-agent-session-history-window'
-import type { StreamedReply } from './read/streamed-reply-hold'
-import { streamedRowsFromFloor } from '#shared/agent-session/view/structured-agent-session-streamed-text-rows'
 
 type TranscriptPending = ReturnType<typeof useStructuredAgentSessionTranscriptPending>
 type PendingInputs = Parameters<typeof useStructuredAgentSessionTranscriptPending>
@@ -21,7 +19,6 @@ type Paging = {
   hasOlder: boolean
   loadingOlder: boolean
   olderHistoryGeneration: number
-  transcriptGeneration?: number
   loadOlder: StructuredAgentSessionLoadOlder
 }
 
@@ -31,8 +28,7 @@ export function useStructuredAgentSessionTranscript({
   sessionId,
   epoch,
   agentName,
-  live,
-  streamedFrom = null
+  live
 }: {
   target: RuntimeClientTarget
   sessionId: string
@@ -48,8 +44,6 @@ export function useStructuredAgentSessionTranscript({
     /** A shared agent's held messages, drawn after the sends. */
     held: PendingInputs[3]
   }
-  /** The read whose reply text runs ahead of `live`, for a view that holds it. */
-  streamedFrom?: StreamedReply['owner'] | null
 }) {
   const { chat } = live
   const pending = useStructuredAgentSessionTranscriptPending(
@@ -67,42 +61,10 @@ export function useStructuredAgentSessionTranscript({
     [agentName, contextClear.rows]
   )
   const submissions = shown?.submissions ?? chat.submissions
-  const { messages, project } = useStructuredAgentSessionMessages(
+  const messages = useStructuredAgentSessionMessages(
     transcriptItems,
     shown ? NO_PENDING : pending,
     submissions
-  )
-  const { floor } = contextClear
-  const { journalItems } = chat
-  // An older window's rows are settled.
-  const streamsFrom = shown ? null : streamedFrom
-  const streamedRows = useCallback(
-    (items: readonly AgentJournalRenderItem[]) =>
-      withNativeChatCutTurnNotices(streamedRowsFromFloor(items, floor), { agentName }),
-    [agentName, floor]
-  )
-  const streamedReply = useMemo<StreamedReply | null>(
-    () =>
-      streamsFrom && {
-        owner: streamsFrom,
-        items: journalItems,
-        transcript: { journalItems: transcriptItems, messages },
-        rows: streamedRows,
-        project: (items) => {
-          const rows = streamedRows(items)
-          return { journalItems: rows, messages: project(rows, pending, submissions) }
-        }
-      },
-    [
-      journalItems,
-      messages,
-      pending,
-      project,
-      streamedRows,
-      streamsFrom,
-      submissions,
-      transcriptItems
-    ]
   )
   const paging: Paging = shown
     ? {
@@ -110,7 +72,6 @@ export function useStructuredAgentSessionTranscript({
         loadingOlder: window.loadingOlder,
         // Negative: keyed apart from the live tail's pages, so a window's paging starts fresh.
         olderHistoryGeneration: -window.generation,
-        transcriptGeneration: -window.generation,
         loadOlder: window.loadOlder
       }
     : live
@@ -118,13 +79,11 @@ export function useStructuredAgentSessionTranscript({
     contextClear,
     transcriptItems,
     messages,
-    streamedReply,
     submissions,
     paging: {
       hasOlder: paging.hasOlder,
       loadingOlder: paging.loadingOlder,
       olderHistoryGeneration: paging.olderHistoryGeneration,
-      transcriptGeneration: paging.transcriptGeneration,
       loadOlder: paging.loadOlder
     },
     historyWindow: {

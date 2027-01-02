@@ -24,12 +24,6 @@ import {
 import { stageOrchestrationMailboxPointer } from './mailbox-pointer-stage'
 import { OrchestrationMailboxPointerHolds } from './mailbox-pointer-holds'
 
-type MailboxOffer = {
-  mailboxHandle: string
-  reservedTypes?: ReadonlySet<string>
-  skipTerminalProbe?: boolean
-}
-
 export class OrchestrationMailboxPointerDelivery<TWaiter extends OrchestrationMessageWaiter> {
   private readonly state = new OrchestrationMailboxPointerState()
   private readonly staleFlightContext: StaleDeferredFlightReleaseContext
@@ -47,9 +41,8 @@ export class OrchestrationMailboxPointerDelivery<TWaiter extends OrchestrationMe
   }
 
   deliverForHandle(handle: string, reservedTypes?: ReadonlySet<string>): void {
-    let terminal: OrchestrationMailboxTerminal | null = null
     try {
-      terminal = this.deps.deliveryTarget.resolveTerminal(handle)
+      const terminal = this.deps.deliveryTarget.resolveTerminal(handle)
       this.deps.wakeSleepingRecipient?.(handle, reservedTypes)
       // Skip ownership resolution, and the reconciliation it schedules, for a terminal deliver() would refuse.
       if (!terminal || !isMailboxTerminalTakingInput(terminal)) {
@@ -59,22 +52,19 @@ export class OrchestrationMailboxPointerDelivery<TWaiter extends OrchestrationMe
       if (mailboxHandle) {
         this.deliver(terminal, { mailboxHandle, reservedTypes })
       }
-    } catch (error) {
-      if (terminal) {
-        this.deps.retryFailedWrite(terminal.ptyId, error)
-      }
+    } catch {
+      // Persisted mail remains available to explicit check or the terminal's next input edge.
     }
   }
 
-  deliver(terminal: OrchestrationMailboxTerminal, options: MailboxOffer): void {
-    try {
-      this.offer(terminal, options)
-    } catch (error) {
-      this.deps.retryFailedWrite(terminal.ptyId, error)
+  deliver(
+    terminal: OrchestrationMailboxTerminal,
+    options: {
+      mailboxHandle: string
+      reservedTypes?: ReadonlySet<string>
+      skipTerminalProbe?: boolean
     }
-  }
-
-  private offer(terminal: OrchestrationMailboxTerminal, options: MailboxOffer): void {
+  ): void {
     const db = this.deps.getDb()
     const mailboxHandle = options.mailboxHandle
     const isOwnDirectMailbox = mailboxHandle === terminal.handle

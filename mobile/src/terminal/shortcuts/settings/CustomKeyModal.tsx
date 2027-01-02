@@ -133,7 +133,7 @@ export function CustomKeyModal({ visible, onClose, onKeysChanged }: Props) {
   const add = () => {
     if (kind === 'combo') {
       if (shortcut) {
-        void addKey({ label: shortcut.label, bytes: shortcut.bytes, enter: false, kind: 'combo' })
+        void addKey({ label: shortcut.label, bytes: shortcut.bytes, enter: false })
       }
       return
     }
@@ -141,8 +141,7 @@ export function CustomKeyModal({ visible, onClose, onKeysChanged }: Props) {
       void addKey({
         label: macroName,
         bytes: macroEnter ? `${macroText}\r` : macroText,
-        enter: false,
-        kind: 'text'
+        enter: false
       })
     }
   }
@@ -241,10 +240,12 @@ export function CustomKeyModal({ visible, onClose, onKeysChanged }: Props) {
             subtitle={kind === 'combo' ? (shortcut?.label ?? '') : macroName}
             leading={{
               label: t('common.cancel', 'Cancel'),
+              symbol: 'close',
               onPress: () => guard.leave(onClose)
             }}
             trailing={{
               label: t('components.customKeyModal.add', 'Add'),
+              symbol: 'check',
               onPress: add,
               disabled: !canAdd
             }}

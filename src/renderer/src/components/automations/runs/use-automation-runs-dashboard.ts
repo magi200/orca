@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { useTranslate } from '@/i18n/use-translate'
 import type { AutomationAuthorityRef } from '#shared/automations/ownership/automation-owner-ref'
 import { ownerKey } from '#shared/automations/ownership/automation-owner-key'
 import {
@@ -63,7 +62,6 @@ export function useAutomationRunsDashboard({
   reloadToken: number
   setRelativeNow: (now: number) => void
 }): DashboardState {
-  const t = useTranslate()
   const inputRef = useRef({ rows, context, legacyTarget, authorityForRow })
   useEffect(() => {
     inputRef.current = { rows, context, legacyTarget, authorityForRow }
@@ -201,8 +199,8 @@ export function useAutomationRunsDashboard({
       runs.push(entry.run)
       runsByRowKey.set(entry.row.key, runs)
     }
-    return buildAutomationRunsDashboardEntries(rows, runsByRowKey, t)
-  }, [rows, state.entries, t])
+    return buildAutomationRunsDashboardEntries(rows, runsByRowKey)
+  }, [rows, state.entries])
   const currentFailures = useMemo(() => {
     const rowsByKey = new Map(rows.map((row) => [row.key, row]))
     return state.failures.map((failure) => ({

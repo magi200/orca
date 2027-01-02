@@ -69,19 +69,6 @@ export function RepositoryWorktreeDefaultsSection({
     }
     await refreshRepo(repo.id)
   }
-  const baseLabel = t('auto.components.settings.RepositoryPane.38df44846b', 'Default worktree base')
-  const locationLabel = t('auto.components.settings.RepositoryPane.5ff7788414', 'Worktree location')
-  const saveField = async (
-    updates: Partial<RepositoryWorktreeDefaultsUpdate>,
-    field: string
-  ): Promise<void> => {
-    if ((await updateRepo(repo.id, updates)) === false) {
-      // Names both, because the answer can come after its page was left.
-      toast.error(t('sessionHistory.settings.saveError', 'Could not save. Try again.'), {
-        description: `${repo.displayName} · ${field}`
-      })
-    }
-  }
   const saveLocation = async (text: string): Promise<void> => {
     // Saving makes the host create the folder, so a visit without an edit saves nothing.
     if (editedLocationRepoRef.current !== repo.id) {
@@ -96,7 +83,7 @@ export function RepositoryWorktreeDefaultsSection({
     if (worktreeBasePath === (repo.worktreeBasePath?.trim() || undefined)) {
       return
     }
-    await saveField({ worktreeBasePath }, locationLabel)
+    await updateRepo(repo.id, { worktreeBasePath })
   }
   return (
     <>
@@ -182,8 +169,8 @@ export function RepositoryWorktreeDefaultsSection({
           repoId={repo.id}
           hostId={getRepoExecutionHostId(repo)}
           currentBaseRef={repo.worktreeBaseRef}
-          onSelect={(ref) => void saveField({ worktreeBaseRef: ref }, baseLabel)}
-          onUsePrimary={() => void saveField({ worktreeBaseRef: undefined }, baseLabel)}
+          onSelect={(ref) => updateRepo(repo.id, { worktreeBaseRef: ref })}
+          onUsePrimary={() => updateRepo(repo.id, { worktreeBaseRef: undefined })}
         />
       </SearchableSetting>
 
@@ -206,7 +193,7 @@ export function RepositoryWorktreeDefaultsSection({
               type="button"
               variant="ghost"
               size="sm"
-              onClick={() => void saveField({ worktreeBasePath: undefined }, locationLabel)}
+              onClick={() => updateRepo(repo.id, { worktreeBasePath: undefined })}
             >
               {t('auto.components.settings.RepositoryPane.077dc18a4a', 'Use global')}
             </Button>

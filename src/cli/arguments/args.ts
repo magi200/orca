@@ -14,7 +14,6 @@ export type ParsedArgs = {
   commandPath: string[]
   flags: Map<string, string | boolean>
   positionalFlagConflicts?: string[]
-  repeatedSingleUseFlag?: string
 }
 
 const GLOBAL_FLAGS = CLI_GLOBAL_FLAGS
@@ -136,13 +135,7 @@ export function parseArgs(
   const commandSpec = specForPathPrefix(specs, commandPath)
   const repeatable = new Set(commandSpec?.repeatableFlags)
   const flags = new Map<string, string | boolean>()
-  const parsed: ParsedArgs = { commandPath, flags }
   for (const [name, value] of flagEntries) {
-    // Report the conflict in validation, once --help and --json have been parsed.
-    if (commandSpec?.singleUseFlags?.includes(name) && flags.has(name)) {
-      parsed.repeatedSingleUseFlag ??= name
-      continue
-    }
     if (typeof value === 'string') {
       setFlagValue(
         flags,
@@ -161,7 +154,7 @@ export function parseArgs(
       flags.delete(name)
     }
   }
-  return parsed
+  return { commandPath, flags }
 }
 
 export function resolveHelpPath(parsed: ParsedArgs): string[] | null {
@@ -243,7 +236,7 @@ export function normalizeCommandPositionals(specs: CommandSpec[], parsed: Parsed
           setFlagValue(flags, name, value, new Set(spec.repeatableFlags ?? []))
         }
       })
-      return { ...parsed, commandPath: spec.path, flags, positionalFlagConflicts }
+      return { commandPath: spec.path, flags, positionalFlagConflicts }
     }
   }
   return parsed
@@ -276,13 +269,6 @@ export function validateCommandAndFlags(specs: CommandSpec[], parsed: ParsedArgs
       'invalid_argument',
       `Unknown command: ${path}`,
       unknownCommandData(specs, parsed.commandPath)
-    )
-  }
-
-  if (parsed.repeatedSingleUseFlag) {
-    throw new RuntimeClientError(
-      'invalid_argument',
-      `Pass --${parsed.repeatedSingleUseFlag} only once for ${spec.path.join(' ')}.`
     )
   }
 

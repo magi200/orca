@@ -127,3 +127,15 @@ export function updateAreaSelection(params: {
     anchorId: orderedAreaIds.at(-1) ?? null
   }
 }
+
+export function areSelectionsEqual(a: ReadonlySet<string>, b: ReadonlySet<string>): boolean {
+  if (a.size !== b.size) {
+    return false
+  }
+  for (const id of a) {
+    if (!b.has(id)) {
+      return false
+    }
+  }
+  return true
+}

@@ -19,7 +19,6 @@ export const BITBUCKET_IPC_CHANNELS = [
 
 export const EXPORT_IPC_CHANNELS = ['export:html-to-pdf'] as const
 export const FEEDBACK_IPC_CHANNELS = ['feedback:submit'] as const
-export const ANNOUNCEMENT_IPC_CHANNELS = ['announcements:list'] as const
 
 export function registerLazyRareIpcHandlers(store: Store): void {
   registerLazyIpcHandleGroup(ORCA_UNINSTALL_IPC_CHANNELS, async (ipc) => {
@@ -38,7 +37,6 @@ export function registerLazyRareIpcHandlers(store: Store): void {
     registerBitbucketHandlers(ipc)
   })
   registerLazyFeedbackHandlers()
-  registerLazyAnnouncementHandlers()
   registerLazyExportHandlers()
   registerNotebookHandlersOn(store, ipcMain, registerLazyIpcHandleGroup)
   registerLazyPetHandlers()
@@ -48,13 +46,6 @@ export function registerLazyFeedbackHandlers(): void {
   registerLazyIpcHandleGroup(FEEDBACK_IPC_CHANNELS, async (ipc) => {
     const { registerFeedbackHandlers } = await import('../feedback/feedback')
     registerFeedbackHandlers(ipc)
-  })
-}
-
-export function registerLazyAnnouncementHandlers(): void {
-  registerLazyIpcHandleGroup(ANNOUNCEMENT_IPC_CHANNELS, async (ipc) => {
-    const { registerAnnouncementHandlers } = await import('../announcements/announcements')
-    registerAnnouncementHandlers(ipc)
   })
 }
 

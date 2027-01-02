@@ -40,7 +40,6 @@ export type WatchRefs = {
     activeWorktreeId: string | null
     worktreePath: string | null
     rightSidebarOpen: boolean
-    reconcilePaused: boolean
   }>
   refreshDirRef: RefObject<(dirPath: string) => Promise<void>>
   refreshDirGroupRef: RefObject<UseFileExplorerTreeResult['refreshDirGroup']>
@@ -53,13 +52,11 @@ export type WatchRefs = {
   activeResyncByWatchKeyRef: RefObject<Map<string, () => void>>
   flushDeferredRef: RefObject<((events: FsChangeEvent[], needsFullRefresh: boolean) => void) | null>
   consumeCoverageDebtRef: RefObject<(() => void) | null>
-  pauseWatchRef: RefObject<(() => void) | null>
 }
 export type UseFileExplorerWatchParams = {
   /** The listening path: stays set while a Files search covers the tree. */
   worktreePath: string | null
   activeWorktreeId: string | null
-  reconcilePaused?: boolean
   dirCache: Record<string, DirCache>
   setDirCache: Dispatch<SetStateAction<Record<string, DirCache>>>
   expanded: Set<string>
@@ -86,7 +83,6 @@ export type UseFileExplorerWatchParams = {
 export function useFileExplorerWatch({
   worktreePath,
   activeWorktreeId,
-  reconcilePaused = false,
   dirCache,
   setDirCache,
   expanded,
@@ -145,13 +141,11 @@ export function useFileExplorerWatch({
   isNativeDragOverRef.current = isNativeDragOver
 
   // A discarded render must not retire purge keys or let an old wave pass admission.
-  const committedRef = useRef({ activeWorktreeId, worktreePath, rightSidebarOpen, reconcilePaused })
+  const committedRef = useRef({ activeWorktreeId, worktreePath, rightSidebarOpen })
   const refreshDirRef = useRef(refreshDir)
   const refreshDirGroupRef = useRef(refreshDirGroup)
   const refreshTreeRef = useRef(refreshTree)
-  const pauseWatchRef = useRef<(() => void) | null>(null)
   useLayoutEffect(() => {
-    const prev = committedRef.current
     if (dirCacheRef.current !== dirCache) {
       purgedCacheKeysRef.current.clear()
       dirCacheRef.current = dirCache
@@ -162,24 +156,16 @@ export function useFileExplorerWatch({
     }
     if (
       displayRootPathRef.current !== displayRootPath ||
-      prev.activeWorktreeId !== activeWorktreeId ||
-      prev.worktreePath !== worktreePath
+      committedRef.current.activeWorktreeId !== activeWorktreeId ||
+      committedRef.current.worktreePath !== worktreePath
     ) {
       suppressedDerivedDisplayRootRef.current = null
       displayRootPathRef.current = displayRootPath
     }
-    committedRef.current = { activeWorktreeId, worktreePath, rightSidebarOpen, reconcilePaused }
+    committedRef.current = { activeWorktreeId, worktreePath, rightSidebarOpen }
     refreshTreeRef.current = refreshTree
     refreshDirRef.current = refreshDir
     refreshDirGroupRef.current = refreshDirGroup
-    if (
-      !prev.reconcilePaused &&
-      reconcilePaused &&
-      prev.activeWorktreeId === activeWorktreeId &&
-      prev.worktreePath === worktreePath
-    ) {
-      pauseWatchRef.current?.()
-    }
   })
 
   const deferredRef = useRef(new FileWatchEventBuffer())
@@ -243,8 +229,7 @@ export function useFileExplorerWatch({
         debtLedgerRef,
         activeResyncByWatchKeyRef,
         flushDeferredRef,
-        consumeCoverageDebtRef,
-        pauseWatchRef
+        consumeCoverageDebtRef
       }
     })
   }, [
@@ -268,8 +253,6 @@ export function useFileExplorerWatch({
   useWindowsDriveFocusRefresh({
     worktreePath,
     runtimeEnvironmentId,
-    paused: reconcilePaused,
-    getLoadSession,
     refreshTreeRef
   })
 
@@ -279,15 +262,15 @@ export function useFileExplorerWatch({
   }, [followSymlinks])
 
   useEffect(() => {
-    if (reconcilePaused || inlineInput !== null || dragSourcePath !== null || isNativeDragOver) {
+    const flush = flushDeferredRef.current
+    if (!flush || inlineInput !== null || dragSourcePath !== null || isNativeDragOver) {
       return
     }
-    const flush = flushDeferredRef.current
-    if (flush && (deferredRef.current.size > 0 || deferredFullRefreshRef.current)) {
-      const needsFullRefresh = deferredFullRefreshRef.current
-      deferredFullRefreshRef.current = false
-      flush(deferredRef.current.take(), needsFullRefresh)
+    if (deferredRef.current.size === 0 && !deferredFullRefreshRef.current) {
+      return
     }
-    consumeCoverageDebtRef.current?.()
-  }, [reconcilePaused, inlineInput, dragSourcePath, isNativeDragOver])
+    const needsFullRefresh = deferredFullRefreshRef.current
+    deferredFullRefreshRef.current = false
+    flush(deferredRef.current.take(), needsFullRefresh)
+  }, [inlineInput, dragSourcePath, isNativeDragOver])
 }

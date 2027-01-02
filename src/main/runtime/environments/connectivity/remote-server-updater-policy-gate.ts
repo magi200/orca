@@ -39,7 +39,10 @@ import {
   type RemoteServerUpdaterPolicyDecision
 } from './remote-server-updater-policy-responses'
 
-type RemoteServerUpdaterPolicyMethod = 'updater.check' | 'updater.download' | 'updater.install'
+export type RemoteServerUpdaterPolicyMethod =
+  | 'updater.check'
+  | 'updater.download'
+  | 'updater.install'
 
 /** Client-held policy gate shared by desktop IPC and phone-relayed updates. Holds zero state. */
 export async function enforceRemoteServerUpdaterPolicy(options: {

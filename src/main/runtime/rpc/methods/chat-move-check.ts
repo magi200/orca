@@ -63,15 +63,7 @@ export function chatMoveMailCheck(db: OrchestrationDb, root: string) {
     [party.address, ...roleMailboxesOf(db, party)].some((box) => db.inbox.hasUnreadMessages(box))
 }
 
-/** A bot's chat and a chat without a project move without a checkout. */
-export const movesWithoutProject = (workspaceId: string, botMove: string | undefined) =>
-  botMove !== undefined || isFloatingWorkspaceId(workspaceId)
-
-export async function sourceRefusal(
-  ctx: RpcContext,
-  host: Host,
-  { sessionId, botMove }: { sessionId: string; botMove?: string }
-) {
+export async function sourceRefusal(ctx: RpcContext, host: Host, sessionId: string) {
   await orchestrationDbClassLoading()
   const record = host.deps.store.requireWritableRecord(sessionId)
   const { location, rewind, conversationCommand } = record
@@ -82,15 +74,11 @@ export async function sourceRefusal(
     location.wslDistro ||
     isWslMoveWorkspaceHostOwned(location.workspaceId) ||
     isBotGroupMemberSession(sessionId) ||
-    (botOfSession(ctx.runtime.parts.bots.records, sessionId, host) !== null) !==
-      (botMove !== undefined)
+    botOfSession(ctx.runtime.parts.bots.records, sessionId, host)
   ) {
     return 'unsupported'
   }
-  if (
-    location.workspaceKind !== 'git-worktree' &&
-    !movesWithoutProject(location.workspaceId, botMove)
-  ) {
+  if (location.workspaceKind !== 'git-worktree' && !isFloatingWorkspaceId(location.workspaceId)) {
     return 'no-remote'
   }
   if (chatMoveMailCheck(db, root)()) {
@@ -99,9 +87,7 @@ export async function sourceRefusal(
   if (chatWorkerDispatches(sessionId, db).length) {
     return 'task'
   }
-  // A bot leaves its workers here; what they report waits in their Run.
   if (
-    !botMove &&
     db.dispatches.listDispatchesCreatedByAny({ orcaSessionIds: [root], paneKeys: [] }, 0).length
   ) {
     return 'workers'
@@ -188,7 +174,7 @@ async function checkSource(
   signal: AbortSignal
 ): Promise<ChatMoveCheckReply> {
   const { installationId, sessionId } = params
-  const reason = await sourceRefusal(ctx, host, params)
+  const reason = await sourceRefusal(ctx, host, sessionId)
   if (reason) {
     return { reason }
   }
@@ -207,7 +193,7 @@ async function checkSource(
   let projects: string[] = []
   let commits: string[] = []
   let largeFiles = false
-  if (!movesWithoutProject(location.workspaceId, params.botMove)) {
+  if (!isFloatingWorkspaceId(location.workspaceId)) {
     const match = await moveSourceRepo(ctx, location.workspaceId, signal)
     if (match.reason) {
       return match
@@ -355,11 +341,11 @@ export async function checkBothHosts(
   const id = params.from ?? params.to ?? ''
   const { local, remote } = ids
   const { readCheck } = await import('./chat-move-remote')
-  const { sessionId, botMove } = params
+  const { sessionId } = params
   const askSource = (trial?: string[]) =>
     params.from
-      ? readCheck(id, { sessionId, botMove, trial, installationId: remote }, signal)
-      : hostCheck(ctx, { sessionId, botMove, trial, installationId: local }, signal)
+      ? readCheck(id, { sessionId, trial, installationId: remote }, signal)
+      : hostCheck(ctx, { sessionId, trial, installationId: local }, signal)
   const source = await askSource()
   if ('reason' in source) {
     return source

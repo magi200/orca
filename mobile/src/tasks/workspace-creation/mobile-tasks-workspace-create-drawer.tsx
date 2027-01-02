@@ -63,8 +63,6 @@ export function renderMobileTasksWorkspaceCreateDrawer(
       ? t('tasks.workspaceCreateDrawer.detectingAgents', 'Detecting agents...')
       : workspaceAgentLabel(t, resolvedWorkspaceAgent)
   const creating = target != null && creatingKey === target.item.key
-  // Typed once it differs from the name last filled in for the user.
-  const typedName = form.name !== form.lastAutoName
   const failure =
     target &&
     itemFailures.find(
@@ -74,7 +72,6 @@ export function renderMobileTasksWorkspaceCreateDrawer(
   return (
     <BottomDrawer
       visible={target != null}
-      dismissible={!creating && !typedName}
       onClose={closeDrawer}
       zIndex={TASK_SECONDARY_DRAWER_Z_INDEX}
     >
@@ -84,7 +81,11 @@ export function renderMobileTasksWorkspaceCreateDrawer(
             <SheetHeader
               title={t('tasks.workspaceCreateDrawer.createWorkspace', 'Create workspace')}
               subtitle={target.item.title}
-              leading={{ label: t('common.cancel', 'Cancel'), onPress: closeDrawer }}
+              leading={{
+                label: t('common.cancel', 'Cancel'),
+                symbol: 'close',
+                onPress: closeDrawer
+              }}
             />
           </View>
           <RouteOfflineBanner />

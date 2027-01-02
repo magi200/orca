@@ -202,11 +202,12 @@ export class ResolvedWorktreeCatalog {
     return resolved
   }
 
-  /** Each named agent's worker workspaces on this host, read from store metadata and lineage without scanning Git repos. */
+  /** Each named agent's worker workspaces on this host, from one walk of the cached worktree snapshot. */
   async readAgentWorkerWorkspaces(
     botIds: readonly string[]
   ): Promise<Map<string, AgentWorkerWorkspace[]>> {
-    return collectAgentWorkerWorkspaces(this.store, botIds)
+    const { worktrees } = await this.snapshot()
+    return collectAgentWorkerWorkspaces(this.store, worktrees, botIds)
   }
 
   /** A shared agent's workspaces on this host, from the cached worktree snapshot; null for no such bot. */

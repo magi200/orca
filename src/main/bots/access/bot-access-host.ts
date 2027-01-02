@@ -1,5 +1,4 @@
 // Request access asks for this host's bots, answered on the host as the desktop's Orca account, for any paired client.
-import { outsideActiveRpcCall } from '../../runtime/rpc/callers/active-call'
 import type { Bot } from '#shared/bot-types'
 import { botTakesAccessRequest, grantAccessRequest } from '#shared/bots/access/bot-access-request'
 import type {
@@ -160,8 +159,7 @@ async function addGrantedMember(
   deviceId: string | null,
   trigger: 'decided' | 'recovered' = 'decided'
 ): Promise<BotSlackResult<undefined>> {
-  const save = () => saveGrantedMember(deps, request)
-  const added = await (trigger === 'recovered' ? outsideActiveRpcCall(save) : save())
+  const added = await saveGrantedMember(deps, request)
   console.info('[bots] access request member added', {
     botId: request.botId,
     requestId: request.requestId,

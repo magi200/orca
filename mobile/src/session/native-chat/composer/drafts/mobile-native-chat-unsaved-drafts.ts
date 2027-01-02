@@ -1,5 +1,4 @@
 import { createListenerSet } from '#shared/collections/listener-set'
-import { setsEqual } from '#shared/collections/sets-equal'
 import { resolveMovedTab } from './mobile-native-chat-persisted-draft-tracker'
 
 const unsavedByWorkspace = new Map<string, Set<string>>()
@@ -19,6 +18,21 @@ export function rekeyTabIds(
     rekeyed.add(resolveMovedTab(movedTabs, tabId).target)
   }
   return rekeyed
+}
+
+function setsEqual(a: ReadonlySet<string> | undefined, b: ReadonlySet<string>): boolean {
+  if ((a?.size ?? 0) !== b.size) {
+    return false
+  }
+  if (!a) {
+    return true
+  }
+  for (const item of b) {
+    if (!a.has(item)) {
+      return false
+    }
+  }
+  return true
 }
 
 function workspaceKeyOf(hostId: string, worktreeId: string): string {
@@ -55,7 +69,7 @@ export function setWorkspaceUnsavedDrafts(
   next: ReadonlySet<string>
 ): void {
   const key = workspaceKeyOf(hostId, worktreeId)
-  if (setsEqual(unsavedByWorkspace.get(key) ?? new Set(), next)) {
+  if (setsEqual(unsavedByWorkspace.get(key), next)) {
     return
   }
   if (next.size === 0) {

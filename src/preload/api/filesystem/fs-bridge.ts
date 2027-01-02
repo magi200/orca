@@ -135,7 +135,6 @@ export const fsApi = {
       connectionId?: string
       access?: LocalFileAccess
       diskPrecondition?: FileWriteDiskPrecondition
-      recoverLostReply?: boolean
     } & SshMutationExpectation
   ): Promise<FileWriteResult> => ipcRenderer.invoke('fs:writeFile', args),
   writeFileBytes: (

@@ -31,7 +31,6 @@ import {
   BotChatMoreButton,
   botChatHasMenu
 } from '../../chat-tree/BotChatRowMenu'
-import { BotChatShareMark } from '../../chat-tree/BotChatShareMark'
 import { openBotSession } from '../../chats/bot-session-open'
 import { botSidebarEntryKey } from '../../hosts/bot-sidebar-entry-keys'
 import {
@@ -404,7 +403,6 @@ function BotSidebarChat({
             >
               {title}
             </span>
-            <BotChatShareMark bot={bot} chat={chat} />
           </BotRowText>
         </div>
       </BotChatContextMenu>

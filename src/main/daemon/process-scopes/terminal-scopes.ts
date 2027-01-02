@@ -187,57 +187,6 @@ type ResolveInput = {
   setWindowsLimit?: (limit: number) => boolean
 }
 
-type ScopePropertiesProbe =
-  | { ok: false; timedOut: boolean }
-  | { ok: true; sliceControlGroup: string; cgroupValues: Record<string, string> }
-
-/** Starts one throwaway scope with these properties and reads back what the kernel made of them. */
-function probeScopeProperties(
-  properties: readonly string[],
-  {
-    systemdRun,
-    slice,
-    noExpandEnvironment,
-    run,
-    managerEnv
-  }: {
-    systemdRun: string
-    slice: string
-    noExpandEnvironment: boolean
-    run: TerminalScopeRunner
-    managerEnv: NodeJS.ProcessEnv
-  }
-): ScopePropertiesProbe {
-  const probe = run(
-    systemdRun,
-    [
-      '--user',
-      '--scope',
-      '--quiet',
-      '--collect',
-      ...(noExpandEnvironment ? ['--expand-environment=no'] : []),
-      `--slice=${slice}`,
-      ...properties.map((property) => `--property=${property}`),
-      '--',
-      '/bin/sh',
-      '-c',
-      PROBE_SCRIPT
-    ],
-    managerEnv
-  )
-  const [cgroupLine, ...limitLines] = probe.stdout.trim().split('\n')
-  if (probe.code !== 0 || probe.timedOut || !cgroupLine?.startsWith('0::/')) {
-    return { ok: false, timedOut: probe.timedOut }
-  }
-  const cgroupValues = Object.fromEntries(
-    limitLines.map((line) => {
-      const at = line.indexOf('=')
-      return [line.slice(0, at), line.slice(at + 1).trim()]
-    })
-  )
-  return { ok: true, sliceControlGroup: dirname(cgroupLine.slice('0::'.length)), cgroupValues }
-}
-
 /** Enable scopes only after a successful property probe; report limits only when kernel files confirm them. */
 export function resolveTerminalScopes(input: ResolveInput): TerminalScopeResolution {
   const parsed = parsePtyProcessCeiling(input.env[PTY_PROCESS_CEILING_ENV])
@@ -313,14 +262,25 @@ export function resolveTerminalScopes(input: ResolveInput): TerminalScopeResolut
         ? [...tiers.map((tier) => [...tier, ...memoryRequest.properties]), ...tiers]
         : tiers
     for (const properties of candidates) {
-      const probe = probeScopeProperties(properties, {
+      const probe = run(
         systemdRun,
-        slice,
-        noExpandEnvironment,
-        run,
+        [
+          '--user',
+          '--scope',
+          '--quiet',
+          '--collect',
+          ...(noExpandEnvironment ? ['--expand-environment=no'] : []),
+          `--slice=${slice}`,
+          ...properties.map((property) => `--property=${property}`),
+          '--',
+          '/bin/sh',
+          '-c',
+          PROBE_SCRIPT
+        ],
         managerEnv
-      })
-      if (!probe.ok) {
+      )
+      const [cgroupLine, ...limitLines] = probe.stdout.trim().split('\n')
+      if (probe.code !== 0 || probe.timedOut || !cgroupLine?.startsWith('0::/')) {
         probeTimedOut ||= probe.timedOut
         // Stop retries after a timeout to preserve the launcher’s startup budget.
         if (probe.timedOut) {
@@ -328,7 +288,13 @@ export function resolveTerminalScopes(input: ResolveInput): TerminalScopeResolut
         }
         continue
       }
-      const { sliceControlGroup, cgroupValues } = probe
+      const cgroupValues = Object.fromEntries(
+        limitLines.map((line) => {
+          const at = line.indexOf('=')
+          return [line.slice(0, at), line.slice(at + 1).trim()]
+        })
+      )
+      const sliceControlGroup = dirname(cgroupLine.slice('0::'.length))
       // TasksMax can be accepted without pids delegation; check actual kernel enforcement.
       const enforced = limit !== null && cgroupValues['pids.max'] === String(limit)
       const memoryApplied = enforcedTerminalMemoryLimits(properties, cgroupValues)

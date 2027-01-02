@@ -2,7 +2,6 @@ import { Suspense, useEffect, useEffectEvent, useState } from 'react'
 import { lazyWithRetry } from '@/app-shell/startup/lazy-with-retry'
 import { useAppStoreFieldsWhen } from '@/store/use-app-store-keys'
 import { selectProactiveSurfaceBusy } from '@/store/onboarding/onboarding-settled-gate'
-import { useCornerCardTurn } from '@/lib/notifications/corner-card-turns'
 import type { StarNagMode } from './StarNagCardBody'
 
 const ORCA_REPO_URL = 'https://github.com/stablyai/orca'
@@ -46,9 +45,7 @@ export function StarNagCard(): React.JSX.Element | null {
     selectProactiveSurfaceBusy,
     false
   )
-  const hasTurn = useCornerCardTurn('star-nag', visible && (!blocked || busy))
-  // A star in progress finishes where it started.
-  if (!hasTurn && !busy) {
+  if (!visible || (blocked && !busy)) {
     return null
   }
 

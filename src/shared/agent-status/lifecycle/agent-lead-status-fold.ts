@@ -107,7 +107,6 @@ export function continueMainAgentStatus(
     outcome?: AgentMainAgentStatus['outcome']
     failure?: AgentMainAgentStatus['failure']
     stopping?: true
-    retrying?: AgentMainAgentStatus['retrying']
     stateStartedAt?: number
   },
   now: number
@@ -122,7 +121,6 @@ export function continueMainAgentStatus(
       ? { failure: next.failure }
       : {}),
     ...(next.state === 'working' && next.stopping ? { stopping: true as const } : {}),
-    ...(next.state === 'working' && next.retrying ? { retrying: next.retrying } : {}),
     stateStartedAt
   }
 }

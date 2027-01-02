@@ -9,11 +9,10 @@ export type WorkerObservationFrom = (from: string) => WorkerObservation
 export function failedLeadTurnObservation(
   paneKey: string,
   row: AgentStatusIpcPayload,
-  since: number,
-  options?: Parameters<typeof terminalRequestError>[1]
+  since: number
 ): WorkerObservationFrom {
   const fence = failedLeadTurnFence(since)
-  const requestError = terminalRequestError(row, options)
+  const requestError = terminalRequestError(row)
   return (from) => ({
     presence: 'at-rest',
     fence,

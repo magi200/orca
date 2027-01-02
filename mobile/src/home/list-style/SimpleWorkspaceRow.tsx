@@ -8,11 +8,9 @@ import { FailedLabel } from '../../components/feedback/FailedLabel'
 import { MobileAgentIcon } from '../../components/icons/MobileAgentIcon'
 import { LIST_LEADING_SLOT } from '../../components/list/ListRow'
 import { SwipeRowActions, type SwipeRowAction } from '../../components/list/SwipeRowActions'
-import { LitRow } from '../../components/list/LitRow'
 import { ArrivalFade } from '../../components/motion/ArrivalFade'
 import { isFolderWorkspaceRemoval } from '../../host-screen/workspace-actions/workspace-delete-loss'
 import type { Translate } from '../../i18n/mobile-i18n'
-import { useIsBeside, useNothingBeside } from '../../navigation/open-beside'
 import { useMobileTranslation } from '../../i18n/use-mobile-translation'
 import { useReduceMotion } from '../../platform/accessibility/use-reduced-motion'
 import { triggerMediumImpact } from '../../platform/haptics/haptics'
@@ -22,9 +20,7 @@ import { themedStyleSheet, useThemedStyles } from '../../theme/themed-styles'
 import { useTitleLine } from '../../theme/use-title-line'
 import { useMobileColors } from '../../theme/use-mobile-color-scheme'
 import { agentListTitle } from '../../agents/agent-list-row-text'
-import { mobileAgentHostKey, useMobileAgentHostScope } from '../../agents/mobile-agent-host-context'
-import { formatMobileAgentTypeLabel } from '../../agents/mobile-tui-agents'
-import { useMobileRegisteredAgentLabelsVersion } from '../../agents/use-mobile-tui-agent-label'
+import { formatAgentTypeLabel } from '../../../../src/shared/agent-status/presentation/agent-type-label'
 import { emptyChatAgents } from '../../worktree/row-presentation/worktree-host-row-identity'
 import { areStructurallyEqual } from '../../worktree/catalog/structural-equality'
 import { WorktreeUnsavedName } from '../../worktree/row-presentation/WorktreeUnsavedName'
@@ -122,8 +118,6 @@ export const SimpleWorkspaceRow = memo(function SimpleWorkspaceRow(props: {
 }) {
   const { item, view, swipe } = props
   const status = settledStatus(props.status, item)
-  const beside = useIsBeside(props.computerId, item.worktreeId)
-  const active = useNothingBeside() && item.isActive === true
   // What reaches a row already on screen, as a live read's agents do a stored one, fades into its place.
   const mounted = useRef(false)
   useEffect(() => {
@@ -146,19 +140,13 @@ export const SimpleWorkspaceRow = memo(function SimpleWorkspaceRow(props: {
       ...(emptyChatAgents(item) ?? [])
     ])
   ]
-  const contextHost = useMobileAgentHostScope()
-  const agentHost = mobileAgentHostKey(
-    props.computerId ?? contextHost,
-    view.hostContextHostId ?? item.hostId
-  )
-  useMobileRegisteredAgentLabelsVersion(agentHost)
   const latest = agents[0]
-  const latestTitle = latest ? agentListTitle(latest, agentHost) : null
+  const latestTitle = latest ? agentListTitle(latest) : null
   const session =
     props.showChat &&
     latestTitle &&
     latestTitle !== name &&
-    latestTitle !== formatMobileAgentTypeLabel(latest?.agentType ?? null, agentHost)
+    latestTitle !== formatAgentTypeLabel(latest?.agentType ?? null)
       ? latestTitle
       : null
   const failed = status === 'failed'
@@ -256,8 +244,13 @@ export const SimpleWorkspaceRow = memo(function SimpleWorkspaceRow(props: {
       }
     >
       {(guardPress, guardDragRelease) => (
-        <View style={[styles.cell, props.onBase && styles.cellOnBase, active && styles.cellActive]}>
-          {beside ? <LitRow /> : null}
+        <View
+          style={[
+            styles.cell,
+            props.onBase && styles.cellOnBase,
+            item.isActive && styles.cellActive
+          ]}
+        >
           {depth > 0 ? <LineageRail depth={depth} fades={props.lastChild === true} /> : null}
           {childCount > 0 && onToggleLineage && !view.lineageCollapsed ? (
             // Open children hang off a line that starts just under this row's state.
@@ -265,7 +258,6 @@ export const SimpleWorkspaceRow = memo(function SimpleWorkspaceRow(props: {
           ) : null}
           <AgentAgedPressable
             accessibilityRole="button"
-            aria-current={beside || undefined}
             at={at ?? 0}
             spokenLabel={(when) =>
               when ? (spokenBase ? `${spokenBase}, ${when}` : when) : spokenBase
@@ -317,13 +309,12 @@ export const SimpleWorkspaceRow = memo(function SimpleWorkspaceRow(props: {
                         style={[
                           styles.face,
                           props.onBase && styles.cellOnBase,
-                          active && styles.cellActive,
-                          beside && styles.faceLit,
+                          item.isActive && styles.cellActive,
                           index > 0 && styles.faceStacked
                         ]}
                       >
                         <View style={styles.toned}>
-                          <MobileAgentIcon agentId={agentType} hostId={agentHost} size={14} />
+                          <MobileAgentIcon agentId={agentType} size={14} />
                         </View>
                       </View>
                     ))}
@@ -409,7 +400,6 @@ const stylesSheet = themedStyleSheet((colors) => ({
   cellOnBase: { backgroundColor: colors.bgBase },
   // The desktop's open workspace, as the card rows mark it.
   cellActive: { backgroundColor: colors.bgPanel },
-  faceLit: { backgroundColor: colors.bgRaised },
   row: {
     flexDirection: 'row',
     alignItems: 'flex-start',

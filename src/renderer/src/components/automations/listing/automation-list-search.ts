@@ -1,5 +1,4 @@
 import { foldSearchText } from '#shared/locale-lowercase-index'
-import { foldLatinAccents } from '#shared/text/latin-accent-folding'
 import {
   includesComposedSearchText,
   type ComposedSearchQuery
@@ -67,8 +66,7 @@ function normalizeAutomationListSearchField(
   if (value == null || value === '') {
     return ''
   }
-  // Accents fold too, so `revision` finds "Revisión"; the query folds the same way.
-  return foldLatinAccents(foldSearchText(truncateAutomationListSearchField(value, maxCodeUnits)))
+  return foldSearchText(truncateAutomationListSearchField(value, maxCodeUnits))
 }
 
 export function buildAutomationListSearchIndex(

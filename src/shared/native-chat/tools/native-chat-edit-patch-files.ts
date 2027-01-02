@@ -47,50 +47,6 @@ function cutHeaderNames(section: UnifiedPatchSection, path: string | undefined):
   )
 }
 
-/** Whether the sections are the files Codex counted: git-headed, in order, and all of them unless cut. */
-function sectionsMatchPaths(
-  sections: readonly UnifiedPatchSection[],
-  cutHeader: UnifiedPatchSection | null,
-  cut: boolean,
-  paths: readonly string[]
-): boolean {
-  const sectionCount = sections.length + (cutHeader ? 1 : 0)
-  const countFits = cut
-    ? sections.length > 0 && sectionCount <= paths.length
-    : sections.length === paths.length
-  return (
-    countFits &&
-    (!cutHeader || cutHeaderNames(cutHeader, paths[sections.length])) &&
-    sections.every(
-      (section, index) =>
-        section.fromGitHeader && (section.oldPath ?? section.path) === paths[index]
-    )
-  )
-}
-
-type ParsedPatchBody =
-  | ReturnType<typeof summarizeUnifiedPatch>
-  | ReturnType<typeof editLinesFromUnifiedPatch>
-
-function changedFile(
-  file: Pick<NativeChatEditFile, 'path' | 'oldPath' | 'changeKind' | 'truncated'>,
-  parsed: ParsedPatchBody,
-  summaryOnly: boolean
-): NativeChatEditFileSummary {
-  if (summaryOnly) {
-    return {
-      ...file,
-      added: parsed && 'added' in parsed ? parsed.added : 0,
-      removed: parsed && 'removed' in parsed ? parsed.removed : 0
-    }
-  }
-  return finalizeEditFile({
-    ...file,
-    lines: parsed && 'lines' in parsed ? parsed.lines : [],
-    lineNumbersKnown: parsed && 'lineNumbersKnown' in parsed ? parsed.lineNumbersKnown : false
-  })
-}
-
 export function editFilesFromPatchText(
   patchText: string,
   callerPath: string | null,
@@ -123,11 +79,18 @@ export function editFilesFromPatchText(
   const last = split.sections.at(-1)
   const cutHeader = fileCount !== null && cut && last && !last.body.startsWith('@@') ? last : null
   const sections = cutHeader ? split.sections.slice(0, -1) : split.sections
-  // A count names no file, so the listed paths have to.
+  // A count names no file: accept only git-headed sections that match paths, all of them unless cut.
   if (
     fileCount !== null &&
     (changedPaths?.length !== fileCount ||
-      !sectionsMatchPaths(sections, cutHeader, cut, changedPaths))
+      (cut
+        ? sections.length === 0 || split.sections.length > fileCount
+        : sections.length !== fileCount) ||
+      (cutHeader && !cutHeaderNames(cutHeader, changedPaths[sections.length])) ||
+      !sections.every(
+        (section, index) =>
+          section.fromGitHeader && (section.oldPath ?? section.path) === changedPaths[index]
+      ))
   ) {
     return null
   }
@@ -144,7 +107,7 @@ export function editFilesFromPatchText(
     if (!parsed && section.path === null) {
       return []
     }
-    const file = {
+    const metadata = {
       path: named(section),
       oldPath: section.oldPath,
       changeKind: section.changeKind,
@@ -152,7 +115,20 @@ export function editFilesFromPatchText(
         (cut && (fileCount === null || index === split.sections.length - 1)) ||
         (parsed?.truncated ?? false)
     }
-    return [changedFile(file, parsed, summaryOnly)]
+    return [
+      summaryOnly
+        ? {
+            ...metadata,
+            added: parsed && 'added' in parsed ? parsed.added : 0,
+            removed: parsed && 'removed' in parsed ? parsed.removed : 0
+          }
+        : finalizeEditFile({
+            ...metadata,
+            lines: parsed && 'lines' in parsed ? parsed.lines : [],
+            lineNumbersKnown:
+              parsed && 'lineNumbersKnown' in parsed ? parsed.lineNumbersKnown : false
+          })
+    ]
   })
   // Files past the cut changed too; only their lines are missing.
   const pastCut = fileCount === null ? [] : (changedPaths ?? []).slice(sections.length)
@@ -184,13 +160,17 @@ export function editFilesFromPatchText(
     !cut &&
     moved.body.trim() === ''
   ) {
-    const file = {
+    const metadata = {
       path: moved.movedTo,
       oldPath: fallbackPath,
       changeKind: 'renamed' as const,
       truncated: false
     }
-    return [changedFile(file, null, summaryOnly)]
+    return [
+      summaryOnly
+        ? { ...metadata, added: 0, removed: 0 }
+        : finalizeEditFile({ ...metadata, lines: [], lineNumbersKnown: false })
+    ]
   }
   return files.length > 0 ? files : null
 }

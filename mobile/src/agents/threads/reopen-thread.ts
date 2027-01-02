@@ -1,5 +1,6 @@
 import * as z from 'zod'
 import { chatPaneKey } from '../../../../src/shared/agent-session/view/chat-pane-address'
+import { formatAgentTypeLabel } from '../../../../src/shared/agent-status/presentation/agent-type-label'
 import {
   aiVaultHistoryAgents,
   isAiVaultAgent,
@@ -25,7 +26,6 @@ import { mobileStructuredSessionOpenMessage } from '../../session/native-chat/ag
 import { activateMobileSessionTab } from '../../session/tabs/mobile-session-tab-activation'
 import { openMobileStructuredSession } from '../../session/native-chat/agent-session/open-mobile-structured-session'
 import type { RpcClient } from '../../transport/rpc/rpc-client-contract'
-import { mobileAgentHostKey } from '../mobile-agent-host-context'
 import { threadRowKey } from '../agent-list-rows'
 import type { ThreadAddress } from './row-thread'
 import { interpretOrThrowRefusalMessage } from '../../transport/rpc/rpc-refusal-message'
@@ -72,7 +72,7 @@ export async function reopenThread(of: ThreadAddress, args: Reopening): Promise<
   if (earlier && Date.now() < earlier.until) {
     return earlier.result
   }
-  const held = { of, result: openAgain(of, args), until: Infinity }
+  const held = { of, result: openAgain(args), until: Infinity }
   reopening.set(key, held)
   const { kind } = await held.result
   held.until = kind === 'opened' ? Date.now() + REOPENED_HOLDS_MS : 0
@@ -133,11 +133,11 @@ async function openKeptTab(
 }
 
 /** A chat by its id, a terminal agent by the tab it still has or by resuming its session. */
-async function openAgain(of: ThreadAddress, args: Reopening): Promise<ReopenedThread> {
+async function openAgain(args: Reopening): Promise<ReopenedThread> {
   const { client, thread } = args
   try {
     if (thread.chatSessionId) {
-      return await reopenChat(of, args, {
+      return await reopenChat(args, {
         sessionId: thread.chatSessionId,
         workspaceId: thread.worktreeId
       })
@@ -157,7 +157,7 @@ async function openAgain(of: ThreadAddress, args: Reopening): Promise<ReopenedTh
       }
     }
     if (session.structuredSession) {
-      return await reopenChat(of, args, session.structuredSession)
+      return await reopenChat(args, session.structuredSession)
     }
     const resumed = await resumeHistorySessionInTerminal({
       client,
@@ -188,7 +188,6 @@ async function openAgain(of: ThreadAddress, args: Reopening): Promise<ReopenedTh
 }
 
 async function reopenChat(
-  of: ThreadAddress,
   { client, thread }: Reopening,
   structuredSession: NonNullable<AiVaultSession['structuredSession']>
 ): Promise<ReopenedThread> {
@@ -212,11 +211,9 @@ async function reopenChat(
     kind: 'failed',
     message: mobileStructuredSessionOpenMessage(
       reason,
-      thread.agent,
+      formatAgentTypeLabel(thread.agent),
       surface,
-      workspaceKind,
-      undefined,
-      client.getHostScope?.() ?? mobileAgentHostKey(of.hostId, of.executionHost)
+      workspaceKind
     )
   }
 }

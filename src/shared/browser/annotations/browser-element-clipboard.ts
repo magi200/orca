@@ -1,11 +1,10 @@
-import { browserGrabTargetFrame } from '../element-grab/browser-grab-target-frame'
 import type { BrowserGrabPayload } from '../element-grab/browser-grab-types'
-import { sliceAtGraphemeCodeUnitLimit } from '../../text/surrogate-safe-text-slice'
+import { sliceAtCodeUnitLimit } from '../../text/surrogate-safe-text-slice'
 
 function compactInlineText(content: string, maxLength = 160): string {
   const normalized = content.replace(/\s+/g, ' ').trim()
   return normalized.length > maxLength
-    ? `${sliceAtGraphemeCodeUnitLimit(normalized, maxLength - 3)}...`
+    ? `${sliceAtCodeUnitLimit(normalized, maxLength - 3)}...`
     : normalized
 }
 
@@ -22,10 +21,6 @@ export function formatSingleGrabPayloadAsText(payload: BrowserGrabPayload): stri
   }
   if (payload.target.accessibility.role) {
     lines.push(`Role: ${payload.target.accessibility.role}`)
-  }
-  const frame = browserGrabTargetFrame(payload)
-  if (frame) {
-    lines.push(`Frame: ${frame}`)
   }
   lines.push(`Selector: ${payload.target.selector}`)
   if (payload.target.sourceFile) {
@@ -143,10 +138,6 @@ export function formatGrabPayloadsForClipboard(payloads: readonly BrowserGrabPay
     }
     if (target.accessibility.role) {
       lines.push(`- Role: ${target.accessibility.role}`)
-    }
-    const frame = browserGrabTargetFrame(payload)
-    if (frame) {
-      lines.push(`- Frame: ${frame}`)
     }
     lines.push(`- Selector: ${target.selector}`)
     if (target.sourceFile) {

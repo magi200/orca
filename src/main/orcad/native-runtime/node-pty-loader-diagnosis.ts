@@ -4,7 +4,6 @@ import {
   parseIncompatibleArchitecture,
   parseMissingSharedLibrary,
   parseNodeAbiMismatch,
-  parseUnmetCxxVersion,
   parseUnmetGlibcVersion
 } from './native-host-abi'
 
@@ -26,9 +25,9 @@ export function classifyNodePtyLoaderMessage(message: string): NodePtyLoadCause 
   if (unmetGlibc) {
     return { reason: 'libc_floor', detail: `the binary requires GLIBC_${unmetGlibc}` }
   }
-  const unmetCxx = parseUnmetCxxVersion(message)
+  const unmetCxx = message.match(/((?:GLIBCXX_|CXXABI_)[0-9.]+)'? not found/)
   if (unmetCxx) {
-    return { reason: 'libc_floor', detail: `the binary requires ${unmetCxx}` }
+    return { reason: 'libc_floor', detail: `the binary requires ${unmetCxx[1]}` }
   }
   const arch = parseIncompatibleArchitecture(message)
   if (arch) {

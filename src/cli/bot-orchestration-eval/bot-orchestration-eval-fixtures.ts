@@ -123,7 +123,7 @@ export const OWNER_WORKSPACES = [
     repoId: CLOUD_REPO,
     repo: 'api',
     name: 'relay-drain-metrics',
-    state: 'done',
+    state: 'idle',
     prompt: 'Add drain duration metrics',
     last: 'Done. Opened PR #612.'
   }),

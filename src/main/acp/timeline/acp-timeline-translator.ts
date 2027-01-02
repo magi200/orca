@@ -49,7 +49,7 @@ export type AcpTimelineTranslatorOptions = {
 export class AcpTimelineTranslator {
   readonly providerSessionId: string
   readonly injectsPromptIdentity: boolean
-  readonly dialect: AcpDialect
+  private readonly dialect: AcpDialect
   private readonly prompts: AcpPromptTurns
   readonly backgroundTasks: AcpBackgroundTaskTimeline
   /** Drained by the lane in journal order. */
@@ -131,16 +131,9 @@ export class AcpTimelineTranslator {
   }
 
   /** The lane ends unprompted work on quiet, Stop or a send. */
-  endAgentTurn(at: number, stopReason = 'end_turn', cancel?: AcpPromptCancel, durationMs?: number) {
+  endAgentTurn(at: number, stopReason = 'end_turn', cancel?: AcpPromptCancel) {
     const turn = this.agentTurns.take(this.activeTurn, at, stopReason)
-    return turn
-      ? this.endTurn(turn, {
-          stopReason,
-          at,
-          ...(cancel ? { cancel } : {}),
-          ...(durationMs === undefined ? {} : { durationMs })
-        })
-      : []
+    return turn ? this.endTurn(turn, { stopReason, at, ...(cancel ? { cancel } : {}) }) : []
   }
 
   usageLimitWork(now: number) {

@@ -3,7 +3,7 @@ import type {
   AgentSessionMcpOperation,
   AgentSessionMcpResult
 } from '#shared/agent-session/options/protocol/agent-session-mcp'
-import { useMobileTuiAgentLabel } from '../../../agents/use-mobile-tui-agent-label'
+import { tuiAgentDisplayName } from '#shared/agent-launch/catalog/tui-agent-display-names'
 import { AGENT_SESSION_MCP_RUNTIME_CAPABILITY } from '#shared/agent-session/capabilities/agent-session-runtime-capabilities'
 import { MCP_SERVERS_RUNTIME_CAPABILITY } from '#shared/mcp-servers/mcp-servers'
 import type { StructuredAgentSessionComposerOptions } from '#shared/agent-session/view/structured-agent-session-composer'
@@ -121,7 +121,7 @@ export function useMobileStructuredMcpPanel<TCommands extends object>(
   )
   const refreshKey = `${opens}:${phase}`
   const canManage = hostListsServers && !!hostId
-  const agentLabel = useMobileTuiAgentLabel(agent) ?? ''
+  const agentLabel = agent ? (tuiAgentDisplayName(agent) ?? agent) : ''
   const online = session.connected
   const orca = useMemo(
     () => (canManage && client && agent ? { client, agent, hostId: hostId ?? '', online } : null),

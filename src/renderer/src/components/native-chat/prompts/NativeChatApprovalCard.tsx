@@ -3,7 +3,6 @@ import { useId, useRef } from 'react'
 import { NativeChatApprovalContext, NativeChatApprovalRequest } from './NativeChatApprovalContext'
 import { NativeChatApprovalHeader } from './NativeChatApprovalHeader'
 import { NativeChatApprovalOption } from './NativeChatApprovalOption'
-import { useReadBeforePress } from './use-read-before-press'
 import { getNativeChatSendModifierLabel } from '@/lib/keyboard/native-chat-send-shortcut-label'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { nativeChatSendShortcut } from '#shared/native-chat/input/composer/native-chat-send-shortcut'
@@ -49,7 +48,7 @@ export type NativeChatApprovalCardProps = {
   /** Shown when the card has no options: only the terminal can answer it. */
   onOpenTerminal?: () => void
   /** A worker's prompt shown in its coordinator's chat: names the worker under the title. */
-  worker?: { name: string; onOpen?: () => void }
+  worker?: { name: string; onOpen: () => void }
   /** Live time left before the agent decides on its own, shown only when its screen shows it. */
   countdown?: string
   /** `stacked`: one of several cards above the composer, not the chat's own slot (no slot height, no focus).
@@ -83,7 +82,6 @@ export function NativeChatApprovalCard({
   const t = useTranslate()
   const sendShortcut = useAppStoreKey('settings', nativeChatSendShortcut)
   const cardRef = useRef<HTMLDivElement>(null)
-  const answersRef = useRef<HTMLDivElement>(null)
   const contentId = useId()
   const contentRef = useRef<HTMLDivElement>(null)
   const neededPath = approvalBlockedPathToShow(approval)
@@ -123,7 +121,6 @@ export function NativeChatApprovalCard({
     approval.detail
   )
   useNativeChatPromptCardFocus(cardRef, shouldFocus && !stacked)
-  const wasRead = useReadBeforePress(answersRef)
   // The dock observes no box that grows with this capped content: a new countdown or detail asks it to re-fit.
   useNativeChatDockRefit(cardRef, !stacked, [
     countdown,
@@ -155,10 +152,7 @@ export function NativeChatApprovalCard({
         quiet={quiet || roomy}
         disabled={newerSubject || isSubmitting || (opensUrl && readApprovalUrl(url) === null)}
         sending={isSubmitting && opt.send === submittingOption}
-        onClick={(event) => {
-          if (!wasRead(event)) {
-            return
-          }
+        onClick={() => {
           if (sendsWords) {
             withWords.onSend()
             return
@@ -200,9 +194,7 @@ export function NativeChatApprovalCard({
                 if (event.key === 'Escape' && !event.nativeEvent.isComposing && escape) {
                   event.preventDefault()
                   event.stopPropagation()
-                  if (!event.repeat && wasRead(event.nativeEvent)) {
-                    escape()
-                  }
+                  escape()
                 }
               }}
               // The chat's own approval keeps its title and choices visible as the dock fits a short pane.
@@ -216,7 +208,7 @@ export function NativeChatApprovalCard({
                 joined={joined}
                 stacked={stacked}
                 isSubmitting={isSubmitting}
-                onCancel={onCancel && ((event) => wasRead(event) && onCancel())}
+                onCancel={onCancel}
                 onCollapse={onCollapse}
               />
               {hasContext ? (
@@ -250,7 +242,6 @@ export function NativeChatApprovalCard({
                 </NativeChatApprovalContext>
               ) : null}
               <NativeChatApprovalActions
-                answersRef={answersRef}
                 approval={approval}
                 url={url}
                 declineWords={declineWords}

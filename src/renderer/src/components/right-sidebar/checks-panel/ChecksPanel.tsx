@@ -32,7 +32,7 @@ import { getChecksPanelRefreshErrorBannerLine } from '../hosted-review/provider-
 import type { ChecksPanelGroups } from './panel/panel-groups'
 import { useTranslate } from '@/i18n/use-translate'
 
-export function useChecksPanelGroups(target: ChecksPanelHostTarget): ChecksPanelGroups {
+function useChecksPanelGroups(target: ChecksPanelHostTarget): ChecksPanelGroups {
   const state = useChecksPanelControllerState(target)
   const { workspace, panel, checksRead, commentsRead, refreshState, readTracking } = state
   const { creation, gitStatus, agentLaunch, title } = state
@@ -50,7 +50,7 @@ export function useChecksPanelGroups(target: ChecksPanelHostTarget): ChecksPanel
   })
   useChecksPanelForegroundEffects({ workspace, panel, gitStatus })
   useChecksPanelGitStatusEffects({ workspace, panel, creation, gitStatus, review, eligibility })
-  useChecksPanelConflictRefresh({ workspace, panel, refreshState, review, eligibility })
+  useChecksPanelConflictRefresh({ workspace, panel, refreshState, review })
   const polling = useChecksPanelPolling({
     workspace,
     panel,
@@ -58,7 +58,6 @@ export function useChecksPanelGroups(target: ChecksPanelHostTarget): ChecksPanel
     commentsRead,
     readTracking,
     review,
-    eligibility,
     activeRead
   })
   const reviewData = useChecksPanelReviewData({
@@ -67,7 +66,6 @@ export function useChecksPanelGroups(target: ChecksPanelHostTarget): ChecksPanel
     commentsRead,
     readTracking,
     review,
-    eligibility,
     activeRead
   })
   const manualRefresh = useChecksPanelManualRefresh({

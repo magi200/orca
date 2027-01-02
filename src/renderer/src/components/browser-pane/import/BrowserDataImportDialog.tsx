@@ -1,6 +1,5 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import { Dialog, DialogContent } from '@/components/ui/dialog'
-import { preventOutsideDismissWhenDirty } from '@/lib/overlay-interaction/outside-dismiss-guard'
 import { translateBrowserSessionProfileLabel } from '@/lib/browser/profiles/browser-session-profile-label'
 import { useTranslate } from '@/i18n/use-translate'
 import { useAppStoreFields } from '@/store/use-app-store-keys'
@@ -34,8 +33,7 @@ export type BrowserDataImportDialogProps = {
   /** Omit in Settings callers to read `detectedBrowsers` from the store only while open. */
   detectedBrowsers?: readonly DetectedImportBrowser[]
   detectedBrowsersLoaded?: boolean
-  /** Resolves false when the search failed and there is no list to show. */
-  onFetchDetectedBrowsers?: () => Promise<boolean>
+  onFetchDetectedBrowsers?: () => void
   pageRoute?: BrowserPageCookieImportRoute
   /** Reads the opening page's site (registrable domain) once, offered as "only this site". */
   readPageSite?: () => string | null
@@ -284,9 +282,6 @@ function BrowserDataImportDialogOpen(props: BrowserDataImportDialogProps) {
             focusStep(event.target)
           }
         }}
-        onInteractOutside={preventOutsideDismissWhenDirty(
-          () => step !== 'results' && folder.path.trim() !== ''
-        )}
         onEscapeKeyDown={(event) => {
           if (canBack) {
             event.preventDefault()

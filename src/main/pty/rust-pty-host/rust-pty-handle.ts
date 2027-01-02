@@ -15,7 +15,7 @@ import {
 
 export type RustPtyBridgeTransport = {
   isClosed: () => boolean
-  writePty: (ptyId: number, data: string) => void | false
+  writePty: (ptyId: number, data: string) => void
   fencedWritePty: (ptyId: number, expectedFgPgid: number, data: string) => void
   sendControl: (command: Record<string, unknown>) => void
   callControl: (command: Record<string, unknown>, timeoutMs?: number) => Promise<unknown>
@@ -131,11 +131,10 @@ export class RustPtyHandle implements pty.IPty {
     }
   }
 
-  write(data: string): void | false {
+  write(data: string): void {
     if (this._writable && !this.exited && !this.disposed && data.length > 0) {
-      return this.transport.writePty(this.handleId, data)
+      this.transport.writePty(this.handleId, data)
     }
-    return false
   }
 
   fencedWrite(expectedFgPgid: number, data: string): void {

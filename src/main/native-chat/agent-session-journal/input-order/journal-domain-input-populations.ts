@@ -48,12 +48,9 @@ export function* journalDomainUnsettledInputs(scope: JournalSqlScope, pendingOnl
   }
 }
 
-export function journalDomainFirstQueuedInput(
-  scope: JournalSqlScope,
-  preparing: ReadonlySet<string> = new Set()
-) {
+export function journalDomainFirstQueuedInput(scope: JournalSqlScope) {
   for (const input of journalDomainUnsettledInputs(scope, true)) {
-    if (isQueuedAgentJournalSubmission(input) && !preparing.has(input.clientMessageId)) {
+    if (isQueuedAgentJournalSubmission(input)) {
       return input
     }
   }

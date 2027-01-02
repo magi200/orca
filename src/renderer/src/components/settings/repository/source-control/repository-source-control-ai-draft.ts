@@ -1,4 +1,3 @@
-import type { RepoHostTarget } from '#shared/repository/repo-host-identity'
 import {
   readCompleteRecipeForDraft,
   type RepoActionRecipe
@@ -159,7 +158,7 @@ export function withRepoAiActionRecipeText(
   _settings: Pick<GlobalSettings, 'sourceControlAi' | 'commitMessageAi' | 'defaultTuiAgent'> | null,
   actionId: SourceControlActionId,
   text: ActionRecipeTextDraft,
-  repo: RepoHostTarget
+  repoId = ''
 ): RepoSourceControlAiOverrides {
   const preferencesEdited = !sameDraftLaunchPreferences(
     text,
@@ -167,7 +166,7 @@ export function withRepoAiActionRecipeText(
   )
   const own = base.actionOverrides?.[actionId]
   const currentRecipe = own ?? {}
-  const next = withRepoTextModelEdits(base, repo, actionId, text.modelEdits)
+  const next = withRepoTextModelEdits(base, repoId, actionId, text.modelEdits)
   return normalizeRepoAiDraft(
     setActionOverride(next, actionId, {
       ...currentRecipe,
@@ -190,11 +189,8 @@ export function composeDisplayRepoAi(
     'sourceControlAi' | 'commitMessageAi' | 'defaultTuiAgent'
   > | null = null
 ): RepoSourceControlAiOverrides {
-  // The command as typed: trimmed here, a space would be gone before the next letter arrives.
   let next =
-    customCommandDraft === null
-      ? immediate
-      : { ...immediate, customAgentCommand: customCommandDraft || undefined }
+    customCommandDraft === null ? immediate : withRepoAiCustomCommand(immediate, customCommandDraft)
   for (const actionId of SOURCE_CONTROL_ACTION_IDS) {
     const draft = actionTextDrafts[actionId]
     let currentRecipe = next.actionOverrides?.[actionId]

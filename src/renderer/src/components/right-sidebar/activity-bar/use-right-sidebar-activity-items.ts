@@ -2,6 +2,7 @@ import { useOriginalFolderProject } from '../folder-workspaces/use-original-fold
 import { useMemo } from 'react'
 import { useAppStore } from '@/store'
 import { useAppStoreFields, useAppStoreKey } from '@/store/use-app-store-keys'
+import type { AppState } from '@/store/types'
 import { useRepoById } from '@/store/repos/use-repository-catalog'
 import { isFolderRepo } from '../../../../../shared/repository/repo-kind'
 import { parseWorkspaceKey } from '../../../../../shared/workspace/identity/workspace-scope'
@@ -26,9 +27,8 @@ import {
 } from '@/store/plugins/catalog/plugin-contribution-catalog'
 import { useOptionalShortcutLabel } from '@/lib/keyboard/useShortcutLabel'
 import {
-  selectPendingCreationShown,
   selectRightSidebarOwnerWorktreeId,
-  selectWorktreeCreationSurfaceShown
+  selectPendingCreationShown
 } from '@/lib/workspace/creation/worktree-creation-surface'
 import { getActiveChecksStatus } from '../checks-panel/status/active-checks-status'
 import { useTranslate } from '@/i18n/use-translate'
@@ -45,8 +45,6 @@ import { useCanViewTeammates } from '@/runtime/teammate-view/teammate-view-owner
 export type RightSidebarActivityItems = {
   visibleItems: ActivityBarItem[]
   activeFolderWorkspaceKey: string | null
-  /** The folder whose remembered tab applies: unlike the active key, it stays under the start page. */
-  folderTabMemoryKey: string | null
   pluginSystemEnabled: boolean
   pluginFetchStatus: PluginPanelsFetchStatus
   installedPluginTabKeys: Set<string>
@@ -61,17 +59,19 @@ export type RightSidebarBotBadges = { needsYou: number; connectorsNeedingOwner: 
 
 const NO_BOT_BADGES: RightSidebarBotBadges = { needsYou: 0, connectorsNeedingOwner: 0 }
 
-export const CREATION_SURFACE_FIELDS = [
+const OWNER_FIELDS = [
   'activeView',
   'activePendingCreationId',
   'pendingWorktreeCreations',
-  'startPages'
+  'startPages',
+  'activeWorktreeId'
 ] as const
-export const OWNER_FIELDS = [...CREATION_SURFACE_FIELDS, 'activeWorktreeId'] as const
+const selectOwnerWorktreeId = (s: Pick<AppState, (typeof OWNER_FIELDS)[number]>): string | null =>
+  selectPendingCreationShown(s) ? null : s.activeWorktreeId
 
 /** The bot whose page the right sidebar shows; null while the sidebar is closed. */
 export function useRightSidebarActivityBot(rightSidebarOpen: boolean): Bot | null {
-  const ownerId = useAppStoreFields(OWNER_FIELDS, selectRightSidebarOwnerWorktreeId)
+  const ownerId = useAppStoreFields(OWNER_FIELDS, selectOwnerWorktreeId)
   const hostId = useAppStoreKey('activeWorkspaceExecutionHostId') ?? undefined
   return useBotForWorkspace(rightSidebarOpen ? ownerId : null, hostId)
 }
@@ -91,19 +91,13 @@ export function useRightSidebarActivityItems({
   const sourceControlShortcut = useOptionalShortcutLabel('sidebar.sourceControl.toggle') ?? ''
   const checksShortcut = useOptionalShortcutLabel('sidebar.checks.toggle') ?? ''
   const portsShortcut = useOptionalShortcutLabel('sidebar.ports.toggle') ?? ''
-  const creationSurfaceShown = useAppStoreFields(
-    CREATION_SURFACE_FIELDS,
-    selectWorktreeCreationSurfaceShown
-  )
+  const creatingWorktree = useAppStore(selectPendingCreationShown)
   const activeWorktreeId = useAppStore((s) =>
     rightSidebarOpen ? selectRightSidebarOwnerWorktreeId(s) : null
   )
   // Hide Git-only tabs for folder workspaces.
   const activeWorktree = useAppStore((s) =>
-    activeWorktreeId
-      ? (s.getKnownWorktreeById(activeWorktreeId, s.activeWorkspaceExecutionHostId ?? undefined) ??
-        null)
-      : null
+    activeWorktreeId ? (s.getKnownWorktreeById(activeWorktreeId) ?? null) : null
   )
   const activeRepo = useRepoById(activeWorktree?.repoId ?? null)
   const physicalActiveWorktreeId = activeWorktreeId ? physicalWorkspaceOf(activeWorktreeId) : null
@@ -126,10 +120,10 @@ export function useRightSidebarActivityItems({
   const showsHomeTab = isBot || isGroupHome
   const showsPeopleTab = useCanViewTeammates(bot)
   const connectorsNeedingOwner = botBadges.connectorsNeedingOwner
-  // The creation surface shows neither the prior chat's workers nor polls for them.
+  // Creation shows neither the prior chat's workers nor polls for them.
   const hasChatWorkers =
-    useFocusedChatWorkers(rightSidebarOpen && !isBot && !creationSurfaceShown).workers.length > 0 &&
-    !creationSurfaceShown
+    useFocusedChatWorkers(rightSidebarOpen && !isBot && !creatingWorktree).workers.length > 0 &&
+    !creatingWorktree
   // Why the owner: a managed server's workspace names its server, not an SSH connection.
   const hasRemoteHost = useAppStore((s) =>
     portsPanelReachesRemoteHost(
@@ -142,7 +136,7 @@ export function useRightSidebarActivityItems({
   )
   const pluginPanels = usePluginPanels()
   const visiblePluginPanels = useMemo(
-    () => (pluginSystemEnabled ? pluginPanels.filter((panel) => panel.placement !== 'page') : []),
+    () => (pluginSystemEnabled ? pluginPanels : []),
     [pluginPanels, pluginSystemEnabled]
   )
   const installedPlugins = usePluginPanelsStore((s) => s.plugins)
@@ -154,7 +148,7 @@ export function useRightSidebarActivityItems({
   )
   // Why here: the checks tab announces this status, so a plugin tab's name is judged against it.
   const checksStatus = useAppStore((s) =>
-    s.rightSidebarOpen && !creationSurfaceShown ? getActiveChecksStatus(s) : null
+    s.rightSidebarOpen && !creatingWorktree ? getActiveChecksStatus(s) : null
   )
 
   // A bot's page labels every tab (labeledTab): Home, Connectors, Chats, Files.
@@ -230,18 +224,10 @@ export function useRightSidebarActivityItems({
   )
 
   const activeFolderWorkspaceKey = isFolderWorkspace ? physicalActiveWorktreeId : null
-  const folderTabMemoryKey = useAppStoreFields(OWNER_FIELDS, (s) => {
-    if (!rightSidebarOpen || !s.activeWorktreeId || selectPendingCreationShown(s)) {
-      return null
-    }
-    const key = physicalWorkspaceOf(s.activeWorktreeId)
-    return parseWorkspaceKey(key)?.type === 'folder' ? key : null
-  })
 
   return {
     visibleItems,
     activeFolderWorkspaceKey,
-    folderTabMemoryKey,
     pluginSystemEnabled,
     pluginFetchStatus,
     installedPluginTabKeys,

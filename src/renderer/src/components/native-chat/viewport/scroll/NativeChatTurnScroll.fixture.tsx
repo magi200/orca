@@ -7,20 +7,11 @@ import {
 } from '../../appearance/native-chat-appearance-style'
 import { NativeChatMessageList } from '../../NativeChatMessageList'
 
-type Shown = {
-  messages: NativeChatMessage[]
-  isWorking: boolean
-  readCurrent?: boolean
-  /** Draws this subagent's rows in its sheet. */
-  sheetAgentId?: string
-}
+type Shown = { messages: NativeChatMessage[]; isWorking: boolean }
 
 /** Played row by row through `window.showTurn` (tests/component-fixtures/native-chat-turn-scroll.spec.ts). */
 function TurnScroll(): React.JSX.Element {
-  const [{ messages, isWorking, readCurrent = true, sheetAgentId }, setShown] = useState<Shown>({
-    messages: [],
-    isWorking: false
-  })
+  const [{ messages, isWorking }, setShown] = useState<Shown>({ messages: [], isWorking: false })
   const [startedAt] = useState(() => Date.now())
   const theme = document.documentElement.classList.contains('dark') ? 'dark' : 'light'
   return (
@@ -37,22 +28,13 @@ function TurnScroll(): React.JSX.Element {
           sessionId: 'turn-scroll',
           status: 'ready',
           readPhase: 'ready',
-          readCurrent,
+          readCurrent: true,
           hasMore: false,
           loadingEarlier: false,
           olderHistoryGeneration: 0,
           loadEarlier: async () => 'applied',
           messages
         }}
-        subagentView={
-          sheetAgentId === undefined
-            ? undefined
-            : {
-                agentId: sheetAgentId,
-                open: () => {},
-                sheet: { titleId: 'turn-scroll-sheet', showWaiting: () => {} }
-              }
-        }
         isWorking={isWorking}
         workingStartedAt={startedAt}
         expandSignal={false}

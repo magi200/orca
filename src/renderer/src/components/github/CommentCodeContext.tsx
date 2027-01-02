@@ -20,7 +20,6 @@ import {
 import { PlainCodeExcerpt } from '@/components/github/PlainCodeExcerpt'
 import { getPrCommentCodeContext } from '@/components/github/pr-comment-code-context'
 import { getPRFileContentsRenderLimit } from '@/components/github/pr-file-diff-mapping'
-import { canUseGitHubRepoContext } from '@/lib/work-items/github/github-source-runtime-context'
 import type { TaskSourceContext } from '#shared/work-items/task-source-context'
 import type { PRComment } from '#shared/github/comments/comment-types'
 import type { GitHubRepositoryIdentity as GitHubOwnerRepo } from '#shared/github/repositories/repository-identity'
@@ -94,7 +93,6 @@ export function CommentCodeContext({
   )
   const line = comment.line
   const startLine = comment.startLine ?? line
-  const canUseRepoContext = canUseGitHubRepoContext(repoPath, sourceContext)
 
   useEffect(() => {
     setContents(null)
@@ -102,12 +100,12 @@ export function CommentCodeContext({
     setWslRefusal(null)
     const wakeWslDistro = wakeOnNextLoad.current
     wakeOnNextLoad.current = false
-    if (!canUseRepoContext || !file || !headSha || !baseSha || !line || file.isBinary) {
+    if (!repoPath || !file || !headSha || !baseSha || !line || file.isBinary) {
       return
     }
     let cancelled = false
     loadPRFileContents({
-      repoPath: repoPath ?? '',
+      repoPath,
       repoId,
       sourceContext,
       prNumber,
@@ -137,7 +135,6 @@ export function CommentCodeContext({
     }
   }, [
     baseSha,
-    canUseRepoContext,
     file,
     headSha,
     line,
@@ -199,16 +196,7 @@ export function CommentCodeContext({
     )
   }
 
-  if (
-    !canUseRepoContext ||
-    !headSha ||
-    !baseSha ||
-    !comment.path ||
-    !line ||
-    !file ||
-    file.isBinary ||
-    error
-  ) {
+  if (!comment.path || !line || !file || file.isBinary || error) {
     return null
   }
 

@@ -9,7 +9,6 @@ import {
 } from 'react'
 import {
   isPathMode,
-  isUnfinishedUncShare,
   parsePathInput,
   shouldDeferRemoteFileBrowserPasteResolve
 } from './remote-file-browser-entry-actions'
@@ -38,8 +37,6 @@ type RemoteFileBrowserPathPreview = {
   preview: PreviewState | null
   handleInputChange: (raw: string) => void
   handleInputPaste: (e: ClipboardEvent<HTMLInputElement>) => void
-  /** List the typed path now, without the typing debounce. */
-  resolvePathInput: (raw: string) => Promise<void>
   /** Escape: drop the preview and any pending resolve, keeping the committed-prefix marker. */
   discardPreview: () => void
   /** Navigation: drop the preview, pending resolve, and the committed-prefix fast-path marker. */
@@ -153,12 +150,6 @@ export function useRemoteFileBrowserPathPreview({
         debounceTimerRef.current = null
       }
 
-      // Listing a half-typed share would make the host contact that server; Enter or a paste opens it.
-      if (pathFlavor === 'win32' && isUnfinishedUncShare(raw)) {
-        discardPreview()
-        return
-      }
-
       const parsed = parsePathInput(raw, pathFlavor)
       // An unchanged committed prefix needs only local filtering, without another directory read.
       if (
@@ -181,7 +172,7 @@ export function useRemoteFileBrowserPathPreview({
         resolvePathInput(raw)
       }, PATH_DEBOUNCE_MS)
     },
-    [clearFileHint, discardPreview, preview, resolvePathInput, pathFlavor, setFilter]
+    [clearFileHint, preview, resolvePathInput, pathFlavor, setFilter]
   )
 
   const handleInputPaste = useCallback(
@@ -220,7 +211,6 @@ export function useRemoteFileBrowserPathPreview({
     preview,
     handleInputChange,
     handleInputPaste,
-    resolvePathInput,
     discardPreview,
     resetPreviewForNavigation,
     cancelPreviewWork,

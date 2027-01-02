@@ -3,7 +3,6 @@ import { ipcRenderer } from 'electron'
 import type {
   ShellOpenExternalEditorRequest,
   ShellOpenExternalEditorResult,
-  ShellOpenFilePathResult,
   ShellOpenFileResult,
   ShellOpenLocalPathResult
 } from '../../../shared/shell/opening/shell-open-types'
@@ -43,7 +42,7 @@ export const shellApi = {
     ownerHostId: ExecutionHostId,
     location?: RuntimeFileOpenPosition,
     htmlHash?: string
-  ): Promise<ShellOpenFilePathResult> =>
+  ): Promise<boolean> =>
     ipcRenderer.invoke('shell:openFilePath', path, ownerHostId, location, htmlHash),
 
   openFileUri: (uri: string, ownerHostId: ExecutionHostId): Promise<ShellOpenFileResult> =>

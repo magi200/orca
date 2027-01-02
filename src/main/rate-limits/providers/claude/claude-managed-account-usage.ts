@@ -19,8 +19,6 @@ export type InactiveClaudeAccount = {
   managedAuthRuntime?: 'host' | 'wsl'
   wslDistro?: string | null
   wslLinuxAuthPath?: string | null
-  lastAuthenticatedAt?: number
-  signedOutAt?: number
 }
 
 export async function fetchInactiveClaudeAccountUsage(

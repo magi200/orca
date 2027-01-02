@@ -2,11 +2,7 @@ import type { UISlice } from '@/store/slices/ui/ui-slice-contract'
 import type { AppState } from '@/store/types'
 import { useAppStore } from '@/store/index'
 import { leaveSettingsThen } from '@/components/settings/page/settings-leave-guard'
-import {
-  findLiveTerminalHistoryIndex,
-  isLiveEntry,
-  isViewEntry
-} from '@/store/slices/ui/workspace-navigation-history'
+import { isLiveEntry, isViewEntry } from '@/store/slices/ui/workspace-navigation-history'
 import { shownStartPage } from '@/store/slices/ui/start-page-state'
 import { selectRailPageHidesWorkspaceList } from './app-rail-layout'
 import { selectSidebarShowingAgents } from '@/lib/activity-center-enabled'
@@ -55,8 +51,7 @@ function findPrevLiveWorkspaceHistoryIndex(state: AppState): number | null {
 
 /**
  * Leave every open page for the terminal: each page's own close runs at most once (its cleanup and history
- * rewind), then the cursor aligns with the nearest live entry for the shown start page or active workspace
- * (falling back to the nearest earlier live workspace when none matches).
+ * rewind), then the cursor settles on the nearest earlier live workspace so Back/Forward match the terminal.
  */
 export function returnToTerminalView(store: RailNavigationStore): void {
   const { getState } = store
@@ -65,7 +60,6 @@ export function returnToTerminalView(store: RailNavigationStore): void {
   if (view === 'terminal') {
     return
   }
-  const startCursor = getState().worktreeNavHistoryIndex
   while (view !== 'terminal' && !closed.has(view)) {
     closed.add(view)
     getState()[CLOSE_PAGE[view]]()
@@ -76,13 +70,6 @@ export function returnToTerminalView(store: RailNavigationStore): void {
     getState().setActiveView('terminal')
   }
   const state = getState()
-  const matched = findLiveTerminalHistoryIndex(state, startCursor)
-  if (matched !== null) {
-    if (matched !== state.worktreeNavHistoryIndex) {
-      store.setState({ worktreeNavHistoryIndex: matched })
-    }
-    return
-  }
   const current = state.worktreeNavHistory[state.worktreeNavHistoryIndex]
   // Returning to a shown start page keeps its history entry selected so Back/Forward stay aligned.
   const onShownStartPage =

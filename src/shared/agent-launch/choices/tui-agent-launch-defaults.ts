@@ -252,9 +252,7 @@ export function resolveTuiAgentLaunchEnv(
         )
       : undefined
   if (!hasTypedAgentPermission(settings) || !isTuiAgent(agent)) {
-    // As for Arguments: settings that state neither were not read, so they grant nothing.
-    const stated = settings?.agentDefaultArgs || settings?.agentDefaultEnv
-    const entries = own ?? (stated ? Object.entries(getTuiAgentDefaultEnv(agent)) : [])
+    const entries = own ?? Object.entries(getTuiAgentDefaultEnv(agent))
     if (!own) {
       entries.forEach(([name, value]) => visitBaseEntry?.(name, value))
     }

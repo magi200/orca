@@ -82,7 +82,6 @@ function failFastView(
     getLastConnectedAt: () => client.getLastConnectedAt(),
     getLastInboundAt: client.getLastInboundAt && (() => client.getLastInboundAt?.() ?? null),
     getGeneration: client.getGeneration && (() => client.getGeneration?.() ?? 0),
-    getHostScope: client.getHostScope && (() => client.getHostScope?.()),
     carriesRpcEnvelope: client.carriesRpcEnvelope && (() => client.carriesRpcEnvelope?.() ?? true),
     onStateChange: (listener) => client.onStateChange(listener),
     notifyForeground: (reason) => client.notifyForeground(reason),

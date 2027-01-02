@@ -48,20 +48,21 @@ export const createCommentFetchActions = (
     })
     const cached = get().commentsCache[cacheKey]
     const force = Boolean(options?.force) || options?.userRefresh === true
-    const inflightRequest = inflightCommentsRequests.get(cacheKey)
-    // An explicit refresh replaces a read begun before it; ordinary reads join an in-flight read first.
-    if (inflightRequest && !options?.userRefresh) {
-      return inflightRequest.promise
-    }
     if (!force && isFresh(cached)) {
       return cached.data ?? null
     }
 
+    const inflightRequest = inflightCommentsRequests.get(cacheKey)
+    // An explicit refresh replaces a read begun before it instead of joining it.
+    if (inflightRequest && !options?.userRefresh) {
+      return inflightRequest.promise
+    }
+
     const requestId = nextProviderRequestId()
+    const requestStartedAt = Date.now()
     // Carry the replaced read's local posts: its reply will no longer publish them.
     const postedComments: PRComment[] = [...(inflightRequest?.postedComments ?? [])]
     const savedReactions: PRCommentReactionChange[] = [...(inflightRequest?.savedReactions ?? [])]
-    const patches: ((entries: PRComment[]) => PRComment[])[] = []
     let reply: Promise<PRComment[]> | undefined
     const request = (async () => {
       try {
@@ -101,15 +102,15 @@ export const createCommentFetchActions = (
           if (!inflightRequest?.reply) {
             throw err
           }
-          patches.unshift(...inflightRequest.patches)
           return inflightRequest.reply.catch(() => {
             throw err
           })
         })
         if (!ownsInflightRequest(inflightCommentsRequests, cacheKey, requestId)) {
           // Its callers show the owner's answer, so a late superseded reply cannot repaint older comments.
-          const replacement = await inflightCommentsRequests.get(cacheKey)?.promise
-          return get().commentsCache[cacheKey]?.data ?? replacement ?? null
+          await inflightCommentsRequests.get(cacheKey)?.promise
+          const latest = get().commentsCache[cacheKey]
+          return latest?.data && latest.fetchedAt >= requestStartedAt ? latest.data : comments
         }
         comments = keepKnownReviewThreads(comments, get().commentsCache[cacheKey]?.data ?? [])
         if (postedComments.length > 0) {
@@ -128,9 +129,6 @@ export const createCommentFetchActions = (
           ...pendingReactions
         ]) {
           comments = setReactionOnSubject(comments, reactionSubjectId, content, reacted)
-        }
-        for (const patch of patches) {
-          comments = patch(comments)
         }
         set((s) => ({
           commentsCache: withBoundedCacheEntry(s.commentsCache, cacheKey, {
@@ -159,8 +157,7 @@ export const createCommentFetchActions = (
       reply,
       requestId,
       postedComments,
-      savedReactions,
-      patches
+      savedReactions
     })
     return request
   }

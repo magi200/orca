@@ -10,17 +10,13 @@ import { botErrorMessage } from '../../core/bot-presentation'
 import { Button } from '@/components/ui/button'
 import { translate } from '@/i18n/i18n'
 import { useTranslate } from '@/i18n/use-translate'
-import { botTarget } from '@/lib/bot-hosts'
-import { botGoogleAccess } from '#shared/google/google-bot-accounts'
-import { googleSetupAccount, googleSetupReadyAccount } from '#shared/google/google-setup-blocker'
+import { botTarget, type BotRef } from '@/lib/bot-hosts'
 import { googleAccountApp } from '../../../../../../shared/google/google-account-app'
 import type { GoogleSetupRun } from '../../../../../../shared/google/google-setup-run'
 import {
   googleReadyChoices,
   googleSetupBlockerIsConnect,
-  googleSetupConnectOpen,
-  googleSetupLacksAccess,
-  googleSetupUsableAccount
+  googleSetupConnectOpen
 } from '../../../../../../shared/google/google-setup-card-view'
 import { GoogleAccountPicker } from '../GoogleAccountPicker'
 import { type GoogleAccountChoiceBot, useGoogleAccountChoice } from '../GoogleAccountsChoice'
@@ -32,7 +28,7 @@ import {
 import { googleChoiceLogos, GoogleLogoStack } from '../GoogleServicePicker'
 import { GoogleAddServiceDialog } from '../GoogleAddServiceDialog'
 import { GoogleSignInWaiting } from '../GoogleSignInWaiting'
-import { refreshGoogle, shareGoogleApp, useGoogleHost } from '../google-connect-client'
+import { shareGoogleApp, useGoogleHost } from '../google-connect-client'
 import { googleFixLabel, googleReadinessFace, googleReadinessRows } from '../google-copy'
 import { useGoogleSignIn } from '../use-google-sign-in'
 import { useBotHostLabel } from '../../hosts/use-bot-host-label'
@@ -55,7 +51,7 @@ export function GoogleSetupConnectCard({
 }): React.JSX.Element {
   const t = useTranslate()
   const signIn = useGoogleSignIn(botTarget(bot), `setup-connect:${run.id}`)
-  const hostLabel = useBotHostLabel(bot.hostId)
+  const host = useBotHostLabel(bot.hostId)
   // The account just signed in: the card then lists the accounts the bot may use, that one ticked. Kept with the
   // chat tab, so a sign-in that finishes while the chat is released still leads to the account step.
   const [signedIn, setSignedIn] = useNativeChatViewState<string | null>(
@@ -65,11 +61,7 @@ export function GoogleSetupConnectCard({
   )
   const done = run.steps.connect?.status === 'done'
   const open = googleSetupConnectOpen(run)
-  const host = useGoogleHost(botTarget(bot), newest && open)
-  // Signed in from Settings or another device: its account is offered too, not another sign-in.
-  const saved = host.status === 'ready' ? googleSetupReadyAccount(run, host.google) : null
-  const added = signedIn ?? saved?.email ?? null
-  const picking = newest && added !== null && open
+  const picking = newest && signedIn !== null && open
   const blocker = useGoogleSetupBlocker(bot)
   const stuck = blocker && googleSetupBlockerIsConnect(blocker) ? blocker : null
   const connect = async (): Promise<void> => {
@@ -95,11 +87,11 @@ export function GoogleSetupConnectCard({
                 : t('bots.googleSetup.connect.title', 'Sign in to connect')}
             </div>
             <p className="mt-0.5 text-xs text-muted-foreground">
-              {hostLabel
+              {host
                 ? t(
                     'bots.googleSetup.connect.noteOnHost',
                     'Your browser opens Google’s sign-in. Your Google sign-in stays on {{host}}.',
-                    { host: hostLabel }
+                    { host }
                   )
                 : t(
                     'bots.googleSetup.connect.note',
@@ -137,8 +129,8 @@ export function GoogleSetupConnectCard({
               personal={run.kind === 'personal'}
             />
           </div>
-        ) : picking && added ? (
-          <GoogleSetupAccountsStep bot={bot} added={added} run={run} />
+        ) : picking && signedIn ? (
+          <GoogleSetupAccountsStep bot={bot} added={signedIn} run={run} />
         ) : stuck ? (
           <GoogleSetupBlockerPanel bot={bot} run={run} blocker={stuck} signIn={signIn} />
         ) : open ? (
@@ -171,7 +163,7 @@ function GoogleSetupAccountsStep({
   run
 }: {
   bot: GoogleAccountChoiceBot
-  added: string | undefined
+  added: string
   run: GoogleSetupRun
 }): React.JSX.Element {
   const t = useTranslate()
@@ -216,7 +208,7 @@ export function GoogleSetupConnectedCard({
   botName,
   run
 }: {
-  bot: GoogleAccountChoiceBot
+  bot: BotRef
   botName: string
   run: GoogleSetupRun
 }): React.JSX.Element {
@@ -224,8 +216,8 @@ export function GoogleSetupConnectedCard({
   const host = useGoogleHost(botTarget(bot))
   const signIn = useGoogleSignIn(botTarget(bot), `setup-ready:${run.id}`)
   const google = host.status === 'ready' ? host.google : null
-  const access = botGoogleAccess(bot)
-  const account = googleSetupUsableAccount(run, access, google?.accounts ?? [])
+  const account =
+    google?.accounts.find((entry) => entry.email === run.account) ?? google?.accounts[0] ?? null
   const rows = account ? googleReadinessRows(account).filter((row) => row.key !== 'contacts') : []
   const ready = account ? googleReadyChoices(account) : (run.services ?? [])
   const app = account ? googleAccountApp(account, google?.client ?? null) : null
@@ -241,43 +233,6 @@ export function GoogleSetupConnectedCard({
     : null
   const problems = rows.filter((row) => row.readiness.state !== 'ready')
   const [adding, setAdding] = useState(false)
-  if (googleSetupLacksAccess(run, access, google?.accounts ?? null)) {
-    return (
-      <GoogleSetupCardFrame heading={HEADING()} trailing={googleSetupOwnerStep(3)}>
-        {google ? (
-          <GoogleSetupAccountsStep
-            bot={bot}
-            added={googleSetupAccount(run, google.accounts)?.email}
-            run={run}
-          />
-        ) : (
-          <>
-            <p className="mt-0.5 text-sm font-medium text-foreground">
-              {t('bots.google.picker.caption', 'Accounts {{bot}} can use', { bot: bot.name })}
-            </p>
-            {host.status === 'failed' ? (
-              <div className="mt-1 flex items-center gap-3">
-                <p className="min-w-0 flex-1 text-xs wrap-anywhere text-muted-foreground">
-                  {host.error}
-                </p>
-                <Button
-                  size="xs"
-                  variant="outline"
-                  onClick={() => void refreshGoogle(botTarget(bot))}
-                >
-                  {t('bots.google.retry', 'Try again')}
-                </Button>
-              </div>
-            ) : host.status === 'update-server' ? (
-              <p className="mt-1 text-xs text-muted-foreground">
-                {t('bots.google.updateServer', 'Update this server to connect Google.')}
-              </p>
-            ) : null}
-          </>
-        )}
-      </GoogleSetupCardFrame>
-    )
-  }
   return (
     <GoogleSetupCardFrame heading={t('bots.googleSetup.connected.heading', 'Google connected')}>
       <div className="mt-0.5 text-sm font-medium text-foreground">

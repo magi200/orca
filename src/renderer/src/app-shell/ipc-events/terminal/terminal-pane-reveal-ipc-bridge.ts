@@ -1,5 +1,4 @@
 import { revealAgentPaneUntilShown } from '@/lib/workspace/activation/reveal-agent-pane'
-import type { WaitForShownTerminalPaneOptions } from '@/lib/workspace/activation/shown-terminal-pane'
 import { activateAndRevealWorkspace } from '@/lib/workspace/activation/worktree-activation'
 import { runtimeEnvironmentIdUnlessTwin } from '@/lib/workspace/ownership/resolve-owner'
 import { useAppStore } from '@/store/index'
@@ -32,18 +31,9 @@ function toWindowTarget(target: TerminalPaneRevealTarget): TerminalPaneRevealTar
     : target
 }
 
-async function revealTarget(
-  { tabId, ...target }: TerminalRevealTarget,
-  options?: WaitForShownTerminalPaneOptions
-): Promise<boolean> {
-  if (
-    options?.signal?.aborted ||
-    (options?.deadlineAtMs !== undefined && Date.now() >= options.deadlineAtMs)
-  ) {
-    return false
-  }
+async function revealTarget({ tabId, ...target }: TerminalRevealTarget): Promise<boolean> {
   if (tabId) {
-    return revealAgentPaneUntilShown(toWindowTarget({ ...target, tabId }), options)
+    return revealAgentPaneUntilShown(toWindowTarget({ ...target, tabId }))
   }
   const { worktreeId, executionHostId } = target
   return (
@@ -53,37 +43,17 @@ async function revealTarget(
 }
 
 export function registerTerminalPaneRevealIpcBridge(unsubs: (() => void)[]): void {
-  const activeReveals = new Map<string, AbortController>()
-  const unsub = window.api.ui.onRevealTerminalPane(async (request) => {
-    if (request.cancel) {
-      activeReveals.get(request.requestId)?.abort()
-      return
-    }
-    const { requestId, deadlineAtMs, cancel: _cancel, ...target } = request
-    const controller = new AbortController()
-    activeReveals.set(requestId, controller)
-    let revealed = false
-    try {
-      revealed = await revealTarget(target, {
-        ...(deadlineAtMs !== undefined ? { deadlineAtMs } : {}),
-        signal: controller.signal
-      })
-    } catch (error) {
-      console.error('Failed to reveal terminal pane:', error)
-    } finally {
-      activeReveals.delete(requestId)
-      // Why: main holds the caller's RPC open until this reply, so a throw must still answer.
-      window.api.ui.replyTerminalPaneReveal({
-        requestId,
-        revealed: controller.signal.aborted ? false : revealed
-      })
-    }
-  })
-  unsubs.push(() => {
-    for (const controller of activeReveals.values()) {
-      controller.abort()
-    }
-    activeReveals.clear()
-    unsub()
-  })
+  unsubs.push(
+    window.api.ui.onRevealTerminalPane(async ({ requestId, ...target }) => {
+      let revealed = false
+      try {
+        revealed = await revealTarget(target)
+      } catch (error) {
+        console.error('Failed to reveal terminal pane:', error)
+      } finally {
+        // Why: main holds the caller's RPC open until this reply, so a throw must still answer.
+        window.api.ui.replyTerminalPaneReveal({ requestId, revealed })
+      }
+    })
+  )
 }

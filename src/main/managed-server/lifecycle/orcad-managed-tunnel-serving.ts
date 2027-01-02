@@ -32,7 +32,7 @@ export async function checkManagedTunnelServing(input: {
   const boundPort =
     serving.state === 'started'
       ? serving.boundPort
-      : serving.state === 'unverifiable' && !serving.programMissing
+      : serving.state === 'unverifiable'
         ? ((await input.readPublishedPort?.({
             environment,
             target,

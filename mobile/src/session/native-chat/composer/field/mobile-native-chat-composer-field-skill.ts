@@ -37,7 +37,8 @@ export type MobileNativeChatComposerFieldProps = Omit<
 // Use the field’s exact font so the web overlay and transparent textarea occupy identical space.
 export const mobileNativeChatComposerSkillStylesSheet = themedStyleSheet((colors) => ({
   token: {
-    color: colors.skillToken
+    color: colors.skillToken,
+    backgroundColor: colors.skillTokenSurface
   },
   dictationPreview: {
     color: colors.textMuted

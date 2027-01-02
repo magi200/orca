@@ -375,7 +375,6 @@ export const accountSignInResultSchema = lazyZodSchema(() =>
           'cli_unrunnable',
           'unsupported_cli',
           'config_blocked',
-          'policy_blocked',
           'wsl_setup',
           'callback_busy',
           'link_failed',
@@ -384,8 +383,6 @@ export const accountSignInResultSchema = lazyZodSchema(() =>
           'taken_over',
           'identity_missing',
           'storage',
-          'keychain_refused',
-          'keychain_timeout',
           'plan_multiple',
           'plan_unrecognized',
           'no_plan',
@@ -421,7 +418,6 @@ const ANTIGRAVITY_UNREADABLE_USAGE_OUTCOMES = [
   'delegated-refresh-required',
   'deferred-by-live-session',
   'keychain-unavailable',
-  'keychain-permission-needed',
   'missing-scope',
   'no-subscription',
   'network',
@@ -435,16 +431,6 @@ const ANTIGRAVITY_UNREADABLE_USAGE_OUTCOMES = [
 ] as const satisfies readonly ('ok' | UsageRateLimitFailureKind)[]
 
 export const automaticAccountSwitchEventSchemas = {
-  automation_limit_run_ended: lazyZodSchema(() =>
-    z
-      .object({
-        provider: automaticAccountSwitchProviderSchema,
-        run: z.enum(['chat', 'bot']),
-        result: z.enum(['completed', 'failed', 'not_delivered', 'timed_out']),
-        way: z.enum(['wait', 'switch'])
-      })
-      .strict()
-  ),
   automatic_account_switch_attempt: lazyZodSchema(() =>
     z.union([
       automaticAccountSwitchAttemptSchema,

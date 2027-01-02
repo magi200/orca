@@ -55,7 +55,6 @@ const bucketRoom = (r: ProviderRateLimits, b?: string) => {
 }
 const isRoomReadingAfter = (cur: Reading, since: number, b?: string) =>
   cur?.status === 'ok' &&
-  !cur.usageMetadata?.hydrated &&
   cur.usageMetadata?.source !== 'live-session' &&
   cur.updatedAt > since &&
   bucketRoom(cur, b)

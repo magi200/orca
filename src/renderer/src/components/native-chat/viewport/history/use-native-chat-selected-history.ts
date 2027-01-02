@@ -2,7 +2,7 @@ import { useNativeChatPaneLifetimeEffect } from '../../pane/ownership/native-cha
 import { useCallback, useEffect, useEffectEvent, useRef, useState } from 'react'
 import type { NativeChatLiveSession } from '../../session/terminal/read/native-chat-live-session-contract'
 
-export function hasTranscriptSelection(root: HTMLElement | null): boolean {
+function hasTranscriptSelection(root: HTMLElement | null): boolean {
   const selection = root?.ownerDocument.getSelection()
   if (!root || !selection || selection.isCollapsed) {
     return false

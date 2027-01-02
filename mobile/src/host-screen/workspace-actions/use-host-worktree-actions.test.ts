@@ -56,7 +56,7 @@ function mountHome() {
         // Without a host id the hook leaves the phone's own pin store alone.
         hostId: undefined,
         leaveHostList: () => {},
-        listElsewhere: true,
+        onRowTaken: () => {},
         pathname: '/',
         router: mountFixture<Args['router']>({}),
         state

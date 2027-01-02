@@ -150,19 +150,13 @@ describe('desktop shared agent account isolation', () => {
     await seedAccountAShare(dir, { homeWorkspaceId: 'old-home-a1', account: null })
 
     openAccount(dir, 'account-a', false)
-    let hasQuit = false
-    const first = registerDesktop(dir, {
-      homeIds: () => ['old-home-a1'],
-      isFenced: () => hasQuit
-    })
+    const first = registerDesktop(dir, { homeIds: () => ['old-home-a1'] })
     await first.hosts.ready()
     openAccount(dir, null, false)
     first.notifyAccountSwitched(null)
     await vi.waitFor(() => expect(first.hosts.store.list()).toEqual([]))
     await first.hosts.flushed()
     first.hosts.stop()
-    // Else the next account's sharing starts this one again, and it can remove the old home first.
-    hasQuit = true
 
     const afterEvict = savedFile(dir)
     expect(afterEvict).not.toContain('share-a1')

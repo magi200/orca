@@ -8,7 +8,6 @@ import {
 } from '#shared/execution-host/project-runtime-preference'
 import { resolveProjectExecutionRuntime } from '#shared/execution-host/project-execution-runtime'
 import { useState } from 'react'
-import { toast } from 'sonner'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../../../ui/select'
 import { SettingsRow, SettingsSegmentedControl } from '../../form-controls/SettingsFormControls'
 import type { ProjectRuntimeSessionSummary } from './repository-runtime-session-summary'
@@ -81,17 +80,19 @@ export function ProjectWindowsRuntimeSetting({
   const choices = projectRuntimeChoices(preference, globalDefault, retired)
   const leavesWsl = (next: LocalWindowsRuntimePreference): boolean =>
     projectLeavesWslForGood(preference, next, globalDefault, retired)
-  const commitRuntimePreference = async (
-    nextPreference: LocalWindowsRuntimePreference
-  ): Promise<void> => {
+  const commitRuntimePreference = (nextPreference: LocalWindowsRuntimePreference): void => {
     setPendingPreference(null)
-    const saved = await updateProject(project.id, {
-      localWindowsRuntimePreference:
-        nextPreference.kind === 'inherit-global' ? undefined : nextPreference
-    })
-    if (saved === false) {
-      toast.error(t('sessionHistory.settings.saveError', 'Could not save. Try again.'))
+    if (nextPreference.kind === 'inherit-global') {
+      void updateProject(project.id, { localWindowsRuntimePreference: undefined })
+      return
     }
+    if (nextPreference.kind === 'windows-host') {
+      void updateProject(project.id, {
+        localWindowsRuntimePreference: { kind: 'windows-host' }
+      })
+      return
+    }
+    void updateProject(project.id, { localWindowsRuntimePreference: nextPreference })
   }
   const requestRuntimePreference = (nextPreference: LocalWindowsRuntimePreference): void => {
     if (sameRuntimePreference(nextPreference, preference)) {
@@ -102,7 +103,7 @@ export function ProjectWindowsRuntimeSetting({
       setPendingPreference(nextPreference)
       return
     }
-    void commitRuntimePreference(nextPreference)
+    commitRuntimePreference(nextPreference)
   }
   const handleRuntimeChange = (value: ProjectRuntimeSegment): void => {
     if (value === 'inherit-global') {
@@ -169,11 +170,7 @@ export function ProjectWindowsRuntimeSetting({
                 onValueChange={handleDistroChange}
                 disabled={wslCapabilitiesLoading || !wslAvailable}
               >
-                <SelectTrigger
-                  size="sm"
-                  aria-label={t('auto.components.RunTargetCombobox.wslDistro', 'WSL distro')}
-                  className="w-full min-w-52"
-                >
+                <SelectTrigger size="sm" className="w-full min-w-52">
                   <SelectValue
                     placeholder={t(
                       'auto.components.settings.ProjectWindowsRuntimeSetting.selectDistro',
@@ -215,7 +212,7 @@ export function ProjectWindowsRuntimeSetting({
                   'Runtime change pending. New project work will use the selected runtime after you apply.'
                 )
           }
-          onApply={() => void commitRuntimePreference(pendingPreference)}
+          onApply={() => commitRuntimePreference(pendingPreference)}
           onCancel={() => setPendingPreference(null)}
         />
       ) : null}

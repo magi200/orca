@@ -25,9 +25,7 @@ export const BROWSER_ANNOTATION_MARKER_TARGETS_SCRIPT = `  const markerTargets =
         topLayer: Element.prototype.matches.call(node, ':modal, :popover-open, :fullscreen'),
         containsFixed: establishesContainingBlock(computed),
         x: Boolean(computed.overflowX) && computed.overflowX !== 'visible',
-        y: Boolean(computed.overflowY) && computed.overflowY !== 'visible',
-        scrollsX: /auto|scroll/.test(computed.overflowX),
-        scrollsY: /auto|scroll/.test(computed.overflowY)
+        y: Boolean(computed.overflowY) && computed.overflowY !== 'visible'
       };
       styles.set(node, style);
     }
@@ -54,7 +52,7 @@ export const BROWSER_ANNOTATION_MARKER_TARGETS_SCRIPT = `  const markerTargets =
           (position === 'fixed' && !style.containsFixed) ||
           (position === 'absolute' && !style.containsFixed && style.position === 'static');
         if (!skipped) {
-          if (style.x || style.y) clips.push({ element: node, ...style });
+          if (style.x || style.y) clips.push({ element: node, x: style.x, y: style.y });
           position = style.position;
         }
         if (style.topLayer) return;
@@ -62,11 +60,6 @@ export const BROWSER_ANNOTATION_MARKER_TARGETS_SCRIPT = `  const markerTargets =
     });
     return clips;
   };
-
-  // overflow-x: hidden alone computes overflow-y to auto, so the content must overflow too.
-  const isScrollable = ({ element, scrollsX, scrollsY }) =>
-    (scrollsY && element.scrollHeight > element.clientHeight) ||
-    (scrollsX && element.scrollWidth > element.clientWidth);
 
   // One listener per window, frame and shadow root and one ResizeObserver for every badge,
   // counted so a target is released when its last element stops being watched.
@@ -119,10 +112,7 @@ export const BROWSER_ANNOTATION_MARKER_TARGETS_SCRIPT = `  const markerTargets =
         elements.forEach((element) => {
           if (entries.has(element)) return;
           const { frames, boxes, listeners } = pickerFrameDom.watchTargets(element, document);
-          const clips = clipAncestors(element, frames, styles);
-          // Read while attached: a container removed along with the element no longer measures.
-          const innerScroll = frames.length > 0 || clips.some(isScrollable);
-          const entry = { boxes, listeners, clips, innerScroll };
+          const entry = { boxes, listeners, clips: clipAncestors(element, frames, styles) };
           entries.set(element, entry);
           apply(entry, 1);
         });
@@ -176,11 +166,9 @@ export const BROWSER_ANNOTATION_MARKER_TARGETS_SCRIPT = `  const markerTargets =
   };
 
   // Null hides the badge (scrolled out of its frame or container, or no box); undefined means the
-  // element is gone, so the badge falls back to its captured position. That position is stale inside
-  // a frame or scroll container, so such a target is stored as false and stays hidden.
+  // element is gone, so the badge falls back to its captured position.
   const readMarkerTarget = (state, marker, pass) => {
     const target = marker.targetId ? markerTargets.get(marker.targetId) : null;
-    if (target === false) return null;
     if (!target) return undefined;
     const rect = pickerFrameDom.rect(target, document, 'visible', pass.boundsCache);
     const entry = state.targetWatch.entries.get(target);
@@ -194,10 +182,9 @@ export const BROWSER_ANNOTATION_MARKER_TARGETS_SCRIPT = `  const markerTargets =
       return null;
     }
     // Release a removed element (or a navigated frame's document) instead of pinning it.
-    const hides = Boolean(entry && (entry.innerScroll || entry.clips.some(isScrollable)));
-    markerTargets.set(marker.targetId, hides ? false : null);
+    markerTargets.set(marker.targetId, null);
     pass.released = true;
-    return hides ? null : undefined;
+    return undefined;
   };
 
   // Measure every live target before writing styles so a pass forces at most one layout.

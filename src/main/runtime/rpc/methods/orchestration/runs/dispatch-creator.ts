@@ -20,7 +20,7 @@ export function startingDispatchCreator(
   /** `startedWorkIsFor` the calling turn. */
   startedFor?: readonly BotRequestAsker[]
 ): DispatchCreator {
-  const creator = resolveDispatchCreator(runtime, callerHandle, callerSession, startedFor)
+  const creator = resolveDispatchCreator(runtime, callerHandle, callerSession)
   return {
     ...creator,
     starter: dispatchStarterOf(runtime, runtime.parts.bots.records.list(), creator, callerScope),
@@ -32,8 +32,7 @@ export function startingDispatchCreator(
 export function resolveDispatchCreator(
   runtime: OrcaRuntimeService,
   callerHandle: string | undefined,
-  callerSession: OrchestrationEntryCaller | undefined,
-  startedFor?: readonly BotRequestAsker[]
+  callerSession: OrchestrationEntryCaller | undefined
 ): DispatchCreator {
   if (!callerHandle) {
     // No declared caller resolves no parent; retain legacy Run-binding depth zero.
@@ -52,7 +51,7 @@ export function resolveDispatchCreator(
     chatSession && seam?.conversationTurn(chats, chatSession.sessionId)
   )
   const answerDeliveryId = fromConversation
-    ? seam?.turnAnswerDeliveryId?.(chats, chatSession!.sessionId, startedFor)
+    ? seam?.turnAnswerDeliveryId?.(chats, chatSession!.sessionId)
     : undefined
   const turnSource = fromConversation
     ? { turnSource: 'connector' as const, ...(answerDeliveryId ? { answerDeliveryId } : {}) }

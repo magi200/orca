@@ -12,11 +12,7 @@ const repos: Repo[] = [
   ['orca-site', '/Users/alice/Documents/projects/orca-site', '#64748b'],
   ['orca', 'linux-box · /home/alice/projects/orca', '#0ea5e9'],
   ['agymcp4343.S7Sa', '/private/tmp/agymcp4343.S7Sa', '#f97316'],
-  ['platform-api', '/Users/alice/Documents/projects/platform-api', '#ef4444'],
-  ['docs', '/Users/alice/Documents/projects/docs', '#22c55e'],
-  ['billing', '/Users/alice/Documents/projects/billing', '#eab308'],
-  ['mobile', '/Users/alice/Documents/projects/mobile', '#ec4899'],
-  ['infra', '/Users/alice/Documents/projects/infra', '#06b6d4']
+  ['platform-api', '/Users/alice/Documents/projects/platform-api', '#ef4444']
 ].map(([displayName, path, badgeColor], index) => ({
   id: `repo-${index}`,
   path,
@@ -38,7 +34,7 @@ const options = repos.map((repo): NewWorkspaceProjectOption => ({
 function Preview(): React.JSX.Element {
   const locale = useIntlLocale()
   return (
-    <div className="h-[620px]">
+    <div className="h-[430px]">
       <StartPageProjectPicker
         // The combobox memoizes its section headings, so remount once the language loads.
         key={locale}
@@ -47,7 +43,7 @@ function Preview(): React.JSX.Element {
         chatSelected={false}
         onChat={() => {}}
         options={options}
-        projects={{ ranked: options, recentIds: options.slice(0, 9).map(({ id }) => id) }}
+        projects={{ ranked: options, recentIds: options.slice(0, 5).map(({ id }) => id) }}
         value="repo-0"
         onValueChange={() => {}}
         onAddProject={() => {}}
@@ -57,10 +53,10 @@ function Preview(): React.JSX.Element {
   )
 }
 
-function openMenu(uiLanguage: 'en' | 'zh', pinnedProjectIds: string[] = []) {
+function openMenu(uiLanguage: 'en' | 'zh') {
   return defineFixture({
     width: 760,
-    store: { settings: createGlobalSettingsFixture({ uiLanguage }), repos, pinnedProjectIds },
+    store: { settings: createGlobalSettingsFixture({ uiLanguage }), repos },
     render: () => <Preview />,
     interact: async (frame) => {
       await i18n.changeLanguage(await loadRendererUiLanguage(uiLanguage))
@@ -73,4 +69,3 @@ function openMenu(uiLanguage: 'en' | 'zh', pinnedProjectIds: string[] = []) {
 
 export const openChinese = openMenu('zh')
 export const openEnglish = openMenu('en')
-export const openPinned = openMenu('en', ['repo-5', 'repo-2'])

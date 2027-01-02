@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Loader2, Share2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { ignoreHeldKey } from '@/components/ui/held-key-guard'
 import { Dialog, DialogContent, DialogFooter } from '@/components/ui/dialog'
 import { preventOutsideDismissWhenDirty } from '@/lib/overlay-interaction/outside-dismiss-guard'
 import { translate } from '@/i18n/i18n'
@@ -370,7 +369,6 @@ export function SkillShareDialog({
                   ref={publishButtonRef}
                   type="button"
                   disabled={!preview || preparing}
-                  onKeyDown={ignoreHeldKey(undefined)}
                   onClick={() => void publish()}
                 >
                   <Share2 className="size-4" />

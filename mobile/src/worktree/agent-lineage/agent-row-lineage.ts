@@ -6,7 +6,7 @@ export type AgentRowNode = {
   children: AgentRowNode[]
 }
 
-type AgentRowLineageTree = {
+export type AgentRowLineageTree = {
   rootRows: RuntimeWorktreeAgentRow[]
   childrenByParentPaneKey: Map<string, RuntimeWorktreeAgentRow[]>
 }

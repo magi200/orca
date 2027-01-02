@@ -75,12 +75,7 @@ export type PaneLayoutChange<T> = {
 /** Runtime facts unavailable from stored layout. */
 export type LayoutLiveContext = Pick<
   LayoutContext,
-  | 'isBindingLive'
-  | 'retiresBinding'
-  | 'visibility'
-  | 'isStartConsumed'
-  | 'leadChatOf'
-  | 'equalizeGroupSplits'
+  'isBindingLive' | 'retiresBinding' | 'visibility' | 'isStartConsumed' | 'leadChatOf'
 > &
   PaneStartGuard
 

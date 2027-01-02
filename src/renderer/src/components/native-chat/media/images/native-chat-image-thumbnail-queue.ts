@@ -55,8 +55,8 @@ function createCancellableSlotQueue(maxConcurrent: number) {
 const decodeQueue = createCancellableSlotQueue(MAX_CONCURRENT_DECODES)
 const digestQueue = createCancellableSlotQueue(MAX_CONCURRENT_DIGESTS)
 
-const acquireThumbnailDecodeSlot = decodeQueue.acquire
-const releaseThumbnailDecodeSlot = decodeQueue.release
+export const acquireThumbnailDecodeSlot = decodeQueue.acquire
+export const releaseThumbnailDecodeSlot = decodeQueue.release
 
 type HashWorkerResponse = { id: number; hex: string | null }
 let hashWorker: Worker | null = null

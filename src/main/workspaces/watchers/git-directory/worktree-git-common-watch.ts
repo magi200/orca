@@ -90,10 +90,6 @@ export async function startGitCommonWatch({
         !reftable &&
         (narrowWatch.isNativeLive?.() ?? false) &&
         (primaryWatch.isNativeLive?.() ?? false),
-      nativeLiveGeneration: () =>
-        !networkVolume && !reftable && primaryWatch.isNativeLive?.() === true
-          ? (narrowWatch.nativeLiveGeneration?.() ?? null)
-          : null,
       unsubscribe: async () => {
         await Promise.all([narrowWatch.unsubscribe(), primaryWatch.unsubscribe()])
       }

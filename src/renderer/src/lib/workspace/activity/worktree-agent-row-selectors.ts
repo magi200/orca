@@ -60,12 +60,28 @@ export function getLiveTabIdToWorktreeId(
   return tabIdToWorktreeId
 }
 
+const liveOutputs = new WeakMap<
+  WorktreeAgentRowsState['agentStatusByPaneKey']['projection'],
+  Map<string, { revision: number; entries: AgentStatusEntry[] }>
+>()
+
 export function selectLiveAgentStatusEntriesForWorktree(
   state: WorktreeAgentRowsState,
   worktreeId: string
 ): AgentStatusEntry[] {
-  const statuses = state.agentStatusByPaneKey
-  return statuses.projection.entries(worktreeId, statuses)
+  const projection = state.agentStatusByPaneKey.projection
+  let outputs = liveOutputs.get(projection)
+  if (!outputs) {
+    liveOutputs.set(projection, (outputs = new Map()))
+  }
+  const revision = projection.revision(worktreeId),
+    previous = outputs.get(worktreeId)
+  if (previous?.revision === revision) {
+    return previous.entries
+  }
+  const entries = projection.entries(worktreeId, state.agentStatusByPaneKey)
+  outputs.set(worktreeId, { revision, entries })
+  return entries
 }
 
 export const selectTerminalLayoutsForWorktree = createWorktreeRecordSelector<

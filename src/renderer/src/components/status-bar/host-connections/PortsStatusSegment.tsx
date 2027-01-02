@@ -51,10 +51,7 @@ export const PortsStatusSegment = React.memo(function PortsStatusSegment(): Reac
     'workspacePortScan',
     (workspacePortScan) => workspacePortScan?.result ?? null
   )
-  const refreshing = useAppStoreKey(
-    'workspacePortScanRefreshCountsByKey',
-    (counts) => Object.keys(counts).length > 0
-  )
+  const refreshing = useAppStoreKey('workspacePortScanRefreshing')
   const [open, setOpen] = useState(false)
   const [tooltipOpen, setTooltipOpen] = useState(false)
   const hasOpened = useLatchedOpen(open)

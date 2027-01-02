@@ -14,10 +14,7 @@ import {
 import {
   WSL_MOVE_NOTICE_SKIPPED_MAX,
   WSL_MOVE_NOTICE_SKIPPED_REASONS,
-  WSL_MOVE_OPEN_TERMINAL_NAME_MAX,
-  WSL_MOVE_OPEN_TERMINALS_MAX,
   type WslMoveNoticeSkipped,
-  type WslMoveOpenTerminals,
   type WslMoveOrchestratorParkReason,
   type WslMoveOrchestratorState
 } from '#shared/wsl-move/wsl-move-orchestrator-types'
@@ -51,8 +48,6 @@ export type WslMoveOutcome =
       reason: string
       error?: string
       detail?: string
-      openTerminals?: WslMoveOpenTerminals
-      openTerminalsMore?: number
       undone?: true
       excused?: true
     }
@@ -72,28 +67,6 @@ const waitsForUnsavedText = (preview: WslMovePreview | WslMoveResult): boolean =
   'detail' in preview &&
   (preview.detail === WSL_MOVE_TEXT_NOT_KEPT_DETAIL ||
     preview.detail === WSL_MOVE_EARLIER_MOVE_WAITS_DETAIL)
-
-/** Not for a terminal whose folder is unknown: it may be open elsewhere. */
-function openTerminalsOf(result: WslMovePreview | WslMoveResult): {
-  openTerminals?: WslMoveOpenTerminals
-  openTerminalsMore?: number
-} {
-  const names =
-    'terminalNames' in result &&
-    (result.pauseReason === 'terminals_live' ||
-      result.missingWorkspaceReason === 'terminal_running')
-      ? (result.terminalNames ?? [])
-      : []
-  const more = names.length - WSL_MOVE_OPEN_TERMINALS_MAX
-  return names.length > 0
-    ? {
-        openTerminals: names
-          .slice(0, WSL_MOVE_OPEN_TERMINALS_MAX)
-          .map((name) => sliceAtCodeUnitLimit(name, WSL_MOVE_OPEN_TERMINAL_NAME_MAX)),
-        ...(more > 0 ? { openTerminalsMore: more } : {})
-      }
-    : {}
-}
 
 function refusalOutcome(
   code: WslMoveRefusalCode,
@@ -174,8 +147,7 @@ function refusalOutcome(
             // Kept only where it decides the next try; other details can hold names.
             ...(wslMoveOnlyChanged({ reason: code, ...refusalDetail(preview) })
               ? refusalDetail(preview)
-              : {}),
-            ...openTerminalsOf(preview)
+              : {})
           }
   }
 }

@@ -47,17 +47,30 @@ export function removeTomlMcpServers(
       table = parseTomlTableHeaderPath(header)?.segments ?? null
       const nextTableRemoved = table?.[0] === root && names.has(table[1] ?? '')
       if (tableRemoved) {
-        const last = nextTableRemoved ? lineAboveAttachedComments(bare, index) : index - 1
-        keepTrailingComments(last, removed, restorable)
+        // Trailing comments and blanks of a removed table stay unless attached to a removed header.
+        let back = index - 1
+        while (nextTableRemoved && back >= 0 && isComment(bare[back]!)) {
+          back--
+        }
+        for (; back >= 0 && removed[back] && restorable[back]; back--) {
+          removed[back] = false
+        }
       }
       tableRemoved = nextTableRemoved
-    }
-    if (header || tableRemoved) {
       removed[index] = tableRemoved
       state = updateTomlLineScanState(state, line)
       continue
     }
-    const path = assignedKeyPath(table, line)
+    if (tableRemoved) {
+      removed[index] = true
+      state = updateTomlLineScanState(state, line)
+      continue
+    }
+    const key = parseTomlKeyPath(line)
+    const path =
+      table && key && line.slice(key.end).trimStart().startsWith('=')
+        ? [...table, ...key.segments]
+        : []
     if (path[0] === root && path.length === 1) {
       return null
     }
@@ -72,38 +85,12 @@ export function removeTomlMcpServers(
     }
   }
   if (tableRemoved) {
-    keepTrailingComments(lines.length - 1, removed, restorable)
+    for (let back = lines.length - 1; back >= 0 && removed[back] && restorable[back]; back--) {
+      removed[back] = false
+    }
   }
   absorbBlankLinesAboveRemovedRuns(bare, removed)
   return lines.filter((_, index) => !removed[index]).join('')
-}
-
-/** The full path a `key = value` line sets, or `[]` for any other line. */
-function assignedKeyPath(table: readonly string[] | null, line: string): string[] {
-  const key = parseTomlKeyPath(line)
-  return table && key && line.slice(key.end).trimStart().startsWith('=')
-    ? [...table, ...key.segments]
-    : []
-}
-
-/** Comments right above a header belong to it, so they go when it goes. */
-function lineAboveAttachedComments(bare: readonly string[], header: number): number {
-  let above = header - 1
-  while (above >= 0 && isComment(bare[above]!)) {
-    above--
-  }
-  return above
-}
-
-/** Hands back the comments and blanks that end a removed table at line `last`. */
-function keepTrailingComments(
-  last: number,
-  removed: boolean[],
-  restorable: readonly boolean[]
-): void {
-  for (let back = last; back >= 0 && removed[back] && restorable[back]; back--) {
-    removed[back] = false
-  }
 }
 
 // A removed run between blank lines (or at the end) would leave a double gap behind.

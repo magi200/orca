@@ -96,22 +96,22 @@ export function normalizePiCompatibleEvent(
   }
 
   const isSessionBoundary = eventName === 'agent_end' && hookPayload.session_boundary === true
-  // OMP replaces or clears the conversation in place, so its prompt, tool, and last reply are gone.
-  const clearsOmpConversation = agentType === 'omp' && isSessionBoundary
-  const resetOnNewTurn = isNewTurnEvent(agentType, eventName) || clearsOmpConversation
   const snapshot = resolveToolState(
     state,
     paneKey,
     {
       ...extractToolFields(agentType, eventName, hookPayload),
-      clearLastAssistantMessage: clearsOmpConversation
+      // OMP replaces or clears the conversation in place, so its last reply is gone.
+      clearLastAssistantMessage: agentType === 'omp' && isSessionBoundary
     },
-    { resetOnNewTurn }
+    { resetOnNewTurn: isNewTurnEvent(agentType, eventName) }
   )
 
   return normalizeAgentStatusPayload({
     state: stateName,
-    prompt: resolvePrompt(state, paneKey, promptText, { resetOnNewTurn }),
+    prompt: resolvePrompt(state, paneKey, promptText, {
+      resetOnNewTurn: isNewTurnEvent(agentType, eventName)
+    }),
     agentType,
     model,
     modelSwitchCommand,

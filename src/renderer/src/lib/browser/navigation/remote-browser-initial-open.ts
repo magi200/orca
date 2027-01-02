@@ -268,7 +268,7 @@ export function shouldShowRemoteBrowserNewTabPage(
   return pageBlank && !pendingInitialOpen
 }
 
-function isRemoteBrowserPendingInitialOpen(pageId: string): boolean {
+export function isRemoteBrowserPendingInitialOpen(pageId: string): boolean {
   return pendingByPageId.has(pageId)
 }
 

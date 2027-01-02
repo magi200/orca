@@ -193,7 +193,6 @@ export async function continueLimitedTerminal(
     deps: TerminalUsageLimitDeps
     now: number
     deadline: number
-    atRest: () => boolean
     canContinue: () => boolean
   }
 ): Promise<TerminalLimitSwitchOutcome> {
@@ -281,8 +280,7 @@ export async function continueLimitedTerminal(
       hop,
       outcome.outcome === 'moved' && outcome.continued,
       outcome.reason,
-      deps.now() - turnEndedAt,
-      adapter.provider === 'codex' ? undefined : args.row.state === 'working'
+      deps.now() - turnEndedAt
     )
   }
   const { reason: _telemetry, ...result } = outcome

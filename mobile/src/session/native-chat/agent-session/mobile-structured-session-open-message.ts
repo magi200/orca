@@ -1,4 +1,4 @@
-import { formatMobileAgentTypeLabel } from '../../../agents/mobile-tui-agents'
+import { formatAgentTypeLabel } from '#shared/agent-status/presentation/agent-type-label'
 import type { StructuredSessionOpenFailure } from '#shared/agent-session/view/open-structured-agent-session'
 import { translate } from '../../../i18n/mobile-i18n'
 
@@ -9,8 +9,7 @@ export function mobileStructuredSessionOpenMessage(
   displayLabel?: string,
   surface?: StructuredSessionOpenFailure['surface'],
   workspaceKind?: StructuredSessionOpenFailure['workspaceKind'],
-  hostUpdate?: string,
-  hostId?: string | null
+  hostUpdate?: string
 ): string {
   if (reason === 'unsupported' && hostUpdate) {
     return hostUpdate
@@ -59,7 +58,7 @@ export function mobileStructuredSessionOpenMessage(
         )
     }
   }
-  const agent = formatMobileAgentTypeLabel(displayLabel, hostId)
+  const agent = formatAgentTypeLabel(displayLabel)
   switch (reason) {
     case 'gone':
       return translate(

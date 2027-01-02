@@ -41,12 +41,10 @@ export function getOmpPlanReviewHandlerSourceLines(): string[] {
     '    if (!ompPlanReview || ompPlanReview.reviewId !== event.reviewId) return',
     '    ompPlanReview.stopInput()',
     '    ompPlanReview = null',
-    '    let isIdle = !isTurnInFlight()',
+    '    let isIdle = true',
     '    try {',
     "      if (typeof ctx?.isIdle === 'function') isIdle = ctx.isIdle() === true",
     '    } catch {}',
-    '    // OMP can be idle while its subagents still own the run.',
-    '    isIdle &&= !isHeldByChildren()',
     "    post('plan_review_resolved', { is_idle: isIdle })",
     '  })',
     ''

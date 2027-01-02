@@ -36,7 +36,7 @@ export function usePluginDeclarativeHostValue<T>(options: {
     local: value ?? options.defaultValue ?? options.fallback,
     remote: value,
     acked,
-    sent: acked
+    sent: 0
   }))
   let current = state
   if (!Object.is(state.remote, value) || state.acked !== acked) {
@@ -49,15 +49,11 @@ export function usePluginDeclarativeHostValue<T>(options: {
     }
     setState(current)
   }
-  // A controlled value with no handler is the guest's to set: the person cannot edit it.
-  const readOnly = value !== undefined && callback === undefined
   const result = {
     value: current.local,
-    readOnly,
+    // A controlled value with no handler is the guest's to set: the person cannot edit it.
+    readOnly: value !== undefined && callback === undefined,
     change: (next: T) => {
-      if (readOnly) {
-        return
-      }
       // Discrete input events re-render synchronously, so `current` is fresh for each edit.
       const edit = current.sent + 1
       setState((previous) => ({ ...previous, local: next, sent: Math.max(previous.sent, edit) }))

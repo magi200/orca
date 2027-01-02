@@ -68,16 +68,14 @@ function cardComposedSearchText(card: DashboardCard): string {
 
 export function matchesDashboardCard(
   card: DashboardCard,
-  searchWords: readonly ComposedSearchQuery[],
+  query: ComposedSearchQuery,
   filters: DashboardFilters
 ): boolean {
   const reviewState = card.review?.state ?? (card.hasReview ? null : 'none')
   return (
-    searchWords.every(
-      (word) =>
-        cardSearchText(card).includes(word.lower) ||
-        (word.composed !== null && cardComposedSearchText(card).includes(word.composed))
-    ) &&
+    (query.lower.length === 0 ||
+      cardSearchText(card).includes(query.lower) ||
+      (query.composed !== null && cardComposedSearchText(card).includes(query.composed))) &&
     (filters.projects.length === 0 || filters.projects.includes(card.repoId)) &&
     (filters.workspaceStatuses.length === 0 ||
       (card.workspaceStatusId !== undefined &&

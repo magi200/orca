@@ -21,14 +21,7 @@ type CornerCardState =
   | { stage: 'switched'; focusSettings: boolean }
 
 /** The nonblocking launch card for terminal-default profiles, sharing the tip's copy and a compact chat preview. */
-export function ChatUiHereCornerCard({
-  onAnsweringChange,
-  onClose
-}: {
-  /** Before the choice is saved, which itself ends the tip. */
-  onAnsweringChange: (answering: boolean) => void
-  onClose: () => void
-}): JSX.Element | null {
+export function ChatUiHereCornerCard({ onClose }: { onClose: () => void }): JSX.Element | null {
   const t = useTranslate()
   const mountedRef = useMountedRef()
   const settings = useAppStoreKey('settings')
@@ -67,7 +60,6 @@ export function ChatUiHereCornerCard({
     }
     focusSwitchedNote.current = event.detail === 0 && document.activeElement === event.currentTarget
     setState({ stage: 'saving' })
-    onAnsweringChange(true)
     const result = await setAgentDefaultSurfaceFromFeatureTip('chat', { confirmWithToast: false })
     if (!mountedRef.current) {
       return
@@ -76,9 +68,6 @@ export function ChatUiHereCornerCard({
       // The notice already told the user what changed; a second confirmation would contradict it.
       onClose()
       return
-    }
-    if (result === 'failed') {
-      onAnsweringChange(false)
     }
     setState(
       result === 'saved'

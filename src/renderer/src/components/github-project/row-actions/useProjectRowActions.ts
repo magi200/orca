@@ -26,7 +26,6 @@ type DialogRepoItem = {
   workItem: GitHubWorkItem
   repoPath: string
   repoId: string
-  viewId: string | null
   origin: GitHubItemDialogProjectOrigin
   /** The row click that opened it; its read may start a stopped WSL distro. */
   openAct: GitHubItemOpenAct
@@ -34,12 +33,10 @@ type DialogRepoItem = {
 
 export function useProjectRowActions({
   table,
-  viewId,
   currentCacheKey,
   selectedRepoIds
 }: {
   table: GitHubProjectTable | null
-  viewId: string | null
   currentCacheKey: string | null
   selectedRepoIds: ReadonlySet<string>
 }) {
@@ -56,10 +53,8 @@ export function useProjectRowActions({
     host?: string
     url: string | null
   } | null>(null)
-  const activeDialogRepoItem =
-    dialogRepoItem && dialogRepoItem.viewId !== viewId ? null : dialogRepoItem
   const { dialog: resolvedDialogRepoItem, repo: dialogRepo } = resolveRepoBackedProjectDialogState(
-    activeDialogRepoItem,
+    dialogRepoItem,
     repos,
     selectedRepoIds
   )
@@ -187,14 +182,13 @@ export function useProjectRowActions({
             workItem,
             repoPath: resolution.repo.path,
             repoId: resolution.repo.id,
-            viewId,
             origin,
             openAct: nextGitHubItemOpenAct(workItem)
           })
         }
       }
     },
-    [buildOrigin, messageForResolution, resolveRow, table, viewId]
+    [buildOrigin, messageForResolution, resolveRow, table]
   )
 
   const startWork = useCallback(

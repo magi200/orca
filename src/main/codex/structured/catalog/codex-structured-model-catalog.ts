@@ -19,9 +19,6 @@ import {
   applyCodexConfiguredLaunchDefaults,
   readCodexConfiguredLaunchDefaults
 } from '../launch/codex-configured-launch-defaults'
-import { parseCodexModelId } from '#shared/agent-session/options/model-catalog/codex-provider-model'
-import { readEnvironmentVariable } from '#shared/shell/launch/environment-overlay'
-import { readCodexProviderModels } from './codex-configured-provider-models'
 
 const MODEL_PAGE_LIMIT = 100
 const MAX_MODEL_PAGES = 20
@@ -99,8 +96,6 @@ export type CodexModelCatalogListing = {
   complete?: boolean
   canPersistVerification?: false
   usesLocalModelCatalog?: true
-  /** What still runs while OpenAI is signed out. */
-  signedOutModels?: AgentSessionModelOption[]
   configured?: { model?: string; effort?: string; serviceTier?: string }
   /** Retain installed tiers when the current child's model row overrides its controls. */
   listedServiceTiers?: readonly string[]
@@ -162,9 +157,6 @@ export async function fetchCodexModelCatalogListing(input: {
   timeoutMs?: number | null
   deadlineMs?: number
   cwd?: string
-  modelProfileFiles?: readonly string[]
-  /** What Codex reads its providers' keys from. */
-  env?: NodeJS.ProcessEnv
   operation?: StructuredAgentResolutionOperation
   publish?: (listing: CodexModelCatalogListing) => void
 }): Promise<CodexModelCatalogListing> {
@@ -192,48 +184,22 @@ export async function fetchCodexModelCatalogListing(input: {
       })
   )
   assertStructuredAgentResolutionCurrent(input.operation)
-  if (parsedModels.length > 0) {
-    input.publish?.({ models: parsedModels, complete: false })
+  if (parsedModels.length === 0) {
+    return { models: [], complete: false }
   }
+  input.publish?.({ models: parsedModels, complete: false })
   const configured = await readCodexConfiguredLaunchDefaults(
     input.connection,
     remainingTimeout(),
     input.cwd
   )
-  const providerModels =
-    configured?.modelProviders && input.modelProfileFiles
-      ? await readCodexProviderModels(
-          input.modelProfileFiles,
-          configured.modelProviders,
-          configured.ownProvider
-        )
-      : []
   assertStructuredAgentResolutionCurrent(input.operation)
-  const models = applyCodexConfiguredLaunchDefaults(
-    [
-      ...parsedModels,
-      ...providerModels.filter(({ id }) => !parsedModels.some((listed) => listed.id === id))
-    ],
-    configured
-  )
-  // No prototype: a key may be named like a built-in property.
-  const env: NodeJS.ProcessEnv = Object.assign(Object.create(null), input.env)
-  const runsSignedOut = (id: string): boolean => {
-    // A plain id runs on the provider Codex starts on.
-    const named = providerModels.some((row) => row.id === id) && parseCodexModelId(id).provider
-    const key = configured?.signedOutProviders?.get(named || (configured.ownProvider ?? ''))
-    return key ? Boolean(readEnvironmentVariable(env, key)?.trim()) : key === null
-  }
-  if (models.length === 0) {
-    return { models, complete: false }
-  }
   return {
-    models,
+    models: applyCodexConfiguredLaunchDefaults(parsedModels, configured),
     complete: complete && configured !== null,
     ...(configured?.authCredentialStore && configured.authCredentialStore !== 'file'
       ? { canPersistVerification: false }
       : {}),
-    signedOutModels: models.filter(({ id }) => runsSignedOut(id)),
     ...(configured?.usesLocalModelCatalog ? { usesLocalModelCatalog: true as const } : {}),
     ...(configured
       ? {

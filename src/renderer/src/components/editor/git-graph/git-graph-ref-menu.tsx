@@ -148,9 +148,7 @@ export function GitGraphRefs({
       {menuRef && (
         <ContextMenuContent onClick={(event) => event.stopPropagation()}>
           <ContextMenuItem onSelect={() => void window.api.ui.writeClipboardText(menuRef.name)}>
-            {menuRef.id.startsWith('refs/tags/')
-              ? t('common.copy', 'Copy')
-              : t('gitGraph.copyBranch', 'Copy branch name')}
+            {t('gitGraph.copyBranch', 'Copy branch name')}
           </ContextMenuItem>
           {menuRef.id !== currentRefId &&
             !workspaces.has(menuRef.id) &&

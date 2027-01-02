@@ -58,7 +58,7 @@ export function resolveDefaultHermesHome(input: DefaultHermesHomeInput = {}): st
     : localAppDataHome
 }
 
-type DefaultHermesHomeAsyncInput = Omit<DefaultHermesHomeInput, 'directoryExists'> & {
+export type DefaultHermesHomeAsyncInput = Omit<DefaultHermesHomeInput, 'directoryExists'> & {
   directoryExists: (candidate: string) => Promise<boolean>
 }
 

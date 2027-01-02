@@ -1,8 +1,6 @@
 import { writeCliScreenshotTempFile } from '../screenshots/cli-screenshot-temp-file'
 import { formatBase64PayloadByteCount } from '../screenshots/base64-payload-byte-count'
 import { quoteCliCommandArgument } from '../arguments/shell-command-quote'
-import { followUpServerFlag } from '../hosts/remote-server-selection'
-import { resolveInvokedCliCommand } from '../orchestration/recovery/runtime-compatibility'
 import type {
   ComputerActionMetadata,
   ComputerActionResult,
@@ -154,13 +152,12 @@ type ComputerActionFollowUpTarget = {
 export function formatComputerAction(
   verb: string,
   result: ComputerActionResult,
-  target: ComputerActionFollowUpTarget,
-  flags: ReadonlyMap<string, string | boolean>
+  target: ComputerActionFollowUpTarget = {}
 ): string {
   const path = result.action?.path ? ` via ${result.action.path}` : ''
   const verification = formatActionVerification(result.action)
   const scrollPosition = formatActionScrollPosition(result.action)
-  const followUpCommand = formatComputerFollowUpCommand(result, target, flags)
+  const followUpCommand = formatComputerFollowUpCommand(result, target)
   const unverified = result.action?.verification?.state !== 'verified'
   const outcome = unverified ? 'attempted' : 'completed'
   const screenshotFailure =
@@ -173,11 +170,10 @@ export function formatComputerAction(
 
 function formatComputerFollowUpCommand(
   result: ComputerActionResult,
-  target: ComputerActionFollowUpTarget,
-  flags: ReadonlyMap<string, string | boolean>
+  target: ComputerActionFollowUpTarget
 ): string {
   const args = [
-    resolveInvokedCliCommand(),
+    'orca',
     'computer',
     'get-app-state',
     '--app',
@@ -203,10 +199,6 @@ function formatComputerFollowUpCommand(
     } else if (windowIndex !== null && windowIndex !== undefined) {
       args.push('--window-index', String(windowIndex))
     }
-  }
-  const serverFlag = followUpServerFlag(flags)
-  if (serverFlag) {
-    args.push(serverFlag)
   }
   return args.join(' ')
 }

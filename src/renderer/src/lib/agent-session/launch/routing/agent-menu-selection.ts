@@ -1,3 +1,4 @@
+import type { TuiAgent } from '../../../../../../shared/agent-launch/catalog/tui-agent'
 import type { ExecutionHostId } from '../../../../../../shared/execution-host/execution-host'
 import { nativeChatPreferenceFor } from '../../../../../../shared/agent-launch/choices/structured-native-chat-launch-route'
 import type { AgentLaunchSurface } from './agent-session-launch-plan'
@@ -9,14 +10,14 @@ import type {
 
 /** Accepted renderer intent; route and explicitness remain distinct through admission. */
 export type AgentLaunchChoice = {
-  agent: string
+  agent: TuiAgent
   route: AgentLaunchRoute
   executionHostId?: ExecutionHostId
   requestedSurface?: AgentLaunchSurface
 }
 
 export function resolveAgentMenuSelection(input: {
-  agent: string | null
+  agent: TuiAgent | null
   surface?: AgentLaunchSurface
   preferredSurface?: 'chat'
   settings: NewTabAgentMenuSettings | null | undefined

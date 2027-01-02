@@ -9,11 +9,10 @@ import { isClipboardTextByteLengthOverLimit } from '#shared/clipboard/clipboard-
 import { foldSearchText } from '#shared/locale-lowercase-index'
 import {
   includesComposedSearchText,
-  toSearchWords
+  toComposedSearchQuery
 } from '#shared/quick-open/quick-open-path-search'
 import { agentShownMessage } from '#shared/agent-status/presentation/agent-shown-message'
 import {
-  activityStatusLabel,
   activityThreadPlainMessagePreview,
   activityThreadStatusId,
   agentMeta,
@@ -21,15 +20,12 @@ import {
   agentTitle,
   threadAgentStateLabel
 } from '../threads/activity-thread-presentation'
-import {
-  AGENT_LIST_STATUS_RANK,
-  agentListHeadingStatus
-} from '#shared/agent-status/presentation/agent-list-status'
+import { AGENT_LIST_STATUS_RANK } from '#shared/agent-status/presentation/agent-list-status'
 import type { ActivityGroupBy } from '#shared/agent-status/presentation/agents-view-thread-filters'
 import type { ActivityThreadGroup, AgentPaneThread } from '../threads/activity-thread-types'
 
 function activityStatusRank(thread: AgentPaneThread): number {
-  return AGENT_LIST_STATUS_RANK[agentListHeadingStatus(activityThreadStatusId(thread))]
+  return AGENT_LIST_STATUS_RANK[activityThreadStatusId(thread)]
 }
 
 export function getActivityThreadGroup(
@@ -41,8 +37,9 @@ export function getActivityThreadGroup(
     return { key: 'all', label: '' }
   }
   if (groupBy === 'status') {
-    const status = agentListHeadingStatus(activityThreadStatusId(thread))
-    return { key: status, label: activityStatusLabel(status, t), state: status }
+    // The key is the glyph every row in the group draws, so it heads the group too.
+    const status = activityThreadStatusId(thread)
+    return { key: status, label: threadAgentStateLabel(thread, t), state: status }
   }
   if (groupBy === 'project') {
     return thread.repo
@@ -130,12 +127,10 @@ export function createActivityThreadSearchMatcher(
   if (isActivitySearchQueryTooLarge(searchQuery)) {
     return () => false
   }
-  const words = toSearchWords(searchQuery)
-  if (words.length === 0) {
+  const trimmedQuery = searchQuery.trim()
+  if (!trimmedQuery) {
     return () => true
   }
-  return (thread) => {
-    const searchText = threadSearchText(thread)
-    return words.every((word) => includesComposedSearchText(searchText, word))
-  }
+  const composedQuery = toComposedSearchQuery(foldSearchText(trimmedQuery))
+  return (thread) => includesComposedSearchText(threadSearchText(thread), composedQuery)
 }

@@ -62,11 +62,7 @@ export async function buildDetectedGitWorktreesAsync(
   store: Store,
   repo: Repo,
   gitWorktrees: GitWorktreeInfo[],
-  options: {
-    isCurrent: () => boolean
-    fallback: () => DetectedWorktree[]
-    selectedCheckoutCanonicalPath?: string
-  }
+  options: { isCurrent: () => boolean; fallback: () => DetectedWorktree[] }
 ): Promise<DetectedWorktree[] | null> {
   if (!options.isCurrent()) {
     return null
@@ -120,7 +116,7 @@ export async function buildDetectedGitWorktreesAsync(
   })
   try {
     const result = await requestDetectedGitWorktreesFromWorker({
-      repo: toDetectedListingRepoSnapshot(repo, options.selectedCheckoutCanonicalPath),
+      repo: toDetectedListingRepoSnapshot(repo),
       settings: { worktreeVisibilityDefaults, workspaceDir, nestWorkspaces, workspaceDirHistory },
       gitWorktrees,
       metaFlagsById,

@@ -93,11 +93,7 @@ type AutomationEditBaseline = { draftKey: string; hostKey: string | null }
 
 function automationDraftKey(draft: AutomationDraft): string {
   // Leaving Custom keeps its cron text, which no longer affects a non-custom schedule.
-  return JSON.stringify({
-    ...draft,
-    ...(draft.preset === 'custom' ? {} : { customSchedule: '' }),
-    eventsOnly: draft.eventsOnly === true
-  })
+  return JSON.stringify(draft.preset === 'custom' ? draft : { ...draft, customSchedule: '' })
 }
 
 type AutomationEditorDialogProps = {
@@ -257,7 +253,6 @@ export function AutomationEditorDialog({
     <Dialog open={open} onOpenChange={requestOpenChange}>
       <DialogContent
         busy={isSaving}
-        data-unsaved-draft={isDirty || undefined}
         surface="opaque-panel"
         className="@container flex h-[min(880px,90vh)] w-[min(1080px,calc(100vw-2rem))] max-w-[calc(100vw-2rem)] flex-col overflow-hidden sm:max-w-[1080px]"
         aria-describedby={undefined}

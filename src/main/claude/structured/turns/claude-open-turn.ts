@@ -186,8 +186,7 @@ export class ClaudeOpenTurn {
 
   observeProviderCycleStart(): void {
     this.steerHandoffEnd = null
-    // A finished task's notice opens the turn before the cycle that answers it, unless a send starts that cycle.
-    this.cycleTurn = this.cycleWorkObserved || this.startedSend ? null : this.current
+    this.cycleTurn = null
     this.cycleWorkObserved = this.inputChoiceWorkObserved = this.reopenSuppressed = false
     this.cycleToolResultObserved = false
   }

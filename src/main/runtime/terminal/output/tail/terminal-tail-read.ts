@@ -1,9 +1,8 @@
 import type {
-  RuntimeTerminalProjection,
   RuntimeTerminalRead,
+  RuntimeTerminalRowMetadata,
   RuntimeTerminalState
 } from '../../../../../shared/terminal/runtime/runtime-terminal-contracts'
-import { isTooTallForAgentTuiClear } from '#shared/agent-launch/startup/agent-tui-input-clear'
 import { sliceFromCodeUnitStart } from '../../../../../shared/text/surrogate-safe-text-slice'
 import { trimTerminalLineRight } from './terminal-tail-line-controls'
 import { sliceTailLines, tailLineAt, type TerminalTailLineSource } from './terminal-tail-state'
@@ -56,8 +55,6 @@ export function readTerminalTail(args: {
   partialLine: string
   completedLineCount: number
   bufferTruncated: boolean
-  /** Completed line numbers whose start was cut; a cursor page containing one is truncated. */
-  cutLineNumbers?: readonly number[]
   cursor?: number
   limit?: number
 }): RuntimeTerminalRead {
@@ -85,15 +82,11 @@ export function readTerminalTail(args: {
     const availableCount = Math.max(0, args.completedLines.length - startIndex)
     const tail = sliceTailLines(args.completedLines, startIndex, startIndex + limit)
     const nextCursor = startCursor + tail.length
-    const cutInPage =
-      args.cutLineNumbers?.some(
-        (lineNumber) => lineNumber >= startCursor && lineNumber < nextCursor
-      ) ?? false
     return {
       handle: args.handle,
       status: args.status,
       tail,
-      truncated: args.cursor < oldestCursor || cutInPage,
+      truncated: args.cursor < oldestCursor,
       limited: tail.length < availableCount,
       oldestCursor: String(oldestCursor),
       nextCursor: String(nextCursor),
@@ -163,14 +156,11 @@ export function visibleNonBlankTerminalLines(lines: string[]): string[] {
 
 export function buildVisibleSnapshotReadFallback(
   read: RuntimeTerminalRead,
-  projection: RuntimeTerminalProjection,
-  limit: number | undefined
+  visibleLines: string[],
+  limit: number | undefined,
+  draft?: string,
+  tailRows?: RuntimeTerminalRowMetadata[]
 ): RuntimeTerminalRead {
-  const { lines: visibleLines, tailRows, composerScrolledPart } = projection
-  // Why: a phone refuses to clear a draft this tall, but only `draft` tells it one is there.
-  const draft =
-    projection.draft ??
-    (isTooTallForAgentTuiClear(composerScrolledPart) ? composerScrolledPart : undefined)
   const lineLimit = terminalReadLimit(limit, DEFAULT_TERMINAL_READ_LIMIT)
   const lineBoundedTail = visibleLines.slice(-lineLimit)
   const charBoundedTail = trimTerminalPreviewToCharacterBudget(

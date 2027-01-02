@@ -1,18 +1,16 @@
 import { useCallback, useEffect, useRef, type MutableRefObject, type RefObject } from 'react'
 import type { Editor } from '@tiptap/react'
-import { useNoteBoxInUseRef } from '@/components/diff-comments/use-note-box-in-use'
 import type { DiffCommentOwner } from '@/store/slices/diff-comments/diff-comment-owner'
 import {
   getRichMarkdownAnnotationTargetForAnchor,
   type RichMarkdownAnnotationTarget
 } from './rich-markdown-review-annotations'
 
-/** What a leaving rich editor keeps of an open note: where it goes, whose copy, the text so far, and
- *  whether that was being typed rather than the document. */
+/** What a leaving rich editor keeps of an open note: where it goes, whose copy, and the text so far. */
 type KeptRichMarkdownNote = Pick<
   RichMarkdownAnnotationTarget,
   'lineNumber' | 'startLine' | 'selectedText'
-> & { owner: DiffCommentOwner | null; body: string; inUse: boolean }
+> & { owner: DiffCommentOwner | null; body: string }
 
 // Session memory, like the diff view's unmounted drafts: one note per rich view, so two splits keep their own.
 const keptNotes = new Map<string, KeptRichMarkdownNote>()
@@ -42,7 +40,6 @@ export function useUnmountedRichMarkdownNote(args: {
   const bodyRef = useRef('')
   // A note being saved is on its way; a view that leaves meanwhile does not keep it.
   const savingRef = useRef(false)
-  const inUseRef = useNoteBoxInUseRef(rootRef)
   const unmountedRef = useRef(false)
   useEffect(() => {
     unmountedRef.current = false
@@ -58,17 +55,10 @@ export function useUnmountedRichMarkdownNote(args: {
       if (unmountedRef.current && popover && !savingRef.current) {
         const { lineNumber, startLine, selectedText } = popover
         const owner = ownerRef.current
-        keepNote(viewKey, {
-          lineNumber,
-          startLine,
-          selectedText,
-          owner,
-          body: bodyRef.current,
-          inUse: inUseRef.current
-        })
+        keepNote(viewKey, { lineNumber, startLine, selectedText, owner, body: bodyRef.current })
       }
     },
-    [inUseRef, ownerRef, popoverRef, viewKey]
+    [ownerRef, popoverRef, viewKey]
   )
 
   // The kept note reopens on its text if that is still there; the copy it was typed for stays its owner.
@@ -87,7 +77,7 @@ export function useUnmountedRichMarkdownNote(args: {
       keptNotes.delete(viewKey)
       bodyRef.current = kept.body
       const target = getRichMarkdownAnnotationTargetForAnchor(editor, root, kept)
-      show(editor, { ...target, body: kept.body, inUse: kept.inUse })
+      show(editor, { ...target, body: kept.body })
       ownerRef.current = kept.owner
     },
     [ownerRef, popoverRef, rootRef, show, viewKey]

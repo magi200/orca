@@ -106,7 +106,7 @@ export function getPaneOccupancy(rows: readonly ProcessTableRow[]): PaneOccupanc
   return occupancy
 }
 
-function resolveAgentForegroundProcessesFromIndex(
+export function resolveAgentForegroundProcessesFromIndex(
   index: ProcessTableIndex,
   requests: readonly BatchedForegroundProcessRequest[]
 ): BatchedForegroundProcessResult[] {

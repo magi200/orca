@@ -35,7 +35,7 @@ export type CombinedDiffTreeGroup = {
   roots: CombinedDiffTreeNode[]
 }
 
-type CombinedDiffTreeVisibility = {
+export type CombinedDiffTreeVisibility = {
   rows: CombinedDiffTreeNode[]
   visibleFileCount: number
   visibleFileCounts: ReadonlyMap<string, number>
@@ -74,7 +74,7 @@ export function buildCombinedDiffBranchTreeRoots(
   return roots as CombinedDiffTreeNode[]
 }
 
-function flattenCombinedDiffTreeRoots(
+export function flattenCombinedDiffTreeRoots(
   roots: readonly CombinedDiffTreeNode[],
   collapsedDirectoryKeys: ReadonlySet<string>
 ): CombinedDiffTreeNode[] {
@@ -85,7 +85,7 @@ function flattenCombinedDiffTreeRoots(
 }
 
 /** Overlay viewed state in linear time on the sorted tree, avoiding path rebuilds and sorting. */
-function getViewedCombinedDiffTreeVisibility({
+export function getViewedCombinedDiffTreeVisibility({
   roots,
   collapsedDirectoryKeys,
   mode,

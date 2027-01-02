@@ -24,8 +24,7 @@ export function ForkMarkedName({
   )
   return (
     <>
-      {/* Unselectable, so copying the name leaves out these hidden words. */}
-      <span className="sr-only select-none">
+      <span className="sr-only">
         {t('components.native-chat.fork.accessibleName', 'Fork: {{name}}', {
           name,
           interpolation: { escapeValue: false }

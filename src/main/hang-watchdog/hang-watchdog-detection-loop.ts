@@ -1,4 +1,4 @@
-type HangWatchdogDetectionLoopConfig = {
+export type HangWatchdogDetectionLoopConfig = {
   timeoutMs: number
   checkIntervalMs: number
   /** Earlier tier for beachballs that recover before `timeoutMs`; omit to detect hangs only. */
@@ -19,7 +19,7 @@ type HangWatchdogDetectionLoopConfig = {
   onWatchdogGap?: (gapMs: number, startedAt: number) => void
 }
 
-type HangWatchdogDetectionLoop = {
+export type HangWatchdogDetectionLoop = {
   recordHeartbeat: () => void
   tick: () => void
   runBlocked: (fn: () => void) => void

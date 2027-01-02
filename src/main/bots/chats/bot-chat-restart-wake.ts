@@ -13,11 +13,7 @@ import type { RuntimeOrchestrationPart } from '../../runtime/orchestration/runti
 
 type BotChatRestartWakeRuntime = {
   parts: {
-    bots: {
-      records: Pick<BotController, 'list' | 'enabled'> & {
-        departures: Pick<BotController['departures'], 'leaving'>
-      }
-    }
+    bots: { records: Pick<BotController, 'list' | 'enabled'> }
     orchestration: Pick<RuntimeOrchestrationPart, 'getOrchestrationDb'>
     chats: {
       structuredAgentSessionLaunchContinuation: Pick<
@@ -34,7 +30,7 @@ function wakeableBotChat(runtime: BotChatRestartWakeRuntime, sessionId: string):
   const bot = runtime.parts.bots.records.enabled()
     ? botOfSession(runtime.parts.bots.records, sessionId)
     : null
-  if (!bot || bot.paused || runtime.parts.bots.records.departures.leaving().has(bot.id)) {
+  if (!bot || bot.paused) {
     return false
   }
   const store = readAgentSessionRecordStore()

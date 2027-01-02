@@ -144,7 +144,7 @@ export type OrchestrationRpcResults = {
   'orchestration.federationShow': FederationWorkerShowResult
   'orchestration.gateCreate': { gate: GateSummary }
   'orchestration.gateList': {
-    gates: (GateSummary & { question: string; options?: string; resolution?: string | null })[]
+    gates: (GateSummary & { question: string; options?: string })[]
     count: number
     runId?: string
   }

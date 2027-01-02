@@ -4,10 +4,6 @@ import {
   type StructuredSessionOpenFailure,
   type StructuredSessionOpenSource
 } from '#shared/agent-session/view/open-structured-agent-session'
-import {
-  mobileAgentHostKey,
-  UNRESOLVED_MOBILE_AGENT_HOST
-} from '../../../agents/mobile-agent-host-context'
 import type { RpcClient } from '../../../transport/rpc/rpc-client-contract'
 import type { MobileSessionRouteParams } from '../../mobile-session-route'
 import { openMobileAgentMessageTerminal } from '../../tabs/mobile-agent-message-terminal'
@@ -18,29 +14,7 @@ import { openMobileStructuredSession } from './open-mobile-structured-session'
 type Destination =
   | { session: MobileSessionRouteParams & { paneKey: string }; redirected: boolean }
   | { room: MobileGroupRoomTarget; directHostId?: string }
-  | { failure: StructuredSessionOpenFailure; redirected?: boolean; hostScope?: string }
-
-type OpenFirstResult = Awaited<ReturnType<typeof openMobileStructuredSession>>
-
-function workerHostScope(
-  client: RpcClient,
-  route: Pick<WorkerOrigin, 'hostId' | 'executionHost'>
-): string | undefined {
-  return client.getHostScope?.() ?? mobileAgentHostKey(route.hostId, route.executionHost)
-}
-
-function workerRemoteOwner(first: OpenFirstResult): {
-  remote: boolean
-  fingerprint: string | undefined
-} {
-  if (first.kind === 'failed' && first.failure.reason === 'unknown' && first.failure.pairedServer) {
-    return { remote: true, fingerprint: first.failure.pairedServerFingerprint }
-  }
-  if (first.kind === 'terminal' && (first.environmentId || first.peerFingerprint)) {
-    return { remote: true, fingerprint: first.environmentId ? first.peerFingerprint : undefined }
-  }
-  return { remote: false, fingerprint: undefined }
-}
+  | { failure: StructuredSessionOpenFailure; redirected?: boolean }
 
 export async function openMobileWorkerSession(
   origin: WorkerOrigin & { client: RpcClient; current: () => boolean },
@@ -53,26 +27,28 @@ export async function openMobileWorkerSession(
   )
   const missing = { failure: { reason: 'unknown', beforeEffects: true } } as const
   const interrupted = { failure: { reason: 'unreachable', beforeEffects: false } } as const
-  let redirected = false
-  let hostScope = workerHostScope(origin.client, origin)
   try {
     const first = await openMobileStructuredSession({ client: origin.client, source, current })
     if (!current()) {
-      return { ...interrupted, redirected, hostScope }
+      return interrupted
     }
-    const { remote, fingerprint } = workerRemoteOwner(first)
+    const fingerprint =
+      first.kind === 'failed' && first.failure.reason === 'unknown' && first.failure.pairedServer
+        ? first.failure.pairedServerFingerprint
+        : first.kind === 'terminal' && first.environmentId
+          ? first.peerFingerprint
+          : undefined
     const peer =
       fingerprint && source.party.address.startsWith('dispatch:')
         ? await findWorkerPeer(origin, fingerprint, current, deadline)
         : null
-    const client = peer?.client ?? origin.client
-    const route = peer?.route ?? { hostId: origin.hostId, executionHost: origin.executionHost }
-    redirected = !!peer
-    hostScope = remote && !peer ? UNRESOLVED_MOBILE_AGENT_HOST : workerHostScope(client, route)
     const live = peer?.current ?? current
     if (!live()) {
-      return { ...interrupted, redirected, hostScope }
+      return interrupted
     }
+    const client = peer?.client ?? origin.client
+    const route = peer?.route ?? { hostId: origin.hostId, executionHost: origin.executionHost }
+    const redirected = !!peer
     // Only the dispatch address travels. Mail ids, handles and tab fallbacks belong to the first host.
     const result =
       peer && first.kind === 'failed'
@@ -88,15 +64,15 @@ export async function openMobileWorkerSession(
           })
         : first
     if (!live() || result.kind === 'superseded') {
-      return { ...interrupted, redirected, hostScope }
+      return interrupted
     }
     if (result.kind === 'failed') {
-      return { failure: result.failure, redirected, hostScope }
+      return { failure: result.failure, redirected }
     }
     if (result.kind === 'room') {
       // Group routes cannot carry a verified relay peer.
       return peer?.route.executionHost
-        ? { ...missing, redirected, hostScope }
+        ? missing
         : { room: result, directHostId: peer?.route.hostId }
     }
     if (result.kind === 'opened') {
@@ -104,16 +80,16 @@ export async function openMobileWorkerSession(
       return { session: { ...route, worktreeId, paneKey: chatPaneKey(sessionId) }, redirected }
     }
     if ((result.environmentId || result.peerFingerprint) && (!peer || result !== first)) {
-      return { ...missing, redirected, hostScope }
+      return missing
     }
     const terminal = await openMobileAgentMessageTerminal(client, result.handle, live, deadline)
     if (!live()) {
-      return { ...interrupted, redirected, hostScope }
+      return interrupted
     }
     return 'failure' in terminal
-      ? { ...terminal, redirected, hostScope }
+      ? { ...terminal, redirected }
       : { session: { ...route, ...terminal }, redirected }
   } catch (error) {
-    return { failure: structuredSessionOpenFailure(error), redirected, hostScope }
+    return { failure: structuredSessionOpenFailure(error) }
   }
 }

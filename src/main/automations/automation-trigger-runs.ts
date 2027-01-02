@@ -1,14 +1,11 @@
 import type { StorePartsPick } from '../persistence/loading-store/store-parts'
 import type { Automation } from '../../shared/automations/automation-definition'
-import {
-  isFinalAutomationRunStatus,
-  type AutomationRun
-} from '../../shared/automations/history/automation-run'
+import type { AutomationRun } from '../../shared/automations/history/automation-run'
 import { runHasEvent, type AutomationRunEvent } from '../../shared/automation-event-triggers'
 import type { Store } from '../persistence/loading-store/store'
 import type { AutomationRunWriter } from './run-history/run-writer'
 import type { AutomationRunTargetResult } from './ownership/run-target-resolution'
-import { earlierRunWaitsInChat, runWaitsAtLimit } from './dispatch/earlier-run-waits'
+import { earlierRunWaitsInChat } from './dispatch/earlier-run-waits'
 import { missedBeyondGrace, recordMissedRun } from './dispatch/dispatch-refusal'
 import {
   automationRunFailure,
@@ -30,10 +27,7 @@ export type AutomationOnceEffects = {
 export type AutomationTriggerRunContext = {
   store: Pick<Store, 'listAutomations' | 'listAutomationRuns'> &
     StorePartsPick<{
-      automations:
-        | 'getLatestAutomationOccurrence'
-        | 'getAutomationScheduleSpreadMs'
-        | 'leavesWithBot'
+      automations: 'getLatestAutomationOccurrence' | 'getAutomationScheduleSpreadMs'
     }> &
     Partial<Pick<Store, 'listAutomationRunsByAutomation'>>
   runs: AutomationRunWriter
@@ -61,12 +55,6 @@ export type AutomationTriggerRunContext = {
   ): void
   once: AutomationOnceEffects | null
 }
-
-export const isAutomationHeld = (
-  { store }: Pick<AutomationTriggerRunContext, 'store'>,
-  automation: Automation
-): boolean =>
-  isAutomationMovingToWsl(automation) || store.parts.automations.leavesWithBot(automation)
 
 export async function runScheduledOccurrence(
   ctx: AutomationTriggerRunContext,
@@ -104,7 +92,7 @@ export async function runScheduledOccurrence(
   const target = ctx.resolveTarget(automation)
   const refusal = await ctx.describeRefusal(target, automation, 'scheduled')
   // The move can have locked the project during that check.
-  if (isAutomationHeld(ctx, automation)) {
+  if (isAutomationMovingToWsl(automation)) {
     return
   }
   // Once WSL owns the schedule, avoid churning skips on the retained local copy.
@@ -154,7 +142,7 @@ export async function retryScheduledStart(
   // A refusal records nothing: the failed run already shows, and a later tick asks again.
   if (
     (await ctx.describeRefusal(target, automation, 'scheduled')) ||
-    isAutomationHeld(ctx, automation)
+    isAutomationMovingToWsl(automation)
   ) {
     return
   }
@@ -275,24 +263,7 @@ async function admitEvent(
   }
   const seen = eventRun(ctx.store, automationId, event)
   // A wait here has no live run of its own; one from its old schedule must not take its event.
-  let folded = seen ?? null
-  if (!folded && !automation.once && event.subject !== undefined) {
-    const active = ctx.store
-      .listAutomationRuns(automationId)
-      .find(
-        (run) =>
-          run.trigger === 'event' &&
-          run.event?.subject === event.subject &&
-          !isFinalAutomationRunStatus(run.status)
-      )
-    // An unreadable chat may be waiting with its prompt already sent, so it takes no new event.
-    if (
-      active &&
-      !(active.status === 'dispatched' && (await runWaitsAtLimit(active).catch(() => true)))
-    ) {
-      folded = await ctx.runs.foldEvent(automationId, active.id, event)
-    }
-  }
+  const folded = seen ?? (automation.once ? null : await ctx.runs.foldEvent(automationId, event))
   if (folded) {
     return { run: folded }
   }

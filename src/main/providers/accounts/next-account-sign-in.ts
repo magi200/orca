@@ -4,16 +4,13 @@ import type {
   ClaudeManagedAccount,
   CodexManagedAccount
 } from '#shared/agent-accounts/managed-account-types'
-import { isDefinitiveAbsence } from '#shared/errors/definitive-filesystem-absence'
 import type { getClaudeProfileRouter } from '../../claude-accounts/profiles/routing/claude-profile-installed-router'
 import { claudeLaunchDestinationHome } from '../../claude/structured/launch/claude-launch-destination-home'
 import {
   claudeStateFileAsync,
-  claudeStateLogin,
   isSameClaudeLogin,
   readClaudeFolderLoginAsync
 } from '../../claude-accounts/sign-in/claude-account-folder'
-import { readClaudeStateObjectAsync } from '../../claude-accounts/sign-in/claude-state-login'
 import { isClaudeFolderLoginForAccount } from '../../claude-accounts/selection/observed-claude-managed-login'
 import { CodexManagedHomePath } from '../../codex-accounts/managed-homes/codex-managed-home-path'
 import {
@@ -30,20 +27,18 @@ const LOGIN_EVIDENCE_TTL_MS = 30_000
 const CODEX_LOGIN_DEAD_AFTER_EXPIRY_MS = 90 * 24 * 60 * 60 * 1000
 const MAX_LOGIN_EVIDENCE = 128
 
-/** `undefined` when the saved login could not be read. */
-export type LoginCheck = () => Promise<boolean | undefined>
-type CandidateLogin = { home: string; covered: boolean; checkLogin: LoginCheck }
+type CandidateLogin = { home: string; covered: boolean; checkLogin?: () => Promise<boolean> }
 type LoginEvidenceEntry = {
   checkedAt: number
   login: Promise<CandidateLogin>
-  signedIn?: ReturnType<LoginCheck>
+  signedIn?: Promise<boolean>
   canonicalHome?: Promise<string | null>
   canonicalProjects?: Promise<string | null>
 }
 export type CandidateLoginEvidence = {
   home: string
   covered: boolean
-  checkLogin: LoginCheck
+  checkLogin?: () => Promise<boolean>
   canonicalHome: () => Promise<string | null>
   canonicalProjects: () => Promise<string | null>
   invalidate: () => void
@@ -56,27 +51,23 @@ const codexHomes = new CodexManagedHomePath()
 export async function hasCodexSubscription(
   account: CodexManagedAccount,
   now: number
-): ReturnType<LoginCheck> {
+): Promise<boolean> {
   try {
-    const verdict = await codexHomes.readHostVerdict(account.managedHomePath, account.id)
-    if (verdict.kind !== 'owned') {
-      return verdict.kind === 'untrusted' ? false : undefined
-    }
-    const auth = await readFile(join(verdict.homePath, 'auth.json'), 'utf8')
-    // Throws on a partly written file, which proves no sign-out.
-    const { tokens } = JSON.parse(auth)
-    return (
+    const home = await codexHomes.readHostOwnership(account.managedHomePath, account.id)
+    const auth = home && (await readFile(join(home, 'auth.json'), 'utf8'))
+    return Boolean(
+      auth &&
       hasStoredCodexSubscription(auth) &&
       codexAuthMatchesManagedAccount(auth, account, null) &&
-      !codexLoginLongDead(tokens.access_token, now)
+      !codexLoginLongDead(auth, now)
     )
-  } catch (error) {
-    return isDefinitiveAbsence(error) ? false : undefined
+  } catch {
+    return false
   }
 }
 
-function codexLoginLongDead(accessToken: string, now: number): boolean {
-  const expiresAt = readCodexJwtExpiryMs(accessToken)
+function codexLoginLongDead(auth: string, now: number): boolean {
+  const expiresAt = readCodexJwtExpiryMs(JSON.parse(auth).tokens.access_token)
   return expiresAt !== null && expiresAt <= now - CODEX_LOGIN_DEAD_AFTER_EXPIRY_MS
 }
 
@@ -93,18 +84,8 @@ export function claudeRecoveryLogin(
   const systemHome = systemKeychainHome ?? system
   const readIdentity = async (home: string) =>
     readClaudeFolderLoginAsync(await claudeStateFileAsync(home, router.userHome))
-  // An unreadable or partly written state file proves no sign-out.
-  const lacksIdentity = async (home: string) => {
-    const state = await readClaudeStateObjectAsync(
-      await claudeStateFileAsync(home, router.userHome)
-    )
-    return (
-      state.kind === 'absent' ||
-      (state.kind === 'parsed' && state.value !== null && !claudeStateLogin(state.value))
-    )
-  }
   let systemLogin: ReturnType<typeof readIdentity> | undefined
-  let systemCredentials: ReturnType<LoginCheck> | undefined
+  let systemCredentials: Promise<boolean> | undefined
   return async (account: ClaudeManagedAccount) => {
     const profileHome = router.accountHome(account.id)
     const login = await readIdentity(profileHome)
@@ -114,40 +95,25 @@ export function claudeRecoveryLogin(
       ? isClaudeFolderLoginForAccount(router.savedAccounts(), account, login)
       : Boolean(identity && isSameClaudeLogin(identity, account))
     if (!matches) {
-      const checkLogin: LoginCheck = async () =>
-        login ||
-        ((await lacksIdentity(profileHome)) && (identity || (await lacksIdentity(systemHome))))
-          ? false
-          : undefined
-      return { home: profileHome, covered: false, checkLogin }
+      return { home: profileHome, covered: false }
     }
-    const checkLogin: LoginCheck = () =>
+    const checkLogin = () =>
       readClaudeOAuthCredentials({
         credentialsFileConfigDir: home,
         keychainConfigDir: login ? home : systemKeychainHome,
-        unsuffixedKeychainFallback: !login,
-        // Also reports a store that could not be read beside a lapsed login.
-        forRenewalCheck: true
+        unsuffixedKeychainFallback: !login
       }).then((credential) => {
         // Claude can't renew once its refresh token and any access token are past their stored expiry.
         const now = Date.now()
         const lapsed =
           (credential.refreshTokenExpiresAt ?? Infinity) <= now &&
           (!credential.token || (credential.accessTokenExpiresAt ?? Infinity) <= now)
-        if (!lapsed && (credential.token || credential.hasRefreshableCredentials)) {
-          return true
-        }
-        return credential.unavailable ? undefined : false
+        return !lapsed && Boolean(credential.token || credential.hasRefreshableCredentials)
       })
     return {
       home,
       covered: !login,
-      checkLogin: login
-        ? checkLogin
-        : async () => {
-            const signedIn = await (systemCredentials ??= checkLogin())
-            return signedIn === false && !(await lacksIdentity(profileHome)) ? undefined : signedIn
-          }
+      checkLogin: login ? checkLogin : () => (systemCredentials ??= checkLogin())
     }
   }
 }
@@ -274,11 +240,13 @@ export async function resolveCandidateLogin(input: {
   return {
     home: login.home,
     covered: login.covered,
-    checkLogin: () =>
-      (entry.signedIn ??= check().catch((error) => {
-        entry.signedIn = undefined
-        throw error
-      })),
+    checkLogin: check
+      ? () =>
+          (entry.signedIn ??= check().catch((error) => {
+            entry.signedIn = undefined
+            throw error
+          }))
+      : undefined,
     canonicalHome: () => (entry.canonicalHome ??= canonicalPath(login.home)),
     canonicalProjects: () =>
       (entry.canonicalProjects ??= canonicalPath(join(login.home, 'projects'))),

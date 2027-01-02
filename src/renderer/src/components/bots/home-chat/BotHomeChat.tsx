@@ -71,7 +71,10 @@ export function BotHomeChat({ workspaceId }: { workspaceId: string }): null {
     }
     const hostlessAreLocal = hostlessChatsAreLocal(state, workspaceId)
     return (state.unifiedTabsByWorktree[workspaceId] ?? []).some(
-      (tab) => isHostedBotChatTab(tab, bot, hostlessAreLocal) && isBotHomeTab(tab, bot)
+      (tab) =>
+        isHostedBotChatTab(tab, bot, hostlessAreLocal) &&
+        isBotHomeTab(tab, bot) &&
+        tab.agentSessionAgent === agent
     )
   })
   // Asked again once an away or connecting host is live.

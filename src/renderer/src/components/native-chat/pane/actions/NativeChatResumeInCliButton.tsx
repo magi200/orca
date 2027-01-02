@@ -1,7 +1,6 @@
 import { useContext, useMemo } from 'react'
 import { SquareTerminal } from 'lucide-react'
 import { ConfirmationDialogContext } from '@/lib/confirmation/confirmation-dialog-context'
-import { DropdownMenuItem } from '@/components/ui/dropdown-menu'
 import { Button } from '@/components/ui/button'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { useAppStore } from '@/store'
@@ -58,12 +57,10 @@ function createExecutionHostSelector(
 }
 
 export function NativeChatResumeInCliButton({
-  menu,
   tabId,
   worktreeId,
   nativeChat
 }: {
-  menu: boolean
   tabId: string
   worktreeId: string
   nativeChat: NativeChatTabSession
@@ -86,29 +83,7 @@ export function NativeChatResumeInCliButton({
     'Open a copy in terminal'
   )
   if (!executionHostScope || !agent) {
-    return menu ? (
-      <DropdownMenuItem disabled>
-        <SquareTerminal />
-        {label}
-      </DropdownMenuItem>
-    ) : null
-  }
-  const run = () => {
-    const subject = resolveTabSessionHistorySubject(useAppStore.getState(), {
-      tab,
-      nativeChat
-    })
-    if (subject?.kind === 'chat') {
-      void runNativeChatCliFork({ subject, tab, agent, confirm })
-    }
-  }
-  if (menu) {
-    return (
-      <DropdownMenuItem disabled={pending} aria-busy={pending || undefined} onSelect={run}>
-        <SquareTerminal />
-        {label}
-      </DropdownMenuItem>
-    )
+    return null
   }
   return (
     <Tooltip>
@@ -122,7 +97,13 @@ export function NativeChatResumeInCliButton({
           aria-busy={pending || undefined}
           onClick={(event) => {
             event.stopPropagation()
-            run()
+            const subject = resolveTabSessionHistorySubject(useAppStore.getState(), {
+              tab,
+              nativeChat
+            })
+            if (subject?.kind === 'chat') {
+              void runNativeChatCliFork({ subject, tab, agent, confirm })
+            }
           }}
         >
           <SquareTerminal className="size-3" />

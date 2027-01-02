@@ -54,7 +54,6 @@ describe('Antigravity local email matching', () => {
     // Subjectless rotated login with the shared email must not overwrite either A or B.
     const rotated = refreshedWithoutIdToken(3, 'refresh-rotated', 'shared@example.invalid')
     h.setNative(rotated)
-    await expect(h.service.removeAccount(idB)).rejects.toThrow('Switch agy')
     expect((await h.service.listAccounts()).activeAccountId).toBeNull()
     expect(h.getVault().accounts).toMatchObject([
       { id: idA, subject: 'sub-a', credentials: credA },

@@ -2,7 +2,7 @@ import { toast } from 'sonner'
 import { translate } from '@/i18n/i18n'
 
 /** The resolved route cannot honor the captured group. */
-function showOpenInGroupRefusedToast(filePath: string): void {
+export function showOpenInGroupRefusedToast(filePath: string): void {
   toast.error(
     translate(
       'auto.components.terminal.pane.TerminalLinkActionPopover.openInThisGroupRefused',

@@ -1,6 +1,4 @@
 import { SETUP_WAIT_GATE_MAX_MS } from '#shared/agent-launch/startup/setup-wait-output-gate'
-import { awakeNow } from '../../../../../../../power/awake-clock'
-import { setAwakeTimeout } from '../../../../../../../power/awake-deadline'
 import type { SetupEndWatch } from './worker-setup-end-watch'
 
 const READY_DEADLINE_MS = 10 * 60_000
@@ -32,14 +30,13 @@ export type ReadyClock = {
  *  ended; until then only the wrapper's own 2-hour limit bounds it. */
 export function readyClock(setupEnd: SetupEndWatch | null, launchedAt: number): ReadyClock {
   let expire = new AbortController()
-  let awakeDeadline = 0
-  let cancel = (): void => {}
+  let deadline = 0
+  let timer: ReturnType<typeof setTimeout> | undefined
   let failed = false
   const arm = (at: number): void => {
-    const left = Math.max(0, at - Date.now())
-    awakeDeadline = awakeNow() + left
-    cancel()
-    cancel = setAwakeTimeout(() => expire.abort(), left)
+    deadline = at
+    clearTimeout(timer)
+    timer = setTimeout(() => expire.abort(), Math.max(0, at - Date.now()))
   }
   if (!setupEnd) {
     arm(launchedAt + workerStartReadyDeadlineMs())
@@ -63,9 +60,9 @@ export function readyClock(setupEnd: SetupEndWatch | null, launchedAt: number): 
       arm(Date.now() + workerStartReadyDeadlineMs())
     },
     setupFailed: () => failed,
-    readyBy: () => Math.round(Date.now() + awakeDeadline - awakeNow()),
+    readyBy: () => deadline,
     dispose: () => {
-      cancel()
+      clearTimeout(timer)
       setupEnd?.dispose()
     }
   }

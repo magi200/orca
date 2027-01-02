@@ -316,7 +316,5 @@ export function registerDaemonManagementHandlers(
     }
   )
 
-  const daemonRestart = createDaemonRestartHandler(options.awaitStartupLaunch)
-  ipc.handle('pty:management:restart', daemonRestart.restart)
-  ipc.handle('pty:management:confirmSilentRestart', daemonRestart.confirmSilent)
+  ipc.handle('pty:management:restart', createDaemonRestartHandler(options.awaitStartupLaunch))
 }

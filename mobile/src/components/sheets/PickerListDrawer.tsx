@@ -41,7 +41,6 @@ export function PickerListDrawer<T extends PickerListItem>({
 }: Props<T>) {
   const styles = useThemedStyles(stylesSheet)
   const colorScheme = useMobileColorScheme()
-  const list = useRef<FlatList<T>>(null)
   const [closing, setClosing] = useState(false)
   const closeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const drawerVisible = visible && !closing
@@ -89,7 +88,6 @@ export function PickerListDrawer<T extends PickerListItem>({
         <SheetHeader title={title} />
       </View>
       <FlatList
-        ref={list}
         data={items}
         extraData={colorScheme}
         keyExtractor={(item) => item.id}
@@ -131,7 +129,7 @@ const stylesSheet = themedStyleSheet((colors) => ({
   },
   group: {
     backgroundColor: colors.sheetGroup,
-    borderRadius: radii.surface,
+    borderRadius: radii.group,
     overflow: 'hidden',
     maxHeight: 460,
     flexGrow: 0
@@ -148,8 +146,9 @@ const stylesSheet = themedStyleSheet((colors) => ({
   },
   separator: {
     height: StyleSheet.hairlineWidth,
-    backgroundColor: colors.borderSubtle,
-    marginLeft: LIST_ROW_PADDING
+    backgroundColor: colors.separator,
+    marginLeft: LIST_ROW_PADDING,
+    marginRight: spacing.lg
   },
   separatorIcon: {
     marginLeft: LIST_LEADING_INSET

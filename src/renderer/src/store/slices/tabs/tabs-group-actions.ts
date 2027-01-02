@@ -11,7 +11,6 @@ import {
   collapseGroupLayout,
   replaceLeaf
 } from '../../../../../shared/workspace-layout/tab-groups/tab-group-layout-tree'
-import { balanceChangedGroupRuns } from '#shared/workspace-layout/tab-groups/tab-group-balance'
 import { workspaceRootGroupId } from '../../../../../shared/workspace-layout/persistence/workspace-layout-minted-ids'
 import { insertTabIdIntoOrder } from '../../../../../shared/workspace-layout/tab-groups/tab-order'
 import { resolveUnifiedTabCreatePlacement } from './tabs-create-placement'
@@ -22,13 +21,12 @@ import {
   sendEmptyGroupCreated
 } from '@/runtime/workspace-layout/commands/empty-group-layout-owner'
 import { isDesktopActiveTrackedBrowserPage } from '../browser/hosts/browser-host-state'
-import type { AppState, AppStoreGet, AppStoreSet } from '../../types'
+import type { AppStoreGet, AppStoreSet } from '../../types'
 
 type SplitGroupState = Pick<
   TabsSlice,
   'groupsByWorktree' | 'layoutByWorktree' | 'activeGroupIdByWorktree'
-> &
-  Pick<AppState, 'settings'>
+>
 
 /** Places `newGroup` beside the target's source group; callers that fill it do so in the same update. */
 export function insertSplitGroup(
@@ -36,7 +34,7 @@ export function insertSplitGroup(
   worktreeId: string,
   target: TabSplitTarget,
   newGroup: TabGroup
-): Omit<SplitGroupState, 'settings'> {
+): SplitGroupState {
   const split = splitGroupEntries(state, worktreeId, target, newGroup)
   return {
     groupsByWorktree: replaceRecordEntries(state.groupsByWorktree, [[worktreeId, split.groups]]),
@@ -64,13 +62,9 @@ export function splitGroupEntries(
     splitDirection === 'left' || splitDirection === 'right' ? 'horizontal' : 'vertical',
     splitDirection === 'left' || splitDirection === 'up' ? 'first' : 'second'
   )
-  const layout = replaceLeaf(currentLayout, sourceGroupId, replacement)
   return {
     groups: [...(state.groupsByWorktree[worktreeId] ?? []), newGroup],
-    layout:
-      state.settings?.terminalEqualizeSplits === false
-        ? layout
-        : balanceChangedGroupRuns(currentLayout, layout),
+    layout: replaceLeaf(currentLayout, sourceGroupId, replacement),
     activeGroupId: target.activate === false ? null : newGroup.id
   }
 }
@@ -252,8 +246,7 @@ export function createTabsGroupActions(
           worktreeId,
           groupId,
           remainingGroups[0]?.id ?? null,
-          replaceRecordEntries,
-          current.settings?.terminalEqualizeSplits !== false
+          replaceRecordEntries
         )
         const nextGroupsByWorktree = replaceRecordEntries(current.groupsByWorktree, [
           [worktreeId, remainingGroups]

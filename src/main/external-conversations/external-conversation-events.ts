@@ -1,4 +1,3 @@
-import { cardShown, expectCard } from './external-conversation-late-cards'
 import { setPromptPublication } from './external-conversation-prompt-publication'
 import type { ExternalConversationLink } from '#shared/connectors/external-conversation-link'
 import type { ConnectorActsFor } from '#shared/connectors/connector-cloud-contract'
@@ -66,11 +65,6 @@ export class ConversationEvents {
         const sid = this.linkedFor(paneKey)?.link.sessionId
         this.shown.forgetPane(paneKey, sid ? this.deps.openAsyncQuestionId(sid) : null)
         this.activity.forget(paneKey)
-      },
-      turnNews: (end, link) => {
-        const open = this.deps.openAsyncQuestionId(link.sessionId)
-        const shown = !open || open === this.confirmedAsync.get(link.paneKey)
-        return shown ? end.news : expectCard(end, link, open)
       },
       shownAsyncPromptIds: (paneKey) => {
         const id = this.confirmedAsync.get(paneKey)
@@ -141,7 +135,6 @@ export class ConversationEvents {
   /** Records that a connector posted an interactive card for `promptId` in `paneKey`. */
   confirmAsyncShown(paneKey: string, promptId: string): void {
     this.confirmedAsync.set(paneKey, promptId)
-    cardShown(promptId)
   }
 
   /** A delivery an already linked chat took. */

@@ -1,4 +1,6 @@
 import { hasPathSeparator, ROOTED_PATH_START_PATTERN } from './terminal-file-link-detection-ranges'
+import { TERMINAL_LINE_HASH_FRAGMENT } from './terminal-file-url-target'
+import type { TerminalLinkBufferLine } from './terminal-link-buffer'
 
 export type HardWrappedPathFragmentRow = {
   text: string
@@ -21,6 +23,7 @@ const HARD_WRAPPED_PATH_START_PATTERN = new RegExp(
   'u'
 )
 const HARD_WRAPPED_PATH_CHAR_PATTERN = new RegExp(`^${HARD_WRAPPED_PATH_CHAR_SOURCE}$`, 'u')
+const TERMINAL_LINE_HASH_FRAGMENT_STICKY = new RegExp(TERMINAL_LINE_HASH_FRAGMENT, 'uy')
 
 export function isHardWrappedPathFragment(text: string): boolean {
   return HARD_WRAPPED_PATH_FRAGMENT_PATTERN.test(text) && /[\p{L}\p{N}]/u.test(text)
@@ -102,7 +105,7 @@ export function isClosedPathWrapper(text: string): boolean {
   return true
 }
 
-export function sliceHardWrappedPathFragmentRow(
+function sliceHardWrappedPathFragmentRow(
   row: HardWrappedPathFragmentRow,
   startIndex: number,
   endIndex: number
@@ -147,4 +150,21 @@ export function getHardWrappedPathPrefix(
   return endIndex > offset && isHardWrappedPathContinuation(fragmentText.slice(0, endIndex))
     ? sliceHardWrappedPathFragmentRow(row, 0, endIndex - offset)
     : null
+}
+
+/** Extends a closing row's path prefix over a whole `#L10` fragment that directly follows it. */
+export function withHardWrappedLineHashFragment(
+  row: HardWrappedPathFragmentRow,
+  prefix: HardWrappedPathFragmentRow,
+  nextLine: TerminalLinkBufferLine | undefined
+): HardWrappedPathFragmentRow {
+  TERMINAL_LINE_HASH_FRAGMENT_STICKY.lastIndex = prefix.text.length
+  if (!TERMINAL_LINE_HASH_FRAGMENT_STICKY.test(row.text)) {
+    return prefix
+  }
+  const fragmentEnd = TERMINAL_LINE_HASH_FRAGMENT_STICKY.lastIndex
+  // Why: a fragment at the row end may go on in a soft-wrapped next row (`#L10` + `abc)`).
+  return fragmentEnd === row.text.length && nextLine?.isWrapped
+    ? prefix
+    : sliceHardWrappedPathFragmentRow(row, 0, fragmentEnd)
 }

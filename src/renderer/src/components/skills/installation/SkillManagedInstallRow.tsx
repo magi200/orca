@@ -13,7 +13,7 @@ import { useIntlLocale, useTranslate } from '@/i18n/use-translate'
 import type { SkillBundleInstallResult } from '#shared/skills/installation/skill-bundle-install-contract'
 import type { SkillInstallResult } from '#shared/skills/installation/skill-install-contract'
 import type { SkillCloudPackageDetails } from '#shared/skills/sharing/skill-cloud-contract'
-import { groupVersion, type SkillManagedInstallGroup } from './skill-managed-install-groups'
+import type { SkillManagedInstallGroup } from './skill-managed-install-groups'
 import {
   managedInstalledOnLabel,
   managedInstallScopeLabel,
@@ -46,7 +46,6 @@ export function SkillManagedInstallRow({
   details,
   versionId,
   busy,
-  mutating,
   confirmRemove,
   installActive,
   editedWarning,
@@ -64,7 +63,6 @@ export function SkillManagedInstallRow({
   details: SkillCloudPackageDetails | null
   versionId: string
   busy: boolean
-  mutating: boolean
   confirmRemove: boolean
   installActive: boolean
   editedWarning: boolean
@@ -82,18 +80,12 @@ export function SkillManagedInstallRow({
   const stateNote = managedInstallStateNote(group, t)
   const installedOn = managedInstalledOnLabel(group, t, intlLocale)
   const activeShare = details?.management?.shares[0]
-  const selectedVersion = groupVersion(group.packageId, versionId, details?.versions)
   const switching = Boolean(versionId) && versionId !== group.versionId
   const retrying = result?.status === 'partial' || bundleResult?.status === 'partial'
 
   return (
     <li>
-      <Collapsible
-        open={open}
-        onOpenChange={onOpenChange}
-        disabled={mutating}
-        className="group/install"
-      >
+      <Collapsible open={open} onOpenChange={onOpenChange} className="group/install">
         <CollapsibleTrigger className="flex w-full items-center gap-3 px-3 py-2 text-left outline-none focus-visible:ring-1 focus-visible:ring-ring">
           <span className="min-w-0 flex-1">
             <span className="block truncate text-sm font-medium">
@@ -115,12 +107,12 @@ export function SkillManagedInstallRow({
         </CollapsibleTrigger>
         <CollapsibleContent className="collapsible-height-content space-y-3 px-3 pb-3">
           {group.installs.length > 1 ? <SkillLines group={group} /> : null}
-          {details && details.versions.length > 0 ? (
+          {details ? (
             <label className="block space-y-1">
               <span className="text-xs text-muted-foreground">
                 {t('auto.components.skills.managedInstall.versionLabel', 'Version')}
               </span>
-              <Select value={versionId} onValueChange={onVersionChange} disabled={busy}>
+              <Select value={versionId} onValueChange={onVersionChange}>
                 <SelectTrigger className="h-8">
                   <SelectValue />
                 </SelectTrigger>
@@ -143,7 +135,7 @@ export function SkillManagedInstallRow({
             </p>
           ) : null}
           <div className="flex flex-wrap gap-2">
-            {selectedVersion ? (
+            {details ? (
               <Button size="sm" disabled={busy} onClick={() => onInstall()}>
                 {busy ? (
                   <Loader2 className="size-3.5 animate-spin" />
@@ -190,7 +182,7 @@ export function SkillManagedInstallRow({
                 {t('auto.components.skills.managedInstall.discardEditsRemove', 'Discard & remove')}
               </Button>
             ) : null}
-            {editedWarning && selectedVersion ? (
+            {editedWarning ? (
               <Button variant="ghost" size="sm" disabled={busy} onClick={() => onInstall(true)}>
                 {t('auto.components.skills.managedInstall.discardEdits', 'Discard & reinstall')}
               </Button>

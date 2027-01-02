@@ -6,33 +6,18 @@ export const WORKTREE_SCAN_ADMIN_RECONCILE_INTERVAL_MS = 5 * 60_000
 // When a repo's native git-common watch is live, watcher events drive refreshes and the forced rescan relaxes to a 30-min backstop.
 const WORKTREE_SCAN_ADMIN_WATCHED_RECONCILE_INTERVAL_MS = 30 * 60_000
 
-type WorktreeAdminWatchCoverageTokenProvider = (repoId: string) => number | null
+type WorktreeAdminWatchCoveragePredicate = (repoId: string) => boolean
 
-let worktreeAdminWatchCoverageTokenProvider: WorktreeAdminWatchCoverageTokenProvider | null = null
+let worktreeAdminWatchCoveragePredicate: WorktreeAdminWatchCoveragePredicate | null = null
 
-export function setWorktreeAdminWatchCoverageTokenProvider(
-  provider: WorktreeAdminWatchCoverageTokenProvider | null
+export function setWorktreeAdminWatchCoveragePredicate(
+  predicate: WorktreeAdminWatchCoveragePredicate | null
 ): void {
-  worktreeAdminWatchCoverageTokenProvider = provider
+  worktreeAdminWatchCoveragePredicate = predicate
 }
 
-export function getWorktreeAdminWatchCoverageToken(repoId: string): number | null {
-  return worktreeAdminWatchCoverageTokenProvider?.(repoId) ?? null
-}
-
-function isWorktreeAdminWatchLive(repoId: string): boolean {
-  return getWorktreeAdminWatchCoverageToken(repoId) !== null
-}
-
-export function isWorktreeAdminWatchCovering(
-  repoId: string,
-  observationToken: number | null | undefined
-): boolean {
-  return (
-    observationToken !== null &&
-    observationToken !== undefined &&
-    getWorktreeAdminWatchCoverageToken(repoId) === observationToken
-  )
+export function isWorktreeAdminWatchLive(repoId: string): boolean {
+  return worktreeAdminWatchCoveragePredicate?.(repoId) === true
 }
 
 // Reserve fallback git worktree list time inside the caller's budget, even after probe timeout.
@@ -44,15 +29,8 @@ export const WORKTREE_SCAN_ADMIN_FINGERPRINT_TIMEOUT_MS =
   RESOLVED_WORKTREE_REPO_TIMEOUT_MS - WORKTREE_SCAN_FALLBACK_ALLOWANCE_MS
 
 /** Repos first scanned together would otherwise all hit the forced rescan on the same poll; only ever shortens it. */
-export function staggeredReconcileCeilingMs(
-  repoId: string,
-  observationToken?: number | null
-): number {
-  const covered =
-    observationToken === undefined
-      ? isWorktreeAdminWatchLive(repoId)
-      : isWorktreeAdminWatchCovering(repoId, observationToken)
-  const intervalMs = covered
+export function staggeredReconcileCeilingMs(repoId: string): number {
+  const intervalMs = isWorktreeAdminWatchLive(repoId)
     ? WORKTREE_SCAN_ADMIN_WATCHED_RECONCILE_INTERVAL_MS
     : WORKTREE_SCAN_ADMIN_RECONCILE_INTERVAL_MS
   let hash = 0x811c9dc5

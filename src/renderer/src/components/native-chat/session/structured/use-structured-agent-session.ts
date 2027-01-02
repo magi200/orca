@@ -1,4 +1,3 @@
-import { useCallback } from 'react'
 import { useQueuedMessageEditTransport } from '../../queue/editing/use-queued-message-edit-transport'
 import { useNativeChatViewGuardRef } from '../../pane/ownership/native-chat-view-memory'
 import type { StructuredAgentSessionViewArgs } from './structured-agent-session-view-contract'
@@ -13,9 +12,6 @@ import {
   nativeChatSendFollowUp
 } from '../../../../../../shared/native-chat/input/composer/native-chat-follow-up-behavior'
 import { structuredAgentLabel } from '@/lib/agent-session/launch/structured-agent-session-launch-label'
-import { recomputeOn } from '@/lib/recompute-on'
-import { useHostStructuredAgentsVersion } from '@/runtime/native-chat/agent-catalogs/use-host-structured-agent'
-import { getRuntimeTargetHostId } from '@/runtime/rpc/targets/runtime-client-target'
 import { useStructuredLegacyLaunchStop } from '@/lib/agent-session/launch/structured-agent-session-legacy-launch-stop'
 import {
   useStructuredAgentSessionHostQueuesCommands,
@@ -49,15 +45,8 @@ import { hostStatesTurnScopes } from '../../../../../../shared/native-chat/trans
 import { queuedMessagesBlockRewind } from '#shared/agent-session/lifecycle/rewind/agent-session-rewind-request'
 import { useStructuredAgentSessionRewind } from '../../messages/actions/use-structured-agent-session-rewind'
 import { useStructuredAgentSessionTranscript } from './use-structured-agent-session-transcript'
-import { readStreamedTranscript } from './read/streamed-reply-hold'
 
-export function useStructuredAgentSession(
-  args: StructuredAgentSessionViewArgs &
-    Pick<
-      Parameters<typeof useStructuredAgentSessionOptions>[0],
-      'onProviderObserved' | 'providerSwitchFence'
-    >
-) {
+export function useStructuredAgentSession(args: StructuredAgentSessionViewArgs) {
   const {
     agent,
     hostStopping = false,
@@ -68,12 +57,8 @@ export function useStructuredAgentSession(
     target,
     transportEnabled = true
   } = args
-  const agentsVersion = useHostStructuredAgentsVersion()
-  const executionHostId = getRuntimeTargetHostId(target)
-  const agentName = recomputeOn([agentsVersion], () => structuredAgentLabel(agent, executionHostId))
   const held = useSharedBotHeldMessages(target, sessionId)
   const {
-    owner,
     state,
     stateRef,
     readCurrent,
@@ -97,8 +82,7 @@ export function useStructuredAgentSession(
     isVisible: args.isVisible,
     enabled: transportEnabled,
     readable: held.readable,
-    agentName,
-    ...(args.holdsStreamedReply ? { holdsStreamedReply: true } : {})
+    agentName: structuredAgentLabel(agent)
   })
   const commandMenu = useStructuredAgentSessionCommandMenu(target, sessionId, readVisible, agent)
   // Kept with the tab: a command still in flight from a released view refuses a second one here.
@@ -120,10 +104,6 @@ export function useStructuredAgentSession(
     providerStarting,
     ...(args.providerRunning ? { providerRunning: true } : {}),
     ...(args.hostOptionStamp ? { hostOptionStamp: args.hostOptionStamp } : {}),
-    ...(args.onProviderObserved ? { onProviderObserved: args.onProviderObserved } : {}),
-    ...(args.providerSwitchFence !== undefined
-      ? { providerSwitchFence: args.providerSwitchFence }
-      : {}),
     fence: state.fence,
     turnId: transportState.turnId,
     hasTurn: transportState.latestTurn != null || transportState.submissions.length > 0,
@@ -204,13 +184,11 @@ export function useStructuredAgentSession(
     write,
     capturePresentation
   })
-  const streamedFrom = args.holdsStreamedReply && transportEnabled ? owner : null
   const { messages, ...transcript } = useStructuredAgentSessionTranscript({
     target,
     sessionId,
     epoch: state.epoch,
-    agentName,
-    streamedFrom,
+    agentName: structuredAgentLabel(agent),
     live: {
       chat: transportState,
       sends: sends.pending,
@@ -219,15 +197,9 @@ export function useStructuredAgentSession(
       hasOlder: transportEnabled && state.hasOlder,
       loadingOlder: transportEnabled && loadingOlder,
       olderHistoryGeneration,
-      transcriptGeneration: state.transcriptGeneration ?? 0,
       loadOlder
     }
   })
-  const { streamedReply } = transcript
-  const readMessages = useCallback(
-    () => (streamedReply ? readStreamedTranscript(streamedReply).messages : messages),
-    [messages, streamedReply]
-  )
   const send = (...input: Parameters<typeof sends.send>) =>
     // Legacy: an older host refuses sends while a command runs; removable once those hosts age out.
     (!commandPending.current || hostStatesTurnScopes(transportState.journalItems)) &&
@@ -278,7 +250,7 @@ export function useStructuredAgentSession(
     accountUsage: options.accountUsage,
     compactInstructions: options.compactInstructions,
     ...structuredConversationCommandRunner({
-      agentName,
+      agentName: structuredAgentLabel(agent),
       pending: commandPending,
       // A /compact waits in line only where its card renders.
       commandsWait:
@@ -294,9 +266,6 @@ export function useStructuredAgentSession(
     journalItems: transcript.transcriptItems,
     /** The live tail's rows, while an older window may show instead. */
     liveJournalItems: transportState.journalItems,
-    /** Where the live tail's newest reply text is read, for a view that holds `liveJournalItems`. */
-    liveRead: streamedFrom,
-    liveSubmissions: transportState.submissions,
     /** The host's latest `/clear`, which may sit past the loaded rows. */
     contextFloor,
     /** The options read's word on whether this chat's agent forks; absent until it answers. */
@@ -308,12 +277,7 @@ export function useStructuredAgentSession(
     /** Client minus host clock, for background work that outlives its turn. */
     hostClockOffsetMs,
     subagentRoster: transportState.subagentRoster,
-    askers: transportEnabled ? state.askers : undefined,
     messages,
-    /** Reply text past `messages`, for the transcript of a view that holds it. */
-    streamedReply: transcript.streamedReply,
-    /** The conversation with the reply's newest words, which `messages` may be behind. */
-    readMessages,
     status: transportEnabled ? state.status : 'ready',
     /** Last send-return reason; failed reads use readRefusal, never raw read error text. */
     error: sends.error,

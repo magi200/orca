@@ -1,8 +1,6 @@
-import { useContext } from 'react'
 import { Text } from 'react-native'
 import {
   AUTOMATION_RESULT_NOTE_COPY as COPY,
-  automationResultWords,
   sentPostLine,
   type AutomationResultNote
 } from '../../../../../src/shared/bots/automations/bot-automation-result-note'
@@ -15,12 +13,6 @@ import { themedStyleSheet, useThemedStyles } from '../../../theme/themed-styles'
 import { scaledType } from './messages/mobile-native-chat-message-styles'
 import { MobileAutomationRowFrame } from './MobileAutomationRowFrame'
 import { mobileNativeChatFirstLine } from './kit/mobile-native-chat-first-line'
-import {
-  MobileNativeChatItemSourceContext,
-  MobileNativeChatRootItemSourceContext
-} from './projection/mobile-native-chat-item-read'
-import { useMobileNativeChatVisualRenderer } from '../visual/MobileNativeChatVisual'
-import { useMobileNativeChatVisualSource } from '../visual/mobile-native-chat-visual-read'
 
 /** An automation run's result in its bot's Chat, as its row; opens into the result. */
 export function MobileNativeChatAutomationResultRow({
@@ -39,7 +31,7 @@ export function MobileNativeChatAutomationResultRow({
   const said =
     note.outcome === 'sentHere'
       ? sentPostLine(note).replace(/\s*:$/, '')
-      : mobileNativeChatFirstLine(automationResultWords(note))
+      : mobileNativeChatFirstLine(note.result)
   // What it said, once it finished; else its trigger and how it stood.
   const preview = finished ? said || say('finished') : [label, say('couldNotFinish')].join(' · ')
   return (
@@ -70,23 +62,9 @@ export function MobileAutomationResultDetails({
 }): React.JSX.Element {
   const styles = useThemedStyles(stylesSheet)
   const prose = useNativeChatProseText(fontScale)
-  const rowSource = useContext(MobileNativeChatItemSourceContext)
-  // Runs grouped in one sheet are drawn outside any row.
-  const rootSource = useContext(MobileNativeChatRootItemSourceContext)
-  const client = (rowSource ?? rootSource)?.client ?? null
-  // The pages are in the run's own chat, not the one shown.
-  const renderVisual =
-    useMobileNativeChatVisualRenderer(
-      useMobileNativeChatVisualSource(client, note.sessionId ?? null)
-    ) ?? undefined
   return (
     <>
-      <MobileNativeChatMarkdown
-        content={renderVisual ? (note.resultWithPages ?? note.result) : note.result}
-        renderVisual={note.resultWithPages === undefined ? undefined : renderVisual}
-        rangeSelectable
-        {...prose}
-      />
+      <MobileNativeChatMarkdown content={note.result} rangeSelectable {...prose} />
       {note.untold ? null : (
         <Text style={[styles.caption, scaledType(typography.metaSize, fontScale, 4)]}>
           {(note.readWith !== undefined

@@ -1,6 +1,6 @@
 import * as React from 'react'
 import { cva, type VariantProps } from 'class-variance-authority'
-import { CheckIcon, ChevronRightIcon, CircleIcon } from 'lucide-react'
+import { ChevronRightIcon, CircleIcon } from 'lucide-react'
 import * as ContextMenuPrimitive from 'radix-ui/context-menu'
 
 import { usePortalContainer } from './portal-container-context'
@@ -219,11 +219,9 @@ function ContextMenuRadioItem({
   className,
   children,
   density,
-  indicator = 'dot',
   ...props
 }: React.ComponentProps<typeof ContextMenuPrimitive.RadioItem> & {
   density?: MenuDensity
-  indicator?: 'dot' | 'check'
 }) {
   const rowDensity = useMenuDensity(density)
   return (
@@ -234,11 +232,7 @@ function ContextMenuRadioItem({
     >
       <span className={MENU_ITEM_INDICATOR_CLASS}>
         <ContextMenuPrimitive.ItemIndicator>
-          {indicator === 'check' ? (
-            <CheckIcon className="size-3.5" />
-          ) : (
-            <CircleIcon className="size-2 fill-current" />
-          )}
+          <CircleIcon className="size-2 fill-current" />
         </ContextMenuPrimitive.ItemIndicator>
       </span>
       {children}

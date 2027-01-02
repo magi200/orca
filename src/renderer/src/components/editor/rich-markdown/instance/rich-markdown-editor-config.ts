@@ -34,7 +34,7 @@ import {
 } from '../images/rich-markdown-image-context'
 import type { RuntimeClientTarget } from '../../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
 import { getRichMarkdownSpellcheckAttribute } from './rich-markdown-spellcheck'
-import type { MutableRefObject, Dispatch, RefObject, SetStateAction } from 'react'
+import type { MutableRefObject, Dispatch, SetStateAction } from 'react'
 import type { DiffComment } from '../../../../../../shared/file-review/diff-comment-types'
 import { setRichMarkdownCommittedSource } from '../document/rich-markdown-source-blocks'
 import type { RichMarkdownEditorCodec } from '../document/rich-markdown-source-transport'
@@ -55,7 +55,6 @@ export type EditorConfigParams = {
   runtimeEnvironmentId?: string | null
   isMac: boolean
   richMarkdownSpellcheckEnabled: boolean
-  pageTitleMode: boolean
   /** The document owner's transport, for image reads. */
   runtimeTarget: RuntimeClientTarget | null
   activateMarkdownLink: ActivateMarkdownLink
@@ -80,8 +79,6 @@ export type EditorConfigParams = {
   handleEmojiPickRef: MutableRefObject<(menu: SlashMenuState) => void>
   typedEmptyOrderedListMarkerRef: MutableRefObject<boolean>
   cancelAutoFocusRef: MutableRefObject<(() => void) | null>
-  /** False while another split has the keyboard. */
-  autoFocusOwnerRef: RefObject<boolean>
   fileId: string
   serializeTimerRef: MutableRefObject<number | null>
   /** Discard generation when the pending serialization began. */
@@ -260,8 +257,7 @@ export function createRichMarkdownEditorConfig(
       current.clearAnnotationTarget()
       current.flushPendingSerialization()
     },
-    // Not in onCreate: that comes from a timer, after the keyboard can already be here.
-    onMount: ({ editor: nextEditor }) => {
+    onCreate: ({ editor: nextEditor }) => {
       const current = readParams()
       // Repair empty lists while keeping hard-wrapped prose in one paragraph for CSS reflow.
       normalizeEmptyListItems(nextEditor)
@@ -273,9 +269,6 @@ export function createRichMarkdownEditorConfig(
       setRichMarkdownCommittedSource(nextEditor, current.content)
       restoreRichMarkdownSelection(nextEditor, current.scrollCacheKey)
       current.isInitializingRef.current = false
-    },
-    onCreate: ({ editor: nextEditor }) => {
-      const current = readParams()
       current.cancelAutoFocusRef.current?.()
       const active = document.activeElement
       if (
@@ -287,11 +280,7 @@ export function createRichMarkdownEditorConfig(
         nextEditor.view.focus()
         return
       }
-      current.cancelAutoFocusRef.current = autoFocusRichEditor(
-        nextEditor,
-        current.rootRef.current,
-        { shouldFocus: () => current.autoFocusOwnerRef.current }
-      )
+      current.cancelAutoFocusRef.current = autoFocusRichEditor(nextEditor, current.rootRef.current)
     },
     onBeforeCreate: ({ editor: nextEditor }) => {
       setRichMarkdownImageResolverContext(

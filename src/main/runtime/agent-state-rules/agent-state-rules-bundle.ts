@@ -16,7 +16,9 @@ export const AGENT_STATE_RULES_BUNDLE_MAX_BYTES = 256 * 1024
 export const BUNDLED_AGENT_STATE_RULES_VERSION: number = release.version
 
 /** Only agents covered by the release gate's transcript replay. */
-const LIVE_UPDATABLE_AGENT_STATE_RULE_IDS: ReadonlySet<string> = new Set(release.liveUpdatable)
+export const LIVE_UPDATABLE_AGENT_STATE_RULE_IDS: ReadonlySet<string> = new Set(
+  release.liveUpdatable
+)
 
 // Check engine compatibility first so newer formats are not misreported as malformed files.
 const BundleEnvelopeSchema = lazyZodSchema(() =>
@@ -36,7 +38,7 @@ export type AgentStateRulesBundle = {
   files: readonly AgentStateRulesFile[]
 }
 
-type AgentStateRulesBundleParse =
+export type AgentStateRulesBundleParse =
   | { ok: true; bundle: AgentStateRulesBundle }
   | { ok: false; error: string }
 

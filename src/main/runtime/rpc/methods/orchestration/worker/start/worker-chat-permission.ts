@@ -7,13 +7,11 @@ import {
   resolveAgentPermission,
   type AgentPermissionSettings
 } from '#shared/agent-launch/permissions/tui-agent-permission-choice'
-import { isTuiAgent } from '#shared/agent-launch/catalog/tui-agent-config'
+import type { TuiAgent } from '#shared/agent-launch/catalog/tui-agent'
 import {
   agentChatPermissionModes,
-  savedChatPermissionMode,
-  structuredAgentPermissionModes
+  savedChatPermissionMode
 } from '#shared/agent-launch/permissions/agent-chat-permission-support'
-import { structuredAgentRuntimeMetadata } from '../../../../../agent-session/installation/structured-agent-runtime-metadata'
 import { getStructuredAgentSessionHost } from '../../../../../../native-chat/agent-session-wire/host/structured-agent-session-registry'
 import {
   sessionCallerOf,
@@ -23,13 +21,6 @@ import {
 export type CoordinatorChatPermission = {
   agent: string
   mode: AgentChatPermissionChoice
-}
-
-export function workerChatPermissionSupport(agent: string) {
-  return structuredAgentPermissionModes(
-    agent,
-    structuredAgentRuntimeMetadata(agent)?.definition.permissionModes
-  )
 }
 
 export function snapshotCoordinatorChatPermission(
@@ -45,7 +36,7 @@ export function snapshotCoordinatorChatPermission(
   if (!record) {
     return undefined
   }
-  const support = workerChatPermissionSupport(record.provider)
+  const support = agentChatPermissionModes(record.provider)
   if (!support) {
     return undefined
   }
@@ -65,7 +56,7 @@ export function snapshotCoordinatorChatPermission(
 /** The mode a new worker chat starts in, or undefined to start it like a new chat. */
 export function workerChatPermissionMode(
   parent: CoordinatorChatPermission | undefined,
-  agent: string,
+  agent: TuiAgent,
   settings: AgentPermissionSettings
 ): AgentChatPermissionChoice | undefined {
   if (!parent || parent.agent === agent) {
@@ -74,9 +65,6 @@ export function workerChatPermissionMode(
   // Another agent's own settings say nothing about this one's: it takes the new-chat default.
   if (parent.mode === 'own') {
     return undefined
-  }
-  if (!isTuiAgent(agent)) {
-    return parent.mode
   }
   const workerSetting = resolveAgentPermission(agent, settings)
   // An agent without its own setting shares the chat's mode, even one raised by hand (#49380).

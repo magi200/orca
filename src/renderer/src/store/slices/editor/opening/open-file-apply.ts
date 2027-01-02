@@ -31,8 +31,6 @@ import {
 import { createNonSecureContextUuid as createBrowserUuid } from '#shared/identifiers/non-secure-context-uuid'
 import { emptySplitGroup, insertSplitGroup } from '../../tabs/tabs-group-actions'
 import { translate } from '@/i18n/i18n'
-import { hasEditorFrameFlush } from '../buffers/editor-pending-flush'
-import { conflictOfOpenedFile } from '../git/git-status-reconciliation'
 import { refreshExistingOpenFile } from './open-file-existing-tab-refresh'
 import { isLocalEditorFile } from './local-editor-file-alias'
 
@@ -79,22 +77,13 @@ function recentlyClosedPreviewPatch(
 
 export function applyOpenFileToState(
   s: AppState,
-  requested: Omit<OpenFile, 'id' | 'isDirty'>,
+  file: Omit<OpenFile, 'id' | 'isDirty'>,
   options: OpenFileOptions | undefined,
   scratch: OpenFileApplyScratch,
   linkIntent: EditorOpenLinkIntent | null = null,
   alias?: OpenFile
 ): Partial<AppState> | AppState {
-  const { worktreeId } = requested
-  const conflict =
-    requested.conflict ??
-    conflictOfOpenedFile(
-      requested,
-      s.gitStatusByWorktree[worktreeId]?.find(
-        (entry) => entry.conflictStatus && entry.path === requested.relativePath
-      )
-    )
-  const file = conflict ? { ...requested, conflict } : requested
+  const worktreeId = file.worktreeId
   const placementId = options?.placementWorkspaceId ?? worktreeId
   let operationProvenance = file.operationProvenance
   if (!operationProvenance && file.mode === 'edit' && file.readOnly !== true) {
@@ -199,12 +188,10 @@ export function applyOpenFileToState(
   if (existing) {
     const refreshed = refreshExistingOpenFile({
       existing,
-      file: {
-        ...file,
-        relativePath: scratch.editorItemRelativePath ?? file.relativePath,
-        // Why: a mounted plugin frame still has to hand over its edits; the next status adds the conflict.
-        conflict: hasEditorFrameFlush(s, existing.id) ? existing.conflict : file.conflict
-      },
+      file:
+        scratch.editorItemRelativePath === undefined
+          ? file
+          : { ...file, relativePath: scratch.editorItemRelativePath },
       options,
       isPreview,
       runtimeEnvironmentId,
@@ -228,6 +215,15 @@ export function applyOpenFileToState(
     if (existingPreviewIdx !== -1) {
       const replacedPreview = s.openFiles[existingPreviewIdx]
       // Why: reuse the shared eviction helper so per-file cursor/draft/visibility cleanup stays in one place.
+      const {
+        editorDrafts: nextEditorDrafts,
+        editorCursorLine: nextEditorCursorLine,
+        markdownViewMode: nextMarkdownViewMode,
+        markdownRichModeSizeOverride: nextMarkdownRichModeSizeOverride,
+        editorViewMode: nextEditorViewMode,
+        markdownFrontmatterVisible: nextMarkdownFrontmatterVisible,
+        markdownTableOfContentsVisible: nextMarkdownTableOfContentsVisible
+      } = removeEditorStateForReplacedPreview(s, replacedPreview, id)
       newFiles = s.openFiles.map((f, i) =>
         i === existingPreviewIdx
           ? {
@@ -262,7 +258,13 @@ export function applyOpenFileToState(
       return {
         ...splitState,
         openFiles: newFiles,
-        ...removeEditorStateForReplacedPreview(s, replacedPreview, id),
+        editorDrafts: nextEditorDrafts,
+        editorCursorLine: nextEditorCursorLine,
+        markdownViewMode: nextMarkdownViewMode,
+        markdownRichModeSizeOverride: nextMarkdownRichModeSizeOverride,
+        editorViewMode: nextEditorViewMode,
+        markdownFrontmatterVisible: nextMarkdownFrontmatterVisible,
+        markdownTableOfContentsVisible: nextMarkdownTableOfContentsVisible,
         ...recentlyClosedUpdate,
         ...previewTabBarUpdate,
         ...activeResult

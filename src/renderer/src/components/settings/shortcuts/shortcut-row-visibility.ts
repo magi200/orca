@@ -36,6 +36,8 @@ export function buildShortcutRowVisibility(
   t?: Translate
 ): {
   filterCounts: Record<ShortcutFilter, number>
+  shortcutRows: ShortcutRowsByGroup['rows']
+  visibleShortcutCount: number
   visibleShortcutGroups: ShortcutRowsByGroup[]
 } {
   const shortcutGroups = options.groups.map((group) => ({
@@ -115,6 +117,8 @@ export function buildShortcutRowVisibility(
 
   return {
     filterCounts,
+    shortcutRows,
+    visibleShortcutCount: visibleShortcutGroups.reduce((sum, group) => sum + group.rows.length, 0),
     visibleShortcutGroups
   }
 }

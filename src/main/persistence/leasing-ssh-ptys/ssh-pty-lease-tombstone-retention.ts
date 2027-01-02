@@ -1,7 +1,7 @@
 import type { PersistedState } from '#shared/orca-profiles/persisted-state-types'
 import type { SshRemotePtyLease } from '#shared/remote-runtime/ssh/ssh-types'
 
-type SshPtyLeaseTombstoneRetentionOperations = {
+export type SshPtyLeaseTombstoneRetentionOperations = {
   state: PersistedState
   toComparablePtyId: (targetId: string, ptyId: string) => string
 }

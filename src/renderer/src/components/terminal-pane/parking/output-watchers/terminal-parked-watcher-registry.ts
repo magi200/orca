@@ -28,7 +28,7 @@ export type ParkedTerminalPaneCapture = {
   untouchedFreshSpawn?: boolean
 }
 
-type CapturedTabPanes = { worktreeId: string; panes: ParkedTerminalPaneCapture[] }
+export type CapturedTabPanes = { worktreeId: string; panes: ParkedTerminalPaneCapture[] }
 
 const captureRevisions = new Map<string, number>()
 const captureTabIdsByPtyId = new Map<string, Set<string>>()
@@ -279,7 +279,7 @@ function disposeRemovedWorktreeParkedTabWatchers(
   disposeParkedTabWatchers(tabId)
 }
 
-function retireParkedTerminalWorktree(worktreeId: string): void {
+export function retireParkedTerminalWorktree(worktreeId: string): void {
   clearPreservedParkedWatcherEviction(worktreeId)
   disposeRemovedWorktreeParkedTerminalWatchers(worktreeId)
   for (const tabId of Array.from(capturedPanesByTabId.workspaceTabIds(worktreeId))) {

@@ -1,14 +1,11 @@
 import { useTranslate } from '../../../i18n/use-translate'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
-import { cn } from '@/lib/class-names'
 import { OrcaSignInButton, OrcaSignInWaitNotice } from '../../orca-profiles/OrcaSignInProgress'
 
 export function MobileRelaySignInPanel({
-  reconnectRequired,
-  className
+  reconnectRequired
 }: {
   reconnectRequired: boolean
-  className?: string
 }): React.JSX.Element {
   const t = useTranslate()
   const browserWaiting = useAppStoreKey('orcaProfileSignInProgress', (orcaProfileSignInProgress) =>
@@ -24,10 +21,7 @@ export function MobileRelaySignInPanel({
           event.stopPropagation()
         }
       }}
-      className={cn(
-        'flex flex-wrap items-center justify-between gap-2 border-t border-border/60 bg-accent/40 py-2.5 pl-10 pr-3',
-        className
-      )}
+      className="flex flex-wrap items-center justify-between gap-2 border-t border-border/60 bg-accent/40 py-2.5 pl-10 pr-3"
       data-testid="anywhere-sign-in-panel"
     >
       {browserWaiting ? (

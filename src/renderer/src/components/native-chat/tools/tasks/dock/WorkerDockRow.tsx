@@ -45,8 +45,6 @@ export type WorkerDockRowView = WorkerDockEntry & {
   facts?: string
   /** Work that is over: it never counts beside work still listed as open. */
   ended?: boolean
-  /** A press has nothing to open or expand. */
-  opensNothing?: boolean
   /** It ended before the user's latest send. */
   seen?: boolean
 }
@@ -79,9 +77,7 @@ function WorkerDockRowMark({ row }: { row: WorkerDockRowView | undefined }) {
       <NativeChatEventIcon
         badge={workerDockActivityBadge(row) ?? workerDockBadge(row)}
         staticWorkingBadge
-        badgeClassName={cn(
-          !row.opensNothing && 'group-hover/worker:bg-accent group-focus-within/worker:bg-accent'
-        )}
+        badgeClassName="group-hover/worker:bg-accent group-focus-within/worker:bg-accent"
       >
         <AgentTypeIcon agentType={row.agent ?? null} size={14} />
       </NativeChatEventIcon>
@@ -222,10 +218,7 @@ export const WorkerDockRow = memo(function WorkerDockRow({
     >
       <div
         // `isolate` keeps the status mark's z-index (below) inside this row header.
-        className={cn(
-          'group/worker relative isolate flex min-w-0 rounded-md',
-          !row?.opensNothing && 'hover:bg-accent has-focus-visible:bg-accent'
-        )}
+        className="group/worker relative isolate flex min-w-0 rounded-md hover:bg-accent has-focus-visible:bg-accent"
       >
         {/* The open button stretches over the row header, so a press anywhere there opens or toggles it. */}
         <WorkerDockRowHoverCard details={details}>
@@ -233,7 +226,7 @@ export const WorkerDockRow = memo(function WorkerDockRow({
             data-worker-dock-open={rowId}
             aria-label={words.label}
             aria-description={doing || undefined}
-            aria-disabled={row && !row.opensNothing ? undefined : true}
+            aria-disabled={row ? undefined : true}
             aria-expanded={workflow ? treeOpen : wasExpanded ? Boolean(expandedDetail) : undefined}
             aria-controls={expandedDetail || treeOpen ? detailId : undefined}
             className={cn(
@@ -243,7 +236,7 @@ export const WorkerDockRow = memo(function WorkerDockRow({
             onClick={(event) => {
               if (workflow) {
                 opened?.set(rowId, !treeOpen)
-              } else if (row && !row.opensNothing) {
+              } else if (row) {
                 onOpen(row, event.currentTarget)
               }
             }}

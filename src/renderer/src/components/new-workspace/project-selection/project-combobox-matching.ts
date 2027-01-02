@@ -8,7 +8,6 @@ import {
   type NormalizedText
 } from '#shared/palette-match/normalized-text'
 import { NON_ASCII } from '#shared/quick-open/quick-open-path-search'
-import { compareDisplayName } from '#shared/worktree/display-name-order'
 
 export type ScoredProjectOption = {
   option: NewWorkspaceProjectOption
@@ -195,7 +194,7 @@ function rankProjectOptions(
   scored.sort(
     (a, b) =>
       b.score - a.score ||
-      compareDisplayName(a.option.displayName, b.option.displayName) ||
+      a.option.displayName.localeCompare(b.option.displayName) ||
       a.option.detail.localeCompare(b.option.detail)
   )
   return liftUsedAboveEqualUnused(scored, recencyById)
@@ -225,7 +224,7 @@ function liftUsedAboveEqualUnused(
 }
 
 export type ProjectOptionSection = {
-  key: 'pinned' | 'recent' | 'projects' | 'folders' | 'results'
+  key: 'recent' | 'projects' | 'folders' | 'results'
   heading: string | null
   items: ScoredProjectOption[]
 }
@@ -240,35 +239,11 @@ function sectionProjectOptions(
   query: string,
   recentIds: readonly string[],
   recentLimit: number,
-  pinnedIds: readonly string[],
   t: Translate = translate
 ): ProjectOptionSection[] {
-  const pinnedSet = new Set(pinnedIds)
-  const pinned = matches.filter((m) => pinnedSet.has(m.option.id))
-  if (query.trim() !== '' || (pinned.length === 0 && matches.length < SECTION_THRESHOLD)) {
+  if (query.trim() !== '' || matches.length < SECTION_THRESHOLD) {
     return [{ key: 'results', heading: null, items: [...matches] }]
   }
-  if (pinned.length > 0) {
-    const byId = new Map(pinned.map((match) => [match.option.id, match]))
-    const unpinned = matches.filter((m) => !pinnedSet.has(m.option.id))
-    return [
-      {
-        key: 'pinned',
-        heading: t('startPage.pinnedProjects', 'Pinned'),
-        items: pinnedIds.flatMap((id) => byId.get(id) ?? [])
-      },
-      ...sectionUnpinnedOptions(unpinned, recentIds, recentLimit, t)
-    ]
-  }
-  return sectionUnpinnedOptions(matches, recentIds, recentLimit, t)
-}
-
-function sectionUnpinnedOptions(
-  matches: readonly ScoredProjectOption[],
-  recentIds: readonly string[],
-  recentLimit: number,
-  t: Translate
-): ProjectOptionSection[] {
   const recentSet = new Set(
     recentIds.filter((id) => matches.some((m) => m.option.id === id)).slice(0, recentLimit)
   )
@@ -301,15 +276,13 @@ export function projectComboboxSections(
   options: readonly NewWorkspaceProjectOption[],
   query: string,
   recentIds: readonly string[],
-  recentLimit = RECENT_LIMIT,
-  pinnedIds: readonly string[] = []
+  recentLimit = RECENT_LIMIT
 ): ProjectOptionSection[] {
   return sectionProjectOptions(
     rankProjectOptions(options, query, recentIds),
     query,
     recentIds,
-    recentLimit,
-    pinnedIds
+    recentLimit
   )
 }
 

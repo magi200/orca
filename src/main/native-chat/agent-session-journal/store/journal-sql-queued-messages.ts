@@ -67,12 +67,7 @@ export type JournalSqlQueueWrite =
   | { kind: 'queue-hold'; messageIds: readonly string[]; reason: QueuedMessageHoldReason }
   /** A Stop took these waiting cards back: they return, read as stopped before they were sent. */
   | { kind: 'queue-return'; messageIds: readonly string[] }
-  | {
-      kind: 'queue-withdraw'
-      messageIds: readonly string[]
-      systemMail?: true
-      expectedBodyFingerprint?: string
-    }
+  | { kind: 'queue-withdraw'; messageIds: readonly string[]; systemMail?: true }
   | { kind: 'queue-move'; input: { messageId: string } & AgentSessionQueuedMessageMoveAnchor }
   /** Sends the card into the running turn once the agent can take it. */
   | { kind: 'queue-steer'; messageId: string; keepQueued?: true }
@@ -263,20 +258,14 @@ export class SqlJournalQueuedMessages {
   async withdraw(
     messageIds: readonly string[],
     receipt?: JournalOperationReceipt,
-    systemMail = false,
-    expectedBodyFingerprint?: string
+    systemMail = false
   ): Promise<QueuedMessageRow[]> {
     if (messageIds.length === 0) {
       return []
     }
     // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: queue-withdraw returns the cards its writer command withdrew.
     return (await this.port.write(
-      {
-        kind: 'queue-withdraw',
-        messageIds,
-        ...(systemMail ? { systemMail: true } : {}),
-        ...(expectedBodyFingerprint !== undefined ? { expectedBodyFingerprint } : {})
-      },
+      { kind: 'queue-withdraw', messageIds, ...(systemMail ? { systemMail: true } : {}) },
       receipt
     )) as QueuedMessageRow[]
   }

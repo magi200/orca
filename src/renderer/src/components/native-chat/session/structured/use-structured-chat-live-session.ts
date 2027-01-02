@@ -12,7 +12,6 @@ type StructuredChatController = Pick<
   | 'hasOlder'
   | 'loadingOlder'
   | 'olderHistoryGeneration'
-  | 'transcriptGeneration'
   | 'initialHistoryAutoLoad'
   | 'loadOlder'
   | 'retainHistory'
@@ -52,10 +51,8 @@ export function useStructuredChatLiveSession(
       hasMore: controller.hasOlder && hostReachable,
       loadingEarlier: controller.loadingOlder,
       olderHistoryGeneration: controller.olderHistoryGeneration,
-      transcriptGeneration: controller.transcriptGeneration,
       initialHistoryAutoLoad: controller.initialHistoryAutoLoad,
-      loadEarlier: (options) =>
-        controller.loadOlder(options?.shouldStop ? { shouldStop: options.shouldStop } : undefined),
+      loadEarlier: controller.loadOlder,
       retainHistory: controller.retainHistory,
       trimHistory: controller.trimHistory,
       keepPageFrom: controller.keepPageFrom,

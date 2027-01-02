@@ -10,13 +10,7 @@ import { installedBundleRestart, isQuittingOrUpdating } from '../quit/installed-
 import { describeInstallDirAclPoison } from '../windows-install-permissions/windows-install-dir-acl-recovery'
 import { quitFromUserCommand, showMessageBoxOnMainWindow } from './main-window-actions'
 
-// Field logs show git and agents exiting 5 alongside Orca's own children; reloads never recovered.
-const WINDOWS_CHILD_ENDED_EXIT_CODE = 5
-
-function restartForWindow(
-  { webContentsId, launchState, dismiss }: RendererRecoveryExhaustion,
-  reason: 'renderer-crash-loop' | 'renderer-launch-failed'
-) {
+function restartForWindow({ webContentsId, launchState, dismiss }: RendererRecoveryExhaustion) {
   return {
     dismissIfStale: () => {
       if (
@@ -42,7 +36,7 @@ function restartForWindow(
       )
     },
     run: async () => {
-      await installedBundleRestart.requestRestart(reason)
+      await installedBundleRestart.requestRestart('renderer-launch-failed')
       // A vetoed quit releases the reload hold and can raise a fresh prompt.
       dismiss()
     }
@@ -55,17 +49,11 @@ export async function showRendererRecoveryPrompt(
   const { details, recentRecoveryCount, cause: failure, retry, lowCommit } = recovery
   const availableCommitMB = lowCommit?.availableCommitMB
   // Losing the Linux renderer launcher can leave normal spawns working but every reload failing.
-  const launcherLost =
+  const offerRestart =
     process.platform === 'linux' &&
     !state.isServeMode &&
     failure === 'launch-failed' &&
     details.exitCode === 1002
-  const childrenEnded =
-    process.platform === 'win32' &&
-    !state.isServeMode &&
-    failure === 'crash-loop' &&
-    details.reason === 'crashed' &&
-    details.exitCode === WINDOWS_CHILD_ENDED_EXIT_CODE
   const presentation = presentRendererRecoveryPrompt({
     recentRecoveryCount,
     ...(failure ? { failure } : {}),
@@ -73,15 +61,7 @@ export async function showRendererRecoveryPrompt(
     isQuitting: () => state.isQuitting,
     diagnose: describeInstallDirAclPoison,
     probeLaunchCapacity: () => probeRendererLaunchCapacity(),
-    childrenEnded,
-    ...(launcherLost || childrenEnded
-      ? {
-          restart: restartForWindow(
-            recovery,
-            childrenEnded ? 'renderer-crash-loop' : 'renderer-launch-failed'
-          )
-        }
-      : {}),
+    ...(offerRestart ? { restart: restartForWindow(recovery) } : {}),
     showMessageBox: showMessageBoxOnMainWindow,
     copyToClipboard: (text) => clipboard.writeText(text),
     reload: () => {

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Loader2, Plus, RefreshCw } from 'lucide-react'
+import { Loader2, Plus } from 'lucide-react'
 import type {
   AcpRegistryCatalogEntry,
   AcpRegistryCatalogResult
@@ -22,7 +22,7 @@ import { AcpRegistryAgentMark } from './AcpRegistryAgentMark'
 import { AcpRegistryCatalogList, type AcpRegistryCatalogView } from './AcpRegistryCatalogList'
 import { AcpRegistryCustomStep } from './AcpRegistryCustomStep'
 import { AcpRegistryInstallStep } from './AcpRegistryInstallStep'
-import { CustomAgentDirtyContext } from './CustomAgentFormParts'
+import { CustomAgentDirtyContext } from './CustomAcpAgentDialog'
 
 type Step =
   | { kind: 'install'; entry: AcpRegistryCatalogEntry }
@@ -39,12 +39,11 @@ function useAcpRegistryCatalogState(
   target: RuntimeClientTarget,
   hostLabel: string,
   initialCatalog?: AcpRegistryCatalogResult
-): { loadState: CatalogLoadState; retry: () => void } {
+): CatalogLoadState {
   const t = useTranslate()
   const [loadState, setLoadState] = useState<CatalogLoadState>(() =>
     initialCatalog ? { status: 'ready', catalog: initialCatalog } : { status: 'loading' }
   )
-  const [attempt, setAttempt] = useState(0)
 
   useEffect(() => {
     if (initialCatalog) {
@@ -76,15 +75,9 @@ function useAcpRegistryCatalogState(
     return () => {
       cancelled = true
     }
-  }, [target, hostLabel, initialCatalog, t, attempt])
+  }, [target, hostLabel, initialCatalog, t])
 
-  return {
-    loadState,
-    retry: () => {
-      setLoadState({ status: 'loading' })
-      setAttempt((count) => count + 1)
-    }
-  }
+  return loadState
 }
 
 function AcpRegistryFilterChips({
@@ -137,7 +130,6 @@ function AcpRegistryCatalogStatus({
   acpAtLimit,
   canAddCustom,
   noMatch,
-  onRetry,
   onSelectEntry,
   onCustom,
   onManage
@@ -150,14 +142,12 @@ function AcpRegistryCatalogStatus({
   acpAtLimit: boolean
   canAddCustom: boolean
   noMatch: React.ReactNode
-  onRetry: () => void
   onSelectEntry: (entry: AcpRegistryCatalogEntry) => void
   onCustom: () => void
   onManage: (agent: CustomAcpAgentConfig) => void
 }): React.JSX.Element {
   const t = useTranslate()
-  // Added agents come from settings, so they show without the registry.
-  if (view !== 'mine' && loadState.status === 'loading') {
+  if (loadState.status === 'loading') {
     return (
       <div className="flex items-center justify-center gap-2 py-16 text-sm text-muted-foreground">
         <Loader2 className="size-4 animate-spin" />
@@ -165,20 +155,14 @@ function AcpRegistryCatalogStatus({
       </div>
     )
   }
-  if (view !== 'mine' && loadState.status === 'error') {
+  if (loadState.status === 'error') {
     return (
       <div className="flex flex-col items-center gap-3 px-4 py-14 text-center text-sm text-muted-foreground">
         <p className="max-w-md">{loadState.message}</p>
-        <div className="flex items-center gap-2">
-          <Button variant="outline" size="sm" onClick={onRetry}>
-            <RefreshCw />
-            {t('settings.mcpServers.retry', 'Retry')}
-          </Button>
-          <Button variant="outline" size="sm" disabled={!canAddCustom} onClick={onCustom}>
-            <Plus />
-            {t('settings.chat.acpRegistry.customTitle', 'Custom agent')}
-          </Button>
-        </div>
+        <Button variant="outline" size="sm" disabled={!canAddCustom} onClick={onCustom}>
+          <Plus />
+          {t('settings.chat.acpRegistry.customTitle', 'Custom agent')}
+        </Button>
       </div>
     )
   }
@@ -227,8 +211,8 @@ function AcpRegistryDialogBody({
   const [step, setStep] = useState<Step | null>(initialStep)
   const [view, setView] = useState<AcpRegistryCatalogView>('all')
   const [query, setQuery] = useState('')
-  const [stepDirty, setStepDirty] = useState(false)
-  const { loadState, retry } = useAcpRegistryCatalogState(target, hostLabel, initialCatalog)
+  const [customDirty, setCustomDirty] = useState(false)
+  const loadState = useAcpRegistryCatalogState(target, hostLabel, initialCatalog)
   const searchRef = useRef<HTMLInputElement>(null)
   const listRef = useRef<HTMLDivElement>(null)
   const mountedRef = useRef(true)
@@ -281,12 +265,16 @@ function AcpRegistryDialogBody({
       aria-describedby={undefined}
       data-step={step !== null}
       data-form={step?.kind === 'custom'}
-      onPointerDownOutside={preventOutsideDismissWhenDirty(() => step !== null && stepDirty)}
-      onInteractOutside={preventOutsideDismissWhenDirty(() => step !== null && stepDirty)}
+      onPointerDownOutside={preventOutsideDismissWhenDirty(
+        () => step?.kind === 'custom' && customDirty
+      )}
+      onInteractOutside={preventOutsideDismissWhenDirty(
+        () => step?.kind === 'custom' && customDirty
+      )}
       className="flex h-175 max-h-[calc(100vh-4rem)] flex-col overflow-hidden sm:max-w-[min(57.5rem,calc(100vw-4rem))] data-[step=true]:h-auto data-[step=true]:sm:max-w-120 data-[form=true]:sm:max-w-lg"
     >
       {step?.kind === 'custom' ? (
-        <CustomAgentDirtyContext.Provider value={setStepDirty}>
+        <CustomAgentDirtyContext.Provider value={setCustomDirty}>
           <AcpRegistryCustomStep
             mode={step.mode}
             allCustomIds={allCustomIds}
@@ -297,7 +285,7 @@ function AcpRegistryDialogBody({
             onSaveAgent={onSaveAgent}
             onSaveCliAgent={onSaveCliAgent}
             onBack={() => {
-              setStepDirty(false)
+              setCustomDirty(false)
               setStep(null)
             }}
             onClose={onClose}
@@ -311,7 +299,6 @@ function AcpRegistryDialogBody({
             entry={step.entry}
             target={target}
             hostLabel={hostLabel}
-            onDirtyChange={setStepDirty}
             onBack={() => setStep(null)}
             onClose={onClose}
             onInstalled={async (agent) => {
@@ -375,7 +362,6 @@ function AcpRegistryDialogBody({
             acpAtLimit={acpAtLimit}
             canAddCustom={canAddCustom}
             noMatch={noMatch}
-            onRetry={retry}
             onSelectEntry={(entry) => setStep({ kind: 'install', entry })}
             onCustom={openCustomStep}
             onManage={(agent) => {

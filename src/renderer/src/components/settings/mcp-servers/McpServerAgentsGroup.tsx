@@ -131,24 +131,12 @@ export function McpServerAgentsGroup({
 
   const turn = async (changing: string[], on: boolean): Promise<void> => {
     const changed: string[] = []
-    try {
-      for (const agent of changing) {
-        if (on && !(await consented(agent))) {
-          continue
-        }
-        await setMcpServerAgent(target, server.id, agent, on)
-        changed.push(agent)
+    for (const agent of changing) {
+      if (on && !(await consented(agent))) {
+        continue
       }
-    } catch (error) {
-      if (changed.length === 0) {
-        throw error
-      }
-      void showMcpServerChangeToast(
-        target,
-        changeTitle(server, changed, false, on, t),
-        botToolErrorMessage(error)
-      )
-      return
+      await setMcpServerAgent(target, server.id, agent, on)
+      changed.push(agent)
     }
     if (changed.length > 0) {
       const allChanged = changed.length === changing.length

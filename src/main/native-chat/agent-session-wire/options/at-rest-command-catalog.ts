@@ -1,4 +1,3 @@
-import { createPausableDeadline } from '../../../provider-process/provider-child'
 import { AtRestCommandDemand } from './at-rest-command-demand'
 import type { AgentSessionRecord } from '#shared/agent-session/lifecycle/agent-session-record'
 import {
@@ -186,15 +185,10 @@ export class AtRestCommandCatalog implements StructuredAgentSessionAtRestCommand
   }
 
   private scanInto(entry: Entry, record: AgentSessionRecord, independent: boolean): void {
+    const demand = new AtRestCommandDemand(independent)
+    entry.demand = demand
     const attempt = new AbortController()
     entry.attempt = attempt
-    const deadline = createPausableDeadline(
-      this.source.scanTimeoutMs ?? AT_REST_COMMANDS_TTL_MS,
-      () => new Error('Command discovery timed out'),
-      attempt
-    )
-    const demand = new AtRestCommandDemand(independent, (target) => deadline.hold(target))
-    entry.demand = demand
     const owns = (): boolean => !this.disposed && this.entries.get(entry.key) === entry
     const isCurrent = (): boolean => owns() && !attempt.signal.aborted
     let staleWhileScanning = false
@@ -216,6 +210,10 @@ export class AtRestCommandCatalog implements StructuredAgentSessionAtRestCommand
       this.publish(entry, withKnownAtRestCommands(entry, commands), true)
       entry.settled.forEach((done) => done())
     }
+    const timer = setTimeout(
+      () => attempt.abort(new Error('Command discovery timed out')),
+      this.source.scanTimeoutMs ?? AT_REST_COMMANDS_TTL_MS
+    )
     let admittedAt: number | undefined
     const admitted = (): void => {
       admittedAt ??= this.now()
@@ -285,7 +283,7 @@ export class AtRestCommandCatalog implements StructuredAgentSessionAtRestCommand
         }
       )
       .finally(() => {
-        deadline.dispose()
+        clearTimeout(timer)
         entry.attempt = undefined
         entry.scanning = false
         entry.settled.forEach((done) => done())

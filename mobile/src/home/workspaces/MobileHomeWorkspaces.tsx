@@ -16,10 +16,9 @@ import { worktreeReadStateWrite } from '../../host-screen/workspace-actions/work
 import { useOpenMobileSession } from '../../session/use-open-mobile-session'
 import { spacing } from '../../theme/mobile-theme'
 import { themedStyleSheet, useThemedStyles } from '../../theme/themed-styles'
-import { useRowDeletes } from '../../worktree/catalog/row-deletes'
 import type { Worktree } from '../../worktree/workspace-list/workspace-list-types'
 import type { MobileHomeData } from '../use-mobile-home-data'
-import { MobileHomeTabEmpty, MobileHomeTabOffline } from '../tabs/MobileHomeTabEmpty'
+import { MobileHomeTabEmpty } from '../tabs/MobileHomeTabEmpty'
 import type { MobileHomeTabTitleState } from '../tabs/MobileHomeTabHeader'
 import { useOrderHold, useStillWhileHeld } from '../tabs/use-list-order-hold'
 import { useWhileActive } from '../tabs/use-while-active'
@@ -56,17 +55,16 @@ export function MobileHomeWorkspaces(props: {
   const styles = useThemedStyles(stylesSheet)
   const { data, search } = props
   const { edits, onRowPatched, pressRow } = props.rowPresses
-  const deletes = useRowDeletes()
   const hosts = data.sortedHosts
   const editedInfo = useMemo(
     () =>
       Object.fromEntries(
         Object.entries(data.keptWorkspaces).map(([id, info]) => [
           id,
-          withRowEdits(info, edits[id], deletes.get(id))
+          edits[id] ? withRowEdits(info, edits[id]) : info
         ])
       ),
-    [data.keptWorkspaces, edits, deletes]
+    [data.keptWorkspaces, edits]
   )
   const orderHold = useOrderHold(props.active, props.tabTitle.scrollProps.onScroll)
   const worktreeInfo = useStillWhileHeld(
@@ -203,6 +201,16 @@ export function MobileHomeWorkspaces(props: {
   }
 
   const emptyState = (): ReactElement => {
+    const trimmed = search.trim()
+    if (trimmed) {
+      return (
+        <WorkspacesEmpty
+          title={t('homeWorkspaces.noMatches', 'No workspaces match “{{query}}”', {
+            query: trimmed
+          })}
+        />
+      )
+    }
     if (hosts.length === 0) {
       return (
         <WorkspacesEmpty
@@ -227,16 +235,12 @@ export function MobileHomeWorkspaces(props: {
       return waiting ? (
         <MobileStateView loading title={t('homeWorkspaces.loading', 'Loading workspaces…')} />
       ) : (
-        <MobileHomeTabOffline icon={FolderGit2} />
-      )
-    }
-    const trimmed = search.trim()
-    if (trimmed) {
-      return (
         <WorkspacesEmpty
-          title={t('homeWorkspaces.noMatches', 'No workspaces match “{{query}}”', {
-            query: trimmed
-          })}
+          title={t('agents.list.noComputerTitle', 'No computer connected')}
+          message={t(
+            'homeWorkspaces.noComputerBody',
+            'Workspaces show up here once a computer connects.'
+          )}
         />
       )
     }

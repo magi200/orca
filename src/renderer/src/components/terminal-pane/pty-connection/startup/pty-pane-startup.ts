@@ -1,4 +1,3 @@
-import type { CustomCliAgentRowInput } from '#shared/agent-launch/picker/agent-launch-picker-rows'
 import type { FreshWorkspaceAgentLaunch } from '@/lib/workspace/creation/worktree-startup-payload'
 import type { EventProps } from '#shared/telemetry/telemetry-event-classification'
 import type { StartupCommandDelivery } from '#shared/agent-launch/startup/codex-startup-delivery'
@@ -21,7 +20,6 @@ export type PtyPaneStartup = {
   env?: Record<string, string>
   envToDelete?: string[]
   launchConfig?: SleepingAgentLaunchConfig
-  customCliAgent?: CustomCliAgentRowInput
   resumeProviderSession?: AgentProviderSessionMetadata
   /** `saved`: a resume built from saved facts, which the host refuses for a chat's conversation. */
   resumeOrigin?: 'saved'

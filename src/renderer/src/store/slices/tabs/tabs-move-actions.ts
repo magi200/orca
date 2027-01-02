@@ -100,8 +100,7 @@ export function createTabsMoveActions(
               currentLayout,
               nextActiveGroupId,
               sourceGroup.id,
-              targetGroupId,
-              state.settings?.terminalEqualizeSplits !== false
+              targetGroupId
             )
             nextLayoutByWorktree = replaceRecordEntries(state.layoutByWorktree, [
               [worktreeId, collapsed.layout]

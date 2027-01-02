@@ -1,9 +1,5 @@
 // Strict-allowlist redacted diagnostics exporter for Feishu/Lark connections.
-import {
-  larkAppOfKey,
-  type LarkGroupMsgStatus,
-  type LarkRegion
-} from '#shared/connector-bot-lark-contract'
+import type { LarkGroupMsgStatus, LarkRegion } from '#shared/connector-bot-lark-contract'
 import type { LarkApiErrorRecord } from './lark-rest-client'
 import type { LarkWsConnectionState, LarkWsHistoryEntry } from './lark-ws-manager'
 
@@ -33,7 +29,7 @@ type LarkDiagnosticsBundle = {
 }
 
 export function maskLarkAppId(appId: string): string {
-  const trimmed = larkAppOfKey(appId.trim()).appId
+  const trimmed = appId.trim()
   return trimmed.length > 8 ? `${trimmed.slice(0, 4)}****${trimmed.slice(-4)}` : 'cli_****'
 }
 

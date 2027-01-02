@@ -11,22 +11,22 @@ import {
 import { redactPtyIdForDiagnostics } from '#shared/terminal/pty/diagnostics/pty-delivery-diagnostics'
 import { recordCrashBreadcrumb } from '../../../crash-reporting/breadcrumbs/crash-breadcrumb-store'
 import { terminalOutputBacklogCapChars } from '#shared/terminal/replay/terminal-scrollback-policy'
-import { isHiddenPtyDeliveryGateEnabled } from '../../../pty/delivery/pty-hidden-delivery-gate'
-import type { PendingPtyData } from '../../../pty/delivery/pty-pending-data-drain-contract'
-import type { PtyEscapeBoundary } from '../../../pty/delivery/pty-escape-boundary'
-import { DROPPED_QUERY_SALVAGE_MAX_CHARS } from '../../../pty/delivery/constants'
+import { isHiddenPtyDeliveryGateEnabled } from './pty-hidden-delivery-gate'
+import type { PendingPtyData } from './pty-pending-data-drain-contract'
+import type { PtyEscapeBoundary } from './pty-escape-boundary'
+import { DROPPED_QUERY_SALVAGE_MAX_CHARS } from './constants'
 import {
   appendPendingPtyChunkFields,
   pendingPtyDataLength,
   pendingPtyDataText
-} from '../../../pty/delivery/pending-pty-chunks'
+} from './pending-pty-chunks'
 import type { PtyIpcSession } from '../session'
 
 export function pendingDataCapChars(session: PtyIpcSession): number {
   return terminalOutputBacklogCapChars(session.getSettings?.().terminalScrollbackRows)
 }
 
-function scanDroppedMode2031Data(
+export function scanDroppedMode2031Data(
   data: string,
   previous: Mode2031ReplyScanState
 ): { data: string; state: Mode2031ReplyScanState } {
@@ -40,7 +40,7 @@ function scanDroppedMode2031Data(
   return { data: decisionData, state: result.state }
 }
 
-function getDroppedMode2031RendererData(pending: PendingPtyData): string {
+export function getDroppedMode2031RendererData(pending: PendingPtyData): string {
   const state = pending.droppedMode2031ScanState
   if (!state) {
     return pending.droppedMode2031Data ?? ''
@@ -65,7 +65,7 @@ export function makeDroppedOutputPayload(
 }
 
 /** Release DEC 2026 left open by dropped bytes so xterm need not wait for its forced-flush timeout. */
-function getDroppedSynchronizedOutputRendererData(pending: PendingPtyData): string {
+export function getDroppedSynchronizedOutputRendererData(pending: PendingPtyData): string {
   return pending.droppedSynchronizedOutputState?.active === true ? '\x1b[?2026l' : ''
 }
 

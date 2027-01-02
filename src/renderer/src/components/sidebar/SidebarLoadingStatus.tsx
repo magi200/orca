@@ -6,7 +6,7 @@ export function SidebarLoadingStatus({
   section,
   delayMs: initialDelayMs
 }: {
-  section: 'activity' | 'workspaces' | 'bots' | 'threads'
+  section: 'activity' | 'workspaces' | 'bots'
   delayMs?: number
 }): React.JSX.Element {
   const t = useTranslate()
@@ -17,12 +17,8 @@ export function SidebarLoadingStatus({
       ? t('sidebar.loadingActivity', 'Loading activity…')
       : section === 'bots'
         ? t('sidebar.loadingBots', 'Loading bots…')
-        : section === 'threads'
-          ? t('sidebar.loadingThreads', 'Loading threads…')
-          : t('sidebar.startupWorktreeRefresh.loading', 'Loading workspaces…')
-  return (
-    <DelayedLoadingStatus sweep label={label} delayMs={delayMs} className="mx-4 my-2 empty:my-0" />
-  )
+        : t('sidebar.startupWorktreeRefresh.loading', 'Loading workspaces…')
+  return <DelayedLoadingStatus label={label} delayMs={delayMs} className="mx-3 mb-2 empty:mb-0" />
 }
 
 const LoadingRef = createContext<React.RefCallback<HTMLDivElement> | null>(null)
@@ -32,7 +28,7 @@ export function SidebarLoadingBoundary({
   section,
   children
 }: {
-  section: 'activity' | 'bots' | 'threads'
+  section: 'activity' | 'bots'
   children: React.ReactNode
 }): React.JSX.Element {
   const [pending, setPending] = useState(0)

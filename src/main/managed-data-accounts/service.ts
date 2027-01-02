@@ -74,22 +74,12 @@ export class ManagedDataAccountService {
     return this.readState(path)
   }
 
-  openCodeProfileStatus(id: string) {
-    return this.profileStatus('opencode', id)
-  }
-
-  profileStatus(
-    provider: ManagedDataAccountProvider,
-    id: string
-  ): 'present' | 'removed' | 'unknown' {
-    if (!/^[0-9a-f-]{36}$/i.test(id)) {
-      return 'unknown'
-    }
+  openCodeProfileStatus(id: string): 'present' | 'removed' | 'unknown' {
     const key = id.toLowerCase()
-    if (provider === 'opencode' && this.removingOpenCodeId === key) {
+    if (this.removingOpenCodeId === key) {
       return 'unknown'
     }
-    const path = join(this.root, provider, 'accounts.json')
+    const path = join(this.root, 'opencode', 'accounts.json')
     try {
       if (this.readState(path).accounts.some((account) => account.id.toLowerCase() === key)) {
         return 'present'

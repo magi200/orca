@@ -1,6 +1,5 @@
 import type { ReactNode } from 'react'
 import { Square } from 'lucide-react-native'
-import { ReadFirst } from '../../../../components/bottom-drawer/ReadFirst'
 import { MobilePendingButton } from '../../../../components/controls/MobilePendingButton'
 import { themedStyleSheet, useThemedStyles } from '../../../../theme/themed-styles'
 import { useMobileColors } from '../../../../theme/use-mobile-color-scheme'
@@ -28,19 +27,17 @@ export function MobileNativeChatStopCircle({
   const colors = useMobileColors()
   const color = tone === 'red' ? colors.statusRed : colors.textSecondary
   return (
-    <ReadFirst>
-      <MobilePendingButton
-        label={accessibilityLabel}
-        accessibilityLabel={accessibilityLabel}
-        iconOnly
-        icon={icon ?? <Square size={11} color={color} fill={color} strokeWidth={2.4} />}
-        pending={pending}
-        onPress={onPress}
-        style={[styles.circle, tone === 'red' ? styles.red : styles.neutral]}
-        spinnerColor={color}
-        hitSlop={HIT_SLOP}
-      />
-    </ReadFirst>
+    <MobilePendingButton
+      label={accessibilityLabel}
+      accessibilityLabel={accessibilityLabel}
+      iconOnly
+      icon={icon ?? <Square size={11} color={color} fill={color} strokeWidth={2.4} />}
+      pending={pending}
+      onPress={onPress}
+      style={[styles.circle, tone === 'red' ? styles.red : styles.neutral]}
+      spinnerColor={color}
+      hitSlop={HIT_SLOP}
+    />
   )
 }
 

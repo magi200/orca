@@ -112,7 +112,7 @@ function mountedTerminalSurfaceCaptureEquals(
   )
 }
 
-function mountedSurfaceCapturesEqual(
+export function mountedSurfaceCapturesEqual(
   a: ReadonlyMap<string, MountedTerminalSurfaceCapture>,
   b: ReadonlyMap<string, MountedTerminalSurfaceCapture>
 ): boolean {

@@ -4,7 +4,6 @@ import { startAgentLaunchInBackground } from '@/lib/agent-session/launch/new-tab
 import { agentActionSender } from '@/lib/workspace/ownership/owner-agent-action'
 import { getResolvedExecutionHostIdForWorktree } from '@/lib/workspace/ownership/resolved-worktree-execution-host'
 import type { ExecutionHostId } from '#shared/execution-host/execution-host'
-import type { Repo } from '#shared/repository/repo-types'
 import { ensureAgentLaunchPreferences } from '@/runtime/agent-launch-settings/use-host-agent-launch-preferences'
 import type { AgentLaunchPreferences } from '@/runtime/agent-launch-settings/host-agent-launch-preferences-resource'
 import {
@@ -34,10 +33,6 @@ import { launchWorkItemDirect } from '@/lib/workspace/creation/work-item/launch-
 import { readSourceControlLaunchRecipeAgentId } from '#shared/source-control/ai/source-control-launch-agent-selection'
 import { resolveRepoWorktreeLaunchPlatform } from '@/runtime/hosts/platform/execution-host-facts'
 import { useAppStore } from '@/store/index'
-import {
-  findRepoOfTwinSafeWorktree,
-  repoMatchesHostIdentity
-} from '@/store/repos/repo-host-identity'
 import { readRuntimeStatuses } from '@/store/slices/runtime-status/views/runtime-status-owner'
 import { resolveSourceControlActionRecipe } from '#shared/source-control/ai/source-control-ai-operation-policy'
 import {
@@ -152,22 +147,6 @@ type FixChecksLaunch = StartFixChecksAgentArgs & {
   requestId?: string
 }
 
-function findLaunchRepo(
-  repos: readonly Repo[],
-  args: FixChecksLaunch,
-  targetWorktree: Parameters<typeof findRepoOfTwinSafeWorktree>[1] | undefined
-): Repo | null {
-  if (targetWorktree) {
-    return findRepoOfTwinSafeWorktree(repos, targetWorktree) ?? null
-  }
-  const hostId = args.ownerHostId ?? args.workspaceHostId
-  if (hostId) {
-    return repos.find((entry) => repoMatchesHostIdentity(entry, args.repoId, hostId)) ?? null
-  }
-  const matches = repos.filter((entry) => entry.id === args.repoId)
-  return matches.length === 1 ? matches[0] : null
-}
-
 export function startFixChecksAgent(args: FixChecksLaunch): Promise<boolean> {
   return launchFixChecksAgent(args).catch((error) => {
     if (
@@ -182,27 +161,7 @@ export function startFixChecksAgent(args: FixChecksLaunch): Promise<boolean> {
 
 async function launchFixChecksAgent(args: FixChecksLaunch): Promise<boolean> {
   const store = useAppStore.getState()
-  const attachedWorkspace =
-    args.worktreeId || !args.item
-      ? null
-      : findGithubPrWorkspaceAttachment(
-          store.allWorktrees(),
-          args.repoId,
-          args.item.number,
-          args.item.url
-        )
-  const targetWorktreeId = args.worktreeId ?? attachedWorkspace?.id ?? null
-  const hostId = targetWorktreeId
-    ? (args.ownerHostId ??
-      args.workspaceHostId ??
-      (attachedWorkspace
-        ? attachedWorkspace.hostId
-        : (getResolvedExecutionHostIdForWorktree(store, targetWorktreeId) ?? undefined)))
-    : undefined
-  const targetWorktree = targetWorktreeId
-    ? (attachedWorkspace ?? (hostId && store.getKnownWorktreeById(targetWorktreeId, hostId)))
-    : undefined
-  const repo = findLaunchRepo(store.repos, args, targetWorktree)
+  const repo = store.repos.find((candidate) => candidate.id === args.repoId) ?? null
   const recipe = structuredClone(
     resolveSourceControlActionRecipe({
       settings: store.settings,
@@ -227,7 +186,25 @@ async function launchFixChecksAgent(args: FixChecksLaunch): Promise<boolean> {
     return prompt
   }
 
+  const attachedWorkspace =
+    args.worktreeId || !args.item
+      ? null
+      : findGithubPrWorkspaceAttachment(
+          store.allWorktrees(),
+          args.repoId,
+          args.item.number,
+          args.item.url
+        )
+  const targetWorktreeId = args.worktreeId ?? attachedWorkspace?.id ?? null
   if (targetWorktreeId) {
+    const hostId =
+      args.ownerHostId ??
+      args.workspaceHostId ??
+      (attachedWorkspace
+        ? attachedWorkspace.hostId
+        : (getResolvedExecutionHostIdForWorktree(store, targetWorktreeId) ?? undefined))
+    const targetWorktree =
+      attachedWorkspace ?? (hostId && store.getKnownWorktreeById(targetWorktreeId, hostId))
     if (!targetWorktree) {
       toast.error(
         translate(
@@ -248,7 +225,8 @@ async function launchFixChecksAgent(args: FixChecksLaunch): Promise<boolean> {
     }
     // Why: the agent runs on the workspace's execution host, so its OS decides quoting (#27971).
     const latestStore = useAppStore.getState()
-    const targetRepo = findRepoOfTwinSafeWorktree(latestStore.repos, targetWorktree) ?? null
+    const targetRepo =
+      latestStore.repos.find((candidate) => candidate.id === targetWorktree.repoId) ?? repo
     const launchPlatform = targetRepo
       ? resolveRepoWorktreeLaunchPlatform(
           latestStore,
@@ -297,10 +275,6 @@ async function launchFixChecksAgent(args: FixChecksLaunch): Promise<boolean> {
         'Unable to find a workspace for these checks.'
       )
     )
-    return false
-  }
-  if (!repo) {
-    args.openModalFallback()
     return false
   }
 

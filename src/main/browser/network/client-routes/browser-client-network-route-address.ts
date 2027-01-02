@@ -1,10 +1,9 @@
-import type { BrowserRouteProxyEndpoint } from '../../routing/sessions/browser-route-session-policy'
-export type BrowserClientNetworkRouteAddress = { host: string; port: number; certificate?: string }
+export type BrowserClientNetworkRouteAddress = { host: string; port: number }
 
-/** A route's listener is loopback-only; anything else would expose the tunnel to the LAN. */
+/** A route's SOCKS listener is loopback-only; anything else would expose the tunnel to the LAN. */
 export function assertBrowserClientNetworkRouteAddress(
   address: BrowserClientNetworkRouteAddress
-): asserts address is BrowserRouteProxyEndpoint {
+): void {
   if (
     address.host !== '127.0.0.1' ||
     !Number.isInteger(address.port) ||
@@ -13,4 +12,11 @@ export function assertBrowserClientNetworkRouteAddress(
   ) {
     throw new Error('browser_client_network_route_address_invalid')
   }
+}
+
+export function sameBrowserClientNetworkRouteAddress(
+  left: BrowserClientNetworkRouteAddress,
+  right: BrowserClientNetworkRouteAddress
+): boolean {
+  return left.host === right.host && left.port === right.port
 }

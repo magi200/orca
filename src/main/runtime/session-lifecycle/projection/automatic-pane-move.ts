@@ -55,8 +55,6 @@ type MoveOptions = {
   now?: () => number
   isCurrent?: () => boolean
   canContinue?: () => boolean
-  /** Replaces the idle check: a turn a limit ended rests under its background commands. */
-  atRest?: () => boolean
   beforeFollowup?: (ptyId: string) => void
 }
 
@@ -123,7 +121,6 @@ export class AutomaticPaneMover {
   ): Promise<AutomaticPaneMoveResult> {
     const deadline = options?.deadline
     const { incarnationId, launchToken } = pane.pty
-    const atRest = options?.atRest ?? (() => isAgentPaneIdlePhase(this.deps.phaseOf(pane.paneKey)))
     const inputRevision = this.deps.readTypedInputRevision?.(pane.pty.ptyId)
     try {
       const target = options?.target !== undefined ? options.target : terminal.hostAccount()
@@ -142,7 +139,11 @@ export class AutomaticPaneMover {
         return { moved: false, reason: 'cannot_follow' }
       }
       const account = terminal.paneAccount(pane)
-      if (account === undefined || account === target || !atRest()) {
+      if (
+        account === undefined ||
+        account === target ||
+        !isAgentPaneIdlePhase(this.deps.phaseOf(pane.paneKey))
+      ) {
         return { moved: false, reason: 'not_eligible' }
       }
       const trace = (outcome: 'moved' | typeof UNSENT_INPUT) =>
@@ -180,7 +181,7 @@ export class AutomaticPaneMover {
         sameAccount() &&
         options?.isCurrent?.() !== false &&
         (deadline === undefined || now() < deadline) &&
-        atRest()
+        isAgentPaneIdlePhase(this.deps.phaseOf(pane.paneKey))
       const followupPrompt =
         options?.selected || this.deps.continuesAfterUsageLimit?.(provider) === true
           ? NATIVE_CHAT_USAGE_LIMIT_CONTINUE_MESSAGE

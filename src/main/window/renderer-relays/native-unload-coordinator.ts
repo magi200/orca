@@ -9,7 +9,7 @@ type BeforeReload = (options: { webContentsId: number; ignoreCache: boolean }) =
 /** saved: durable; failed: renderer refused (cancel); unreachable: reload as before; superseded: document already gone. */
 type PrepareOutcome = 'saved' | 'failed' | 'unreachable' | 'superseded'
 type NativeUnload = {
-  prepare(purpose?: 'update' | 'renewal' | 'recovery'): Promise<PrepareOutcome>
+  prepare(purpose?: 'update' | 'recovery'): Promise<PrepareOutcome>
   /** Tells the last prepared document that main will not reload it after all. */
   cancelPrepared(): void
   beforeReload?: BeforeReload
@@ -167,10 +167,9 @@ export function installNativeUnloadCoordinator(
   })
 }
 
-/** A background update requires the current document's durable checkpoint; a renewal repeats one that has aged. */
+/** A background update requires the current document's durable checkpoint. */
 export async function prepareRendererForUpdate(
-  contents: WebContents,
-  purpose: 'update' | 'renewal' = 'update'
+  contents: WebContents
 ): Promise<(() => void) | null> {
   const coordinator = coordinators.get(contents)
   if (
@@ -184,7 +183,7 @@ export async function prepareRendererForUpdate(
   const preparation = Promise.withResolvers<void>()
   updatesInFlight.set(contents, preparation.promise)
   contents.once('destroyed', preparation.resolve)
-  const outcome = await coordinator.prepare(purpose)
+  const outcome = await coordinator.prepare('update')
   // Close waits only for the checkpoint: the install that follows closes this window itself.
   preparation.resolve()
   contents.removeListener('destroyed', preparation.resolve)

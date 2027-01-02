@@ -8,7 +8,7 @@ export type IpynbSourceDraftBase = { source: string; cellKinds: readonly IpynbCe
 
 type IpynbSourceDraftRebase = {
   updates: { key: string; index: number; source: string }[]
-  /** Drafts already in the document or whose cell changed or vanished. */
+  /** Drafts whose cell changed or vanished since the draft began. */
   dropped: string[]
   /** A dropped draft held typing that never reached the shared text. */
   lostTyping: boolean
@@ -33,7 +33,7 @@ export function rebaseIpynbSourceDrafts(
       (cell.id !== null ||
         (cells.length === base.cellKinds.length &&
           cells.every((candidate, cellIndex) => candidate.kind === base.cellKinds[cellIndex])))
-    if (unchanged && source !== cell.source) {
+    if (unchanged) {
       result.updates.push({ key, index, source })
       continue
     }

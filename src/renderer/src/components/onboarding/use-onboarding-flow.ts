@@ -64,7 +64,6 @@ export function useOnboardingFlow(
     [skipIntegrations, skipWindowsTerminal]
   )
   const remappedLastCompletedStep = remapOpenOnboardingLastCompletedStep(onboarding)
-  const agentStepCompleted = remappedLastCompletedStep >= 1
   const initialStep = resolveStepIndex(
     stepIndexAfterCompletedStep(remappedLastCompletedStep),
     skipOptions,
@@ -147,7 +146,7 @@ export function useOnboardingFlow(
     useOnboardingAgentSurface({
       settings,
       // Step 1 saves the surface, so only a flow that finished it has a choice to reflect.
-      surfaceChosen: agentStepCompleted,
+      surfaceChosen: remappedLastCompletedStep >= 1,
       selectedAgent,
       agentInteractedRef,
       setSelectedAgent
@@ -231,25 +230,23 @@ export function useOnboardingFlow(
     waitingForSettings
   })
 
-  // On resume, wait for settings because both a confirmed blank and an unchosen agent appear as null.
-  const waitingForAgentSettings = agentStepCompleted && settings === null
-  const confirmedBlank = agentStepCompleted && settings?.defaultTuiAgent === 'blank'
+  // Why: auto-pick only on first mount; otherwise re-running would clobber/race the user's own agent selection.
   const didAutoSelectRef = useRef(false)
   useEffect(() => {
-    if (didAutoSelectRef.current || waitingForAgentSettings) {
+    if (didAutoSelectRef.current) {
       return
     }
     didAutoSelectRef.current = true
     // Refresh PATH on mount; pre-hydration session-cache entries can falsely report no agents.
     // First-run setup is a user act: it may start the default WSL distro to find its agents.
     void refreshDetectedAgents(undefined, { wakeWslDistro: true }).then((ids) => {
-      if (confirmedBlank || selectedAgentRef.current !== null) {
+      if (selectedAgentRef.current !== null) {
         return
       }
       const preferred = getAgentCatalog().find((agent) => ids.includes(agent.id))?.id ?? null
       setSelectedAgent(preferred)
     })
-  }, [confirmedBlank, refreshDetectedAgents, waitingForAgentSettings])
+  }, [refreshDetectedAgents])
 
   const { closeWith, closedRef } = useCloseWith({
     onOnboardingChange,

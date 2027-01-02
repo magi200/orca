@@ -82,7 +82,6 @@ function prRefOf(link: BotItemLinkView): string | null {
       return botItemPrRefOfUrl(link.ref)
     case 'file':
     case 'automation':
-    case 'item':
       return null
   }
 }
@@ -136,8 +135,6 @@ export function botItemLinkName(word: string, context: NameContext): string | nu
       return botItemFileName(ref)
     case 'automation':
       return context.automationName?.(ref) ?? 'automation'
-    case 'item':
-      return `item ${ref}`
     default:
       return word
   }

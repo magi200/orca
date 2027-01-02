@@ -27,7 +27,6 @@ import { AwakeDeadlineError, withinAwakeDeadline } from '../../power/awake-deadl
 import { dispatchStep, precheckStep, type AutomationLaunchStep } from './automation-launch-steps'
 import { createAutomationLaunchGate } from '../launch/automation-launch-gate'
 import type { TrackRunCompletion } from '../run-history/run-writer'
-import type { ObservedAutomationDispatchResult } from '../observation/run-completion-watcher'
 
 type RunTarget = Extract<AutomationRunTargetResult, { ok: true }>
 
@@ -43,7 +42,7 @@ export type AutomationLaunchContext<Target extends RunTarget = RunTarget> = {
   }
   runPrecheck: (signal: AbortSignal) => Promise<AutomationPrecheckResult | null>
   finishPrecheck: () => Promise<void>
-  markDispatchResult: (result: ObservedAutomationDispatchResult) => Promise<AutomationRun>
+  markDispatchResult: (result: AutomationDispatchResult) => Promise<AutomationRun>
   watchRun: (run: AutomationRun) => void
   /** The run still waits on this launch; read synchronously. */
   isDispatching: () => boolean
@@ -196,6 +195,8 @@ export async function runAutomationLaunch<Target extends RunTarget>(
       ...launchRunTarget,
       // Watched completions omit the precheck result.
       ...(precheckResult ? { precheckResult } : {}),
+      ...(launch.setupSkippedReason ? { setupSkippedReason: launch.setupSkippedReason } : {}),
+      ...(launch.setupSkippedContent ? { setupSkippedContent: launch.setupSkippedContent } : {}),
       error: null
     })
   } finally {
@@ -230,7 +231,6 @@ export async function runAutomationLaunch<Target extends RunTarget>(
             ...completionTarget,
             precheckResult,
             outputSnapshot: completion.outputSnapshot ?? null,
-            ...(completion.claudeChatTurn ? { claudeChatTurn: completion.claudeChatTurn } : {}),
             error: completion.error ?? null,
             errorCode: completion.errorCode ?? null,
             errorParams: completion.errorParams ?? null,
@@ -269,14 +269,8 @@ function openedAgent(target: AutomationLaunch | undefined): boolean {
   )
 }
 
-// Why: a failed prompt delivery must keep the skipped setup the user still needs to review.
 function launchRunTargetOf(launch: AutomationLaunch) {
-  return {
-    ...launchPlaceOf(launch),
-    chatSessionId: launch.chatSessionId ?? null,
-    ...(launch.setupSkippedReason ? { setupSkippedReason: launch.setupSkippedReason } : {}),
-    ...(launch.setupSkippedContent ? { setupSkippedContent: launch.setupSkippedContent } : {})
-  }
+  return { ...launchPlaceOf(launch), chatSessionId: launch.chatSessionId ?? null }
 }
 
 function launchPlaceOf(launch: AutomationLaunch) {

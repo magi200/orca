@@ -11,11 +11,10 @@ import { clearSentMobileDiffComments } from '../review-notes/mobile-diff-comment
 import { formatDiffCommentsForTyping } from '../review-notes/mobile-diff-comments'
 import {
   reviewTerminalAwaitsAnswer,
-  reviewNotesTargetsRead,
-  sendReviewChatMessage,
+  reviewTerminalListRead,
   sendReviewTerminalText
 } from '../terminal-delivery/mobile-review-terminal-operations'
-import type { MobileReviewNotesTarget } from '../terminal-delivery/review-terminal-reply-schema'
+import type { MobileReviewTerminalTab } from '../terminal-delivery/review-terminal-reply-schema'
 import { launchAgentWithPrompt } from '../agent-launch/pr-ai-triage-launch'
 import { useReviewNotesInFlight } from './use-review-notes-in-flight'
 import { useMarkReviewNotesSent } from './use-mark-review-notes-sent'
@@ -40,7 +39,7 @@ type SendActionsInput = {
     ReviewSheetIntents,
     'openSheet' | 'openSheetWhenIdle' | 'closeSheet' | 'updateSendSheet'
   >
-  saveReviewNotes: (comments: DiffComment[]) => Promise<unknown>
+  saveReviewNotes: (comments: DiffComment[]) => Promise<void>
 }
 
 export function useMobileDiffReviewSendActions(input: SendActionsInput) {
@@ -101,12 +100,8 @@ export function useMobileDiffReviewSendActions(input: SendActionsInput) {
   const { claimNotes, releaseNotes } = useReviewNotesInFlight()
 
   // From the picker, a send closes it; a direct send has no picker and must not close one opened meanwhile.
-  const sendNotes = useCallback(
-    async (
-      target: MobileReviewNotesTarget,
-      requested: readonly DiffComment[],
-      fromPicker = true
-    ) => {
+  const sendPromptToTerminal = useCallback(
+    async (terminal: string, requested: readonly DiffComment[], fromPicker = true) => {
       // Close first: the screen's line, under the sheet, shows progress and failures.
       if (fromPicker) {
         closeSheet('send')
@@ -125,44 +120,31 @@ export function useMobileDiffReviewSendActions(input: SendActionsInput) {
         }
         triggerSelection()
         setActionError(translate('session.useDiffReviewSendActions.sending', 'Sending…'))
-        if ('sessionId' in target) {
-          await sendReviewChatMessage(
-            client,
-            {
-              sessionId: target.sessionId,
-              noteIds: comments.map((comment) => comment.id),
-              text: formatDiffComments(comments)
-            },
-            sendFailed
-          )
-        } else {
-          const { terminal } = target
-          // Before the heal too: its keys would steer the question's menu, and Enter would answer it.
-          if (
-            hostCapabilities.includes(TERMINAL_AGENT_STATUS_NO_RETRY_RUNTIME_CAPABILITY) &&
-            (await reviewTerminalAwaitsAnswer(client, terminal))
-          ) {
-            throw new Error(
-              translate(
-                'session.writeNotice.promptPending',
-                'The agent is waiting for an answer to a question or approval.'
-              )
+        // Before the heal too: its keys would steer the question's menu, and Enter would answer it.
+        if (
+          hostCapabilities.includes(TERMINAL_AGENT_STATUS_NO_RETRY_RUNTIME_CAPABILITY) &&
+          (await reviewTerminalAwaitsAnswer(client, terminal))
+        ) {
+          throw new Error(
+            translate(
+              'session.writeNotice.promptPending',
+              'The agent is waiting for an answer to a question or approval.'
             )
-          }
-          // Heal by terminal handle so native-chat image leftovers cannot join review notes.
-          if (!(await healMobileNativeChatStaleInput({ client, terminal, deviceToken: null }))) {
-            throw new Error(sendFailed)
-          }
-          const accepted = await sendReviewTerminalText(
-            client,
-            { terminal, text: formatDiffCommentsForTyping(comments) },
-            sendFailed
           )
-          if (!accepted) {
-            throw new Error(
-              translate('session.useDiffReviewSendActions.inputLocked', 'Terminal input is locked')
-            )
-          }
+        }
+        // Heal by terminal handle so native-chat image leftovers cannot join review notes.
+        if (!(await healMobileNativeChatStaleInput({ client, terminal, deviceToken: null }))) {
+          throw new Error(sendFailed)
+        }
+        const accepted = await sendReviewTerminalText(
+          client,
+          { terminal, text: formatDiffCommentsForTyping(comments) },
+          sendFailed
+        )
+        if (!accepted) {
+          throw new Error(
+            translate('session.useDiffReviewSendActions.inputLocked', 'Terminal input is locked')
+          )
         }
       } catch (err) {
         releaseNotes(comments)
@@ -252,17 +234,18 @@ export function useMobileDiffReviewSendActions(input: SendActionsInput) {
     }
     openSheet({ kind: 'send', load: { kind: 'loading' } })
     try {
-      const response = await reviewNotesTargetsRead.request(client, {
+      const response = await reviewTerminalListRead.request(client, {
         worktree: `id:${worktreeId}`
       })
-      const targets = interpretOrThrowRefusalMessage(
-        () => reviewNotesTargetsRead.interpret(response),
+      let terminals
+      terminals = interpretOrThrowRefusalMessage(
+        () => reviewTerminalListRead.interpret(response),
         translate(
           'session.useDiffReviewSendActions.loadSessionsFailed',
           'Unable to load agent threads'
         )
       )
-      updateSendSheet({ kind: 'ready', targets })
+      updateSendSheet({ kind: 'ready', terminals })
     } catch (err) {
       updateSendSheet({
         kind: 'error',
@@ -273,20 +256,20 @@ export function useMobileDiffReviewSendActions(input: SendActionsInput) {
                 'session.useDiffReviewSendActions.loadSessionsFailed',
                 'Unable to load agent threads'
               ),
-        targets: []
+        terminals: []
       })
     }
   }, [client, connState, openSheet, setActionError, updateSendSheet, worktreeId])
 
-  const loadTargets = useCallback(async () => {
+  const loadTerminals = useCallback(async () => {
     if (!client || connState !== 'connected') {
       throw new Error(offlineRefusal())
     }
-    const response = await reviewNotesTargetsRead.request(client, {
+    const response = await reviewTerminalListRead.request(client, {
       worktree: `id:${worktreeId}`
     })
     return interpretOrThrowRefusalMessage(
-      () => reviewNotesTargetsRead.interpret(response),
+      () => reviewTerminalListRead.interpret(response),
       translate(
         'session.useDiffReviewSendActions.loadSessionsFailed',
         'Unable to load agent threads'
@@ -296,10 +279,10 @@ export function useMobileDiffReviewSendActions(input: SendActionsInput) {
 
   // A note written in the diff goes straight to the workspace's one agent; with none or several, the picker asks.
   const sendNoteNow = useCallback(
-    async (comment: DiffComment, listed?: readonly MobileReviewNotesTarget[]) => {
-      let targets
+    async (comment: DiffComment, listed?: readonly MobileReviewTerminalTab[]) => {
+      let terminals
       try {
-        targets = listed ?? (await loadTargets())
+        terminals = listed ?? (await loadTerminals())
       } catch (err) {
         triggerError()
         setActionError(
@@ -312,28 +295,28 @@ export function useMobileDiffReviewSendActions(input: SendActionsInput) {
         )
         return
       }
-      const agents = targets.filter((target) => target.agent !== undefined)
+      const agents = terminals.filter((terminal) => terminal.agent !== undefined)
       const [onlyAgent] = agents
       if (agents.length === 1 && onlyAgent) {
-        return sendNotes(onlyAgent, [comment], false)
+        return sendPromptToTerminal(onlyAgent.terminal, [comment], false)
       }
-      // The list can outlast a sheet the user opened meanwhile; wait for it rather than replace it.
+      // The terminal list can outlast a sheet the user opened meanwhile; wait for it rather than replace it.
       openSheetWhenIdle({
         kind: 'send',
-        load: { kind: 'ready', targets: [...targets] },
+        load: { kind: 'ready', terminals: [...terminals] },
         only: [comment.id]
       })
     },
-    [loadTargets, openSheetWhenIdle, sendNotes, setActionError]
+    [loadTerminals, openSheetWhenIdle, sendPromptToTerminal, setActionError]
   )
 
   return {
     clearSentNotes,
     copyNotes,
     createTerminalAndSend,
-    loadTargets,
+    loadTerminals,
     openSendSheet,
     sendNoteNow,
-    sendNotes
+    sendPromptToTerminal
   }
 }

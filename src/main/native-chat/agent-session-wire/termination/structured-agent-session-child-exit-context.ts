@@ -9,7 +9,7 @@ import type {
 import type { StructuredAgentSessionLogger } from '../host/structured-agent-session-logger'
 import type { StructuredAgentSessionHostRuntimeState } from '../host/structured-agent-session-host-runtime-state'
 import type { StructuredAgentSessionStartFlights } from '../startup/structured-agent-session-start-flight'
-import type { StructuredAgentSessionStartupAttempts } from '../startup/structured-agent-session-startup-deadlines'
+import type { StructuredAgentSessionStartupAttempts } from '../startup/structured-agent-session-startup-attempt'
 
 export type StructuredAgentSessionChildExitSession = Pick<
   StructuredAgentSessionHostSession,

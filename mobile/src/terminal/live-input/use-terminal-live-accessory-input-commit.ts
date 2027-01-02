@@ -7,7 +7,6 @@ import {
   type TerminalLiveInputSelection
 } from './terminal-live-text-commit'
 import type { TerminalLiveAccessoryInput } from './terminal-live-accessory-input'
-import type { TerminalLiveInputSender } from './terminal-live-input-sender'
 import { writeTerminalLiveInputText } from './terminal-live-input-text-write'
 import { normalizeTerminalTextInput } from './terminal-text-input-normalization'
 import type { HiddenFieldOrderState } from './terminal-live-hidden-field-order'
@@ -26,7 +25,7 @@ type TerminalLiveAccessoryInputCommitOptions = {
     composing?: boolean
   ) => Promise<boolean>
   readonly clearPendingLiveInputCommit: () => void
-  readonly endLiveInputSessionThenSend: TerminalLiveInputSender
+  readonly endLiveInputSessionThenSend: (handle: string, bytes: string) => Promise<boolean>
   readonly heldLiveInputTextRef: RefObject<string>
   readonly hiddenFieldOrderRef?: RefObject<HiddenFieldOrderState>
   readonly liveInputComposingRef: RefObject<boolean | undefined>
@@ -34,7 +33,7 @@ type TerminalLiveAccessoryInputCommitOptions = {
   readonly liveInputTextRef: RefObject<string>
   readonly onInteraction: () => void
   readonly pendingLiveInputHandleRef: RefObject<string | null>
-  readonly queueLiveInputControl: TerminalLiveInputSender
+  readonly queueLiveInputControl: (handle: string, bytes: string) => Promise<boolean>
   readonly sentLiveInputTextRef: RefObject<string>
   readonly setLiveInputCapture: (text: string) => void
 }
@@ -111,16 +110,12 @@ export function useTerminalLiveAccessoryInputCommit({
         heldText,
         sentText
       })
-      const { requireInteractivePrompt } = input
-      const enqueue = requireInteractivePrompt ? { requireInteractivePrompt } : undefined
       switch (decision.kind) {
         case 'send-now': {
           // Line-ending controls also end the field session so later input cannot reuse stale text.
-          const sent = await (terminalLiveAccessoryInputEndsLine(input.bytes, {
-            verbatim: input.verbatim
-          })
-            ? endLiveInputSessionThenSend(activeHandle, input.bytes, undefined, enqueue)
-            : queueLiveInputControl(activeHandle, input.bytes, undefined, enqueue))
+          const sent = await (terminalLiveAccessoryInputEndsLine(input.bytes)
+            ? endLiveInputSessionThenSend(activeHandle, input.bytes)
+            : queueLiveInputControl(activeHandle, input.bytes))
           return sent ? { kind: 'handled' } : { kind: 'suppress-raw' }
         }
         case 'local-edit': {
@@ -157,12 +152,7 @@ export function useTerminalLiveAccessoryInputCommit({
           return sent ? { kind: 'handled' } : { kind: 'suppress-raw' }
         }
         case 'commit-held-then-send': {
-          const sent = await endLiveInputSessionThenSend(
-            activeHandle,
-            decision.bytes,
-            undefined,
-            enqueue
-          )
+          const sent = await endLiveInputSessionThenSend(activeHandle, decision.bytes)
           return sent ? { kind: 'handled' } : { kind: 'suppress-raw' }
         }
         default:

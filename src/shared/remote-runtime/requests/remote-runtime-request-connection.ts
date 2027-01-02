@@ -13,7 +13,6 @@ import {
   type RemoteRuntimePendingRequest,
   type RemoteRuntimePreparedRequest
 } from './remote-runtime-prepared-request-admission'
-import { captureRpcDispatchObserver } from './remote-runtime-dispatch-observation'
 import {
   invalidRemoteRuntimeResponseError,
   remoteRuntimeAuthReplyError,
@@ -66,7 +65,6 @@ export class RemoteRuntimeRequestConnection {
     if (signal?.aborted) {
       return Promise.reject(abortSignalReason(signal))
     }
-    const noteDispatched = captureRpcDispatchObserver()
     const requestId = randomUUID()
     let preparedRequest: RemoteRuntimePreparedRequest
     try {
@@ -124,7 +122,7 @@ export class RemoteRuntimeRequestConnection {
       }
 
       void this.ensureReady(signal).then(
-        () => this.sendRequest(requestId, method, noteDispatched),
+        () => this.sendRequest(requestId),
         (error) => this.rejectPendingRequest(requestId, toRemoteRuntimeRequestError(error))
       )
     })
@@ -272,11 +270,7 @@ export class RemoteRuntimeRequestConnection {
     }
   }
 
-  private sendRequest(
-    requestId: string,
-    method: string,
-    noteDispatched?: (method: string, requestId: string) => void
-  ): void {
+  private sendRequest(requestId: string): void {
     const pending = this.pendingRequests.get(requestId)
     const ws = this.ws
     const handshake = this.handshake
@@ -294,7 +288,6 @@ export class RemoteRuntimeRequestConnection {
     }
     try {
       ws.send(handshake.channel.sealText(serializedRequest))
-      noteDispatched?.(method, requestId)
     } catch (error) {
       this.rejectPendingRequest(requestId, toRemoteRuntimeRequestError(error))
     }

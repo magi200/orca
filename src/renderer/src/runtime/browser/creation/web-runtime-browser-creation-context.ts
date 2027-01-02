@@ -1,5 +1,3 @@
-import { canHoldDesktopCreatedServerTab } from '@/store/workspace-layout/frames/frame-drawn-chat-tab-placement'
-import { mirroredRuntimeEnvironmentIdForWorkspace } from '../../web-session-tabs-sync/workspace-selection/mirrored-workspace-owner'
 import { isFrameDrawnServerWorkspace } from '../../web-session-tabs-sync/frame-drawn/frame-drawn-server-workspace-set'
 import {
   readRuntimeStatuses,
@@ -179,13 +177,7 @@ export function stageWebRuntimeBrowserCreation(context: WebRuntimeBrowserCreatio
       ? { focusAddressBar: args.stagedFocusAddressBar }
       : {}),
     clientHosted: context.expectsClientHosting,
-    // The browser itself can publish the workspace's first layout before tabCreate answers.
-    frameDrawn:
-      context.frameDrawn ||
-      (context.hostSupportsKnownPageId &&
-        canHoldDesktopCreatedServerTab(environmentId, args.worktreeId) &&
-        mirroredRuntimeEnvironmentIdForWorkspace(useAppStore.getState(), args.worktreeId) ===
-          environmentId)
+    frameDrawn: context.frameDrawn
   })
   context.releaseDrawn = context.staged?.releaseDrawn
   // Arm focus guard against staged state before awaiting; sampling later mistakes intervening navigation for the baseline and steals focus.

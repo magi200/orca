@@ -19,7 +19,7 @@ export function RepositoryIssueCommandSetting({
   issueCommandSaveError: string | null
   issueCommandReadOnly: boolean
   issueCommandStoppedDistro: string | null
-  commitIssueCommand: () => Promise<boolean>
+  commitIssueCommand: () => Promise<void>
 }): React.JSX.Element {
   const t = useTranslate()
   return (

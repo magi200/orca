@@ -48,9 +48,6 @@ vi.mock('../../cdp/transport/cdp-ws-proxy', () => ({
       return 'ws://127.0.0.1:9222'
     }
     async stop() {}
-    missesFrames() {
-      return false
-    }
     getPort() {
       return 9222
     }

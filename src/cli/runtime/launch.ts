@@ -59,11 +59,7 @@ import {
   supervisedAppImageUpdate,
   withServeAppImageRelaunch
 } from './serve/updates/serve-appimage-update'
-import {
-  relocateThisServeSupervisor,
-  SERVE_SUPERVISOR_APP_ROOT_ENV
-} from './serve/supervision/serve-supervisor-relocation'
-import { ignoredChromiumSwitchesNote } from './serve/startup/serve-chromium-switches'
+import { relocateThisServeSupervisor } from './serve/supervision/serve-supervisor-relocation'
 import {
   noteServeSupervisorStart,
   restartThisServeSupervisorIfReplaced
@@ -179,13 +175,6 @@ export function serveOrcaApp(args: ServeOrcaAppArgs = {}): Promise<number> {
   process.stderr.on('error', () => undefined)
   // Install the PID 1 reaper before spawning so orphaned descendants are collected.
   reexecThisServeUnderInitReaper()
-  if (
-    args.chromiumSwitches?.length &&
-    process.env[SERVE_RUNTIME_ENV] !== SERVE_RUNTIME_ELECTRON &&
-    !process.env[SERVE_SUPERVISOR_APP_ROOT_ENV]
-  ) {
-    process.stderr.write(ignoredChromiumSwitchesNote(args.chromiumSwitches))
-  }
   noteServeSupervisorStart()
   const executable = resolveForegroundOrcaExecutable()
   // Runtime selection, orcad, and Electron must use the same profile.
@@ -346,7 +335,7 @@ function spawnElectronServe(
   userDataPath: string
 ): Promise<number> {
   const pinned = pinServeUserDataPath(
-    [...getExecutableAppArgs(executable), ...(args.chromiumSwitches ?? [])],
+    getExecutableAppArgs(executable),
     appLaunchEnv(),
     userDataPath
   )

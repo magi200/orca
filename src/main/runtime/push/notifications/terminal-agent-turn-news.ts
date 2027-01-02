@@ -4,7 +4,7 @@ import { mainAgentTurnInterrupted } from '#shared/agent-status/lifecycle/agent-l
 import { agentTurnEndedOnPurpose } from '#shared/agent-status/lifecycle/agent-main-agent-verdict'
 import type { AgentStatusIpcPayload } from '#shared/agent-status/contracts/agent-status-ipc-payload'
 import {
-  agentDoneQuietMs,
+  AGENT_DONE_QUIET_MS,
   attentionQuietMs,
   createAttentionQuietGate
 } from '#shared/agent-status/lifecycle/agent-transitions'
@@ -37,7 +37,6 @@ type TerminalAgentTurnNewsDeps<Prepared> = {
 }
 
 type PendingFinish = {
-  heldTurn?: number
   /** Waiting out a finish's quiet window. */
   quiet: { cancel: () => void } | null
 }
@@ -88,8 +87,7 @@ export class TerminalAgentTurnNews<Prepared> {
     if (
       finished &&
       leadTurnEndedAt !== undefined &&
-      (this.finishedTurnByPane.get(paneKey) === leadTurnEndedAt ||
-        this.pendingByPane.get(paneKey)?.heldTurn === leadTurnEndedAt)
+      this.finishedTurnByPane.get(paneKey) === leadTurnEndedAt
     ) {
       return
     }
@@ -101,7 +99,6 @@ export class TerminalAgentTurnNews<Prepared> {
       this.finishedTurnByPane.delete(paneKey)
     }
     if (change.to === 'rest') {
-      delete this.pendingByPane.get(paneKey)?.heldTurn
       this.workingSeen.delete(paneKey)
     }
     if (!row) {
@@ -161,22 +158,14 @@ export class TerminalAgentTurnNews<Prepared> {
     }
     const turnCompletedAt = this.leadTurnEndedAt(row)
     if (turnCompletedAt === undefined || this.deps.allClearOnly) {
-      if (this.pendingByPane.get(paneKey)?.heldTurn !== undefined) {
-        this.cancelPending(paneKey)
-      }
       this.workingSeen.add(paneKey)
       return
     }
     // Announce the lead agent's turnCompletedAt once even while background work keeps the pane working.
-    if (
-      this.finishedTurnByPane.get(paneKey) === turnCompletedAt ||
-      this.pendingByPane.get(paneKey)?.heldTurn === turnCompletedAt
-    ) {
+    if (this.finishedTurnByPane.get(paneKey) === turnCompletedAt) {
       return
     }
-    if (!row.mainAgent?.limitSwitchRegistered || !this.workingSeen.has(paneKey)) {
-      this.finishedTurnByPane.set(paneKey, turnCompletedAt)
-    }
+    this.finishedTurnByPane.set(paneKey, turnCompletedAt)
     // Unseen work suppresses the alert but still marks the turn announced.
     if (!this.workingSeen.has(paneKey)) {
       return
@@ -223,22 +212,18 @@ export class TerminalAgentTurnNews<Prepared> {
       return
     }
     const prepared = preparedAtHold ?? this.deps.prepare({ paneKey, worktreeId, row })
-    if (!waitOutQuiet && !(row.state === 'done' && row.mainAgent?.limitSwitchRegistered)) {
+    if (!waitOutQuiet) {
       this.deps.deliver(prepared, row)
       return
     }
-    const heldTurn = row.mainAgent?.limitSwitchRegistered ? row.turnCompletedAt : undefined
-    const pending: PendingFinish = { quiet: null, heldTurn }
+    const pending: PendingFinish = { quiet: null }
     this.pendingByPane.set(paneKey, pending)
     pending.quiet = this.deps.setTimer(() => {
       this.pendingByPane.delete(paneKey)
-      if (pending.heldTurn !== undefined) {
-        this.finishedTurnByPane.set(paneKey, pending.heldTurn)
-      }
       const latest = this.deps.readHookRow(paneKey)
       const sameTurn = latest?.state === row.state && latest.stateStartedAt === row.stateStartedAt
       this.deps.deliver(prepared, sameTurn ? latest : row)
-    }, agentDoneQuietMs(row))
+    }, AGENT_DONE_QUIET_MS)
   }
 
   private deferAttention(paneKey: string, worktreeId: string, row: AgentStatusIpcPayload): void {

@@ -1,4 +1,3 @@
-import { runOnFieldLeave } from '@/components/ui/run-on-field-leave'
 import React, { useCallback, useRef } from 'react'
 import { File } from 'lucide-react'
 import { FolderIcon } from '@/components/icons/FileTypeIcon'
@@ -187,19 +186,16 @@ export function InlineInputRow({
         onFocus={clearBlurTimeout}
         onBlur={(e) => {
           imeEnter.reset()
-          const field = e.currentTarget
-          runOnFieldLeave(field, () => {
-            // Refocus only during menu-close grace; afterward commit on blur, since relatedTarget cannot distinguish Radix cleanup from row clicks.
-            if (!focusSettled.current) {
-              scheduleInputRefocus()
-              return
-            }
-            const { value } = field
-            blurTimeout.current = setTimeout(() => {
-              blurTimeout.current = null
-              submit(value)
-            }, 150)
-          })
+          // Refocus only during menu-close grace; afterward commit on blur, since relatedTarget cannot distinguish Radix cleanup from row clicks.
+          if (!focusSettled.current) {
+            scheduleInputRefocus()
+            return
+          }
+          const value = e.currentTarget.value
+          blurTimeout.current = setTimeout(() => {
+            blurTimeout.current = null
+            submit(value)
+          }, 150)
         }}
       />
     </div>

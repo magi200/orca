@@ -23,7 +23,6 @@ export function readPtyTerminal(
     partialLine: '',
     completedLineCount: endedOutput.linesTotal,
     bufferTruncated: endedOutput.truncated,
-    cutLineNumbers: endedOutput.cutLineNumbers,
     cursor: opts.cursor,
     limit: opts.limit
   })
@@ -46,7 +45,6 @@ export function readHeldPtyTail(
     partialLine: pty.tailPartialLine,
     completedLineCount: pty.tailLinesTotal,
     bufferTruncated: pty.tailTruncated,
-    cutLineNumbers: pty.tailCutLineNumbers,
     cursor: opts.cursor,
     limit: opts.limit
   })

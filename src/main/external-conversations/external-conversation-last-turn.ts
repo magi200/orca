@@ -1,5 +1,5 @@
 // Which side began a linked chat's latest turn: its conversation, or someone in Orca.
-import { isBotAgent } from '#shared/bot-types'
+import { isNativeChatAgent } from '#shared/agent-launch/permissions/agent-chat-permission-support'
 import type {
   ExternalConversationLink,
   ExternalConversationTurnSource
@@ -83,7 +83,7 @@ function syncAdmittedBotSwitch(
     fence === link.agentSwitchFence ||
     fence === pending.baseFence ||
     record.provider !== pending.agent ||
-    !isBotAgent(record.provider)
+    !isNativeChatAgent(record.provider)
   ) {
     return
   }

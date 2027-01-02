@@ -10,9 +10,6 @@ type SpawnedIdentityInput = {
   onSpawned?: (process: AgentSessionProcessIdentity) => Promise<void>
 }
 
-/** The process may already have exited, or the system may be unable to report it. */
-export class ProviderStartTimeUnreadableError extends Error {}
-
 /** Persist pre-handshake spawns through onSpawned so recovery can stop children after a mid-start crash. */
 export function providerSpawnedProcessIdentity(
   input: SpawnedIdentityInput,
@@ -50,9 +47,7 @@ async function providerProcessIdentity(
   }
   if (processStartTimeMs === null) {
     // A null start time would latch recovery as indeterminate; fail and reap now so it remains retryable.
-    throw new ProviderStartTimeUnreadableError(
-      `${label} start time for pid ${input.pid} could not be read`
-    )
+    throw new Error(`${label} start time for pid ${input.pid} could not be read`)
   }
   return {
     hostId: input.identity.hostId,

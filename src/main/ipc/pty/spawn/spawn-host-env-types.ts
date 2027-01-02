@@ -31,8 +31,6 @@ export type PtySpawnCodexResumeDeps = {
 }
 
 export type PtySpawnHostEnv = {
-  dataAccountId?: string
-  dataAccountAttachOnly?: boolean
   codexResumeLaunch: CodexResumeLaunch
   launchCommand: string | undefined
   /** Environment before host injection; window commits report this snapshot. */
@@ -48,7 +46,6 @@ export type PtySpawnHostEnv = {
 }
 
 export type PtySpawnHostEnvArgs = {
-  isRemote?: boolean
   savedCodexAccountId?: string
   savedRestore?: boolean
   launchAgent: TuiAgent | undefined

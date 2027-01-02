@@ -13,7 +13,12 @@ import type {
 } from './linear-issue-query-documents'
 import { errorMessage } from '#shared/errors/error-message'
 
-type LinearWriteFailureKind = 'duplicate_id' | 'failed' | 'network' | 'rate_limited' | 'unconfirmed'
+export type LinearWriteFailureKind =
+  | 'duplicate_id'
+  | 'failed'
+  | 'network'
+  | 'rate_limited'
+  | 'unconfirmed'
 
 export class LinearWriteFailure extends Error {
   readonly kind: LinearWriteFailureKind

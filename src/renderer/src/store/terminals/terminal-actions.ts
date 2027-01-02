@@ -26,6 +26,7 @@ import type {
   NativeChatLaunchDraft,
   NativeChatLaunchPrompt
 } from '@/lib/agent-session/launch/prompt/native-chat-launch-prompt'
+import type { AgentStatusWorktreeShutdownReason } from '../slices/agent-status/contracts/agent-status-contract'
 import type {
   TerminalTabCloseReason,
   TerminalTabRetirementPlan
@@ -180,17 +181,17 @@ export type TerminalActions = {
   /** Awaited verified shutdown; unlike closeTab, physical teardown gates the state commit. */
   shutdownWorktreeTerminals: (
     worktreeId: string,
-    opts:
-      | {
-          /** Sleep: main stops the terminals; the window only guards and then commits its panes. */
-          hostStop: Promise<HostTerminalStop>
-          preserveWorkspace?: undefined
-        }
-      | {
-          /** Removal: the backend already stopped the terminals. */
-          preserveWorkspace: () => RetainedTerminalWorkspace | undefined
-          hostStop?: undefined
-        }
+    opts?: {
+      keepIdentifiers?: boolean
+      shutdownReason?: AgentStatusWorktreeShutdownReason
+      sleepingPaneKeys?: string[]
+      expectedRuntimePtyIds?: string[]
+      backendOwnsPtyTeardown?: boolean
+      preserveWorkspace?: () => RetainedTerminalWorkspace | undefined
+      /** Main stops these terminals itself: the window only guards and then commits its panes. */
+      hostStop?: Promise<HostTerminalStop>
+      onAdmitted?: () => void
+    }
   ) => Promise<void>
   /** Captures resumable pane evidence and publishes suppression before exact physical teardown. */
   shutdownCompletedAgentPaneForHibernation: (
@@ -316,6 +317,8 @@ export type TerminalActions = {
   } | null
   setCacheTimerStartedAt: (key: string, ts: number | null) => void
   recordTerminalInput: (paneKey: string, timestamp?: number) => void
+  setDeferredSshReconnectTargets: (targetIds: string[]) => void
+  removeDeferredSshReconnectTarget: (targetId: string) => void
   removeDeferredSshSessionId: (tabId: string) => void
   /** Hydrates canonical rows first, then transfers normalized pane authority post-publication. */
   hydrateWorkspaceSession: (

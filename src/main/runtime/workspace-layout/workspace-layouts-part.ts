@@ -58,7 +58,6 @@ export class WorkspaceLayoutsPart implements WorkspaceLayouts {
         deps.window.windowOwnership.groups.remoteView(key, resolveWorkspace)?.groupIds,
       remoteTerminalHandle: (ptyId) => deps.records.resolveRemotePaneTerminalHandle(ptyId),
       isQuitting: () => deps.window.isFrozenForQuit(),
-      equalizeSplits: () => deps.host.store?.getSettings().terminalEqualizeSplits !== false,
       ...deps.records.paneStarts.sources()
     })
   }

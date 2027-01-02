@@ -12,7 +12,6 @@ import {
   type EditorFileSavedDetail
 } from '@/lib/editor/autosave/editor-autosave'
 import {
-  beginInFlightEditorSave,
   flushEditorViewsForSave,
   hasEditorFrameFlush,
   hasPendingEditorBufferChange
@@ -47,7 +46,6 @@ import {
   type EditorSaveResult,
   type EditorSaveTrigger
 } from './editor-save-disk-precondition'
-import { reloadOtherViewsAfterSave } from '@/components/editor/external-changes/reload-from-disk/editor-reload-tab-state'
 import { editorSaveTransform } from '../transforms/editor-save-transform-pipeline'
 import { withEditorFileWriteLock } from './editor-file-write-lock'
 import {
@@ -75,18 +73,6 @@ function startSaveTransform(
   return p
     ? p.catch((e) => (e instanceof EditorSaveDiscardedError ? null : Promise.reject(e)))
     : null
-}
-
-function isMissingAutosaveDraft(
-  store: AppStoreApi,
-  fileId: string,
-  trigger: EditorSaveTrigger
-): boolean {
-  return (
-    trigger === 'autosave' &&
-    store.getState().editorDrafts[fileId] === undefined &&
-    !hasEditorBytesDraft(fileId)
-  )
 }
 
 function finalizeSaveContext(
@@ -243,17 +229,7 @@ export function createEditorSaveQueue(store: AppStoreApi): EditorSaveQueue {
     ) {
       return nothingToWrite
     }
-    // Why: a pending-only autosave (e.g. open CSV cell) must never write an empty fallback if staging skipped or failed.
-    if (isMissingAutosaveDraft(store, fileId, trigger)) {
-      return 'failed'
-    }
     const buffered = store.getState().editorDrafts[fileId] ?? request.fallbackContent
-    if (
-      trigger === 'autosave' &&
-      autoSaveScheduledContent.get(request.recordId) === `draft:${buffered}`
-    ) {
-      clearScheduledAutoSave(request.recordId)
-    }
     // Asked before the save transforms, so Cancel leaves the draft as it was.
     if (trigger === 'overwrite' && hasUnreadableText(buffered) && !hasEditorBytesDraft(fileId)) {
       return 'not-utf8'
@@ -264,110 +240,102 @@ export function createEditorSaveQueue(store: AppStoreApi): EditorSaveQueue {
     }
     const beforeConnectionGeneration = operation.activeConnectionGeneration()
     let formatProvenRuntimeId: string | undefined
-    const inFlightSave = beginInFlightEditorSave(request.recordId, buffered)
-    let contentToSave = buffered
-    let writeResult: FileWriteResult
-    let recordWritten: () => void
-    try {
-      const pendingTransform = startSaveTransform(
-        store,
+    const pendingTransform = startSaveTransform(
+      store,
+      liveFile,
+      request,
+      buffered,
+      operation,
+      (id) => (formatProvenRuntimeId = id)
+    )
+    const transformedContent = pendingTransform ? await pendingTransform : buffered
+    if (transformedContent === null) {
+      return nothingToWrite
+    }
+    if (
+      trigger === 'autosave' &&
+      hasPendingEditorBufferChange(store.getState(), fileId) &&
+      liveFile.lastKnownDiskSignature === getDiskBaselineSignature(transformedContent)
+    ) {
+      return 'failed'
+    }
+    const fileContext = finalizeSaveContext(
+      operation,
+      !forked || pendingTransform !== null,
+      formatProvenRuntimeId
+    )
+    const connectionId = fileContext.connectionId
+    const assertWriterCurrent = makeAssertWriterCurrent(
+      store,
+      operation,
+      fileId,
+      recordViewIds,
+      trigger,
+      formatProvenRuntimeId
+    )
+    const recordWritten = makeWrittenRecorder(operation, beforeConnectionGeneration, discarded)
+    if (hasEditorBytesDraft(fileId)) {
+      const bytesResult = await saveEditorBytesDraft(
+        store.getState,
         liveFile,
-        request,
-        buffered,
-        operation,
-        (id) => (formatProvenRuntimeId = id)
+        fileContext,
+        trigger,
+        discarded,
+        assertWriterCurrent
       )
-      const transformedContent = pendingTransform ? await pendingTransform : buffered
-      if (transformedContent === null) {
+      if (bytesResult === 'written') {
+        recordWritten()
+      }
+      return bytesResult
+    }
+    const precondition = editorSavePrecondition(liveFile, trigger)
+    if (precondition.kind === 'blocked') {
+      setModelExternalMutation(store.getState(), fileId, 'changed')
+      return 'blocked-stale'
+    }
+    let contentToSave = transformedContent
+    if (store.getState().settings?.editorInsertFinalNewline === true && requestedFromCodeView) {
+      if (discarded()) {
         return nothingToWrite
       }
-      if (
-        trigger === 'autosave' &&
-        hasPendingEditorBufferChange(store.getState(), fileId) &&
-        liveFile.lastKnownDiskSignature === getDiskBaselineSignature(transformedContent)
-      ) {
-        return 'failed'
-      }
-      const fileContext = finalizeSaveContext(
-        operation,
-        !forked || pendingTransform !== null,
-        formatProvenRuntimeId
+      contentToSave = insertFinalNewlineBeforeSave(
+        store.getState(),
+        assertWriterCurrent(formatProvenRuntimeId),
+        transformedContent,
+        buffered
       )
-      const connectionId = fileContext.connectionId
-      const assertWriterCurrent = makeAssertWriterCurrent(
-        store,
-        operation,
-        fileId,
-        recordViewIds,
-        trigger,
-        formatProvenRuntimeId
-      )
-      recordWritten = makeWrittenRecorder(operation, beforeConnectionGeneration, discarded)
-      if (hasEditorBytesDraft(fileId)) {
-        const bytesResult = await saveEditorBytesDraft(
-          store.getState,
-          liveFile,
-          fileContext,
-          trigger,
-          discarded,
-          assertWriterCurrent
-        )
-        if (bytesResult === 'written') {
-          recordWritten()
-        }
-        return bytesResult
-      }
-      const precondition = editorSavePrecondition(liveFile, trigger)
-      if (precondition.kind === 'blocked') {
-        setModelExternalMutation(store.getState(), fileId, 'changed')
-        return 'blocked-stale'
-      }
-      contentToSave = transformedContent
-      if (store.getState().settings?.editorInsertFinalNewline === true && requestedFromCodeView) {
-        if (discarded()) {
-          return nothingToWrite
-        }
-        contentToSave = insertFinalNewlineBeforeSave(
-          store.getState(),
-          assertWriterCurrent(formatProvenRuntimeId),
-          transformedContent,
-          buffered
-        )
-      }
-      inFlightSave.update(contentToSave)
-      // Stamp before writing so watcher echoes cannot reload the editor’s own save.
-      recordSelfWrite(
+    }
+    // Stamp before writing so watcher echoes cannot reload the editor’s own save.
+    recordSelfWrite(
+      liveFile.filePath,
+      contentToSave,
+      liveFile.runtimeEnvironmentId,
+      connectionId || liveFile.runtimeEnvironmentId?.trim() ? SELF_WRITE_REMOTE_TTL_MS : undefined
+    )
+    let writeResult: FileWriteResult
+    try {
+      writeResult = await writeEditorSave(
+        fileContext,
         liveFile.filePath,
         contentToSave,
-        liveFile.runtimeEnvironmentId,
-        connectionId || liveFile.runtimeEnvironmentId?.trim() ? SELF_WRITE_REMOTE_TTL_MS : undefined
+        access,
+        precondition,
+        // Remote host checks await; a discard during them must still prevent the write.
+        (provenRuntimeId) => {
+          assertWriterCurrent(provenRuntimeId)
+          if (discarded()) {
+            throw new EditorSaveDiscardedError()
+          }
+        },
+        editorSaveGrant(liveFile, fileContext, () => store.getState())
       )
-      try {
-        writeResult = await writeEditorSave(
-          fileContext,
-          liveFile.filePath,
-          contentToSave,
-          access,
-          precondition,
-          // Remote host checks await; a discard during them must still prevent the write.
-          (provenRuntimeId) => {
-            assertWriterCurrent(provenRuntimeId)
-            if (discarded()) {
-              throw new EditorSaveDiscardedError()
-            }
-          },
-          editorSaveGrant(liveFile, fileContext, () => store.getState())
-        )
-      } catch (error) {
-        // Clear failed-write stamps so they cannot suppress real external changes.
-        clearSelfWrite(liveFile.filePath, liveFile.runtimeEnvironmentId)
-        if (error instanceof EditorSaveDiscardedError) {
-          return nothingToWrite
-        }
-        throw error
+    } catch (error) {
+      // Clear failed-write stamps so they cannot suppress real external changes.
+      clearSelfWrite(liveFile.filePath, liveFile.runtimeEnvironmentId)
+      if (error instanceof EditorSaveDiscardedError) {
+        return nothingToWrite
       }
-    } finally {
-      inFlightSave.finish()
+      throw error
     }
     if (!writeResult.ok) {
       clearSelfWrite(liveFile.filePath, liveFile.runtimeEnvironmentId)
@@ -400,7 +368,6 @@ export function createEditorSaveQueue(store: AppStoreApi): EditorSaveQueue {
       contentToSave,
       discarded()
     )
-    reloadOtherViewsAfterSave(liveFile, settledViewIds)
     if (settledViewIds.length === 0) {
       return 'written'
     }

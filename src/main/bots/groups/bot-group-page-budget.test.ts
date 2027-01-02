@@ -1,4 +1,3 @@
-import { NO_MOVING_BOTS } from '../move/no-moving-bots.test-fixture'
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -30,7 +29,7 @@ function roomWithPosts(texts: readonly string[]) {
     parts: {
       bots: {
         notifyBotGroupsChanged: () => {},
-        records: { departures: NO_MOVING_BOTS, assertEnabled: () => {}, list: () => [] }
+        records: { assertEnabled: () => {}, list: () => [] }
       },
       orchestration: { getOrchestrationDb: () => db }
     }

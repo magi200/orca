@@ -24,7 +24,6 @@ type UseUntitledFileRenameResult = {
   renameDialogFile: OpenFile | null
   renameError: string | null
   requestRenameForFile: (fileId: string) => void
-  clearRenameError: () => void
   closeRenameDialog: () => void
   handleRenameConfirm: (newRelPath: string) => Promise<void>
 }
@@ -39,7 +38,6 @@ export function useUntitledFileRename({
     ? (openFiles.find((f) => f.id === renameDialogFileId) ?? null)
     : null
 
-  const clearRenameError = useCallback((): void => setRenameError(null), [])
   const closeRenameDialog = useCallback((): void => {
     setRenameDialogFileId(null)
     setRenameError(null)
@@ -123,7 +121,6 @@ export function useUntitledFileRename({
     renameDialogFile,
     renameError,
     requestRenameForFile: setRenameDialogFileId,
-    clearRenameError,
     closeRenameDialog,
     handleRenameConfirm
   }

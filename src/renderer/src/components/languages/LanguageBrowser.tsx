@@ -162,11 +162,6 @@ export function LanguageBrowser({
       ? recommendation.id
       : null
   const allPacks = [...entries, ...available]
-  const officialIds = new Set<string>(
-    allPacks
-      .filter((pack) => ('listing' in pack ? pack.listing : pack).official === true)
-      .map((pack) => pack.id)
-  )
   const sharedNames = sharedLanguageNames(allPacks)
   const packRows: LanguageRowModel[] = allPacks
     .filter((pack) => {
@@ -175,8 +170,9 @@ export function LanguageBrowser({
     })
     .sort(
       (a, b) =>
-        Number('listing' in a) - Number('listing' in b) ||
-        languageNames(a.locale).native.localeCompare(languageNames(b.locale).native)
+        languageNames(a.locale).native.localeCompare(languageNames(b.locale).native) ||
+        // Why: of two packs for one language, the installed one is the likelier pick.
+        Number('listing' in a) - Number('listing' in b)
     )
     .map((pack) => {
       const names = languageNames(pack.locale)
@@ -190,10 +186,7 @@ export function LanguageBrowser({
         nameLang: pack.locale,
         hint: names.english === names.native ? undefined : names.english,
         // Why: the publisher only earns space when it is what tells two packs apart.
-        publisher:
-          !officialIds.has(pack.id) && sharedNames.has(names.native)
-            ? packPublisher(pack)
-            : undefined,
+        publisher: sharedNames.has(names.native) ? packPublisher(pack) : undefined,
         coverage:
           coverage !== undefined && coverage < PLUGIN_LANGUAGE_PACK_MIN_COVERAGE
             ? coverage
@@ -215,8 +208,7 @@ export function LanguageBrowser({
       }
     })
   const pinned = packRows.find((row) => row.id === pinnedId) ?? null
-  const official = packRows.filter((row) => row.id !== pinnedId && officialIds.has(row.id))
-  const community = packRows.filter((row) => row.id !== pinnedId && !officialIds.has(row.id))
+  const community = packRows.filter((row) => row.id !== pinnedId)
   const installing = available.some(
     (pack) => selection.phaseOf(pack.listing.pluginKey)?.kind === 'installing'
   )
@@ -240,7 +232,6 @@ export function LanguageBrowser({
       onQueryChange={setQuery}
       pinned={pinned}
       builtIns={builtIns}
-      official={official}
       community={community}
       catalogStatus={
         !catalogSupported

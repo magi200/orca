@@ -50,11 +50,6 @@ export function hasRichMarkdownReferenceDefinition(content: string): boolean {
   }
 }
 
-// An envelope that no node read back would be saved to the file as text.
-function withoutUnreadEnvelope(output: string, codec: RichMarkdownEditorCodec): string | null {
-  return output.includes(codec.transport.key) ? null : output
-}
-
 /** Validate encoded passthrough markup with the production parser, without an EditorView. */
 export function getRichMarkdownPassthroughOutput(
   encoded: string,
@@ -65,7 +60,7 @@ export function getRichMarkdownPassthroughOutput(
     const manager = createRoundTripMarkdownManager(codec, extensions)
     const document = manager.parse(encoded)
     getSchema(extensions).nodeFromJSON(document).check()
-    return withoutUnreadEnvelope(manager.serialize(document), codec)
+    return manager.serialize(document)
   } catch {
     return null
   }
@@ -83,7 +78,7 @@ export function getRichMarkdownRoundTripOutput(content: string): string | null {
       contentType: 'markdown'
     })
     try {
-      return withoutUnreadEnvelope(editor.getMarkdown(), codec)
+      return editor.getMarkdown()
     } finally {
       editor.destroy()
     }

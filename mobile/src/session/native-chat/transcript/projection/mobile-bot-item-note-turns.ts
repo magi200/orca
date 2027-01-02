@@ -55,9 +55,10 @@ export function groupsWithBotTurn(note: BotItemNoteView): boolean {
 /** The shared fold, then each turn's notes as one; same length and order as `messages`. */
 export function foldBotTurnNotes<T extends readonly NativeChatMessage[]>(
   messages: T,
-  turnKeys: readonly (string | undefined)[]
+  turnKeys: readonly (string | undefined)[],
+  workingTurnKey?: string
 ): T | NativeChatMessage[] {
-  const rows = foldBotItemNotes(messages)
+  const rows = foldBotItemNotes(messages, turnKeys, workingTurnKey)
   // foldBotItemNotes returns messages unchanged only when no row carries a botItemNote or item mail.
   if (rows === messages || rows.length < 2) {
     return rows

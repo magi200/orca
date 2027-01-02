@@ -55,9 +55,6 @@ export class FakeConnectorCloud {
   webhookTombstones: string[] | undefined
   /** The shares the hello answer says the cloud holds; an older cloud says nothing. */
   sharesHeld: string[] | undefined
-  /** What the cloud calls the bots that ever moved here; a hello with another mark is told the right one. */
-  readonly botMarks = new Map<string, string>()
-  readsMarks = true
   /** The bot ids the cloud holds for this machine, as its last hello listing bots replaced them. */
   registeredBots: string[] = []
   /** Staged pages are lost before their hello, as a sweep would. */
@@ -180,22 +177,6 @@ export class FakeConnectorCloud {
     this.hello = null
   }
 
-  /** Reads none of it beside a hello that lists no bots, as an older cloud never does. */
-  private namedMarks({ marks, deleted }: Record<string, unknown>, bots: string[] | null) {
-    if (!bots || !this.readsMarks) {
-      return undefined
-    }
-    const listed = new Set(bots)
-    for (const [botId, mark] of Object.entries(deleted ?? {})) {
-      if (!listed.has(botId) && this.botMarks.get(botId) === mark) {
-        this.botMarks.delete(botId)
-      }
-    }
-    const said = isRecord(marks) ? marks : {}
-    const newer = [...this.botMarks].filter(([botId, mark]) => said[botId] !== mark)
-    return { ...(newer.length ? { marks: Object.fromEntries(newer) } : {}), deleted }
-  }
-
   private async route(
     path: string,
     body: unknown,
@@ -302,7 +283,6 @@ export class FakeConnectorCloud {
           features: this.features,
           webhookTombstones: this.webhookTombstones,
           sharesHeld: this.sharesHeld,
-          ...this.namedMarks(fields, listed),
           wake: this.wakeOffer
         }
       }

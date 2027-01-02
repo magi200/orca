@@ -58,13 +58,13 @@ function selectAfterClose(
   }
 }
 
-/** Tabs whose close main left to this window, while the window closes them. */
+/** Tabs whose twin close main answered as today, while today's close runs. */
 const closingAsToday = new Set<string>()
 
 type ContentTabClose = {
-  /** The tab the window's own close would show next in the group, picked before the close. */
+  /** The tab today's close would show next in the group, picked before the close. */
   nextActiveTabId: string | null
-  /** The window's own close, for a twin main may route to a paired server. */
+  /** Today's close, for a twin main may route to a paired server. */
   closeHere: () => void
   /** Why a browser tab closes: a cleanup close stays off main's reopen list. */
   recordClose?: 'user' | 'cleanup'

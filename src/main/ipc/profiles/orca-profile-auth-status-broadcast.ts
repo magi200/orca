@@ -1,4 +1,3 @@
-import { allowsPublicFeed } from '../../announcements/announcement-access'
 import { broadcastToAllWindows } from '../../host/full-window-broadcast-port'
 import {
   ORCA_PROFILE_AUTH_STATUS_CHANGED_CHANNEL,
@@ -25,7 +24,6 @@ export function broadcastTeamPolicyChanges(): () => void {
     const gate = getActiveManagedAuthGate()
     return JSON.stringify([
       getActiveAgentCliPolicy(),
-      allowsPublicFeed(),
       team?.teamPolicy,
       team?.flags,
       team?.receivedAt,

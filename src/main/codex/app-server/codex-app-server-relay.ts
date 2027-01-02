@@ -18,8 +18,6 @@ import { CODEX_COMMAND_APPROVAL_METHOD } from '../structured/prompts/codex-promp
 
 /** The launch-note word for the key of the MCP servers the app-server launched with. */
 const TOOLS_NOTE = 'tools='
-/** The launch-note word for the login the app-server started on. */
-const LOGIN_NOTE = 'login='
 /** Non-matching request method so adopted pre-fix daemons retain a note-only keep spec. */
 const LAUNCH_NOTE_KEEP_ANCHOR = 'orca/launch-note'
 
@@ -106,14 +104,13 @@ export type CodexAppServerRelayAs = Omit<ProviderRelayLaunch, 'markers' | 'passW
   /** Set for a shared server; a chat's own uses Codex's. */
   markers?: ProviderRelayLaunch['markers']
   toolsKey?: () => Promise<string>
-  login?: Promise<string | null> | undefined
 }
 
 export function codexRelayLaunch(
   relayAs: CodexAppServerRelayAs,
   passWhileHeld: (line: string) => boolean
 ): ProviderRelayLaunch {
-  const { toolsKey: _toolsKey, login: _login, ...rest } = relayAs
+  const { toolsKey: _toolsKey, ...rest } = relayAs
   return { ...rest, markers: rest.markers ?? CODEX_RELAY_WORK_MARKERS, passWhileHeld }
 }
 
@@ -184,38 +181,25 @@ export function codexLaunchToolsKey(
   return mcpServerSetKey(identities)
 }
 
-/** The keep spec noting the MCP server set and login this Codex app-server launched with. */
-export function codexRelayKeepFor(
-  toolsKey?: string,
-  login?: string | null
-): ProviderRelayKeepSpec | undefined {
-  const words = [
-    ...(toolsKey ? [TOOLS_NOTE + toolsKey] : []),
-    ...(login ? [LOGIN_NOTE + login] : [])
-  ]
-  return words.length > 0
+/** The keep spec noting the MCP server set this Codex app-server launched with. */
+export function codexRelayKeepFor(toolsKey?: string): ProviderRelayKeepSpec | undefined {
+  return toolsKey
     ? {
         answers: [LAUNCH_NOTE_KEEP_ANCHOR],
         lines: [],
         outstanding: [],
-        note: words.join(' ')
+        note: TOOLS_NOTE + toolsKey
       }
     : undefined
-}
-
-function keptNoteValue(
-  child: Pick<RelayedProviderChild, 'attachResult'>,
-  prefix: string
-): string | undefined {
-  const words = child.attachResult?.launchNote?.split(' ') ?? []
-  return words.find((word) => word.startsWith(prefix))?.slice(prefix.length)
 }
 
 function codexKeptToolsOutgrown(
   child: Pick<RelayedProviderChild, 'attachResult'>,
   currentKey: string
 ): boolean {
-  return keptNoteValue(child, TOOLS_NOTE) !== currentKey
+  const words = child.attachResult?.launchNote?.split(' ') ?? []
+  const word = words.find((each) => each.startsWith(TOOLS_NOTE))
+  return word === undefined || word.slice(TOOLS_NOTE.length) !== currentKey
 }
 
 /** See `StructuredAgentSessionAdapter.keptLaunchOutgrown`, for a reattached Codex app-server. */
@@ -242,8 +226,6 @@ export function codexKeptLaunchOutgrown(
 
 export type OpenedCodexRelay = RelayedProviderProcess & {
   connectionRelay: NonNullable<CodexAppServerConnection['relay']>
-  /** The start login its launch noted. */
-  keptLogin?: string | undefined
 }
 
 /** Spawns or reattaches a Codex app-server under the terminal daemon with its MCP-set launch note. */
@@ -253,7 +235,7 @@ export async function openRelayedCodexAppServer(
   requestFloor: () => number
 ): Promise<OpenedCodexRelay | null> {
   const currentToolsKey = relayAs.toolsKey ? await relayAs.toolsKey().catch(() => '') : undefined
-  const keep = relayAs.keep ?? codexRelayKeepFor(currentToolsKey || undefined, await relayAs.login)
+  const keep = relayAs.keep ?? codexRelayKeepFor(currentToolsKey || undefined)
   const relayed = await launchRelayedProviderProcess(
     launch,
     codexRelayLaunch({ ...relayAs, ...(keep ? { keep } : {}) }, (line) =>
@@ -282,7 +264,6 @@ export async function openRelayedCodexAppServer(
     : undefined
   return {
     ...relayed,
-    keptLogin: keptNoteValue(relayed.child, LOGIN_NOTE),
     connectionRelay: codexConnectionRelay(
       relayed,
       !relayAs.markers,

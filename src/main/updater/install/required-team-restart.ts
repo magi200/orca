@@ -11,8 +11,7 @@ const DEFAULT_RESTART_DEADLINE_HOURS = 24
 
 export type TeamRestartOptions = {
   scope: () => TeamUpdateRestartScope | undefined
-  hasWorkingAgents: () => boolean | Promise<boolean>
-  isBackendMovingChat?: () => Promise<boolean>
+  hasWorkingAgents: () => boolean
 }
 
 /** The restart a team requires once its version is downloaded: when it is due and what it shows. */
@@ -40,7 +39,6 @@ export class RequiredTeamRestart {
           ? (settings.teamPolicy()?.restartDeadlineHours ?? DEFAULT_RESTART_DEADLINE_HOURS)
           : undefined,
       hasWorkingAgents: () => this.options?.hasWorkingAgents() ?? false,
-      isBackendMovingChat: () => this.options?.isBackendMovingChat?.(),
       publish: (version, teamRestart) => {
         if (status.current.state === 'downloaded' && status.current.version === version) {
           status.send({

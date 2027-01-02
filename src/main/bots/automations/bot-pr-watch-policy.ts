@@ -12,14 +12,14 @@ import {
   type BotPrWatchSafetyPause
 } from './bot-pr-watch-triggers'
 
-type BotPrWatchSettings = { readonly prBotAuthorOverrides?: readonly string[] }
-type BotPrWatchEventInput = {
+export type BotPrWatchSettings = { readonly prBotAuthorOverrides?: readonly string[] }
+export type BotPrWatchEventInput = {
   event: BotPrWatchEventKind
   actor?: string
   prHeadSha?: string | null
   occurredAt: number
 }
-type BotPrWatchDecision =
+export type BotPrWatchDecision =
   | { kind: 'wake'; patch: BotPrWatchPatch; markTerminal?: 'merged' | 'closed' }
   | { kind: 'drop'; reason: string; patch?: BotPrWatchPatch; markTerminal?: 'merged' | 'closed' }
   | {

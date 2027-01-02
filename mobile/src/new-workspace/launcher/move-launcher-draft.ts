@@ -5,9 +5,8 @@ import {
   persistDurableDraftFields,
   updateDurableDraftField
 } from '../../drafts/durable-draft-fields'
-import { LOCAL_EXECUTION_HOST_ID } from '#shared/execution-host/execution-host'
+import { LOCAL_EXECUTION_HOST_ID } from '../../../../src/shared/execution-host/execution-host'
 import { durableDraftRowKey } from '../../drafts/durable-draft-rows'
-import { clearLauncherStart } from './launcher-start-id'
 import { forgetRestoredSource, hasRestoredSource } from './launcher-restored-source'
 
 /** The files line said of each computer, as worded then: the app's language can change. */
@@ -26,15 +25,13 @@ export async function moveLauncherDraft(
   from: string,
   to: string,
   filesStayedOn: (hostId: string) => string,
-  project: string | null,
-  /** Where the other computer was last to start. */
-  place = ''
+  project: string | null
 ): Promise<false | { project: string | null }> {
   if (from === to) {
     return { project }
   }
-  const source = durableDraftRowKey(from, 'workspaceCreate', '', from)
-  const target = durableDraftRowKey(to, 'workspaceCreate', '', to)
+  const source = durableDraftRowKey('workspaceCreate', '', from)
+  const target = durableDraftRowKey('workspaceCreate', '', to)
   const loaded = await Promise.all([
     loadDurableDraftFields(source, from, 'retry'),
     loadDurableDraftFields(target, to, 'retry')
@@ -89,7 +86,6 @@ export async function moveLauncherDraft(
   }
   updateDurableDraftField(target, 'runHost', LOCAL_EXECUTION_HOST_ID, to)
   updateDurableDraftField(target, 'project', project ?? '', to)
-  updateDurableDraftField(target, 'place', place, to)
   const { [to]: saidOfTarget, ...saidOfOthers } = filesLines(origin.filesOn)
   const files = {
     ...filesLines(before.filesOn),
@@ -110,7 +106,16 @@ export async function moveLauncherDraft(
     to
   )
   const after = readDurableDraftFields(target)
-  const rollbackTarget = async () => {
+  if (
+    !(await persistDurableDraftFields(target, [
+      'agentChoice',
+      'botChoice',
+      'runHost',
+      'project',
+      'notice',
+      'filesOn'
+    ]))
+  ) {
     for (const field of new Set([...Object.keys(before), ...Object.keys(after)])) {
       if (before[field] !== after[field]) {
         updateDurableDraftField(
@@ -122,23 +127,6 @@ export async function moveLauncherDraft(
       }
     }
     await persistDurableDraftFields(target)
-  }
-  if (
-    !(await persistDurableDraftFields(target, [
-      'agentChoice',
-      'botChoice',
-      'runHost',
-      'project',
-      'place',
-      'notice',
-      'filesOn'
-    ]))
-  ) {
-    await rollbackTarget()
-    return false
-  }
-  if (origin.prompt?.trim() && !(await clearLauncherStart(source, { restoreOnFailure: true }))) {
-    await rollbackTarget()
     return false
   }
   // Its project was just replaced.

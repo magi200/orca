@@ -41,7 +41,6 @@ import {
 } from './review-controls/combined-diff-skipped-conflicts'
 import { useCombinedDiffSectionActions } from './review-controls/use-combined-diff-section-actions'
 import { useCombinedDiffViewPreferences } from './review-controls/use-combined-diff-view-preferences'
-import { useElementSize } from '@/hooks/use-element-size'
 import { useDocumentDarkTheme } from '@/hooks/theme/use-document-dark-theme'
 import { appStoreActions } from '@/store/actions'
 
@@ -85,9 +84,8 @@ export default function CombinedDiffViewer({
   const [sections, setSections] = useState<DiffSection[]>([])
   const [sectionHeights, setSectionHeights] = useState<Record<number, number>>({})
   const [generation, setGeneration] = useState(0)
-  // Bump to put the list back at its remembered place.
-  const [scrollRestoreCount, setScrollRestoreCount] = useState(0)
-  const requestScrollRestore = useCallback(() => setScrollRestoreCount((count) => count + 1), [])
+  // Why: a browser scroll clamp must re-pin the restore without being recorded as user intent.
+  const [clampRestoreCount, setClampRestoreCount] = useState(0)
   const [programmaticScrollMarks] = useState(createProgrammaticScrollMarks)
   const scrollContainerRef = useRef<HTMLDivElement>(null)
 
@@ -95,22 +93,15 @@ export default function CombinedDiffViewer({
   const succession = buildCombinedDiffViewTabSuccession(file.id, viewStateScopeId)
   // One read seeds both hooks from the same remembered view.
   const [viewSeed] = useState(() =>
-    readCombinedDiffViewSeed(
-      viewStateKey,
-      file.worktreeId,
-      succession,
-      file.uncommittedEntriesSnapshot
-    )
+    readCombinedDiffViewSeed(viewStateKey, file.worktreeId, succession)
   )
   const [viewSeedConsumed, setViewSeedConsumed] = useState(false)
   const markViewSeedConsumed = useCallback(() => setViewSeedConsumed(true), [])
-  const [shownSnapshot, setShownSnapshot] = useState(file.uncommittedEntriesSnapshot)
   const entrySet = useCombinedDiffEntrySet({
     file,
     gitStatusEntries,
     liveBranchEntries,
     sectionsRef: registry.sectionsRef,
-    shownSnapshot,
     viewSeed,
     viewSeedConsumed
   })
@@ -133,7 +124,6 @@ export default function CombinedDiffViewer({
     setSections,
     succession,
     viewSeed,
-    onSnapshotShown: setShownSnapshot,
     onViewSeedConsumed: markViewSeedConsumed,
     viewStateKey
   })
@@ -161,8 +151,7 @@ export default function CombinedDiffViewer({
     entrySignature: entrySet.entrySignature,
     sections
   })
-  const { endDirectScrollInput, hasDirectScrollInput, markDirectScrollInput } =
-    useCombinedDiffDirectScrollInput()
+  const { hasDirectScrollInput, markDirectScrollInput } = useCombinedDiffDirectScrollInput()
   const {
     cleanupActiveScrollbarDrag,
     handleScrollbarPointerDown,
@@ -170,47 +159,44 @@ export default function CombinedDiffViewer({
     scrollbarThumbRef,
     updateScrollbar
   } = useCombinedDiffScrollbar({ markDirectScrollInput, scrollContainerRef })
-  const { ref: noticeRef, size: noticeSize } = useElementSize<HTMLDivElement>()
-  const noticeHeight = noticeSize?.height ?? 0
   const virtualizer = useCombinedDiffVirtualizer({
     generation,
     programmaticScrollMarks,
     renderedIndicesRef: registry.renderedIndicesRef,
     rowKeys: sectionRowKeys.rowKeys,
     scrollContainerRef,
-    scrollMargin: noticeHeight,
     scrollOffsetRef: restore.scrollOffsetRef,
     sectionHeights,
     sections,
     sideBySide: preferences.sideBySide
   })
   const anchors = useCombinedDiffScrollAnchors({
-    endDirectScrollInput,
+    clampRestoreCount,
     generation,
     hasDirectScrollInput,
+    latestDomScrollAnchorRef: restore.latestDomScrollAnchorRef,
     programmaticScrollMarks,
-    requestScrollRestore,
     scrollAnchorRef: restore.scrollAnchorRef,
     scrollContainerRef,
     scrollOffsetRef: restore.scrollOffsetRef,
-    scrollRestoreCount,
     sectionIndexByKey,
     sections,
     sectionsRef: registry.sectionsRef,
     sideBySide: preferences.sideBySide,
     structureRevision: sectionRowKeys.structureRevision,
-    totalSize: noticeHeight + virtualizer.getTotalSize(),
+    totalSize: virtualizer.getTotalSize(),
     memoryLeaseRef: restore.memoryLeaseRef,
     virtualizer
   })
 
-  const { holdToggledSection } = anchors
   const toggleSection = useCallback(
     (index: number) => {
       const section = registry.sectionsRef.current[index]
       const shouldLoadAfterExpand = section?.collapsed ?? false
-      if (section) {
-        holdToggledSection(section)
+      const anchor = restore.scrollAnchorRef.current
+      if (section && !section.collapsed && anchor?.key === section.key) {
+        // The offset points into the body being removed; restore would land on later sections.
+        anchor.offset = 0
       }
       setSections((prev) =>
         prev.map((s, i) => (i === index ? { ...s, collapsed: !s.collapsed } : s))
@@ -219,12 +205,13 @@ export default function CombinedDiffViewer({
         registry.loadSchedulerRef.current.request(index)
       }
     },
-    [holdToggledSection, registry.loadSchedulerRef, registry.sectionsRef]
+    [registry.loadSchedulerRef, registry.sectionsRef, restore.scrollAnchorRef]
   )
 
   const treeNavigation = useCombinedDiffTreeNavigation({
     ensureSectionLoaded,
     entrySignature: entrySet.entrySignature,
+    markDirectScrollInput,
     scrollToIndex: anchors.scrollToSectionIndex,
     sectionIndexByKey,
     sections,
@@ -271,7 +258,6 @@ export default function CombinedDiffViewer({
     combinedGitStatusSignature,
     entryCount: entrySet.entries.length,
     entrySignature: entrySet.entrySignature,
-    listSnapshot: file.uncommittedEntriesSnapshot,
     loadedIndicesRef: registry.loadedIndicesRef,
     memoryLeaseRef: restore.memoryLeaseRef,
     scrollContainerRef,
@@ -283,14 +269,16 @@ export default function CombinedDiffViewer({
     anchors,
     entrySignature: entrySet.entrySignature,
     hasDirectScrollInput,
+    latestDomScrollAnchorRef: restore.latestDomScrollAnchorRef,
     memoryLeaseRef: restore.memoryLeaseRef,
     programmaticScrollMarks,
-    requestScrollRestore,
+    scrollAnchorRef: restore.scrollAnchorRef,
     scrollContainerRef,
     scrollOffsetRef: restore.scrollOffsetRef,
     sectionCount: sections.length,
     sectionHeights,
     sections,
+    setClampRestoreCount,
     updateScrollbar,
     viewStateKey
   })
@@ -371,13 +359,10 @@ export default function CombinedDiffViewer({
   }
 
   const skippedConflictNotice = skippedConflicts?.length ? (
-    // flow-root counts the notice's margin in the measured height.
-    <div ref={noticeRef} className="flow-root">
-      <CombinedDiffSkippedConflictNotice
-        onReviewConflicts={reviewSkippedConflicts}
-        skippedConflicts={skippedConflicts}
-      />
-    </div>
+    <CombinedDiffSkippedConflictNotice
+      onReviewConflicts={reviewSkippedConflicts}
+      skippedConflicts={skippedConflicts}
+    />
   ) : null
 
   return (

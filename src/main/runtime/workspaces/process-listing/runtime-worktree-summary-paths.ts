@@ -153,7 +153,7 @@ export function createRuntimeWorktreePsSummaryLookup(
   }
 }
 
-function findRuntimeWorktreeSummaryByPath(
+export function findRuntimeWorktreeSummaryByPath(
   index: RuntimeWorktreeSummaryPathIndex,
   repoId: string,
   worktreePath: string,

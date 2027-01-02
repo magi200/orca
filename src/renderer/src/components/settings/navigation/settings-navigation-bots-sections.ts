@@ -88,7 +88,7 @@ export function buildBotSettingsSections({
   return bots.map((bot) => ({
     id: botSettingsSectionId(botSettingsKey(bot)),
     title: bot.name,
-    description: botAgentLabel(bot.agent, bot.hostId),
+    description: botAgentLabel(bot.agent),
     icon: BotFaceIcon,
     searchEntries: [
       {

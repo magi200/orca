@@ -65,7 +65,7 @@ type FolderOpenArgs = {
 async function openFolderWithSystem({ folderPath, onFailure }: FolderOpenArgs): Promise<void> {
   let opened = false
   try {
-    opened = (await window.api.shell.openFilePath(folderPath, LOCAL_EXECUTION_HOST_ID)) === true
+    opened = await window.api.shell.openFilePath(folderPath, LOCAL_EXECUTION_HOST_ID)
   } catch {
     opened = false
   }

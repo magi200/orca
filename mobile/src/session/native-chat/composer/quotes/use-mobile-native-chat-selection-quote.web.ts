@@ -3,20 +3,15 @@ import {
   nativeChatRangeText,
   readNativeChatQuotableSelection
 } from '../../../../../../src/shared/native-chat/input/quotes/native-chat-quote-selection'
-import type { MobileNativeChatSelectionQuote } from './use-mobile-native-chat-selection-quote'
 
 // Read only when the selection changes, not per render: the text depends on layout, and the tab's
 // own mount can squeeze the transcript to zero height, which blanks it and unmounts the tab again.
-let quote: MobileNativeChatSelectionQuote | null = null
+let quote: string | null = null
 let subscriberCount = 0
 
 function subscribe(onChange: () => void): () => void {
   const update = () => {
-    const next = readQuote()
-    // The same passage keeps its snapshot, so a nudged handle redraws nothing.
-    if (next?.text !== quote?.text || next?.replyId !== quote?.replyId) {
-      quote = next
-    }
+    quote = readQuote()
     onChange()
   }
   subscriberCount += 1
@@ -32,24 +27,11 @@ function subscribe(onChange: () => void): () => void {
   }
 }
 
-function readQuote(): MobileNativeChatSelectionQuote | null {
-  const selected = readNativeChatQuotableSelection(document.body)
-  return (
-    selected && {
-      text: selected.text,
-      replyId: selected.source.getAttribute('data-native-chat-reply-id')
-    }
-  )
-}
+const readQuote = (): string | null => readNativeChatQuotableSelection(document.body)?.text ?? null
 
 /** The agent-reply passage the page's selection holds, as desktop's Add to chat reads it; null otherwise. */
-export function useMobileNativeChatSelectionQuote(): MobileNativeChatSelectionQuote | null {
+export function useMobileNativeChatSelectionQuote(): string | null {
   return useSyncExternalStore(subscribe, () => quote)
-}
-
-/** Once a passage is acted on, its handles and the selection bar go. */
-export function clearMobileNativeChatSelection(): void {
-  document.getSelection()?.removeAllRanges()
 }
 
 /** Whether anything inside `body` is selected: only that, since a dragged handle fires this constantly. */

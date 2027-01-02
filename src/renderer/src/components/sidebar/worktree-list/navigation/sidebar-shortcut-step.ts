@@ -13,8 +13,10 @@ import {
   type SidebarCycleStop
 } from './sidebar-section-keyboard-cycle'
 import { selectSidebarProjectsShown } from './sidebar-keyboard-cycle-state'
-import type { SidebarCycleArgs } from './worktree-keyboard-cycle'
+import type { resolveCycledWorkspaceRow } from './worktree-keyboard-cycle'
 import type { RenderedWorkspaceRow } from './worktree-sidebar-row-preference'
+
+type CycleArgs = Parameters<typeof resolveCycledWorkspaceRow>[0]
 
 /** Where one Previous/Next workspace step lands. Nothing opens until `activate`, so a held key
  *  can preview Bots rows as it does Projects rows and open only the one it stops on. */
@@ -35,7 +37,7 @@ export type SidebarStepTarget = {
  * step in Projects, as arrows in the focused list do.
  */
 export function stepSidebarWorkspace(
-  args: SidebarCycleArgs & { withBots: boolean; onFocusProjectWindow?: () => void }
+  args: CycleArgs & { withBots: boolean; onFocusProjectWindow?: () => void }
 ): SidebarStepTarget | null {
   const stop = resolveSidebarStop(args, new Set())
   if (!stop) {
@@ -50,7 +52,7 @@ export function stepSidebarWorkspace(
 }
 
 function resolveSidebarStop(
-  args: SidebarCycleArgs & { withBots: boolean },
+  args: CycleArgs & { withBots: boolean },
   skipIdentities: ReadonlySet<string>
 ): SidebarCycleStop | null {
   const state = useAppStore.getState()
@@ -65,7 +67,7 @@ function resolveSidebarStop(
 
 function toTarget(
   stop: Exclude<SidebarCycleStop, { section: 'project-window' }>,
-  args: SidebarCycleArgs & { withBots: boolean; onFocusProjectWindow?: () => void },
+  args: CycleArgs & { withBots: boolean; onFocusProjectWindow?: () => void },
   failed: Set<string>
 ): SidebarStepTarget {
   if (stop.section === 'projects') {

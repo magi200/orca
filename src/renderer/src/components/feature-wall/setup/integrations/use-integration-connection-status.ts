@@ -6,7 +6,6 @@ import {
   useProviderRuntimeSessionGeneration
 } from '@/runtime/hosts/observations/provider-runtime-context'
 import { recomputeOn } from '@/lib/recompute-on'
-import { hasUsableJiraAccess } from '#shared/jira/jira-site-access'
 import { hasUsableLinearAccess } from '#shared/linear/linear-usable-access'
 import { localPreflightContextKey } from '../../../../runtime/hosts/preflight/local-preflight-context-key'
 
@@ -87,7 +86,7 @@ type ProviderStatusFacts = {
   linearStatus: Parameters<typeof hasUsableLinearAccess>[0]
   linearStatusChecked: boolean
   linearStatusContextKey: string | null
-  jiraStatus: Parameters<typeof hasUsableJiraAccess>[0]
+  jiraStatus: { connected?: boolean }
   jiraStatusChecked: boolean
   jiraStatusContextKey: string | null
   providerRuntimeContextKey: string
@@ -163,7 +162,7 @@ export function deriveIntegrationConnectionStatus(
   const jiraChecking = !jiraStatusCurrent || !facts.jiraStatusChecked
   const linearConnected =
     !linearChecking && linearStatusCurrent && hasUsableLinearAccess(facts.linearStatus)
-  const jiraConnected = !jiraChecking && jiraStatusCurrent && hasUsableJiraAccess(facts.jiraStatus)
+  const jiraConnected = !jiraChecking && jiraStatusCurrent && facts.jiraStatus.connected === true
 
   const reviewProviderName = githubConnected
     ? 'GitHub'

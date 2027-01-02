@@ -1,15 +1,11 @@
-import React, { useCallback } from 'react'
-import type { PRComment } from '#shared/github/comments/comment-types'
+import React from 'react'
 import { Collapse } from '@/components/ui/collapse'
 import { DetachedHeadBadge } from '@/components/source-control/DetachedHeadBadge'
 import HostedReviewActions from '../../hosted-review/provider-actions/HostedReviewActions'
 import { GitHubPRStackMap } from '../../hosted-review/provider-actions/GitHubPRStackMap'
 import { ChecksPanelUpdatedAtMetadata } from './checks-panel-updated-at-metadata'
 import { resolveChecksPanelHostedReviewModifierDestination } from '../review-actions/checks-panel-hosted-review-click-routing'
-import {
-  clearPendingPRCommentAiAck,
-  resolvePRReviewReplyTarget
-} from '../comments/pr-comments-ai-launch-ack'
+import { clearPendingPRCommentAiAck } from '../comments/pr-comments-ai-launch-ack'
 import { getBrokenChecks, isBrokenCheck } from '#shared/source-control/checks/pr-checks-fix-prompt'
 import { PRTriageStrip } from './triage-strip'
 import { ConflictingFilesSection, MergeConflictNotice } from './conflict-summary'
@@ -123,11 +119,6 @@ export function ChecksPanelActiveContent({
     handleReplyToComment,
     handleSetReaction
   } = commentActions
-  const handleReply = useCallback(
-    (comment: PRComment, body: string) =>
-      handleReplyToComment(resolvePRReviewReplyTarget(comments, comment), body),
-    [comments, handleReplyToComment]
-  )
   const {
     handleResolveCommentsWithAI,
     handleResolveConflictsWithAI,
@@ -311,7 +302,7 @@ export function ChecksPanelActiveContent({
             onResolveSelectedCommentsWithAI={
               sourceControlAiActionsVisible ? handleResolveCommentsWithAI : undefined
             }
-            onReply={pr ? handleReply : undefined}
+            onReply={pr ? handleReplyToComment : undefined}
             onResolve={pr || activeGitLabReview ? handleResolve : undefined}
             onEditComment={pr ? handleEditComment : undefined}
             onDeleteComment={pr ? handleDeleteComment : undefined}

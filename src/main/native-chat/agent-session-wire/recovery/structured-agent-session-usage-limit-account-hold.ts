@@ -1,4 +1,3 @@
-import { canonicalCooldownPayerId } from '#shared/agent-accounts/account-cooldown-codec'
 import { isUnnamedAgyLogin } from '../../../antigravity/login/agy-login-key'
 import {
   isSignedOutReSignInMove,
@@ -60,25 +59,6 @@ type AttributionHost = Pick<
   UsageLimitContinueDeps['host'],
   'launchAccountHome' | 'usageLimitAutoContinue' | 'adapter'
 > & { store: Pick<AgentSessionRecordStore, 'getRecord'> }
-
-function savedAccountScope(
-  hit: string | undefined,
-  selected: string | undefined,
-  cut: Pick<HostUsageLimitCut, 'resetsAt'> & SwitchReset,
-  nextDemand: AccountQuotaDemand | undefined,
-  read: NonNullable<AttributionHost['usageLimitAutoContinue']>['savedAntigravityUsage']
-): UsageLimitAccountScope | undefined {
-  if (!hit || hit !== selected || cut.resetsAt === undefined || cut.resetFromSwitch || !read) {
-    return
-  }
-  const id = canonicalCooldownPayerId('antigravity', hit)
-  return {
-    scope: hit,
-    nextDemand,
-    savedReading: () => read(id),
-    earlyReading: (cut, now) => (cut.chain === 0 && now < cut.resetsAt ? read(id) : undefined)
-  }
-}
 
 export class UsageLimitAccountHolds {
   private readonly holds = new Map<string, UsageLimitAccountHold>()
@@ -192,15 +172,6 @@ export class UsageLimitAccountHolds {
           const reading = this.readings.get(key) ?? auto.accountUsage(record.provider, home)
           this.readings.set(key, reading)
           scope = await reading
-        }
-        if (record.provider === 'antigravity' && !movedTo && quota && attributable) {
-          scope = savedAccountScope(
-            hitAccountId,
-            selected,
-            limited,
-            recordQuotaDemand(record),
-            auto?.savedAntigravityUsage
-          )
         }
       }
     } catch {
@@ -320,7 +291,6 @@ export class UsageLimitAccountHolds {
     const verdict = accountHoldVerdict({
       cut,
       movedCut,
-      overdueFrom: Math.max(limited.resetsAt, cut.resetsAt),
       awaitingRoom,
       relaunched: relaunchedCut,
       // Infinity while automatic switching is off, when a refusal can move nothing.
@@ -342,14 +312,11 @@ export class UsageLimitAccountHolds {
 
   /** The account's reading is recent and shows no room. */
   readsSpent(id: string, now: number): boolean {
-    const scope = this.scopes.get(id)
-    const reading = scope?.account?.read() ?? scope?.savedReading?.()
-    const demand = scope?.nextDemand ?? this.demands.get(id)
+    const reading = this.scopes.get(id)?.account?.read()
     return (
       !!reading &&
-      demand?.scope !== 'unknown' &&
       now - reading.updatedAt <= STALE_THRESHOLD_MS &&
-      demandReadingSpentUntil(withoutResetWindows(reading, now), demand) !== undefined
+      demandReadingSpentUntil(withoutResetWindows(reading, now), this.demands.get(id)) !== undefined
     )
   }
 

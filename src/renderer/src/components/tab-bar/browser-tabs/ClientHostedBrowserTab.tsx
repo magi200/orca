@@ -1,5 +1,4 @@
 import { Laptop, Loader2, X } from 'lucide-react'
-import { browserTabPreview } from './browser-tab-label'
 import { TabHoverCard } from '../strip/TabHoverCard'
 import { useTranslate } from '@/i18n/use-translate'
 import type { ClientHostedBrowserRow } from '#shared/browser/client-hosting/client-hosted-browser-rows'
@@ -29,15 +28,13 @@ export default function ClientHostedBrowserTab({
   const loading = row.loading && !row.hostAbsent
   const PageIcon = loading ? Loader2 : Laptop
   const label = getClientHostedBrowserRowLabel(row, t)
-  const preview = browserTabPreview(row, label, t)
   const hostDescription = describeClientHostedBrowserRowHost(row, t)
 
   return (
     <div {...slotProps}>
       <TabHoverCard
-        title={preview.title}
-        singleLine
-        programName={preview.program}
+        title={label}
+        programName={t('tabHoverCard.browser', 'Browser')}
         icon={<Laptop className="size-4" />}
         description={hostDescription}
       >

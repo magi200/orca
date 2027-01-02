@@ -56,7 +56,7 @@ export const ORCAD_STANDALONE_INSTALL_MODEL: RemoteInstallModel = {
     orcadStandaloneArtifactFilenames(target ?? `${host.os}-${host.arch}`, [])
 }
 
-const REMOTE_INSTALL_MODELS: readonly RemoteInstallModel[] = [
+export const REMOTE_INSTALL_MODELS: readonly RemoteInstallModel[] = [
   RELAY_INSTALL_MODEL,
   ORCAD_INSTALL_MODEL
 ]
@@ -94,7 +94,7 @@ export function remoteInstallListingRegexSource(model: RemoteInstallModel): stri
   return `^${model.dirPrefix}-(${VERSION_PATTERN})(${TOMBSTONE_PATTERN})?$`
 }
 
-function remoteInstallDirOwner(dirName: string): RemoteInstallDirOwner | null {
+export function remoteInstallDirOwner(dirName: string): RemoteInstallDirOwner | null {
   if (dirName === ORCAD_RUNTIMES_DIRNAME) {
     return 'runtimes'
   }

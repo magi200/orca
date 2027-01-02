@@ -4,11 +4,7 @@ import type { DiffComment, MobileDiffReviewState } from '#shared/file-review/dif
 import { triggerError } from '../../../platform/haptics/haptics'
 import type { RpcClient } from '../../../transport/rpc/rpc-client-contract'
 import { persistMobileDiffReview, type ViewedWrite } from './mobile-review-notes-operations'
-import {
-  droppedAddedMobileDiffComment,
-  normalizeMobileDiffComments,
-  type SaveMobileDiffComments
-} from './mobile-diff-comments'
+import { droppedAddedMobileDiffComment, normalizeMobileDiffComments } from './mobile-diff-comments'
 import {
   mergeMobileDiffReviewState,
   normalizeMobileDiffReviewState
@@ -41,13 +37,12 @@ export function useMobileDiffReviewSave(input: ReviewSaveInput) {
   )
 
   const saveSeqRef = useRef(0)
-  /** Saves notes, plus a Viewed change when given; resolves with what the host holds then. */
+  /** Saves notes, plus a Viewed change when given; resolves with the host's review state. */
   const saveReview = useCallback(
     async (
       comments: DiffComment[],
-      viewed?: ViewedWrite,
-      madeTo?: readonly DiffComment[]
-    ): Promise<{ comments: DiffComment[]; reviewState?: MobileDiffReviewState } | undefined> => {
+      viewed?: ViewedWrite
+    ): Promise<MobileDiffReviewState | undefined> => {
       const previous = screenState
       const sentReviewState =
         viewed?.state ?? (previous.kind === 'ready' ? previous.reviewState : undefined)
@@ -58,7 +53,7 @@ export function useMobileDiffReviewSave(input: ReviewSaveInput) {
         reviewState: viewed?.state ?? state.reviewState
       }))
       try {
-        const base = madeTo ?? (previous.kind === 'ready' ? previous.comments : comments)
+        const base = previous.kind === 'ready' ? previous.comments : comments
         if (client?.getState() !== 'connected') {
           throw new Error(offlineRefusal())
         }
@@ -98,14 +93,13 @@ export function useMobileDiffReviewSave(input: ReviewSaveInput) {
               ? hostReviewState
               : state.reviewState
         }))
-        return { comments: savedComments, reviewState: hostReviewState }
+        return hostReviewState
       } catch (err) {
         if (previous.kind === 'ready') {
           updateReadyState((state) => ({
             ...state,
             // A newer save resends the whole note list, so only the newest may roll notes back.
-            comments:
-              seq === saveSeqRef.current ? [...(madeTo ?? previous.comments)] : state.comments,
+            comments: seq === saveSeqRef.current ? previous.comments : state.comments,
             // Note saves don't carry Viewed marks, so a refused mark rolls back even under a newer save.
             reviewState:
               viewed && state.reviewState === viewed.state
@@ -129,8 +123,10 @@ export function useMobileDiffReviewSave(input: ReviewSaveInput) {
     [client, queue, screenState, setActionError, updateReadyState, worktreeId]
   )
 
-  const saveReviewNotes = useCallback<SaveMobileDiffComments>(
-    async (comments, base) => (await saveReview(comments, undefined, base))?.comments,
+  const saveReviewNotes = useCallback(
+    async (comments: DiffComment[]) => {
+      await saveReview(comments)
+    },
     [saveReview]
   )
 

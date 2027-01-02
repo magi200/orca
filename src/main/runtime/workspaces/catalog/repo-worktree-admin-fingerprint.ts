@@ -57,10 +57,7 @@ export function createLocalAdminFingerprintVerifier(
   const skipProbe = skipsOversizedAdminProbe(previous)
   return {
     get ceilingMs(): number {
-      return staggeredReconcileCeilingMs(
-        repo.id,
-        previous !== undefined ? (previous.watchCoverageToken ?? null) : undefined
-      )
+      return staggeredReconcileCeilingMs(repo.id)
     },
     probe(options) {
       if (skipProbe) {

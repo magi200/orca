@@ -17,7 +17,7 @@ import {
   type ServerWorkspaces
 } from '../worktree/execution-hosts/server-workspaces'
 import type { ProjectGroup } from '#shared/project/groups/project-group-types'
-import { cachedHostCatalog } from './catalog/host-list-queries'
+import { cachedHostWorktrees } from './catalog/host-list-queries'
 import { cachedHostView, useHostViewMemory } from './view-settings/host-view-memory'
 
 export function useHostScreenState(
@@ -26,11 +26,9 @@ export function useHostScreenState(
 ) {
   const queryClient = useQueryClient()
   // The rows this world last read for the host, so a reopened list paints them in its first frame.
-  const [initialCache] = useState(() => cachedHostCatalog(queryClient, hostId))
+  const [initialCache] = useState(() => cachedHostWorktrees(queryClient, hostId))
   const clientRef = useRef<RpcClient | null>(null)
-  const [worktrees, setWorktrees] = useState<Worktree[]>(initialCache?.worktrees ?? [])
-  // The last row write accepted before `worktrees` was asked for.
-  const [writesSeen, setWritesSeen] = useState(initialCache?.writesSeen ?? 0)
+  const [worktrees, setWorktrees] = useState<Worktree[]>(initialCache ?? [])
   const [worktreesLoaded, setWorktreesLoaded] = useState(initialCache != null)
   // Retain catalog failure codes so broken hosts do not render as empty; clear on success (STA-3123).
   const [catalogError, setCatalogError] = useState<string | null>(null)
@@ -54,9 +52,7 @@ export function useHostScreenState(
     setMuteError('')
     setOtherActionError(message)
   }, [])
-  const [lastKnownWorktrees, setLastKnownWorktrees] = useState<Worktree[]>(
-    initialCache?.worktrees ?? []
-  )
+  const [lastKnownWorktrees, setLastKnownWorktrees] = useState<Worktree[]>(initialCache ?? [])
   const [search, setSearch] = useState('')
   const [view, setView] = useState<MobileViewState>(
     () => cachedHostView(queryClient, hostId) ?? INITIAL_MOBILE_VIEW
@@ -139,7 +135,6 @@ export function useHostScreenState(
     setSleptIds,
     setWorktrees,
     setWorktreesLoaded,
-    setWritesSeen,
     showNewWorktree,
     showWorkspaceOptions,
     showPinnedInGroups,
@@ -149,8 +144,7 @@ export function useHostScreenState(
     viewRef,
     sleptIds,
     worktrees,
-    worktreesLoaded,
-    writesSeen
+    worktreesLoaded
   }
 }
 

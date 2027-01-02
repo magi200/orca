@@ -32,42 +32,36 @@ function workspaceOptionLabels(t: Translate): Record<WorkspaceViewOptionKey, str
     cardLayout: t('hostScreen.workspaceOptionsSheet.cardLayout', 'Card layout'),
     cardProperties: t('hostScreen.workspaceOptionsSheet.showProperties', 'Show properties'),
     cardDisplay: t('hostScreen.workspaceOptionsSheet.cardDisplay', 'Card display'),
-    hideSleepingWorkspaces: t('hostScreen.workspaceOptionsSheet.hideSleeping', 'Hide sleeping'),
+    hideSleepingWorkspaces: t('hostScreen.workspaceOptionsSheet.showSleeping', 'Sleeping'),
     alwaysShowDefaultBranchWorkspace: t(
       'hostScreen.workspaceOptionsSheet.exceptDefaultBranch',
       'Except default branch'
     ),
     hideDefaultBranchWorkspace: t(
-      'hostScreen.workspaceOptionsSheet.hideDefaultBranch',
-      'Hide default branch'
+      'hostScreen.workspaceOptionsSheet.showDefaultBranch',
+      'Default branch'
     ),
     hideAutomationGeneratedWorkspaces: t(
-      'hostScreen.workspaceOptionsSheet.hideAutomationWorkspaces',
-      'Hide automation-created'
+      'hostScreen.workspaceOptionsSheet.showAutomationWorkspaces',
+      'Automations'
     ),
-    hideCliCreatedWorkspaces: t(
-      'hostScreen.workspaceOptionsSheet.hideCliWorkspaces',
-      'Hide CLI-created'
-    ),
+    hideCliCreatedWorkspaces: t('hostScreen.workspaceOptionsSheet.showCliWorkspaces', 'CLI'),
     hideWorkspacesFromOtherDevices: t(
-      'hostScreen.workspaceOptionsSheet.hideOtherDevicesWorkspaces',
-      'Hide created by other devices'
+      'hostScreen.workspaceOptionsSheet.showOtherDevicesWorkspaces',
+      'Other devices'
     ),
-    hideDetachedHeadWorkspaces: t(
-      'hostScreen.workspaceOptionsSheet.hideNoBranch',
-      'Hide detached HEAD'
-    )
+    hideDetachedHeadWorkspaces: t('hostScreen.workspaceOptionsSheet.showNoBranch', 'No branch')
   }
 }
 
 function workspaceSectionLabels(t: Translate): Record<WorkspaceViewSection, string | null> {
-  // One "Filters" per sheet: the switches. Computers and Projects, and Group by with the arrange
-  // rows, are plain groups, as in Settings.
+  // One "Show" per sheet: the switches. Computers and Projects, and Group by with the arrange rows,
+  // are plain groups, as in Settings.
   return {
     show: null,
     group: null,
     arrange: null,
-    filters: t('hostScreen.workspaceOptionsSheet.filters', 'Filters')
+    filters: t('hostScreen.workspaceOptionsSheet.show', 'Show')
   }
 }
 
@@ -187,7 +181,11 @@ function WorkspaceOptionsContent({
     }
   }, [activePage, pageControl, forget])
   const title = t('hostScreen.workspaceOptionsSheet.workspaceOptions', 'Workspace options')
-  const done = { label: t('hostScreen.workspaceOptionsSheet.done', 'Done'), onPress: onDone }
+  const done = {
+    label: t('hostScreen.workspaceOptionsSheet.done', 'Done'),
+    symbol: 'check' as const,
+    onPress: onDone
+  }
   const page =
     pageOption && pageControl?.kind === 'page' ? (
       <>
@@ -210,6 +208,7 @@ function WorkspaceOptionsContent({
         subtitle={model.pendingLine ?? undefined}
         leading={{
           label: t('hostScreen.workspaceOptionsSheet.reset', 'Reset'),
+          symbol: 'reset',
           onPress: settings.clearFilters,
           disabled: model.activeFilterCount === 0
         }}

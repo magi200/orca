@@ -1,8 +1,6 @@
 import { useState, type SyntheticEvent } from 'react'
 import { Terminal } from 'lucide-react'
 import { AgentTypeIcon } from '@/components/agent/icons/agent-type-icon'
-import { getWorktreeExecutionHostId } from '#shared/execution-host/execution-host'
-import { ForkMarkedName } from '@/components/native-chat/fork/ForkMarkedName'
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
 import { appStoreActions } from '@/store/actions'
@@ -20,7 +18,6 @@ import { ThreadHoverCard } from './ThreadHoverCard'
 import { useThreadRowFacts } from './thread-row-facts'
 import { ThreadRowTime } from './ThreadRowTime'
 import { UnifiedThreadMenu } from './UnifiedThreadMenu'
-import { useThreadChatNaming } from './use-thread-chat-naming'
 import {
   useUnifiedThreadActions,
   type CardThreads,
@@ -161,10 +158,8 @@ function CardThreadRow({
   selected?: boolean
 }): React.JSX.Element {
   const t = useTranslate()
-  const facts = useThreadRowFacts(thread, false, false, undefined, useThreadChatNaming(thread))
-  const title = facts.forked
-    ? facts.title
-    : thread.paneTitle.trim() || t('threads.untitled', 'New thread')
+  const title = thread.paneTitle.trim() || t('threads.untitled', 'New thread')
+  const facts = useThreadRowFacts(thread, false, false)
   const [menuOpen, setMenuOpen] = useState(false)
   const closing = !!thread.saved?.pendingClose
   const time = <ThreadRowTime at={thread.latestTimestamp} layout={layout} highlighted={selected} />
@@ -175,15 +170,10 @@ function CardThreadRow({
         thread.plainTerminal ? (
           <Terminal aria-hidden className="size-3.5" />
         ) : (
-          <AgentTypeIcon
-            agentType={thread.agentType}
-            executionHostId={getWorktreeExecutionHostId(thread.worktree, thread.repo ?? undefined)}
-            size={layout === 'compact' ? 13 : 14}
-          />
+          <AgentTypeIcon agentType={thread.agentType} size={layout === 'compact' ? 13 : 14} />
         )
       }
-      title={facts.forked ? facts.spokenTitle : title}
-      shownTitle={facts.forked ? <ForkMarkedName name={title} /> : title}
+      title={title}
       selected={selected}
       unread={thread.unread}
       onOpen={() => actions.open(thread)}

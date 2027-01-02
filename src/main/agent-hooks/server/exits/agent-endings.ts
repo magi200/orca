@@ -1,4 +1,3 @@
-import { conversationAgentOf } from '#shared/agent-session/lifecycle/resume/custom-agent-resume'
 import type { AgentProcessPresence } from '#shared/agent-status/process/agent-process-presence'
 import { isSystemSessionEnding } from '../../../crash-reporting/process-exits/expected-teardown-state'
 import { isHostShuttingDown } from '../../../host/host-shutdown-state'
@@ -115,7 +114,7 @@ export class AgentEndings {
   ): void {
     for (const key of paneKeys) {
       const saved = this.parts.terminals.lifecycle?.retireSavedRecord?.(key, exitedAt)
-      const agent = conversationAgentOf(status?.agentType, status?.harness) ?? saved?.agent
+      const agent = status?.agentType ?? saved?.agent
       const providerSession = status?.providerSession ?? saved?.providerSession
       if (agent && providerSession) {
         this.parts.subscribers.emitPaneCleared({

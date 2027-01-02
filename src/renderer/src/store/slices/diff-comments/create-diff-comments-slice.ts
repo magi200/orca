@@ -314,7 +314,6 @@ export const createDiffCommentsSlice: StateCreator<AppState, [], [], DiffComment
       await enqueueDiffCommentPersist(set, worktreeId, get, result)
     } catch (err) {
       console.error('Failed to persist diff comments:', err)
-      showClearNotesFailedToast()
     }
   },
 

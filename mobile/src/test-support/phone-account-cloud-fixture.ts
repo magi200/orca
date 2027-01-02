@@ -25,20 +25,11 @@ export const keysOf = (...keys: string[]) => ({ keys, olderComputers: false, che
 export const cloud = {
   signInEnded: false,
   issued: 0,
-  asks: new Array<{
-    requestId: string
-    computerId: string
-    sealKey: string
-    phonePass?: string
-  }>(),
+  asks: new Array<{ requestId: string; sealKey: string; phonePass?: string }>(),
   list: (): Response => Response.json({}),
   keysAsked: 0,
   keys: (): Response | Promise<Response> => Response.json({}),
-  answer: (_ask: {
-    requestId: string
-    computerId: string
-    sealKey: string
-  }): object | Promise<object> => ({})
+  answer: (_ask: { requestId: string; sealKey: string }): object | Promise<object> => ({})
 }
 
 export const offerOf = (publicKeyB64: string) => ({
@@ -93,8 +84,7 @@ export async function answer(url: string, init?: RequestInit): Promise<Response>
   }
   if (path.endsWith('/open')) {
     const requestId = `request-${cloud.asks.length + 1}`
-    const computerId = path.split('/').at(-2) ?? ''
-    cloud.asks.push({ requestId, computerId, sealKey: body.sealKey, phonePass: body.phonePass })
+    cloud.asks.push({ requestId, sealKey: body.sealKey, phonePass: body.phonePass })
     return Response.json({ requestId, serverNow: 1 }, { status: 202 })
   }
   const reply = await cloud.answer(cloud.asks.at(-1)!)

@@ -86,11 +86,8 @@ export function createAcpModelCatalogProbe(
     if (discovery.kind === 'unavailable') {
       throw new Error(discovery.reason)
     }
-    // Start in home; only explicit chat-folder discovery or custom ACP workspace listings run in workspace.
-    const homePath = deps.homePath ?? homedir()
-    const cwd = discoveryPolicy.acpListingRunsInWorkspace(accountSpec, workspace)
-      ? workspace
-      : homePath
+    // Start in home; only explicit chat-folder discovery reads project config.
+    const cwd = deps.homePath ?? homedir()
     const status = { cachedOnly: lookup !== 'recover', stampPrefix: '' }
     const resolved = await resolveAcpListingInvocation(
       accountSpec,
@@ -108,7 +105,7 @@ export function createAcpModelCatalogProbe(
       command,
       prefixArgs,
       env,
-      homePath,
+      homePath: cwd,
       workspace
     })
     const { configInput } = stamp
@@ -302,11 +299,7 @@ export function createAcpModelCatalogProbe(
                 assertStructuredAgentResolutionCurrent(operation)
                 observeAcpForkSupport(spec.agent, initialized)
                 gate.sessionStarted()
-                const listed = await listing.read(initialized, connection)
-                if (listing.isOfflineFallback?.(initialized)) {
-                  coverage.offlineFallback = true
-                }
-                return listed
+                return listing.read(initialized, connection)
               },
               run
             )

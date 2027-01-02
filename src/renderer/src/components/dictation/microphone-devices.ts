@@ -3,28 +3,33 @@ export type VoiceMicrophoneDevice = {
   label: string
 }
 
-type VoiceMicrophoneSelectOption = {
+export type VoiceMicrophoneSelectOption = {
   value: string
   label: string
   unavailable?: boolean
 }
 
-type MicrophoneResolutionKind = 'system-default' | 'exact' | 'relabeled' | 'missing' | 'unknown'
+export type MicrophoneResolutionKind =
+  | 'system-default'
+  | 'exact'
+  | 'relabeled'
+  | 'missing'
+  | 'unknown'
 
-type MicrophoneResolution = {
+export type MicrophoneResolution = {
   deviceId: string | null
   kind: MicrophoneResolutionKind
 }
 
-type OpenMicrophoneCaptureStreamResult = {
+export type OpenMicrophoneCaptureStreamResult = {
   stream: MediaStream
   fellBackToDefaultMicrophone: boolean
   usedDeviceId: string | null
 }
 
-type EnumeratedDevice = Pick<MediaDeviceInfo, 'deviceId' | 'kind' | 'label'>
+export type EnumeratedDevice = Pick<MediaDeviceInfo, 'deviceId' | 'kind' | 'label'>
 
-const SYSTEM_DEFAULT_MICROPHONE_SELECT_VALUE = 'system-default'
+export const SYSTEM_DEFAULT_MICROPHONE_SELECT_VALUE = 'system-default'
 
 // Chromium default/communications IDs alias the OS default; pinning them would defeat microphone selection.
 const AGGREGATE_DEVICE_IDS = new Set(['default', 'communications'])
@@ -62,7 +67,7 @@ export function buildAudioCaptureConstraints(
   }
 }
 
-function isMicrophoneDeviceConstraintError(error: unknown): boolean {
+export function isMicrophoneDeviceConstraintError(error: unknown): boolean {
   if (!error || typeof error !== 'object') {
     return false
   }

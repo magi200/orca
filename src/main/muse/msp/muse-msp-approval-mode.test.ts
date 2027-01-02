@@ -1,4 +1,3 @@
-import { commitInputDecision } from '../../native-chat/agent-session-wire/delivery/structured-agent-session-input-admission'
 // A Muse chat must never run with more access than the person chose in Orca.
 
 import { describe, expect, it } from 'vitest'
@@ -397,7 +396,7 @@ describe('Muse approval mode over real stdio MSP JSON-RPC', () => {
         body: { kind: 'message', role: 'user', blocks: [{ type: 'text', text: 'go' }] },
         admitFreshInput: async (enqueue) => {
           admittedModes.push(saved)
-          return commitInputDecision(enqueue(saved, false))
+          return enqueue(saved, false)
         }
       })
       expect(outcome.state).toBe('accepted')
@@ -431,12 +430,12 @@ describe('Muse approval mode over real stdio MSP JSON-RPC', () => {
             calls += 1
             if (calls === 1) {
               saved = 'full-access'
-              const res = commitInputDecision(enqueue('full-access', false))
+              const res = enqueue('full-access', false)
               // User narrows to Ask right after serialize releases and before prepare runs.
               saved = 'ask'
               return res
             }
-            return commitInputDecision(enqueue(saved, false))
+            return enqueue(saved, false)
           }
         })
       ).rejects.toMatchObject({ reason: 'permission', outcome: undefined })
@@ -500,7 +499,7 @@ describe('Muse approval mode over real stdio MSP JSON-RPC', () => {
         },
         admitFreshInput: async (enqueue, _signal, kind) => {
           syncedKinds.push(kind ?? 'fresh')
-          return commitInputDecision(enqueue(saved, false))
+          return enqueue(saved, false)
         }
       })
       expect(syncedSteer.state).toBe('accepted')
@@ -521,7 +520,7 @@ describe('Muse approval mode over real stdio MSP JSON-RPC', () => {
           },
           admitFreshInput: async (enqueue, _signal, kind) => {
             admittedKinds.push(kind ?? 'fresh')
-            return commitInputDecision(enqueue(saved, false))
+            return enqueue(saved, false)
           }
         })
       ).rejects.toMatchObject({
@@ -563,7 +562,7 @@ describe('Muse approval mode over real stdio MSP JSON-RPC', () => {
         clientMessageId: 'after-queued-mode-changes',
         body: { kind: 'message', role: 'user', blocks: [{ type: 'text', text: 'go' }] },
         admitFreshInput: async (enqueue) => {
-          const res = commitInputDecision(enqueue('auto', false))
+          const res = enqueue('auto', false)
           if (res.kind === 'sent') {
             turnDispatchedAfterBoth = h.adapter.runningPermissionMode(sessionId) === 'auto'
           }

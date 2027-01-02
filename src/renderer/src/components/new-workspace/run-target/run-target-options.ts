@@ -3,7 +3,7 @@ import type { ExecutionHostId } from '#shared/execution-host/execution-host'
 import { foldSearchText } from '#shared/locale-lowercase-index'
 import {
   includesComposedSearchText,
-  toSearchWords,
+  toComposedSearchQuery,
   type ComposedSearchQuery
 } from '#shared/quick-open/quick-open-path-search'
 import { translate } from '@/i18n/i18n'
@@ -64,9 +64,8 @@ export function getRecipeDetail(recipe: EphemeralVmRecipeOption, t?: Translate):
   return `${getRecipeCommandDisplay(recipe.create)} · ${getRecipeDestroyLabel(recipe, t)}`
 }
 
-function matches(haystack: string, searchWords: readonly ComposedSearchQuery[]): boolean {
-  const text = foldSearchText(haystack)
-  return searchWords.every((word) => includesComposedSearchText(text, word))
+function matches(haystack: string, query: ComposedSearchQuery): boolean {
+  return includesComposedSearchText(foldSearchText(haystack), query)
 }
 
 /** Show ready hosts first; bound and rank unready hosts, which may include every configured SSH host. */
@@ -74,12 +73,12 @@ function buildHostRows(
   hostOptions: readonly RunTargetHostOption[],
   query: string
 ): { rows: RunTargetRowModel[]; hiddenHostCount: number } {
-  const searchWords = toSearchWords(query)
+  const searchQuery = toComposedSearchQuery(query)
   const hostMatches = (option: RunTargetHostOption): boolean =>
-    matches(
-      `${option.label}\n${option.detail}\n${option.searchText ?? option.description ?? ''}`,
-      searchWords
-    )
+    query === '' ||
+    matches(option.label, searchQuery) ||
+    matches(option.detail, searchQuery) ||
+    matches(option.searchText ?? option.description ?? '', searchQuery)
 
   const isReadyGroup = (option: RunTargetHostOption): boolean =>
     option.group ? option.group === 'ready' : option.available
@@ -107,9 +106,13 @@ function matchRecipes(
   query: string,
   t?: Translate
 ): EphemeralVmRecipeOption[] {
-  const searchWords = toSearchWords(query)
-  return recipes.filter((recipe) =>
-    matches(`${recipe.name}\n${getEphemeralVmLabel(t)}\n${recipe.description ?? ''}`, searchWords)
+  const searchQuery = toComposedSearchQuery(query)
+  return recipes.filter(
+    (recipe) =>
+      query === '' ||
+      matches(recipe.name, searchQuery) ||
+      matches(getEphemeralVmLabel(t), searchQuery) ||
+      matches(recipe.description ?? '', searchQuery)
   )
 }
 

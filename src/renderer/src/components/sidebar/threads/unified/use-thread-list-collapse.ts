@@ -27,11 +27,7 @@ export function useThreadListCollapse(
       cancelPendingProjectsReveal()
     }
     const keys = projectHeadings(build(PROJECTS_OPEN)).map(({ key }) => key)
-    // A stored key folds most headings, but opens these.
-    const openKeys = keys.filter((key) => PROJECTS_OPEN.has(key))
-    const foldKeys = keys.filter((key) => !PROJECTS_OPEN.has(key))
-    const folds = setAllProjectsCollapsed(state.collapsedGroups, foldKeys, !allCollapsed)
-    state.setCollapsedGroups(setAllProjectsCollapsed(folds, openKeys, allCollapsed))
+    state.setCollapsedGroups(setAllProjectsCollapsed(state.collapsedGroups, keys, !allCollapsed))
   }, [allCollapsed, build])
   const enabled = shown.length > 0
   useProjectsCollapseShortcut(enabled, toggle)

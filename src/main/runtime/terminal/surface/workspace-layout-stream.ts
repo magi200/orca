@@ -40,7 +40,7 @@ import { OpenFilesDraftChangeTracker } from './open-files-draft-change-tracker'
 export type { WindowLayoutSubscriptionOptions } from './window-layout-subscription-pool'
 
 /** Partitions written by an operation or task; null when unscoped. */
-type LayoutOperationCommit = { hostIds: readonly WorkspaceSessionPartitionId[] | null }
+export type LayoutOperationCommit = { hostIds: readonly WorkspaceSessionPartitionId[] | null }
 
 export type WorkspaceLayoutReads = Pick<
   WorkspaceLayoutStream,
@@ -81,7 +81,6 @@ export class WorkspaceLayoutStream {
       homeHostId: deps.homeHostId,
       remoteTerminalHandle: deps.remoteTerminalHandle,
       remoteGroupIds: deps.remoteGroupIds,
-      equalizeSplits: deps.equalizeSplits,
       logFailure: this.logFailure
     })
     this.windowPool = pools.windowPool

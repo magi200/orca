@@ -16,7 +16,7 @@ type StructuredStatusChildWork = {
 }
 
 /** Derive running views and legacy tasks together, excluding usage from global summaries. */
-function structuredStatusChildWork(
+export function structuredStatusChildWork(
   views: readonly AgentChildWorkView[] | undefined,
   provider: StructuredAgentId
 ): StructuredStatusChildWork {

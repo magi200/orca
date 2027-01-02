@@ -3,8 +3,7 @@ import { Button } from '../../ui/button'
 import { Input } from '../../ui/input'
 import { Textarea } from '../../ui/textarea'
 import { useTranslate } from '@/i18n/use-translate'
-import { useSaveBeforeWindowClose } from '@/app-shell/shutdown/use-save-before-window-close'
-import { useResetUndo } from '@/components/settings/form-controls/reset-undo'
+import { useResetUndo } from '@/lib/notifications/reset-undo'
 import {
   parseAgentDefaultEnvDraft,
   stringifyAgentDefaultEnvDraft,
@@ -258,17 +257,13 @@ export function AgentDefaultEnvInput({
   const { pending, settled, write } = useAgentLaunchFieldWrite()
   const [envDraftError, setEnvDraftError] = useState<AgentDefaultEnvDraftInvalidReason | null>(null)
   const envDraftErrorId = useId()
-  const hasEnvDraftErrorText = envDraftError !== null && envDraftError !== 'stray-word'
-  const inputRef = useRef<HTMLInputElement>(null)
-  const invalidDraftStoppedClose = useRef(false)
-  /** False when the draft cannot be read, so it was not saved. */
-  const commitEnv = (): boolean => {
+  const commitEnv = (): void => {
     if (pending || draft === null) {
-      return true
+      return
     }
     if (envDraft === draftSeed) {
       setDraft(null)
-      return true
+      return
     }
     const parsedDraft = parseAgentDefaultEnvDraft(envDraft)
     setEnvDraftError(parsedDraft.invalidReason)
@@ -280,20 +275,9 @@ export function AgentDefaultEnvInput({
         () => setDraft((current) => (current === envDraft ? null : current))
       )
     }
-    return !parsedDraft.invalidReason
   }
 
-  useSaveBeforeWindowClose(envDraft, async (automatic) => {
-    const readable = commitEnv()
-    await settled()
-    // Unreadable text stops only one close, so it can be corrected without trapping a quit.
-    if (readable || automatic || invalidDraftStoppedClose.current) {
-      return true
-    }
-    invalidDraftStoppedClose.current = true
-    inputRef.current?.focus()
-    return 'stay'
-  })
+  useSaveLaunchFieldBeforeWindowClose(envDraft, commitEnv, settled)
 
   const environmentLabel = t('auto.components.settings.AgentsPane.8fbe1f37c1', 'Environment')
   const offerUndo = useResetUndo({
@@ -307,12 +291,10 @@ export function AgentDefaultEnvInput({
       <span className="text-xs text-muted-foreground">{environmentLabel}</span>
       <div className="flex items-center gap-2">
         <Input
-          ref={inputRef}
           aria-label={environmentLabel}
           value={envDraft}
           readOnly={pending}
           onChange={(event) => {
-            invalidDraftStoppedClose.current = false
             setDraft(event.target.value)
             if (envDraftError) {
               setEnvDraftError(null)
@@ -338,7 +320,7 @@ export function AgentDefaultEnvInput({
           }
           spellCheck={false}
           aria-invalid={envDraftError ? true : undefined}
-          aria-describedby={hasEnvDraftErrorText ? envDraftErrorId : undefined}
+          aria-describedby={envDraftError ? envDraftErrorId : undefined}
           variant="code"
           className="h-7 flex-1"
         />
@@ -371,7 +353,7 @@ export function AgentDefaultEnvInput({
           </Button>
         )}
       </div>
-      {hasEnvDraftErrorText && (
+      {envDraftError && (
         <p id={envDraftErrorId} className="mt-1 text-[11px] text-destructive">
           {envDraftError === 'too-large'
             ? t(

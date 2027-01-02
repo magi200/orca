@@ -40,10 +40,6 @@ vi.mock(
   async () => (await import('./bot-recipient.test-fixture')).botSessionTabsMock
 )
 vi.mock(
-  '../../../../../bots/hosts/bot-structured-host',
-  async () => (await import('./bot-recipient.test-fixture')).botChatSessionMock
-)
-vi.mock(
   '../../../../../bots/chats/bot-chat-session',
   async () => (await import('./bot-recipient.test-fixture')).botChatSessionMock
 )
@@ -739,7 +735,7 @@ describe('work a turn starts', () => {
     for (const chat of [RANGER_THREAD, RANGER_CHAT]) {
       turns(chat, { origin: 'connector', ...rowan })
     }
-    expect(stampOf(await start())).toMatchObject([{ ...OWNER, as: { userId: 'U_ROWAN' } }])
+    expect(stampOf(await start())).toEqual([OWNER])
     // So they go on with an asker's worker as the owner does.
     const forOwner = await startedWorkIsFor(mail.runtime, RANGER_THREAD)
     expect(stampOf(follow(forOwner, follow([DANA]).id))).toEqual([OWNER])
@@ -827,9 +823,6 @@ describe('work a turn starts', () => {
     }
   })
 
-  const askDocs = (from: string) =>
-    mail.sent(from, { to: 'bot:Docs', type: 'question', body: 'Is the guide ready?' })
-
   it.each<[string, BotRequestAsker[], Record<string, unknown>[], object, object]>([
     ['the owner', [OWNER], [typed], OWNER, OWNER],
     ['the owner in an asker’s chat', [DANA], [typed], OWNER, OWNER],
@@ -846,7 +839,11 @@ describe('work a turn starts', () => {
     chatOf(RANGER_THREAD, ...chat)
     chatOf(DOCS_CHAT, OWNER)
     turns(RANGER_THREAD, ...asked)
-    const { message: request } = await askDocs(RANGER_THREAD)
+    const { message: request } = await mail.sent(RANGER_THREAD, {
+      to: 'bot:Docs',
+      type: 'question',
+      body: 'Is the guide ready?'
+    })
     expect(await whom(RANGER_THREAD)).toMatchObject(said)
     turns(DOCS_CHAT, { from: { ...mailed(request.id).from, sessionId: RANGER_THREAD } })
     expect(await whom(DOCS_CHAT)).toMatchObject(there)
@@ -857,7 +854,14 @@ describe('work a turn starts', () => {
     turns(RANGER_THREAD, typed)
     await start()
     turns(RANGER_THREAD, typed, fromDana)
-    const { message: request } = await askDocs(WORKER)
-    expect(botRequestRecord(mail.db, request.id)).toMatchObject({ askers: [OWNER], isFor: [OWNER] })
+    const { message: request } = await mail.sent(WORKER, {
+      to: 'bot:Docs',
+      type: 'question',
+      body: 'Is the guide ready?'
+    })
+    expect(botRequestRecord(mail.db, request.id)).toMatchObject({
+      askers: [OWNER],
+      isFor: [OWNER]
+    })
   })
 })

@@ -1,6 +1,7 @@
 import { useCallback, useMemo } from 'react'
 import { useAppStore } from '@/store'
 import { rememberChosenModel } from '@/lib/agent-session/options/native-chat-session-option-settings-write'
+import { isTuiAgent } from '#shared/agent-launch/catalog/tui-agent-config'
 import type { RuntimeClientTarget } from '#shared/remote-runtime/host-catalog/runtime-client-target'
 import {
   pendingCreationChatAgent,
@@ -27,7 +28,8 @@ export function usePendingNativeChatHarnessSwitch(
         current.status !== 'creating' ||
         current.chatInputHandedOff ||
         !pendingCreationOpensNativeChat(current) ||
-        !released
+        !released ||
+        !isTuiAgent(nextAgent)
       ) {
         return false
       }

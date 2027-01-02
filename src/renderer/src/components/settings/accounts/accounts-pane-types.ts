@@ -158,7 +158,6 @@ export type AccountsPaneSectionModel = {
   runClaudeAccountAction: ClaudeAccountActionRunner
   codexAccounts: CodexRateLimitAccountsState
   codexAction: ProviderAccountAction
-  codexLoginUrl?: string | null
   visibleCodexAccounts: CodexRateLimitAccountsState['accounts']
   systemCodexActive: boolean
   systemCodexNeedsSignIn: boolean

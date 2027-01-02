@@ -1,4 +1,4 @@
-import type { FsChangedPayload, FsChangeEvent } from '#shared/file-watch/filesystem-change-event'
+import type { FsChangedPayload } from '#shared/file-watch/filesystem-change-event'
 import {
   fileExplorerTreeOwner,
   fileExplorerWorktreeSnapshotKey
@@ -8,10 +8,7 @@ import { isWorktreeCatchUpPayload } from '@/runtime/files/watching/worktree-file
 import { isExplorerLinkedFolder } from '@/lib/editor/external-changes/watching/explorer-linked-folders'
 import { normalizeRuntimePathForComparison } from '#shared/file-access/cross-platform-path'
 import { createFileExplorerWatchRefresh } from './file-explorer-watch-refresh'
-import {
-  omitKnownCachedRegularFileUpdates,
-  processFileExplorerFsPayload
-} from './file-explorer-watch-reconcile'
+import { processFileExplorerFsPayload } from './file-explorer-watch-reconcile'
 import {
   applyUnownedFileExplorerCleanup,
   createSubtreeMatcher
@@ -48,66 +45,6 @@ type WatchBindingParams = Pick<
   refs: WatchRefs
 }
 
-type DeferredWatch = {
-  displayRoot: { path: string; recreated: boolean } | null
-  loadSession: number | null
-  linkRecheckOwed: boolean
-}
-
-function bufferDeferredWatchPayload(
-  state: DeferredWatch,
-  payload: FsChangedPayload,
-  pausedHere: boolean,
-  linkWatchStarted: boolean,
-  ctx: {
-    worktreePath: string
-    refs: Pick<WatchRefs, 'displayRootPathRef' | 'deferredRef' | 'deferredFullRefreshRef'>
-    getCache: () => WatchRefs['dirCacheRef']['current']
-    getLoadSession: () => number
-    cleanupUnowned: (events: readonly FsChangeEvent[]) => unknown
-  }
-): void {
-  const { displayRootPathRef, deferredRef, deferredFullRefreshRef } = ctx.refs
-  const currentSession = ctx.getLoadSession()
-  if (state.loadSession !== null && state.loadSession !== currentSession) {
-    const staleEvents = deferredRef.current.take()
-    if (staleEvents.length > 0) {
-      ctx.cleanupUnowned(staleEvents)
-    }
-    deferredFullRefreshRef.current = false
-    Object.assign(state, { displayRoot: null, loadSession: null, linkRecheckOwed: false })
-  }
-  const catchUp = isWorktreeCatchUpPayload(payload)
-  let eventsToBuffer: readonly FsChangeEvent[] = payload.events
-  if (pausedHere && !deferredFullRefreshRef.current && !catchUp) {
-    eventsToBuffer = omitKnownCachedRegularFileUpdates(
-      payload.events,
-      ctx.getCache(),
-      ctx.worktreePath
-    )
-    if (eventsToBuffer.length === 0) {
-      return
-    }
-  }
-  state.loadSession ??= currentSession
-  if (pausedHere && !linkWatchStarted && !payload.linkTooLarge) {
-    state.linkRecheckOwed = true
-  }
-  const displayRoot = displayRootPathRef.current
-  if (displayRoot) {
-    const fate = getDeferredDisplayRootFate(eventsToBuffer, ctx.worktreePath, displayRoot)
-    if (fate !== 'untouched') {
-      state.displayRoot = { path: displayRoot, recreated: fate === 'recreated' }
-    }
-  }
-  deferredFullRefreshRef.current = deferFileExplorerWatchEvents(
-    deferredRef.current,
-    deferredFullRefreshRef.current,
-    eventsToBuffer,
-    catchUp
-  )
-}
-
 export function bindFileExplorerWatch({
   worktreePath,
   activeWorktreeId,
@@ -141,8 +78,7 @@ export function bindFileExplorerWatch({
     debtLedgerRef,
     activeResyncByWatchKeyRef,
     flushDeferredRef,
-    consumeCoverageDebtRef,
-    pauseWatchRef
+    consumeCoverageDebtRef
   } = refs
   const currentWorktreePath = worktreePath
   const currentWorktreeId = activeWorktreeId
@@ -163,7 +99,7 @@ export function bindFileExplorerWatch({
   const ownsCache = (): boolean =>
     getCacheOwner()?.key === fileExplorerTreeOwner(currentWorktreeId, currentWorktreePath)?.key
   let disposed = false
-  let deferState: DeferredWatch = { displayRoot: null, loadSession: null, linkRecheckOwed: false }
+  let deferredDisplayRoot: { path: string; recreated: boolean } | null = null
 
   const debt = createFileExplorerCoverageDebtController({
     ledger,
@@ -185,12 +121,12 @@ export function bindFileExplorerWatch({
   })
   // Bounded: at most one queued debt refresh, and the controller rejects it while one is in flight.
   const consumeCoverageDebt = (): void => {
-    if (!disposed && !committedRef.current.reconcilePaused && debt.consume(ownsCache())) {
+    if (!disposed && debt.consume(ownsCache())) {
       requestFullRefresh()
     }
   }
   const requestActiveResync = (): void => {
-    if (!committedRef.current.reconcilePaused && ownsCache()) {
+    if (ownsCache()) {
       requestFullRefresh()
     } else if (ownsCacheWorkspace()) {
       debt.record()
@@ -198,25 +134,7 @@ export function bindFileExplorerWatch({
   }
   activeResyncByWatchKey.set(currentWatchKey, requestActiveResync)
   consumeCoverageDebtRef.current = consumeCoverageDebt
-  pauseWatchRef.current = () => {
-    const hadWork = scheduler.pause()
-    debt.dispose()
-    if (hadWork && ownsCacheWorkspace()) {
-      debt.record()
-    }
-  }
   consumeCoverageDebt()
-
-  const cleanupUnowned = (events: readonly FsChangeEvent[]): boolean => {
-    const ownsWorkspace = ownsCacheWorkspace()
-    applyUnownedFileExplorerCleanup(
-      currentWorktreeId,
-      currentWorktreePath,
-      events,
-      ownsWorkspace ? setSelectedPath : undefined
-    )
-    return ownsWorkspace
-  }
 
   const shouldRetryDisplayRoot = (path: string | null): boolean =>
     path !== null &&
@@ -277,28 +195,22 @@ export function bindFileExplorerWatch({
       return
     }
     // Another policy's or workspace's listings must not be mutated or read under this owner.
-    if (cleanupUnowned(payload.events)) {
+    const ownsWorkspace = ownsCacheWorkspace()
+    applyUnownedFileExplorerCleanup(
+      currentWorktreeId,
+      currentWorktreePath,
+      payload.events,
+      ownsWorkspace ? setSelectedPath : undefined
+    )
+    if (ownsWorkspace) {
       debt.record()
     }
   }
 
   flushDeferredRef.current = (events, needsFullRefresh) => {
     const displayRoot = displayRootPathRef.current
-    const prev = deferState
-    deferState = { displayRoot: null, loadSession: null, linkRecheckOwed: false }
-    const fate = prev.displayRoot?.path === displayRoot ? prev.displayRoot : null
-    if (prev.loadSession !== null && prev.loadSession !== getLoadSession()) {
-      if (events.length > 0) {
-        cleanupUnowned(events)
-      }
-      return
-    }
-    if (prev.linkRecheckOwed && ownsCache()) {
-      const linkEvents: FsChangeEvent[] = needsFullRefresh
-        ? [{ kind: 'overflow', absolutePath: currentWorktreePath }]
-        : events
-      recheckRepointedLinks({ worktreePath: currentWorktreePath, events: linkEvents })
-    }
+    const fate = deferredDisplayRoot?.path === displayRoot ? deferredDisplayRoot : null
+    deferredDisplayRoot = null
     if (events.length > 0) {
       processPayload({ worktreePath: currentWorktreePath, events })
     }
@@ -330,26 +242,30 @@ export function bindFileExplorerWatch({
       }
       return
     }
-    const pausedHere = committedRef.current.reconcilePaused && ownsCache()
     // This window's own catch-up for a link: its watch just started, so any folder listed below it may be out of date.
     const linkWatchStarted = fromLinkedFolder && isWorktreeCatchUpPayload(payload)
-    if (!linkWatchStarted && (!pausedHere || payload.linkTooLarge)) {
+    if (!linkWatchStarted) {
       recheckRepointedLinks(payload)
     }
-    // Defer while covered by search, inline input or drag so reconciliation cannot read or shift rows.
+    // Defer during inline input and both drag types so reconciliation cannot shift rows.
     if (
-      pausedHere ||
       inlineInputRef.current !== null ||
       dragSourceRef.current !== null ||
       isNativeDragOverRef.current
     ) {
-      bufferDeferredWatchPayload(deferState, payload, pausedHere, linkWatchStarted, {
-        worktreePath: currentWorktreePath,
-        refs,
-        getCache: () => currentTreeView().cache,
-        getLoadSession,
-        cleanupUnowned
-      })
+      const displayRoot = displayRootPathRef.current
+      if (displayRoot) {
+        const fate = getDeferredDisplayRootFate(payload.events, currentWorktreePath, displayRoot)
+        if (fate !== 'untouched') {
+          deferredDisplayRoot = { path: displayRoot, recreated: fate === 'recreated' }
+        }
+      }
+      deferredFullRefreshRef.current = deferFileExplorerWatchEvents(
+        deferred,
+        deferredFullRefreshRef.current,
+        payload.events,
+        isWorktreeCatchUpPayload(payload)
+      )
       return
     }
 
@@ -383,14 +299,11 @@ export function bindFileExplorerWatch({
       activeResyncByWatchKey.delete(currentWatchKey)
     }
     // Buffered removals still get their cleanup; relisting is owed through the debt below.
-    const sameSession =
-      deferState.loadSession === null || deferState.loadSession === getLoadSession()
-    deferState = { displayRoot: null, loadSession: null, linkRecheckOwed: false }
     const hadDeferredWork = deferred.size > 0 || deferredFullRefreshRef.current
     deferredFullRefreshRef.current = false
     const events = deferred.take()
     if (events.length > 0) {
-      if (sameSession && ownsCache()) {
+      if (ownsCache()) {
         processFileExplorerFsPayload({
           payload: { worktreePath: currentWorktreePath, events },
           currentWorktreePath,
@@ -405,7 +318,12 @@ export function bindFileExplorerWatch({
           isDirLoadOutstanding
         })
       } else {
-        cleanupUnowned(events)
+        applyUnownedFileExplorerCleanup(
+          currentWorktreeId,
+          currentWorktreePath,
+          events,
+          ownsCacheWorkspace() ? setSelectedPath : undefined
+        )
       }
     }
     const committed = committedRef.current
@@ -420,6 +338,5 @@ export function bindFileExplorerWatch({
     debt.dispose()
     flushDeferredRef.current = null
     consumeCoverageDebtRef.current = null
-    pauseWatchRef.current = null
   }
 }

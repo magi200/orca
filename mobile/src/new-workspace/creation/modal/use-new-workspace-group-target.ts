@@ -190,7 +190,6 @@ export function useGroupWorkspaceCreate(args: {
         executionHost: group.host.executionHost,
         computer: group.host.executionHost && group.host.label
       })
-      await sent?.ask()
       const launch = {
         client: group.host.client,
         agent: args.agent === '__blank__' ? null : args.agent,

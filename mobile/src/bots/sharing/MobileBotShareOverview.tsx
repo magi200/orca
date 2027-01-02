@@ -18,8 +18,6 @@ import {
   Wrench
 } from 'lucide-react-native'
 import { allMemory, pickedOf } from '#shared/bots/sharing/bot-share-pick-lists'
-import { botShareCheckSummary } from '#shared/bots/sharing/bot-share-flag-copy'
-import { botShareNoteStart, type BotShareList } from '#shared/bots/sharing/bot-share-pages'
 import { pickedSkillNames, unpackableSkills } from '#shared/bots/sharing/bot-share-skill-picks'
 import { MobileSwitch } from '../../components/controls/MobileSwitch'
 import { LoadingSpinner } from '../../components/feedback/LoadingSpinner'
@@ -32,10 +30,10 @@ import { spacing } from '../../theme/mobile-theme'
 import { themedStyleSheet, useThemedStyles } from '../../theme/themed-styles'
 import { useMobileColors } from '../../theme/use-mobile-color-scheme'
 import { MobileBotTextButton } from '../core/MobileBotTextButton'
-import { botShareLines } from './bot-share-copy'
+import { botShareCheckSummary, botShareLines } from './bot-share-copy'
 import type { useHostOrcaSignIn } from './use-host-orca-sign-in'
 import type { PhoneShareLinkState } from './use-phone-bot-share-link'
-import { uniqueEvents, type ShareContext } from './mobile-share-pages'
+import { uniqueEvents, type ShareContext, type ShareList } from './mobile-share-pages'
 import { WaitSpinner } from '../../components/feedback/WaitSpinner'
 
 export type Phase = { kind: 'idle' } | { kind: 'busy' } | { kind: 'done'; updated: boolean }
@@ -48,6 +46,11 @@ function partValue(
   return picked.length === all && all > 0
     ? [...new Set(picked)].join(', ')
     : t('bots.share.countOf', '{{picked}} of {{all}}', { picked: picked.length, all })
+}
+
+function firstWords(note: string): string | null {
+  const words = note.trim().split(/\s+/).filter(Boolean)
+  return words.length === 0 ? null : `${words.slice(0, 5).join(' ')}${words.length > 5 ? '…' : ''}`
 }
 
 /** One part: icon, title, a quiet value; "None" when empty and nothing to open. */
@@ -117,7 +120,7 @@ export function ShareOverview(props: {
   }
   const { candidate, selection, spots } = ctx
   const { available, leftOut } = candidate
-  const list = (name: BotShareList) => () => ctx.open({ kind: 'list', list: name })
+  const list = (name: ShareList) => () => ctx.open({ kind: 'list', list: name })
   const skills = pickedSkillNames(selection.skills, available.skills, selection.outsideSkills)
   const skillsLeftOut = unpackableSkills(leftOut).length
   const events = uniqueEvents(available.eventSuggestions)
@@ -228,7 +231,7 @@ export function ShareOverview(props: {
         <PartRow
           icon={icon(NotebookPen)}
           title={t('bots.share.setupNote', 'Setup note')}
-          value={botShareNoteStart(ctx.note) ?? t('bots.share.add', 'Add')}
+          value={firstWords(ctx.note) ?? t('bots.share.add', 'Add')}
           onOpen={list('note')}
         />
         <PartRow

@@ -87,13 +87,10 @@ export async function runCreatePrIntentBranchPrep({
     if (earlyFfResult.status !== 'ok') {
       setCreatePrIntentNotice({
         tone: 'destructive',
-        message:
-          earlyFfResult.status === 'failed' && earlyFfResult.error.outcomeUnknown
-            ? earlyFfResult.error.message
-            : translate(
-                'auto.components.right.sidebar.SourceControl.createPrIntentRemoteFailed',
-                'Could not update the remote branch. Retry Create PR.'
-              )
+        message: translate(
+          'auto.components.right.sidebar.SourceControl.createPrIntentRemoteFailed',
+          'Could not update the remote branch. Retry Create PR.'
+        )
       })
       return false
     }
@@ -199,11 +196,6 @@ export async function runCreatePrIntentBranchPrep({
     return false
   }
   if (!committed) {
-    const { commitError: commitFailure, commitMayBeDone } = operationStore.getState()
-    if (commitFailure && commitMayBeDone) {
-      setCreatePrIntentNotice({ tone: 'destructive', message: commitFailure })
-      return false
-    }
     // Failed hooks may rewrite tracked files; restage their outputs so Create PR retries retain those changes.
     if ((await refreshIntentSnapshot('commit-failed')) && !member) {
       await stageLatestIntentPaths('commit-failed')
@@ -211,9 +203,10 @@ export async function runCreatePrIntentBranchPrep({
     if (abortIfStale()) {
       return false
     }
+    const commitFailure = operationStore.getState().commitError
     setCreatePrIntentNotice({
       tone: 'destructive',
-      message: getCreatePrIntentCommitFailureNoticeMessage(operationStore.getState().commitError, {
+      message: getCreatePrIntentCommitFailureNoticeMessage(commitFailure, {
         fallback: translate(
           'auto.components.right.sidebar.SourceControl.createPrIntentCommitFailed',
           'Could not commit changes. Fix the issue, then retry Create PR.'

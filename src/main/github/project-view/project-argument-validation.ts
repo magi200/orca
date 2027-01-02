@@ -67,18 +67,3 @@ export function validateSlugArgs(
   }
   return { ok: true }
 }
-
-/** Checks the repository and the number of an issue, pull request or comment in it. */
-export function validateSlugItemArgs(
-  owner: unknown,
-  repo: unknown,
-  number: unknown,
-  field: string
-): { ok: true } | { ok: false; error: GitHubProjectViewError } {
-  const slug = validateSlugArgs(owner, repo)
-  if (!slug.ok) {
-    return slug
-  }
-  const checked = assertPositiveInt(number, field)
-  return checked.ok ? { ok: true } : { ok: false, error: checked.error }
-}

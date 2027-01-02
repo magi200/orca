@@ -5,7 +5,7 @@ import type { SnoozeCandidate } from './snooze-candidate'
 import { notificationIdentity } from './notification-identity'
 import { visitSnoozes, type SnoozeOrder } from './snooze-order'
 
-type SharedSnooze = ThreadNotificationIdentity &
+export type SharedSnooze = ThreadNotificationIdentity &
   Pick<SavedThread, 'host' | 'workspace' | 'snoozeFromHost'> & {
     pane: string
     until: number

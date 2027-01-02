@@ -2,7 +2,6 @@ import { useState, type ReactNode } from 'react'
 import {
   ActivityIndicator,
   Pressable,
-  StyleSheet,
   Text,
   View,
   type StyleProp,
@@ -46,8 +45,6 @@ type MobileStateViewProps = {
   onRetry?: (() => void) | null
   /** Keeps the content centred above a floating bottom bar. */
   bottomInset?: number
-  /** Announces status title and message changes without including child controls or progress. */
-  liveRegion?: 'none' | 'polite' | 'assertive'
   /** Full-width content under the message, such as a list of choices. */
   children?: ReactNode
 }
@@ -64,7 +61,6 @@ export function MobileStateView({
   loading = false,
   onRetry,
   bottomInset = 0,
-  liveRegion,
   children
 }: MobileStateViewProps) {
   const styles = useThemedStyles(stylesSheet)
@@ -82,21 +78,8 @@ export function MobileStateView({
       ) : (
         iconElement
       )}
-      {liveRegion ? (
-        <View
-          style={styles.liveStatus}
-          accessibilityLiveRegion={liveRegion}
-          aria-live={liveRegion === 'none' ? 'off' : liveRegion}
-        >
-          <Text style={loading ? styles.message : styles.title}>{title}</Text>
-          {message ? <Text style={styles.message}>{message}</Text> : null}
-        </View>
-      ) : (
-        <>
-          <Text style={loading ? styles.message : styles.title}>{title}</Text>
-          {message ? <Text style={styles.message}>{message}</Text> : null}
-        </>
-      )}
+      <Text style={loading ? styles.message : styles.title}>{title}</Text>
+      {message ? <Text style={styles.message}>{message}</Text> : null}
       {loading && onRetry !== null ? <SlowWait onRetry={onRetry} /> : null}
       {details ? <MobileStateDetails details={details} /> : null}
       {action && secondaryAction ? (
@@ -250,14 +233,12 @@ export function MobileLoadErrorState({
   title,
   onRetry,
   action,
-  secondaryAction,
   bottomInset
 }: {
   error: unknown
   title?: string
   onRetry?: (() => void) | null
   action?: MobileStateAction | null
-  secondaryAction?: MobileStateAction | null
   bottomInset?: number
 }) {
   const t = useMobileTranslation()
@@ -275,7 +256,6 @@ export function MobileLoadErrorState({
             ? { label: t('common.retry', 'Retry'), onPress: onRetry }
             : null
       }
-      secondaryAction={secondaryAction}
       bottomInset={bottomInset}
     />
   )
@@ -327,10 +307,6 @@ const stylesSheet = themedStyleSheet((colors) => ({
     padding: spacing.xl,
     gap: STATE_GAP
   },
-  liveStatus: {
-    alignItems: 'center',
-    gap: STATE_GAP
-  },
   // Empty until it is needed, so it takes back the gap its place would add.
   slowWait: { alignSelf: 'stretch', marginTop: -STATE_GAP },
   // Out of flow, so it keeps its own height while the box grows to it.
@@ -372,27 +348,23 @@ const stylesSheet = themedStyleSheet((colors) => ({
   detailsInLine: { maxWidth: undefined, textAlign: 'left' },
   action: {
     marginTop: spacing.sm,
-    minHeight: 32,
+    minHeight: 44,
     justifyContent: 'center',
-    paddingHorizontal: 14,
-    borderRadius: radii.control,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: colors.borderSubtle,
-    backgroundColor: colors.bgRaised
+    paddingHorizontal: spacing.xl,
+    borderRadius: radii.button,
+    backgroundColor: colors.translucentFill
   },
   actionTarget: {
     marginTop: spacing.sm - ACTION_TARGET_PADDING,
     paddingVertical: ACTION_TARGET_PADDING
   },
   actionInTarget: { marginTop: 0 },
-  // bgRaised is a dark group's own fill, so the edge alone draws it there, as a line button.
-  actionInRow: { marginTop: 0, borderColor: colors.floatingCardBorder },
+  actionInRow: { marginTop: 0 },
   actions: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: spacing.sm },
   actionPressed: { opacity: feedback.pressedOpacity },
   actionDisabled: { opacity: 0.5 },
   actionText: {
-    color: colors.textPrimary,
-    fontSize: 13,
-    fontWeight: '600'
+    ...type.button,
+    color: colors.textPrimary
   }
 }))

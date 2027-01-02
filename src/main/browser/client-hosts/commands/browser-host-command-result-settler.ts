@@ -68,7 +68,8 @@ export class BrowserHostCommandResultSettler {
     result: BrowserClientHostCommandResult,
     rejectReady: (error: Error) => void
   ): void {
-    if (!admission.active) {
+    if (this.closed) {
+      this.release(admission)
       return
     }
     this.pending.push({ admission, command, result, rejectReady })
@@ -86,16 +87,16 @@ export class BrowserHostCommandResultSettler {
     this.unsettled -= 1
   }
 
-  releaseAll(): void {
-    this.pending.length = 0
-    for (const admission of this.admissionsByCommandKey.values()) {
-      this.release(admission)
-    }
-  }
-
   close(): void {
+    if (this.closed) {
+      return
+    }
     this.closed = true
-    this.releaseAll()
+    for (const pending of this.pending) {
+      this.release(pending.admission)
+    }
+    this.pending.length = 0
+    this.admissionsByCommandKey.clear()
   }
 
   private drain(): void {
@@ -106,20 +107,13 @@ export class BrowserHostCommandResultSettler {
       }
       this.inFlight += 1
       void Promise.resolve()
-        .then(() =>
-          pending.admission.active
-            ? this.options.submit(pending.command, pending.result)
-            : undefined
-        )
-        .catch((error) => {
-          if (!pending.admission.active) {
-            return
-          }
+        .then(() => this.options.submit(pending.command, pending.result))
+        .catch((error) =>
           this.options.onError(
             error instanceof Error ? error : new Error(String(error)),
             pending.rejectReady
           )
-        })
+        )
         .finally(() => {
           this.inFlight -= 1
           this.release(pending.admission)

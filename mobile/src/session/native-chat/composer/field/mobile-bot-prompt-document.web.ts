@@ -140,7 +140,8 @@ export function createBotPillViews() {
 type FieldState = { skill: string; locked: boolean }
 export const fieldKey = new PluginKey<FieldState>('mobileFieldState')
 const pillFlushKey = new PluginKey('mobilePillFlush')
-const SKILL_STYLE = 'color: var(--mobile-skill-token)'
+const SKILL_STYLE =
+  'color: var(--mobile-skill-token); background-color: var(--mobile-skill-surface)'
 
 const BaseExtensions = [
   Node.create({ name: 'doc', topNode: true, content: 'paragraph+' }),

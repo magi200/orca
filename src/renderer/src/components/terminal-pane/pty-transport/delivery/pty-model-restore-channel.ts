@@ -83,11 +83,9 @@ export function deliverPulledPtyModelRestoreMarkers(
   }
 }
 
-/** The retired port can lose queued bytes even when the backend sequence keeps advancing. A terminal in `attaching` repaints once its attach answers. */
-export function restorePtyModelsAfterPortReplacement(attaching?: ReadonlySet<string>): void {
+// The retired port can lose queued bytes even when the backend sequence keeps advancing.
+export function restorePtyModelsAfterPortReplacement(): void {
   for (const id of Array.from(ptyModelRestoreNeededHandlers.keys())) {
-    if (!attaching?.has(id)) {
-      dispatchPtyModelRestoreNeeded({ id, reason: 'delivery-heal' })
-    }
+    dispatchPtyModelRestoreNeeded({ id, reason: 'delivery-heal' })
   }
 }

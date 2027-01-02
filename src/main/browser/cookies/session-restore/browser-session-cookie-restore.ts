@@ -183,7 +183,7 @@ export async function saveSessionCookies(
   tracker.changedDuringSave = changedDuringSave
   try {
     // Durable saves must check whether the jar actually has anything to seal.
-    if (mode === 'scheduled' && !(await canSealSessionCookies(SAVE_DELAY_MS))) {
+    if (mode === 'scheduled' && !canSealSessionCookies()) {
       tracker.captureFailures += 1
       return
     }
@@ -203,12 +203,9 @@ export async function saveSessionCookies(
       const saved = groupByScope(cookies, cdpCookieScopeKey)
       // Sites often re-set a session cookie to the value it already had; skip the sealed write.
       if (!sameSavedCookies(tracker.saved, saved)) {
-        if (cookies.length > 0 && !(await canSealSessionCookies())) {
+        if (cookies.length > 0 && !canSealSessionCookies()) {
           tracker.captureFailures += 1
           return 'seal-unavailable'
-        }
-        if (!isCurrentTracker(tracker)) {
-          return
         }
         await writeTrackedSnapshot(tracker, cookies)
       }
@@ -275,10 +272,11 @@ async function flushTrackerOnQuit(tracker: SessionCookieTracker): Promise<void> 
     saved: tracker.saved
   })
   // Checked after the read: a jar retired meanwhile has its file gone or going.
+  const current = trackers.get(tracker.filePath) === tracker
   if (
+    current &&
     (cookies.length > 0 || tracker.saved.size > 0 || tracker.savedFile !== 'same') &&
-    (cookies.length === 0 || (await canSealSessionCookies())) &&
-    trackers.get(tracker.filePath) === tracker
+    (cookies.length === 0 || canSealSessionCookies())
   ) {
     // Tracked, so a clear queued after quit edits what quit wrote, not what it replaced.
     await writeTrackedSnapshot(tracker, cookies)

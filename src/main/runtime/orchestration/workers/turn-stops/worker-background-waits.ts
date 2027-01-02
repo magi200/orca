@@ -33,17 +33,9 @@ import {
   failedLeadTurnObservation,
   type WorkerObservationFrom
 } from './background-wait-observations'
-import {
-  workerTurnStopDispatchId,
-  type WorkerTurnStopDispatch,
-  type WorkerTurnStopReportDeps
-} from './worker-turn-stop-report'
-import type { TerminalUsageLimit } from '../../../terminal/recovery/terminal-usage-limit'
-import { terminalRowTurnEndedAt } from '../../../terminal/recovery/terminal-outcome-tracking'
+import type { WorkerTurnStopDispatch, WorkerTurnStopReportDeps } from './worker-turn-stop-report'
 
 export type WorkerBackgroundWaitsDeps = WorkerTurnStopReportDeps & {
-  awaitLimitSwitch?: TerminalUsageLimit['awaitLimitSwitch']
-  classifyLimit?: TerminalUsageLimit['classifyLimit']
   readHookRow: (paneKey: string) => AgentStatusIpcPayload | null
   getHandle: (paneKey: string) => string | null
   getProcessIncarnation: (handle: string) => string | null
@@ -62,7 +54,7 @@ export class WorkerBackgroundWaits {
   /** Panes last seen waiting, by the turn end they wait from: a repeat hook post is no new fact. */
   private readonly waitingSince = new Map<string, number>()
   /** Panes last seen with a failed lead turn under live children, by that turn's end. */
-  private readonly failedSince = new Map<string, { since: number; pending?: Promise<void> }>()
+  private readonly failedSince = new Map<string, number>()
   /** What each waiting pane's background tasks run, for the wake that names them. */
   private readonly waitCommands = new Map<string, string[]>()
   private readonly fallbacks: ChatWorkerBackgroundFallbacks
@@ -190,70 +182,27 @@ export class WorkerBackgroundWaits {
     }
   }
 
-  /** Failed leads may never get an all-clear. A limit switch gets first chance to continue. */
+  /** A terminal worker's lead turn failed while its children keep the pane working: no all-clear will
+   *  come for it, so it is reported now, once per failed turn. True when the row shows such a turn. */
   reportFailedLeadTurn(
     paneKey: string,
     row: AgentStatusIpcPayload | null = this.deps.readHookRow(paneKey)
-  ): boolean | Promise<void> {
+  ): boolean {
     const failed = row && !row.structuredHost ? agentLeadTurnFailedUnderChildWork(row) : null
     if (!row || !failed) {
       return false
     }
-    const previous = this.failedSince.get(paneKey)
-    if (previous?.since === failed.since) {
-      return previous.pending ?? true
-    }
-    const worker = this.workersOf(paneKey, row)[0]
-    if (!worker) {
+    if (this.failedSince.get(paneKey) === failed.since) {
       return true
     }
-    const move = this.deps.awaitLimitSwitch?.(paneKey, terminalRowTurnEndedAt(row))
-    const record = (current: PaneWorker, reasonText?: string) => {
-      const adapterLimit = move && this.deps.classifyLimit?.(row, failed.since)
-      this.observeWorkers(
-        [current],
-        failedLeadTurnObservation(paneKey, row, failed.since, { adapterLimit, reasonText })
-      )
-      this.failedSince.set(paneKey, failed)
+    const workers = this.workersOf(paneKey, row)
+    this.observeWorkers(workers, failedLeadTurnObservation(paneKey, row, failed.since))
+    // Recorded only once its rest is: the lead's next turn then reads as the end of this rest, as a wait's does.
+    if (workers.length > 0) {
+      this.failedSince.set(paneKey, failed.since)
       this.waitingSince.set(paneKey, failed.since)
     }
-    if (!move) {
-      record(worker)
-      return true
-    }
-    const dispatch = workerTurnStopDispatchId(worker.target)
-    const incarnation = this.deps.getProcessIncarnation(worker.from)
-    const pending = move
-      .then((result) => {
-        if (this.failedSince.get(paneKey)?.pending !== pending) {
-          return
-        }
-        this.failedSince.delete(paneKey)
-        if (result.outcome === 'superseded' || (result.outcome === 'moved' && result.continued)) {
-          return
-        }
-        const latest = this.deps.readHookRow(paneKey)
-        const current = this.workersOf(paneKey, null)[0]
-        if (!current || workerTurnStopDispatchId(current.target) !== dispatch) {
-          return
-        }
-        if (result.outcome === 'moved') {
-          if (latest?.state !== 'working' && (latest?.turnStartedAt ?? 0) <= failed.since) {
-            record(current)
-          }
-        } else if (
-          latest &&
-          agentLeadTurnFailedUnderChildWork(latest)?.since === failed.since &&
-          this.deps.getProcessIncarnation(current.from) === incarnation
-        ) {
-          record(current, result.reasonText)
-        }
-      })
-      .catch((error) => {
-        console.warn('[orchestration] reporting a limited worker failed', error)
-      })
-    this.failedSince.set(paneKey, { ...failed, pending })
-    return pending
+    return true
   }
 
   private observePane(paneKey: string): void {

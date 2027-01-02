@@ -35,14 +35,9 @@ export class BridgeConnectionCache {
     }
   }
 
-  // Repriming an unchanged connection epoch is not a transition and must notify nobody.
+  // Repriming identical state is not a transition and must notify nobody.
   prime(snapshot: BridgeConnectionSnapshot): void {
-    const previous = this.held
-    const changed =
-      previous === null ||
-      previous.state !== snapshot.state ||
-      previous.generation !== snapshot.generation ||
-      previous.lastConnectedAt !== snapshot.lastConnectedAt
+    const changed = this.held?.state !== snapshot.state
     this.held = snapshot
     if (changed) {
       this.fanOut(snapshot.state)

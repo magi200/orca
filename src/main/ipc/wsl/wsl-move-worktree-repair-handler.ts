@@ -3,8 +3,7 @@
  * a new move, from the main window only; refused while a move of the distro runs. Never boots the
  * distro: the repair checks it is running before it reads the share or runs Git.
  */
-import type { WebContents } from 'electron'
-import type { WslMoveRegistrar } from './wsl-move-windows'
+import { ipcMain, type WebContents } from 'electron'
 import type {
   WslMoveWorktreeRepairRequest,
   WslWorktreeRepairResult
@@ -42,12 +41,11 @@ function parseRequest(request: unknown): WslMoveWorktreeRepairRequest | null {
 }
 
 export function registerWslMoveWorktreeRepairHandler(
-  registrar: WslMoveRegistrar,
   store: Store,
   isMainWindowRenderer: (senderId: number) => boolean
 ): void {
-  registrar.removeHandler(WSL_MOVE_WORKTREE_REPAIR_CHANNEL)
-  registrar.handle(
+  ipcMain.removeHandler(WSL_MOVE_WORKTREE_REPAIR_CHANNEL)
+  ipcMain.handle(
     WSL_MOVE_WORKTREE_REPAIR_CHANNEL,
     async (
       event: { sender?: Pick<WebContents, 'id'> },

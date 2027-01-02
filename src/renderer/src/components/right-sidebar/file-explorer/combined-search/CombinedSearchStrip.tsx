@@ -1,5 +1,4 @@
 import type React from 'react'
-import { useAppStoreEntry } from '@/store/use-app-store-keys'
 import { SearchFilters } from '../content-search/SearchFilters'
 import { SearchQueryRow } from '../content-search/SearchQueryRow'
 import { useSearchFiltersDisclosure } from '../content-search/use-search-filters-disclosure'
@@ -18,16 +17,10 @@ export function CombinedSearchStrip({
   worktreeId: string | null
   onClose?: () => void
 }): React.JSX.Element {
-  const filtersSeedRevision = useAppStoreEntry('fileSearchStateByWorktree', worktreeId, (state) =>
-    state?.seedRequestId !== undefined && state.seedKind === 'filters'
-      ? state.searchRevision
-      : undefined
-  )
   const disclosure = useSearchFiltersDisclosure(
     worktreeId,
     filters.includePattern,
-    filters.excludePattern,
-    filtersSeedRevision
+    filters.excludePattern
   )
 
   return (

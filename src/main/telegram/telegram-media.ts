@@ -330,18 +330,13 @@ export function buildTelegramStartInput(
       ...asker,
       ...(routed.message.forward_origin
         ? { note: FORWARDED_NOTE }
-        : routed.choiceNote
-          ? { note: routed.choiceNote }
-          : deliveryNote({ mentioned, asker }, [], null))
+        : deliveryNote({ mentioned, asker }, [], null))
     },
     reply: {
       account: telegramReplyAccount(routed.target.telegramBotId),
       ...(routed.botRef.installationId ? { bindingId: routed.botRef.installationId } : {})
     },
     ...(images.length > 0 ? { images } : {}),
-    // Nor does a button's label run a command or answer another open question.
-    ...(routed.message.forward_origin || wordless || routed.choiceNote
-      ? { notAnAnswer: true as const }
-      : {})
+    ...(routed.message.forward_origin || wordless ? { notAnAnswer: true as const } : {})
   }
 }

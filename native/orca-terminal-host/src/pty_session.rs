@@ -1912,7 +1912,7 @@ fn parse_unix_signal(name: &str) -> Option<libc::c_int> {
     }
 }
 
-pub(crate) fn release_allocator_memory() {
+fn release_allocator_memory() {
     #[cfg(target_os = "macos")]
     {
         extern "C" {

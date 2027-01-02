@@ -11,7 +11,6 @@ import { useTranslate } from '@/i18n/use-translate'
 import { getCommentBodySubmitState } from '@/lib/source-control/review/comments/comment-body-submit-state'
 import { toast } from 'sonner'
 import { FAILED_DRAFT_TOAST_ACTION_CLASS } from './diff-comment-draft-submit'
-import { fitNoteField, refitNoteField } from './note-field-height'
 import { installOpenDraftAddReviewNoteGuard } from '../editor/commands/editor-shortcuts'
 
 type DiffCommentDraftCardProps = {
@@ -28,7 +27,12 @@ type DiffCommentDraftCardProps = {
   onContentResize?: () => void
 }
 
-const MIN_FIELD_HEIGHT_PX = 60
+function resizeDraftTextarea(textarea: HTMLTextAreaElement): boolean {
+  const previousHeight = textarea.style.height
+  textarea.style.height = 'auto'
+  textarea.style.height = `${Math.min(Math.max(textarea.scrollHeight, 60), 240)}px`
+  return textarea.style.height !== previousHeight
+}
 
 export function DiffCommentDraftCard({
   lineNumber,
@@ -107,14 +111,19 @@ export function DiffCommentDraftCard({
     const textarea = textareaRef.current
     // Measured in a hidden zone, the field would open too low and jump on the first key.
     if (textarea?.getClientRects().length) {
-      fitNoteField(textarea, MIN_FIELD_HEIGHT_PX)
+      resizeDraftTextarea(textarea)
     }
     onContentResizeRef.current()
     if (typeof ResizeObserver === 'undefined') {
       return
     }
+    // A carried-over note mounts in a hidden zone, where the height of its text reads as zero.
+    let unmeasured = bodyRef.current !== ''
     const observer = new ResizeObserver(() => {
-      refitNoteField(textarea, MIN_FIELD_HEIGHT_PX)
+      if (unmeasured && textarea?.getClientRects().length) {
+        unmeasured = false
+        resizeDraftTextarea(textarea)
+      }
       onContentResizeRef.current?.()
     })
     observer.observe(card)
@@ -233,7 +242,7 @@ export function DiffCommentDraftCard({
           rows={3}
           onChange={(e) => {
             images.change(e.target.value)
-            if (fitNoteField(e.currentTarget, MIN_FIELD_HEIGHT_PX)) {
+            if (resizeDraftTextarea(e.currentTarget)) {
               onContentResizeRef.current?.()
             }
           }}

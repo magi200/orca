@@ -199,7 +199,6 @@ export const VirtualizedWorktreeViewport = React.memo(function VirtualizedWorktr
       scrollAnchorRef,
       activeStickyRef: virtualization.activeStickyRef,
       renderRows,
-      virtualizer: virtualization.virtualizer,
       toggleGroup
     })
   useImperativeHandle(

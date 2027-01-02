@@ -34,23 +34,24 @@ export function classifyLegacyHostName<T extends HostNameIdentity>(profile: T): 
   return { ...profile, personalName: profile.name }
 }
 
-// Preserve stored identity during save because the incoming snapshot may predate renames; the machine name in it was just reported.
+// Preserve stored identity during save because incoming pairing/connection snapshots may predate renames and descriptor reads.
 export function mergeHostNameIdentity(
   incoming: StoredHostProfile,
   existing: StoredHostProfile
 ): StoredHostProfile {
   const {
     personalName: _personalName,
-    lastKnownMachineName = existing.lastKnownMachineName,
+    lastKnownMachineName: _machineName,
     lastKnownHostPlatform: _platform,
     lastKnownHostMachine: _machine,
     lastKnownInstallationId: _installationId,
     ...rest
   } = incoming
-  const { personalName, lastKnownHostPlatform, lastKnownHostMachine } = existing
+  const { personalName, lastKnownMachineName, lastKnownHostPlatform, lastKnownHostMachine } =
+    existing
   return {
     ...rest,
-    name: personalName ?? incoming.lastKnownMachineName ?? existing.name,
+    name: existing.name,
     ...(personalName !== undefined ? { personalName } : {}),
     ...(lastKnownMachineName !== undefined ? { lastKnownMachineName } : {}),
     ...(lastKnownHostPlatform !== undefined ? { lastKnownHostPlatform } : {}),

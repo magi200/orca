@@ -269,7 +269,7 @@ export function applyFederatedFleetObservations(
   }
 }
 
-function refreshFleetWorkerVerdict(
+export function refreshFleetWorkerVerdict(
   worker: OrchestrationFleetPage['workers'][number],
   durable: ReadonlyMap<string, FleetDurableWorker>
 ): void {

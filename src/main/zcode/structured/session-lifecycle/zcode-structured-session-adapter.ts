@@ -1,4 +1,3 @@
-import { withInputOffer } from '../../../native-chat/agent-session-wire/delivery/structured-agent-session-input-admission'
 import { randomUUID } from 'node:crypto'
 import {
   agentSessionFailureFact,
@@ -70,8 +69,7 @@ export class ZcodeStructuredSessionAdapter implements StructuredAgentSessionAdap
     const copyDeps = {
       resolveWorkspacePath: deps.resolveWorkspacePath,
       resolveEnvironment: deps.resolveEnvironment,
-      resolveCommandSettings: deps.resolveCommandSettings,
-      openConnection: deps.openConnection
+      resolveCommandSettings: deps.resolveCommandSettings
     }
     this.copyConversation = createZcodeConversationCopier(copyDeps)
     this.forkForRewind = createZcodeForkForRewind(copyDeps)
@@ -169,7 +167,7 @@ export class ZcodeStructuredSessionAdapter implements StructuredAgentSessionAdap
     return session.open(input)
   }
 
-  dispatch = withInputOffer(async (input) => {
+  dispatch: StructuredAgentSessionAdapter['dispatch'] = async (input) => {
     const session = this.sessions.get(input.sessionId)
     if (!session || session.fence !== input.fence) {
       const fact = agentSessionFailureFact('providerRejected', {
@@ -178,7 +176,7 @@ export class ZcodeStructuredSessionAdapter implements StructuredAgentSessionAdap
       return { state: 'rejected', ...agentSessionFailureWords(fact, { surface: 'rejection' }) }
     }
     return session.dispatch(input)
-  })
+  }
 
   cancelTurn: StructuredAgentSessionAdapter['cancelTurn'] = async (input) => {
     const session = this.sessions.get(input.sessionId)

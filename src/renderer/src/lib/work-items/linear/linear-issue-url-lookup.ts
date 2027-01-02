@@ -111,8 +111,7 @@ export function lookupLinearIssueUrl({
         if (await lookup(knownStatus)) {
           return
         }
-        const refresh = readLinearStatus(sourceContext)
-        const status = await (tried.size === 0 ? refresh : refresh.catch(() => null))
+        const status = await readLinearStatus(sourceContext).catch(() => null)
         if (!current() || (status && (await lookup(status)))) {
           return
         }

@@ -3,7 +3,6 @@ import React, { createContext, useCallback, useContext, useMemo, useSyncExternal
 import type { DashboardAgentRow } from '@/lib/agent-status/presentation/dashboard-agent-row'
 import { buildAgentRowLineageTree } from '@/lib/agent-status/presentation/agent-row-lineage-model'
 import { useAppStore } from '@/store'
-import { useAppStateView, useAppViewExternalStore } from '@/store/retained-views/app-state-view'
 import {
   useAppStoreFields,
   useAppStoreFieldsWhen,
@@ -25,8 +24,10 @@ import {
 import { selectAgentRowsUnread } from '../activity/worktree-card-agent-ack-inputs'
 import { useIsWorktreePickingSendTarget } from '../activity/use-worktree-agent-send-targets'
 import { useWorktreeAgentExpansionState } from '../activity/worktree-card-agents-expansion-state'
-import { selectWorktreeActivityStatus } from '../activity/use-worktree-activity-status'
-import { subscribeWorktreeActivityFor } from '../activity/worktree-activity-router'
+import {
+  selectWorktreeActivityStatus,
+  subscribeWorktreeActivity
+} from '../activity/use-worktree-activity-status'
 import { useHostScopedWorktreeActivityStatuses } from '../activity/use-worktree-activity-statuses'
 import type { WorktreeCardController } from '../controller/use-worktree-card-controller'
 import {
@@ -162,7 +163,7 @@ export function WorktreeCardTitleStatusProvider({
     lineageDescendantIdentities
   } = card
   const v2 = card.newCardStyleV2
-  // Open in another window, the row is its title and child control in every style: no status lane, no agent lines.
+  // Open in another window, the row is its title alone in every style: no status lane, no agent lines.
   const moved = Boolean(card.windowMarkerOwnerKey)
   const agents = card.inlineAgentRows
   const signals = useSlotAgentSignals(agents)
@@ -299,21 +300,16 @@ export function WorktreeCardTitleStatusProvider({
   // v2 rolls workspace-wide working/monitoring up to the title row's time slot. Direct children's
   // terminal status already rolls up on ChildToggle when it renders; agent rows of every collapsed
   // descendant (collapsedLineage) always roll up here, since the chip only sees direct children.
-  const view = useAppStateView()
   const trackOwnWorktreeStatus = (v2 || moved) && showStatus
   const rollUpLineageLiveWork = trackOwnWorktreeStatus && lineageCollapsed
   const rollUpChildLiveWork = rollUpLineageLiveWork && !card.showLineageChildChip
   const activityHostId = getWorktreeExecutionHostId(worktree, card.repo)
-  const subscribeOwnWorktreeStatus = useCallback(
-    (listener: () => void) => subscribeWorktreeActivityFor(worktree.id, listener),
-    [worktree.id]
-  )
   const getOwnWorktreeStatusSnapshot = useCallback(
-    () => selectWorktreeActivityStatus(view.getState(), worktree.id, activityHostId),
-    [activityHostId, view, worktree.id]
+    () => selectWorktreeActivityStatus(getAppStoreState(), worktree.id, activityHostId),
+    [activityHostId, worktree.id]
   )
-  const ownWorktreeStatus = useAppViewExternalStore(
-    trackOwnWorktreeStatus ? subscribeOwnWorktreeStatus : subscribeToNothing,
+  const ownWorktreeStatus = useSyncExternalStore(
+    trackOwnWorktreeStatus ? subscribeWorktreeActivity : subscribeToNothing,
     trackOwnWorktreeStatus ? getOwnWorktreeStatusSnapshot : getInactiveStatus,
     getInactiveStatus
   )

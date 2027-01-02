@@ -252,14 +252,12 @@ export async function listIssues(
       'Linear attribute filters require a concrete workspace; "all" workspaces is not supported.'
     )
   }
-  const skippedErrors: LinearWorkspaceError[] | undefined =
-    workspaceId === 'all' && options?.reportUnreadableWorkspaces ? [] : undefined
-  const entries = await getClients(workspaceId, options?.signal, skippedErrors)
+  const entries = await getClients(workspaceId, options?.signal)
   if (entries.length === 0) {
-    return skippedErrors?.length ? { items: [], errors: skippedErrors } : { items: [] }
+    return { items: [] }
   }
 
-  const result = await readListIssuePages(
+  return readListIssuePages(
     entries,
     filter,
     effectiveLimit,
@@ -267,8 +265,4 @@ export async function listIssues(
     { deadline, signal: options?.signal },
     options
   )
-  if (!skippedErrors?.length) {
-    return result
-  }
-  return { ...result, errors: [...skippedErrors, ...(result.errors ?? [])] }
 }

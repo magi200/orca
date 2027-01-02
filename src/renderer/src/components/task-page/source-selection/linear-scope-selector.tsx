@@ -8,7 +8,7 @@ import type {
 import { isClipboardTextByteLengthOverLimit } from '#shared/clipboard/clipboard-text'
 import {
   includesComposedSearchText,
-  toSearchWords
+  toComposedSearchQuery
 } from '#shared/quick-open/quick-open-path-search'
 import { foldSearchText } from '#shared/locale-lowercase-index'
 import { Command, CommandInput, CommandItem, CommandList } from '@/components/ui/command'
@@ -63,14 +63,13 @@ export function filterLinearScopeTeams(
   if (!trimmed) {
     return teams
   }
-  const searchWords = toSearchWords(trimmed)
+  const searchQuery = toComposedSearchQuery(foldSearchText(trimmed))
   return teams.filter((team) => {
     const workspaceName =
       team.workspaceName ??
       (team.workspaceId ? workspaceById.get(team.workspaceId)?.organizationName : '')
-    const fields = [team.name, team.key, workspaceName ?? ''].map((value) => foldSearchText(value))
-    return searchWords.every((word) =>
-      fields.some((field) => includesComposedSearchText(field, word))
+    return [team.name, team.key, workspaceName ?? ''].some((value) =>
+      includesComposedSearchText(foldSearchText(value), searchQuery)
     )
   })
 }

@@ -10,8 +10,6 @@ import { AlertCircle, ListEnd } from 'lucide-react'
 import { cn } from '@/lib/class-names'
 import { translate } from '@/i18n/i18n'
 import { structuredAgentLabel } from '@/lib/agent-session/launch/structured-agent-session-launch-label'
-import { recomputeOn } from '@/lib/recompute-on'
-import { useHostStructuredAgentsVersion } from '@/runtime/native-chat/agent-catalogs/use-host-structured-agent'
 import { useTranslate, type Translate } from '@/i18n/use-translate'
 import { agentSessionWriteNoticeText } from '@/lib/agent-session/failure-text/agent-session-write-notice-text'
 import { QUEUED_MESSAGE_PAUSED_SEND_FAILED } from '../../../../../shared/agent-session/requests/agent-session-queued-message-wire'
@@ -55,15 +53,14 @@ export function queuedMessageCardCaption(
   agentName?: string,
   statedFailures: readonly AgentSessionFailureFact[] = [],
   t: Translate = translate,
-  agentWorking = false,
-  executionHostId?: string
+  agentWorking = false
 ): string | null {
   switch (card.hold) {
     case 'returned': {
       const notice = queuedMessageReturnedNotice(
         card,
         card.returnedRejection?.kind === 'attachmentInvalid' && card.switchesTo
-          ? structuredAgentLabel(card.switchesTo, executionHostId)
+          ? structuredAgentLabel(card.switchesTo)
           : agentName,
         statedFailures
       )
@@ -103,7 +100,6 @@ export function queuedMessageCardCaption(
 export function NativeChatQueuedMessageCard({
   card,
   chatWorktreeId,
-  executionHostId,
   agentName,
   statedFailures,
   showsSteerShortcut,
@@ -124,7 +120,6 @@ export function NativeChatQueuedMessageCard({
   card: QueuedMessageCard
   /** The chat's worktree, whose host its sender is found on; null shows the sender unlinked. */
   chatWorktreeId: string | null
-  executionHostId?: string
   agentName?: string
   statedFailures?: readonly AgentSessionFailureFact[]
   /** Only the head card answers Cmd/Ctrl+Shift+Enter; only it may show the chord. */
@@ -154,10 +149,7 @@ export function NativeChatQueuedMessageCard({
   drag?: QueuedMessageDragPresentation
 }): React.JSX.Element {
   const t = useTranslate()
-  const agentsVersion = useHostStructuredAgentsVersion()
-  const caption = recomputeOn([agentsVersion], () =>
-    queuedMessageCardCaption(card, agentName, statedFailures, t, agentWorking, executionHostId)
-  )
+  const caption = queuedMessageCardCaption(card, agentName, statedFailures, t, agentWorking)
   const words =
     card.orca === 'bot-created'
       ? t('components.native-chat.botCreated.unnamed', 'Bot created')
@@ -209,7 +201,6 @@ export function NativeChatQueuedMessageCard({
     !caption && card.switchesTo && !hideSwitchBadge ? (
       <QueuedMessageSwitchBadge
         agent={card.switchesTo}
-        executionHostId={executionHostId}
         waitsForBackgroundTasks={card.waitsForBackgroundTasks === true}
       />
     ) : null

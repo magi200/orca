@@ -1,6 +1,5 @@
 import { shallow } from '@/store/shallow'
 import { MessagesSquare } from 'lucide-react'
-import { DropdownMenuItem } from '@/components/ui/dropdown-menu'
 import { Button } from '@/components/ui/button'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { useTranslate } from '@/i18n/use-translate'
@@ -13,12 +12,10 @@ import {
 import { CliChatResumeTooltipText } from '../../tab-bar/session-actions/cli-chat-resume-tooltip'
 
 export function TerminalPaneResumeInChatButton({
-  menu,
   tabId,
   worktreeId,
   paneKey
 }: {
-  menu: boolean
   tabId: string
   worktreeId: string
   paneKey: string
@@ -45,23 +42,6 @@ export function TerminalPaneResumeInChatButton({
       )
     : null
 
-  const run = () => {
-    if (source) {
-      void runCliChatResume(source, true)
-    }
-  }
-  if (menu) {
-    return (
-      <DropdownMenuItem
-        disabled={!source || pending || updateRequired}
-        aria-busy={pending || undefined}
-        onSelect={run}
-      >
-        <MessagesSquare />
-        {updateReason ? `${label}. ${updateReason}` : label}
-      </DropdownMenuItem>
-    )
-  }
   return (
     <Tooltip>
       {/* A disabled button gets no pointer events, so the span carries the update tooltip. */}
@@ -77,7 +57,9 @@ export function TerminalPaneResumeInChatButton({
             aria-busy={pending || undefined}
             onClick={(event) => {
               event.stopPropagation()
-              run()
+              if (source) {
+                void runCliChatResume(source, true)
+              }
             }}
           >
             <MessagesSquare className="size-3" />

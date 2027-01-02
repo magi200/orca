@@ -9,7 +9,6 @@ type UtilityParentPort = {
 }
 
 export type SttWorkerParentPort = {
-  readonly backend?: boolean
   post(message: unknown): void
   onMessage(listener: (message: unknown, ports: readonly MessagePortMain[]) => void): void
 }
@@ -21,9 +20,6 @@ export function connectSttWorkerParentPort(): SttWorkerParentPort {
   if (utilityPort) {
     let owner: UtilityParentPort = utilityPort
     return {
-      get backend() {
-        return owner !== utilityPort
-      },
       post: (message) => owner.postMessage(message),
       onMessage: (listener) =>
         utilityPort.on('message', ({ data, ports }) => {

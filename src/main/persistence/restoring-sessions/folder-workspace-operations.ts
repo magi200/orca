@@ -1,9 +1,4 @@
-import {
-  BACKGROUND_WORKSPACE_FIELDS,
-  FOLDER_WORKSPACE_REMOVAL_DOMAINS,
-  setsOnly,
-  type ProfileSaveDomains
-} from '../profile-save-domains'
+import { FOLDER_WORKSPACE_REMOVAL_DOMAINS, type ProfileSaveDomains } from '../profile-save-domains'
 import { randomUUID } from 'node:crypto'
 import type { FolderWorkspace } from '../../../shared/folder-workspaces/folder-workspace-types'
 import type { PersistedState } from '../../../shared/orca-profiles/persisted-state-types'
@@ -16,7 +11,6 @@ import { normalizeStoredTaskSourceContext } from '../../../shared/work-items/tas
 import { normalizeWorkspaceLinkedItem } from '../../../shared/workspace-attachments/workspace-linked-item'
 import { isWorkspaceLinkedItemSourceContextMatch } from '../../../shared/workspace-attachments/workspace-linked-item-source-context'
 import { folderWorkspaceKey } from '../../../shared/workspace/identity/workspace-scope'
-import { assertNotInLeavingBotHome } from '../../bots/workspaces/bot-home'
 import { retireAtRestCommandContext } from '../../native-chat/agent-session-wire/options/at-rest-command-context'
 import { removeWorkspaceSessionOwnerEverywhere } from './session-owner-removal'
 import { keepsWslMovedFolderSessions } from '../moving-wsl-projects/desktop-state/wsl-moved-chat-record-lookup'
@@ -34,7 +28,7 @@ import type { DiffCommentBaseMutation } from '../../../shared/file-review/diff-c
 import { applyDiffCommentWrite } from '../../../shared/file-review/diff-comment-mutation'
 
 export type FolderWorkspaceMutationOperations = {
-  runtime: { readonly state: PersistedState }
+  state: PersistedState
   scheduleSave: (domains: ProfileSaveDomains, options?: StateWriteOptions) => void
   removeWorkspaceLineageForRemovedFolder: (folderWorkspaceId: string) => void
   pruneMobileClientTabSelections: (matchesWorktreeId: (worktreeId: string) => boolean) => void
@@ -45,7 +39,7 @@ export class FolderWorkspacePersistenceOperations {
   constructor(private readonly operations: FolderWorkspaceMutationOperations) {}
 
   private get state(): PersistedState {
-    return this.operations.runtime.state
+    return this.operations.state
   }
 
   getFolderWorkspaces(): FolderWorkspace[] {
@@ -84,7 +78,6 @@ export class FolderWorkspacePersistenceOperations {
     if (!group || !folderPath) {
       throw new Error('Folder-backed project group not found.')
     }
-    assertNotInLeavingBotHome(this.state.bots, folderPath)
     const now = Date.now()
     const linkedTask = normalizeWorkspaceLinkedItem(input.linkedTask)
     const sourceContext = normalizeStoredTaskSourceContext(input.linkedTaskSourceContext)
@@ -266,12 +259,10 @@ export class FolderWorkspacePersistenceOperations {
       workspace.botOwner = updates.botOwner
     }
     workspace.updatedAt = Date.now()
-    this.operations.scheduleSave(['folderWorkspaces'], {
-      ...folderWorkspaceWriteOptions(workspace, updates, { isUnread, isArchived, folderPath }),
-      // Folder updates never change id, projectGroupId, connectionId, or executionHostId.
-      preservesRoutingCatalog: true,
-      background: setsOnly(BACKGROUND_WORKSPACE_FIELDS, updates)
-    })
+    this.operations.scheduleSave(
+      ['folderWorkspaces'],
+      folderWorkspaceWriteOptions(workspace, updates, { isUnread, isArchived, folderPath })
+    )
     return workspace
   }
 
@@ -319,8 +310,7 @@ export class FolderWorkspacePersistenceOperations {
       typeof order === 'number' && Number.isFinite(order)
         ? order
         : getNextProjectGroupOrder(siblingRepos, normalizedGroupId)
-    // Moving a repo between sidebar groups leaves its id and execution host unchanged.
-    this.operations.scheduleSave(['repos'], { preservesRoutingCatalog: true })
+    this.operations.scheduleSave(['repos'])
     return this.operations.hydrateRepo(repo)
   }
 }

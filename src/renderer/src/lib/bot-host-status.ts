@@ -112,14 +112,16 @@ export function useMaySetBotConnection(bot: Pick<Bot, 'hostId' | 'shareViewer'>)
   return !bot.shareViewer || has
 }
 
+const selectPinRule = (entry: RuntimeEnvironmentStatus | undefined): BotPinRule =>
+  isRuntimeHostContactRevoked(entry)
+    ? null
+    : pinRuleOfCapabilities(lastVerifiedRuntimeStatus(entry)?.capabilities)
+
 /** `botPinRule`, kept current as the server's status changes. */
 export function useBotPinRule(bot: { hostId: ExecutionHostId } | null): BotPinRule {
   const rule = useRuntimeHostStatusSelector(
     bot ? runtimeEnvironmentId(bot.hostId) : null,
-    (entry) =>
-      bot === null || isRuntimeHostContactRevoked(entry)
-        ? null
-        : pinRuleOfCapabilities(bot.hostId, lastVerifiedRuntimeStatus(entry)?.capabilities)
+    selectPinRule
   )
   if (bot === null) {
     return null

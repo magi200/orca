@@ -34,9 +34,7 @@ export function readWorkspaceAgentModels(
           'Orca could not verify the workspace folder for this model catalog.'
         )
       }
-      const { agents, settings } = await readInstalledAgentsOnHost(ctx.runtime, host, {
-        onlyTuiAgent: agent
-      })
+      const { agents, settings } = await readInstalledAgentsOnHost(ctx.runtime, host, agent)
       const refusal = installedAgentRefusal(agent, agents, settings.disabledTuiAgents)
       if (refusal) {
         throw new OrchestrationError(refusal.code, refusal.message, refusal.data)

@@ -8,7 +8,7 @@ import type {
 } from '../../shared/jira/jira-types'
 import { acquire, release } from './request-queue'
 import { apiBasePath, jiraRequest } from './authenticated-request'
-import { getClients, isAuthError } from './client'
+import { clearToken, getClients, isAuthError } from './client'
 import { issueUrl, toBodyText, toCustomFieldValue } from './jira-issue-mapping'
 import type { JiraRecord } from './jira-record-pages'
 
@@ -69,6 +69,7 @@ export async function createIssue(args: JiraCreateIssueArgs): Promise<JiraCreate
     return { ok: true, id: created.id, key: created.key, url: issueUrl(entry.site, created.key) }
   } catch (error) {
     if (isAuthError(error)) {
+      await clearToken(entry)
       throw error
     }
     return error instanceof Error
@@ -144,6 +145,7 @@ export async function updateIssue(
     return { ok: true }
   } catch (error) {
     if (isAuthError(error)) {
+      await clearToken(entry)
       throw error
     }
     return error instanceof Error
@@ -176,6 +178,7 @@ export async function addIssueComment(
     return { ok: true, id: comment.id }
   } catch (error) {
     if (isAuthError(error)) {
+      await clearToken(entry)
       throw error
     }
     return error instanceof Error

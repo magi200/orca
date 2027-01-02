@@ -154,23 +154,15 @@ export function useAgentModelRail({
     /** Whether it has come out yet; until then it costs an opening menu nothing. */
     used,
     active,
-    jump: (jump: AgentModelJump, highlighted: string | undefined): void => {
+    jump: (jump: AgentModelJump): void => {
       const scroller = list.current
       if (!scroller) {
         return
       }
       jumpedTo.current = jump.key
       setActive(jump.key)
-      let top = jumpTop(scroller, jump)
-      // A picked model can sit far below its heading in an expanded list.
-      const picked = scroller.querySelector<HTMLElement>('[cmdk-item][data-current="true"]')
-      if (picked && picked.dataset.jump === highlighted) {
-        const bottom =
-          picked.getBoundingClientRect().bottom - scroller.getBoundingClientRect().bottom
-        top = Math.max(top, scroller.scrollTop + bottom)
-      }
       scroller.scrollTo({
-        top,
+        top: jumpTop(scroller, jump),
         behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'
       })
     },

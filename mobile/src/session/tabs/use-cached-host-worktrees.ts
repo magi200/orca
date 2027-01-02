@@ -11,7 +11,6 @@ import { hostQueryOptions, useHostQuery } from '../../query/host-query'
 import { hostQueryKey, type HostQueryTarget } from '../../query/host-query-key'
 import { useRouteShown } from '../../navigation/route-shown'
 import type { ConnectionState } from '../../transport/connection/connection-state'
-import { useHostClient } from '../../transport/connection/host-client-hooks'
 import { subscribeSharedClientEvents } from '../../transport/connection/shared-client-events'
 import type { RpcClient } from '../../transport/rpc/rpc-client-contract'
 import type { WorktreeCatalogSnapshot } from '../../worktree/catalog/worktree-catalog-snapshot-client'
@@ -32,11 +31,9 @@ const { persist: _serverCatalogPersist, ...SERVER_WORKTREE_CATALOG_QUERY } =
  */
 export function useCachedHostWorktrees(hostId: string): readonly Worktree[] | undefined {
   const shown = useRouteShown()
-  // Its client goes with it though it reads nothing: without one, this would take the read from a list kept live beside it.
-  const { client } = useHostClient(hostId)
   const { data } = useHostQuery(
     hostWorktreeCatalogQuery,
-    { hostId, client },
+    { hostId, client: null },
     HOST_LIST_TARGET,
     NO_HOST_LIST_INPUT,
     { enabled: false, subscribed: shown }

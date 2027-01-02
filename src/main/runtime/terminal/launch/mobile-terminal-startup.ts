@@ -1,8 +1,3 @@
-import { buildWindowsDispatchBriefPointer } from '#shared/orchestration/workers/dispatch-brief-pointer'
-import {
-  resolveTerminalOrchestrationCliCommand,
-  runtimeOrchestrationCliCommand
-} from '../../orchestration/workers/launch/orchestration-cli-command'
 import type { TerminalWorkspaceLaunchScope } from '../../orchestration/terminal-authority/structured-sessions/runtime-legacy-worker-terminal-recovery-types'
 import type { RuntimeStore } from '../../construction/runtime-store-contract'
 import { toAgentSessionOptions } from '../../session-construction/agent-session/agent-session-launch-options'
@@ -16,7 +11,6 @@ import {
   type SleepingAgentLaunchConfig
 } from '../../../../shared/agent-session/lifecycle/agent-session-resume'
 import { isTuiAgentEnabled } from '../../../../shared/agent-launch/catalog/tui-agent-selection'
-import { customAgentIdOfLaunch } from '#shared/agent-session/lifecycle/resume/custom-agent-resume'
 import { buildAgentResumeStartupPlan } from '../../../../shared/agent-launch/startup/tui-agent-resume-startup'
 import type { ClaudeResumeFolder } from '../../../../shared/agent-launch/startup/claude-resume-folder'
 import { nameLocalTypedLineShell } from './agent-launch-typed-line-shell'
@@ -54,7 +48,6 @@ type ResumableAgentSessionSource = {
   launchConfig?: SleepingAgentLaunchConfig
   /** Explicit launch model/effort to carry onto the resumed command (e.g. worker follow-up). */
   launchPreferences?: AgentLaunchPreferences
-  workerDispatchId?: string
 }
 
 export type MobileTerminalCommand = {
@@ -73,7 +66,6 @@ export type MobileTerminalCommand = {
 export type MobileTerminalResumeCommand = MobileTerminalCommand & {
   command: string
   resumeProviderSession: AgentProviderSessionMetadata
-  startupPromptCarried?: true
 }
 
 function normalizeOriginConnectionId(connectionId: string | null | undefined): string | null {
@@ -111,11 +103,7 @@ export class RuntimeMobileTerminalCommands {
       return null
     }
     const settings = store.getSettings()
-    // Turning off built-in Claude leaves custom agents on.
-    if (
-      !customAgentIdOfLaunch(record.launchConfig) &&
-      !isTuiAgentEnabled(record.agent, settings.disabledTuiAgents)
-    ) {
+    if (!isTuiAgentEnabled(record.agent, settings.disabledTuiAgents)) {
       return null
     }
     const sessionOptions = toAgentSessionOptions(record.launchPreferences)
@@ -150,19 +138,7 @@ export class RuntimeMobileTerminalCommands {
         })
       })
     })
-    const workerBrief =
-      record.agent === 'codebuddy' && record.workerDispatchId
-        ? buildWindowsDispatchBriefPointer(
-            record.workerDispatchId,
-            resolveTerminalOrchestrationCliCommand({
-              connectionId: workspace.connectionId,
-              worktreeId: workspace.id,
-              isWsl: process.platform === 'win32' && resumeInputs.agentHostPlatform === 'linux',
-              runtimeCliCommand: runtimeOrchestrationCliCommand()
-            })
-          )
-        : undefined
-    const startupPlan = buildAgentResumeStartupPlan({ ...resumeInputs, workerBrief })
+    const startupPlan = buildAgentResumeStartupPlan(resumeInputs)
     if (!startupPlan) {
       return null
     }
@@ -173,7 +149,6 @@ export class RuntimeMobileTerminalCommands {
       launchAgent: record.agent,
       startupCommandDelivery: startupPlan.startupCommandDelivery,
       launchRuntime,
-      ...(workerBrief ? { startupPromptCarried: true as const } : {}),
       resumeProviderSession: providerSession
     }
   }

@@ -112,7 +112,10 @@ export function getSelectedAccountRuntime(
   return { runtime: 'host', label: getHostRuntimeLabel(t) }
 }
 
-function formatAccountTimestamp(timestamp: number, intlLocale: string = getIntlLocale()): string {
+export function formatAccountTimestamp(
+  timestamp: number,
+  intlLocale: string = getIntlLocale()
+): string {
   return new Date(timestamp).toLocaleString(intlLocale, {
     month: 'short',
     day: 'numeric',

@@ -36,7 +36,6 @@ type TerminalLiveInputCommitOptions<TTabType extends string> = {
   readonly activeSessionTabTypeRef: RefObject<TTabType | null>
   readonly framesLivePaste?: (handle: string) => boolean
   readonly appOwnsCaretKeys?: (handle: string) => boolean
-  readonly encodeSpecialKey: (handle: string, bytes: string) => string
   readonly onSendFailure?: (failure: TerminalLiveInputFailure) => void
   readonly connected: boolean
   readonly fieldHiddenRef?: RefObject<boolean>
@@ -66,7 +65,6 @@ export function useTerminalLiveInputCommit<TTabType extends string>({
   activeSessionTabTypeRef,
   framesLivePaste,
   appOwnsCaretKeys,
-  encodeSpecialKey,
   onSendFailure,
   connected,
   fieldHiddenRef,
@@ -174,13 +172,13 @@ export function useTerminalLiveInputCommit<TTabType extends string>({
 
   // Clicks, Return and held-text controls leave the mirror’s assumed field; start a new editing session.
   const endFieldSessionThenSend = useCallback<TerminalLiveInputSender>(
-    (handle, bytes, origin, enqueue) => {
+    (handle, bytes, origin) => {
       if (refusesInput()) {
         return Promise.resolve(false)
       }
       advanceLiveInputInteractionGeneration()
       recordEndedSession(handle)
-      return endLiveInputSessionThenSend(handle, bytes, origin, enqueue)
+      return endLiveInputSessionThenSend(handle, bytes, origin)
     },
     [
       advanceLiveInputInteractionGeneration,
@@ -289,11 +287,11 @@ export function useTerminalLiveInputCommit<TTabType extends string>({
           return
         case 'send-now':
           if (!refusesInput()) {
-            void queueLiveInputControl(activeHandle, encodeSpecialKey(activeHandle, decision.bytes))
+            void queueLiveInputControl(activeHandle, decision.bytes)
           }
           return
         case 'commit-held-then-send':
-          void endFieldSessionThenSend(activeHandle, encodeSpecialKey(activeHandle, decision.bytes))
+          void endFieldSessionThenSend(activeHandle, decision.bytes)
           return
         default:
           decision satisfies never
@@ -303,7 +301,6 @@ export function useTerminalLiveInputCommit<TTabType extends string>({
       activeHandle,
       advanceLiveInputInteractionGeneration,
       clearPendingLiveInputCommit,
-      encodeSpecialKey,
       endFieldSessionThenSend,
       fieldHiddenRef,
       appOwnsCaretKeys,

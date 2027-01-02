@@ -11,7 +11,6 @@ import type { ChatIncoming, ChatLogin } from '#shared/plugins/workers/plugin-cha
 import type { LocalConnectorHostService } from '../../connector-cloud/local-connector-host-lifecycle'
 import { ClaimCodes } from '../../local-connectors/claim-codes'
 import { onSystemResume } from '../../power/system-power-lifecycle'
-import { outsideActiveRpcCall } from '../../runtime/rpc/callers/active-call'
 import type { PluginChatConnection } from '../workers/parent-process/plugin-worker-chat-connections'
 import type { ChatAppAccount } from './chat-app-account-store'
 import type { ChatAppInbox, ChatAppInboxAccount } from './chat-app-inbox'
@@ -109,8 +108,7 @@ export class ChatAppConnectionKeeper implements LocalConnectorHostService {
     }
     for (const botId of new Set(Object.values(store.rows).map((row) => row.botId))) {
       // Not awaited: a deletion of the bot may be waiting for this start.
-      // Nor as whoever's read started it.
-      void outsideActiveRpcCall(() => this.updateBot(botId)).catch((error: unknown) =>
+      void this.updateBot(botId).catch((error: unknown) =>
         console.warn('[chat-apps] could not list the accounts of a bot', error)
       )
     }
@@ -363,11 +361,6 @@ export class ChatAppConnectionKeeper implements LocalConnectorHostService {
   /** The account whose login of now was saved with this signal; one with a newer login stays. */
   takeBack(signal: AbortSignal): Promise<void> {
     return this.remove((row) => this.lines.get(row.account)?.provenBy === signal)
-  }
-
-  /** The bot went to another computer: its accounts connect here no more. */
-  leaveBot(botId: string): void {
-    this.lines.forEach((line) => line.record?.botId === botId && line.stop())
   }
 
   async forgetBot(botId: string): Promise<void> {

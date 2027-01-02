@@ -18,7 +18,6 @@ export const MobileRelayPairingJournalMetadataSchema = z
       .object({
         id: z.string().min(1),
         name: z.string().min(1),
-        lastKnownMachineName: z.string().min(1).optional(),
         endpoint: z.string().min(1),
         publicKeyB64: z.string().min(1),
         lastConnected: z.number().int().nonnegative(),
@@ -57,7 +56,9 @@ export const MobileRelayPairingJournalSecretsSchema = z
 export type MobileRelayPairingJournalMetadata = z.infer<
   typeof MobileRelayPairingJournalMetadataSchema
 >
-type MobileRelayPairingJournalSecrets = z.infer<typeof MobileRelayPairingJournalSecretsSchema>
+export type MobileRelayPairingJournalSecrets = z.infer<
+  typeof MobileRelayPairingJournalSecretsSchema
+>
 export type MobileRelayPairingJournal = {
   metadata: MobileRelayPairingJournalMetadata
   secrets: MobileRelayPairingJournalSecrets

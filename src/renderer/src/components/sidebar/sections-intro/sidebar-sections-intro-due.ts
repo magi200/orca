@@ -9,7 +9,9 @@ export const SIDEBAR_SECTIONS_INTRO_BLOCKERS = [
   'activeContextualTourId',
   'activeModal',
   'startPages',
-  'appRailIntroStage'
+  'appRailIntroStage',
+  'worktreeCardsIntroChoice',
+  'worktreeCardsMinimalDisplayIntroOpen'
 ] as const
 
 export function sidebarSectionsIntroBlocked(
@@ -19,7 +21,9 @@ export function sidebarSectionsIntroBlocked(
     state.activeContextualTourId !== null ||
     state.activeModal !== 'none' ||
     selectStartPageShown(state) ||
-    state.appRailIntroStage === 'preview'
+    state.appRailIntroStage !== null ||
+    state.worktreeCardsIntroChoice !== null ||
+    state.worktreeCardsMinimalDisplayIntroOpen
   )
 }
 

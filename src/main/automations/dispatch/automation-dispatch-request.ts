@@ -167,7 +167,7 @@ export async function requestAutomationDispatch(
     return ctx.runs.updateRun({
       runId: run.id,
       status: 'skipped_unavailable',
-      workspaceId: run.workspaceId,
+      workspaceId: automation.workspaceId,
       ...(retryable ? { retryableStartFailure: true as const } : {}),
       ...failure
     })
@@ -180,10 +180,6 @@ export async function requestAutomationDispatch(
   run = readRun()
   if (run.status !== 'pending') {
     return returnDurable(run)
-  }
-  // Restart reconstructs both the definition and target from the edited automation.
-  if (run.trigger === 'scheduled' && run.workspaceId !== automation.workspaceId) {
-    return refuse(automationRunFailure('destinationChanged'))
   }
   let target = resolveCurrentTarget()
   const refusal = describeScheduledRefusal({

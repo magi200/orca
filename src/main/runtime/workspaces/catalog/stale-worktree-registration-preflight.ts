@@ -59,11 +59,10 @@ export async function tryRemoveRuntimeStaleWorktreeRegistration(args: {
     if (
       !(await isMissingPrunableWorktreeRegistration(
         args.registeredWorktree,
-        args.repo.path,
         args.localWorktreeGitOptions
       ))
     ) {
-      return { replacementCheckoutAtPath: true, replacementCheckoutUnconfirmed: true }
+      return { replacementCheckoutAtPath: true }
     }
   } else if (
     args.isArchive ||

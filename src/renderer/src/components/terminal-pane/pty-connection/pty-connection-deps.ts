@@ -29,7 +29,7 @@ export type PtyConnectionDeps = {
   /** Input handed off from a predecessor mount of the same deferred split. */
   preconnectInput?: readonly PtyPreconnectInputEntry[]
   /** Captures newly retained input for a remount-safe deferred split handoff. */
-  onPreconnectInput?: (input: PtyPreconnectInputEntry) => boolean
+  onPreconnectInput?: (input: PtyPreconnectInputEntry) => void
   onDiscardPreconnectInput?: () => void
   /** Releases a deferred split's detach fence when its initial spawn yields no PTY. */
   onDeferredCwdSpawnFailed?: () => void
@@ -60,7 +60,6 @@ export type PtyConnectionDeps = {
     (paneId: number, message: string, options?: TerminalPaneErrorOptions) => void
   >
   onPtyErrorClearedRef?: React.RefObject<(paneId: number, message?: string) => void>
-  onPaneStartedRef?: React.RefObject<(paneId: number) => void>
   onPaneProcessDied?: (processExit: PaneProcessExit) => void
   /** Retires the pane's notice; with `ptyId`, only one about that PTY. */
   clearPaneProcessExit?: (paneId: number, ptyId?: string) => void

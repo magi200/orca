@@ -1,29 +1,25 @@
 import { getRepoExecutionHostId } from '#shared/execution-host/execution-host'
 import { appStoreActions } from '@/store/actions'
 import { useEffect } from 'react'
-import { ENTRY_REFRESH_GRACE_MS } from './checks-entry-refresh'
 import type { ChecksPanelGroups } from '../panel/panel-groups'
 
 export function useChecksPanelConflictRefresh({
   workspace,
   panel,
   refreshState,
-  review,
-  eligibility
-}: Pick<ChecksPanelGroups, 'workspace' | 'panel' | 'refreshState' | 'review' | 'eligibility'>) {
+  review
+}: Pick<ChecksPanelGroups, 'workspace' | 'panel' | 'refreshState' | 'review'>) {
   const { activeWorktreeId, branch, repo } = workspace
   const { isPanelVisible } = panel
   const { conflictSummaryRefreshKeyRef, setConflictDetailsRefreshing } = refreshState
   const { fetchPRForBranch } = appStoreActions
   const { fallbackGitHubPRNumber, isFolder, linkedPR, pr, prCacheKey } = review
-  const { isGitHubPRCacheTarget, prFetchedAt } = eligibility
   useEffect(() => {
     if (
       !isPanelVisible ||
       !repo ||
       isFolder ||
       !branch ||
-      !isGitHubPRCacheTarget ||
       !pr ||
       pr.mergeable !== 'CONFLICTING' ||
       !activeWorktreeId
@@ -35,11 +31,6 @@ export function useChecksPanelConflictRefresh({
 
     const refreshKey = `${prCacheKey}::${branch}::${pr.number}`
     if (conflictSummaryRefreshKeyRef.current === refreshKey) {
-      return
-    }
-    if (prFetchedAt !== undefined && Date.now() - prFetchedAt <= ENTRY_REFRESH_GRACE_MS) {
-      conflictSummaryRefreshKeyRef.current = refreshKey
-      setConflictDetailsRefreshing(false)
       return
     }
 
@@ -65,10 +56,8 @@ export function useChecksPanelConflictRefresh({
     repo,
     isFolder,
     branch,
-    isGitHubPRCacheTarget,
     pr,
     prCacheKey,
-    prFetchedAt,
     activeWorktreeId,
     linkedPR,
     fallbackGitHubPRNumber,

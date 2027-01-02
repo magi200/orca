@@ -6,7 +6,7 @@ import { foldSearchText } from '#shared/locale-lowercase-index'
 import {
   type ComposedSearchQuery,
   includesComposedSearchText,
-  toSearchWords
+  toComposedSearchQuery
 } from '../../../../../shared/quick-open/quick-open-path-search'
 import {
   activityThreadPlainMessagePreview,
@@ -33,14 +33,13 @@ export function filterActivityInboxEntries(
     searchQuery: string
   }
 ): ActivityInboxEntry[] {
-  const searchWords = toSearchWords(searchQuery)
   return entries.filter((entry) => {
     if (unreadsOnly && !isListedUnderUnreads(entry, openedKey)) {
       return false
     }
     return (
       matchesActivityInboxStatusFilter(entry, statusFilter) &&
-      matchesActivityInboxSearch(entry, searchWords)
+      matchesActivityInboxSearch(entry, searchQuery)
     )
   })
 }
@@ -99,27 +98,22 @@ function inboxThreadText(thread: AgentPaneThread): string {
   return text
 }
 
-function matchesActivityInboxSearch(
-  entry: ActivityInboxEntry,
-  searchWords: readonly ComposedSearchQuery[]
-): boolean {
-  if (searchWords.length === 0) {
+function matchesActivityInboxSearch(entry: ActivityInboxEntry, rawQuery: string): boolean {
+  const searchQuery = toComposedSearchQuery(foldSearchText(rawQuery.trim()))
+  if (searchQuery.lower.length === 0) {
     return true
   }
   switch (entry.kind) {
     case 'agent': {
       const { thread, bot } = entry
-      const botName = bot?.name ? foldSearchText(bot.name) : ''
-      const threadText = inboxThreadText(entry.result ?? thread)
-      return searchWords.every(
-        (word) =>
-          (botName !== '' && includesComposedSearchText(botName, word)) ||
-          includesComposedSearchText(threadText, word)
+      return (
+        includesQuery(searchQuery, [bot?.name]) ||
+        includesComposedSearchText(inboxThreadText(entry.result ?? thread), searchQuery)
       )
     }
     case 'item': {
       const { bot, item } = entry
-      return includesAllWords(searchWords, [
+      return includesQuery(searchQuery, [
         bot.name,
         item.title,
         item.question?.gist,
@@ -129,7 +123,7 @@ function matchesActivityInboxSearch(
     }
     case 'access': {
       const { bot, request } = entry
-      return includesAllWords(searchWords, [
+      return includesQuery(searchQuery, [
         bot?.name,
         request.requester.name,
         request.requester.handle,
@@ -139,17 +133,14 @@ function matchesActivityInboxSearch(
   }
 }
 
-function includesAllWords(
-  searchWords: readonly ComposedSearchQuery[],
+function includesQuery(
+  searchQuery: ComposedSearchQuery,
   fields: readonly (string | null | undefined)[]
 ): boolean {
-  const foldedFields: string[] = []
   for (const field of fields) {
-    if (field) {
-      foldedFields.push(foldSearchText(field))
+    if (field && includesComposedSearchText(foldSearchText(field), searchQuery)) {
+      return true
     }
   }
-  return searchWords.every((word) =>
-    foldedFields.some((field) => includesComposedSearchText(field, word))
-  )
+  return false
 }

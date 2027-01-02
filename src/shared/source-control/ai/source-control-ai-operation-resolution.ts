@@ -25,7 +25,6 @@ import {
   listsAccountModels,
   resolveThinkingLevel,
   resolveUnchosenWorkspaceAgent,
-  savedThinkingLevel,
   selectPersistedModelId,
   withSavedPlainModel
 } from './settings/source-control-ai-model-selection'
@@ -49,8 +48,6 @@ export type ResolvedSourceControlAiGenerationParams = {
   /** Orca passed its own default (spec.defaultModelId) because no available model was picked. */
   usesOrcaDefaultModel?: boolean
   thinkingLevel?: string
-  /** `thinkingLevel` is Orca's own default because no effort was picked. */
-  usesOrcaDefaultEffort?: boolean
   customPrompt?: string
   commandInputTemplate?: string
   agentArgs?: string
@@ -261,15 +258,14 @@ export function resolveSourceControlAiForOperation(
   if (!model) {
     return resolveFailure(textGenerationFailure('noModelForAgent', { label: spec.label }))
   }
-  const effortArgs = {
+  const thinkingLevel = resolveThinkingLevel({
     model,
     source,
     legacy,
     repoOverrides,
     operation: input.operation,
     agentId: resolvedAgent
-  }
-  const thinkingLevel = resolveThinkingLevel(effortArgs)
+  })
   const agentCommandOverride = input.settings.agentCmdOverrides?.[resolvedAgent]?.trim()
   return {
     ok: true,
@@ -280,9 +276,6 @@ export function resolveSourceControlAiForOperation(
         model: model.id,
         ...(pickedModel ? {} : { usesOrcaDefaultModel: true }),
         thinkingLevel,
-        ...(thinkingLevel && !savedThinkingLevel(effortArgs)
-          ? { usesOrcaDefaultEffort: true }
-          : {}),
         ...commonParams,
         ...(customAgentCommand ? { customAgentCommand } : {}),
         ...(agentCommandOverride ? { agentCommandOverride } : {})

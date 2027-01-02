@@ -1,6 +1,5 @@
 import type { useWorktreeAgentDisplay } from './use-worktree-agent-display'
 
-import type { ExecutionHostId } from '#shared/execution-host/execution-host'
 import type { ThreadRowLook } from './worktree-card-thread-row'
 import type { useWorktreeAgentExpansionState } from './worktree-card-agents-expansion-state'
 
@@ -8,7 +7,6 @@ export type SendTarget = { status: 'eligible' | 'disabled' | 'sending'; disabled
 
 export type BranchContext = {
   worktreeId: string
-  hostId: ExecutionHostId | undefined
   agentActivityDisplayMode: ReturnType<typeof useWorktreeAgentDisplay>['agentActivityDisplayMode']
   showAgentModels: boolean
   expansion: ReturnType<typeof useWorktreeAgentExpansionState>

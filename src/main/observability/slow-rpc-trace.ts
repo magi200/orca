@@ -1,56 +1,27 @@
 import { hasActiveTraceSink, startSpan } from './tracer'
 
 export const SLOW_RPC_THRESHOLD_MS = 2_000
-const SLOW_RPC_RATE_LIMIT_MS = 15_000
-const MAX_SLOW_RPC_RATE_LIMIT_ENTRIES = 64
-const MAX_SLOW_RPC_PER_METHOD_PER_WINDOW = 8
-const MAX_SLOW_RPC_GLOBAL_PER_WINDOW = 64
+export const SLOW_RPC_RATE_LIMIT_MS = 15_000
+export const MAX_SLOW_RPC_RATE_LIMIT_ENTRIES = 64
 
-const OPAQUE_REQUEST_ID_PATTERN =
-  /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
-type GapReader = (start: number, end: number) => Record<string, number>
-
-type SlowRpcScope = 'remote' | 'remote-server' | 'local'
-type SlowRpcOutcome = 'ok' | 'error' | 'aborted'
-type SlowRpcDetails = { requestId?: string; attributes?: Record<string, number> }
-type TrackedRpcCall = {
-  scope: SlowRpcScope
-  method: string
-  requestId?: string
-  environmentId?: string
-  params?: unknown
-  startedAt?: number
-  readDetails?: (endAt: number) => SlowRpcDetails | undefined
-}
-const isOpaqueRpcRequestId = (id: string | undefined): id is string =>
-  typeof id === 'string' && OPAQUE_REQUEST_ID_PATTERN.test(id)
+export type SlowRpcScope = 'remote' | 'remote-server' | 'local'
+export type SlowRpcOutcome = 'ok' | 'error' | 'aborted'
 
 type RateLimitEntry = {
-  windowStartMs: number
-  emittedCount: number
+  lastEmittedAt: number
   suppressedCount: number
 }
 
 const rateLimitByMethod = new Map<string, RateLimitEntry>()
-let globalWindowStartMs = -Infinity
-let globalWindowCount = 0
-let globalSuppressedCount = 0
-let readEventLoopGap: GapReader | null = null
 
-export function setSlowRpcEventLoopGapReader(reader: GapReader | null): void {
-  readEventLoopGap = reader
-}
-
-export function resetSlowRpcTraceStateForTests(): void {
-  rateLimitByMethod.clear()
-  globalWindowStartMs = -Infinity
-  globalWindowCount = 0
-  globalSuppressedCount = 0
-}
-
-/** Time an RPC call and emit a burst-capped `runtime.rpc.slow` span if it runs 2 s past any requested wait. */
+/** Time an RPC call and emit a rate-limited `runtime.rpc.slow` span if it runs 2 s past any requested wait. */
 export function beginTrackedRpcCall(
-  call: TrackedRpcCall,
+  call: {
+    scope: SlowRpcScope
+    method: string
+    environmentId?: string
+    params?: unknown
+  },
   now: () => number = () => performance.now()
 ): (outcome: SlowRpcOutcome) => void {
   const requestedMs = requestedWaitMs(call.params)
@@ -58,7 +29,7 @@ export function beginTrackedRpcCall(
   if (requestedMs === 0 && isOpenEndedWait(call.method, call.params)) {
     return () => undefined
   }
-  const startMs = call.startedAt ?? now()
+  const startMs = now()
   // Long-polls and bounded waits are only slow past the wait they asked for.
   const thresholdMs = SLOW_RPC_THRESHOLD_MS + requestedMs
 
@@ -77,22 +48,12 @@ export function beginTrackedRpcCall(
 
     const key = `${call.scope}:${call.method}`
     const existing = rateLimitByMethod.get(key)
-    const inMethod =
-      existing !== undefined && endMs - existing.windowStartMs < SLOW_RPC_RATE_LIMIT_MS
-    if (inMethod && existing.emittedCount >= MAX_SLOW_RPC_PER_METHOD_PER_WINDOW) {
+    if (existing && endMs - existing.lastEmittedAt < SLOW_RPC_RATE_LIMIT_MS) {
       existing.suppressedCount += 1
       return
     }
-    const inGlobal = endMs - globalWindowStartMs < SLOW_RPC_RATE_LIMIT_MS
-    if (inGlobal && globalWindowCount >= MAX_SLOW_RPC_GLOBAL_PER_WINDOW) {
-      globalSuppressedCount += 1
-      return
-    }
+
     const suppressedCount = existing?.suppressedCount ?? 0
-    const globallySuppressed = globalSuppressedCount
-    globalSuppressedCount = 0
-    globalWindowStartMs = inGlobal ? globalWindowStartMs : endMs
-    globalWindowCount = inGlobal ? globalWindowCount + 1 : 1
     if (existing) {
       rateLimitByMethod.delete(key)
     } else if (rateLimitByMethod.size >= MAX_SLOW_RPC_RATE_LIMIT_ENTRIES) {
@@ -101,26 +62,15 @@ export function beginTrackedRpcCall(
         rateLimitByMethod.delete(oldestKey)
       }
     }
-    rateLimitByMethod.set(key, {
-      windowStartMs: inMethod ? existing.windowStartMs : endMs,
-      emittedCount: inMethod ? existing.emittedCount + 1 : 1,
-      suppressedCount: 0
-    })
+    rateLimitByMethod.set(key, { lastEmittedAt: endMs, suppressedCount: 0 })
 
-    const details = call.readDetails?.(endMs)
-    const rawId = details?.requestId ?? call.requestId
-    const requestId = isOpaqueRpcRequestId(rawId) ? rawId : undefined
     const { environmentId } = call
     startSpan('runtime.rpc.slow', {
       kind: call.scope === 'remote' ? 'client' : 'server',
       attributes: {
         'rpc.scope': call.scope,
         'rpc.method': call.method,
-        ...(requestId ? { 'rpc.request_id': requestId } : {}),
         'rpc.duration_ms': durationMs,
-        ...details?.attributes,
-        ...readEventLoopGap?.(startMs, endMs),
-        ...(globallySuppressed && { globalSuppressedCount: globallySuppressed }),
         'rpc.outcome': outcome,
         ...(environmentId ? { environmentId } : {}),
         ...(suppressedCount > 0 ? { suppressedCount } : {})
@@ -149,7 +99,13 @@ function requestedWaitMs(params: unknown): number {
 
 /** Run an async RPC call under `beginTrackedRpcCall`, mapping `ok`/abort/error outcomes cleanly. */
 export async function traceTrackedRpcCall<T extends { ok: boolean }>(
-  call: TrackedRpcCall & { signals?: readonly (AbortSignal | undefined)[] },
+  call: {
+    scope: SlowRpcScope
+    method: string
+    environmentId?: string
+    params?: unknown
+    signals?: readonly (AbortSignal | undefined)[]
+  },
   run: () => Promise<T>
 ): Promise<T> {
   const finish = beginTrackedRpcCall(call)

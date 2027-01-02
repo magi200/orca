@@ -281,7 +281,7 @@ export class OrchestrationMailboxOwner {
       return
     }
     this.pendingDirectReconciliations.add(ptyId)
-    reconcileLater(() => {
+    setImmediate(() => {
       this.pendingDirectReconciliations.delete(ptyId)
       const current = this.deps.getTerminal(ptyId)
       if (!current) {
@@ -301,7 +301,7 @@ export class OrchestrationMailboxOwner {
       return
     }
     this.pendingDetachedDirectReconciliations.add(directHandle)
-    reconcileLater(() => {
+    setImmediate(() => {
       this.pendingDetachedDirectReconciliations.delete(directHandle)
       const routed = this.routeDetachedDirectMessages(directHandle, paneKey)
       for (const mailbox of routed.mailboxes) {
@@ -317,16 +317,6 @@ export class OrchestrationMailboxOwner {
       }
     })
   }
-}
-
-function reconcileLater(reconcile: () => void): void {
-  setImmediate(() => {
-    try {
-      reconcile()
-    } catch {
-      // Uncaught here, a full disk would end Orca; the mail stays for its handle's next delivery.
-    }
-  })
 }
 
 function firstDefined<T, R>(items: readonly T[], read: (item: T) => R | undefined): R | undefined {

@@ -1,18 +1,10 @@
 import type { PrioritySemaphore } from '#shared/concurrency/priority-semaphore'
-import type { SpawnTrackedTarget } from '../../../provider-process/provider-child'
 
 /** A modern request can take over queued eager work, but joins work already admitted. */
 export class AtRestCommandDemand {
   private readonly listeners = new Set<() => void>()
 
-  constructor(
-    public independent: boolean,
-    private readonly onHoldTimeout?: (target: SpawnTrackedTarget) => void
-  ) {}
-
-  holdTimeout(target: SpawnTrackedTarget): void {
-    this.onHoldTimeout?.(target)
-  }
+  constructor(public independent: boolean) {}
 
   /** Called when an explicit read joins this work; returns the unsubscribe. */
   onRequest(listener: () => void): () => void {

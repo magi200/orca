@@ -78,14 +78,11 @@ function decode(data: string | undefined): string {
   return data ? Buffer.from(data, 'base64url').toString('utf-8') : ''
 }
 
-// MIME type and subtype are case-insensitive. Keep the supplied spelling on attachment metadata.
-const mediaType = (part: Part): string | undefined => part.mimeType?.toLowerCase()
-
 const hasContent = (part: Part): boolean => Boolean(part.body?.data || part.body?.attachmentId)
 
 // Separately stored text is fetched later. A blank inline version must not hide the HTML one.
 const isBlankPlain = (part: Part): boolean =>
-  mediaType(part) === 'text/plain' && !part.body?.attachmentId && !decode(part.body?.data).trim()
+  part.mimeType === 'text/plain' && !part.body?.attachmentId && !decode(part.body?.data).trim()
 
 // A quoted value is one token, so text inside it is never read as another parameter.
 const HEADER_PARAMETER = /;\s*([^\s=;]+)\s*=\s*(?:"((?:[^"\\]|\\.)*)"|([^\s;]+))/g
@@ -139,18 +136,17 @@ function textParts(part: Part, isSkipped: (part: Part) => boolean): Part[] {
   if (isSkipped(part)) {
     return []
   }
-  const type = mediaType(part)
-  if ((type === 'text/plain' && hasContent(part)) || type === 'text/html') {
+  if ((part.mimeType === 'text/plain' && hasContent(part)) || part.mimeType === 'text/html') {
     return [part]
   }
-  if (type === 'multipart/related') {
+  if (part.mimeType === 'multipart/related') {
     return relatedBodyParts(part, isSkipped)
   }
   const children = part.parts ?? []
   const sections = new Set<Part>()
   const found = children.flatMap((child) => {
     const parts = textParts(child, isSkipped)
-    if (mediaType(child) === 'multipart/alternative') {
+    if (child.mimeType === 'multipart/alternative') {
       for (const section of parts) {
         sections.add(section)
       }
@@ -158,16 +154,16 @@ function textParts(part: Part, isSkipped: (part: Part) => boolean): Part[] {
     return parts
   })
   // Keep whitespace in plain-only drafts, including when saving them again.
-  if (!found.some((child) => mediaType(child) === 'text/html')) {
+  if (!found.some((child) => child.mimeType === 'text/html')) {
     return found
   }
   const readable = found.filter((child) => !isBlankPlain(child))
   // Many senders put the plain and HTML versions of one text directly under multipart/mixed.
-  const plain = readable.filter((child) => mediaType(child) === 'text/plain')
+  const plain = readable.filter((child) => child.mimeType === 'text/plain')
   if (plain.length === 0) {
     return readable
   }
-  if (type === 'multipart/alternative') {
+  if (part.mimeType === 'multipart/alternative') {
     return plain
   }
   const versions = new Set(plain)
@@ -180,7 +176,7 @@ function textParts(part: Part, isSkipped: (part: Part) => boolean): Part[] {
 
 /** One body part's text from its base64url `data`, with HTML turned into text. */
 export async function partText(part: Part, data: string | undefined): Promise<string> {
-  return mediaType(part) === 'text/html' ? htmlMessageToText(decode(data)) : decode(data)
+  return part.mimeType === 'text/html' ? htmlMessageToText(decode(data)) : decode(data)
 }
 
 /** Gmail gives the top-level part an empty partId, so an attachment that is the whole message

@@ -11,17 +11,13 @@ import {
 } from 'lucide-react-native'
 import { NavBarButton } from '../../../../components/nav-bar/NavBarButton'
 import { radii, spacing, type } from '../../../../theme/mobile-theme'
-import {
-  MobileLoadErrorState,
-  MobileStateView
-} from '../../../../components/feedback/MobileStateView'
+import { MobileStateView } from '../../../../components/feedback/MobileStateView'
 import { themedStyleSheet, useThemedStyles } from '../../../../theme/themed-styles'
 import { useMobileColors } from '../../../../theme/use-mobile-color-scheme'
 import { useMobileTranslation } from '../../../../i18n/use-mobile-translation'
 import type { Translate } from '../../../../i18n/mobile-i18n'
 import { openExternalLink } from '../../../../platform/external-links/external-link'
 import { isCompletePRCheckOwner } from '#shared/github/checks/complete-pr-check-owner'
-import { getPRCheckRerunHeadSha } from '#shared/github/checks/pr-check-head'
 import type { PRInfo } from '#shared/github/pull-requests/pull-request-types'
 import type { PRCheckDetail } from '#shared/github/checks/check-types'
 import { isBrokenCheck } from '#shared/source-control/checks/pr-checks-fix-prompt'
@@ -128,17 +124,11 @@ export function PrChecksScreen({ tab, onBack, bottomInset = 0 }: ScreenProps) {
       title={t('pullRequest.checksSection.title', 'Checks')}
       subtitle={data ? formatReviewNumber(data.provider ?? 'github', data.pr.number) : undefined}
       onBack={onBack}
-      provider={tab.provider}
-      create={
+      trailing={
         data && rerunnable ? (
           <NavBarButton
             icon={RotateCw}
-            onPress={() =>
-              tab.actions.rerunFailingChecks({
-                headSha: data.pr.headSha,
-                expectedHeadSha: getPRCheckRerunHeadSha(checks, data.pr.headSha)
-              })
-            }
+            onPress={tab.actions.rerunFailingChecks}
             disabled={tab.actions.isBusy({ kind: 'rerun' })}
             accessibilityLabel={t('pullRequest.screens.rerunFailed', 'Rerun failed checks')}
           />
@@ -147,8 +137,6 @@ export function PrChecksScreen({ tab, onBack, bottomInset = 0 }: ScreenProps) {
     >
       {!data ? (
         <NotReady tab={tab} />
-      ) : data.checksError ? (
-        <ChecksLoadError tab={tab} error={data.checksError} bottomInset={bottomInset} />
       ) : (
         <ScrollView contentContainerStyle={{ paddingBottom: bottomInset + spacing.lg }}>
           <ChecksSummary
@@ -160,7 +148,10 @@ export function PrChecksScreen({ tab, onBack, bottomInset = 0 }: ScreenProps) {
             live={tab.polling}
             t={t}
           />
-          {data.checks.length === 0 ? <EmptyChecks pr={data.pr} t={t} /> : null}
+          {data.checksError ? <Text style={styles.note}>{data.checksError}</Text> : null}
+          {data.checks.length === 0 && !data.checksError ? (
+            <EmptyChecks pr={data.pr} t={t} />
+          ) : null}
           {[
             { label: t('pullRequest.screens.failing', 'Failing'), checks: failing },
             { label: t('pullRequest.checkStatus.cancelled', 'Cancelled'), checks: cancelled }
@@ -190,9 +181,9 @@ export function PrChecksScreen({ tab, onBack, bottomInset = 0 }: ScreenProps) {
                 </ListGroup>
               </View>
             ))}
-          {(failing.length + cancelled.length > 0 && canFix) || tab.actions.error ? (
+          {failing.length + cancelled.length > 0 && (canFix || tab.actions.error) ? (
             <View style={styles.notes}>
-              {failing.length + cancelled.length > 0 && canFix ? (
+              {canFix ? (
                 <AgentLaunchNotice
                   availability={tab.triage.availability}
                   success={notice.success}
@@ -319,25 +310,6 @@ function foldedNames(checks: PRCheckDetail[], t: Translate): string {
         count: rest
       })
     : shown.join(', ')
-}
-
-function ChecksLoadError({
-  tab,
-  error,
-  bottomInset
-}: Pick<ScreenProps, 'tab' | 'bottomInset'> & { error: string }) {
-  const t = useMobileTranslation()
-  // The tab keeps the error until checks arrive, so the wait is tracked here.
-  const [retrying, setRetrying] = useState(false)
-  const retry = () => {
-    setRetrying(true)
-    void tab.refetch({ includeDetails: true, refresh: true }).finally(() => setRetrying(false))
-  }
-  return retrying ? (
-    <MobileStateView loading title={t('common.loading', 'Loading…')} bottomInset={bottomInset} />
-  ) : (
-    <MobileLoadErrorState error={error} onRetry={retry} bottomInset={bottomInset} />
-  )
 }
 
 // A bar split by outcome, then the counts in words, so the state reads before any row.
@@ -471,6 +443,7 @@ const stylesSheet = themedStyleSheet((colors) => ({
   liveDot: { width: 6, height: 6, borderRadius: radii.pill, backgroundColor: colors.statusGreen },
   liveText: { ...type.meta, color: colors.textSecondary },
   notes: { paddingHorizontal: spacing.lg, paddingTop: spacing.md, gap: spacing.sm },
+  note: { ...type.footnote, color: colors.statusRed, paddingHorizontal: spacing.lg },
   error: { ...type.footnote, color: colors.statusRed },
   // A fact about the host, not a failure.
   footnote: { ...type.footnote, color: colors.textMuted }

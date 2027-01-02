@@ -43,16 +43,13 @@ export function DownloadProgressBar({
   receivedBytes,
   totalBytes,
   accessibilityLabel,
-  testID,
-  wide = false
+  testID
 }: {
   feed: DownloadProgressFeed
   receivedBytes: number
   totalBytes: number
   accessibilityLabel: string
   testID?: string
-  /** Fills its row instead of standing alone in the middle of a screen. */
-  wide?: boolean
 }) {
   const styles = useThemedStyles(stylesSheet)
   const [fill] = useState(() => new Animated.Value(feed.current()))
@@ -104,7 +101,7 @@ export function DownloadProgressBar({
   }, [feed, fill])
   return (
     <View
-      style={[styles.track, wide && styles.wide]}
+      style={styles.track}
       accessibilityRole="progressbar"
       accessibilityLabel={accessibilityLabel}
       accessibilityValue={{
@@ -127,7 +124,6 @@ const stylesSheet = themedStyleSheet((colors) => ({
     overflow: 'hidden',
     backgroundColor: colors.translucentFill
   },
-  wide: { width: '100%' },
   fill: {
     ...StyleSheet.absoluteFill,
     backgroundColor: colors.textSecondary,

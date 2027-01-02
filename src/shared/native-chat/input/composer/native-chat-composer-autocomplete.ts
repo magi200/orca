@@ -16,7 +16,6 @@ import {
   type ScannedPickerSkill,
   type NativeChatSkillDiscoverySnapshot
 } from './native-chat-picker-items'
-import { getMatchRank } from './native-chat-picker-match-rank'
 import {
   LEADING_SLASH_TRIGGER,
   MID_PROMPT_SLASH_TRIGGER,
@@ -80,7 +79,7 @@ export function deriveComposerAutocomplete(
     return deriveSlashAutocomplete(
       '/',
       leadingMatch[1],
-      before,
+      0,
       agentCommands,
       profile,
       discovery,
@@ -104,7 +103,7 @@ export function deriveComposerAutocomplete(
       : deriveSlashAutocomplete(
           midPrefix,
           midQuery,
-          before,
+          midPosition,
           midPrefix === '$' ? [] : agentCommands,
           profile,
           discovery,
@@ -137,7 +136,7 @@ export function deriveComposerAutocomplete(
 function deriveSlashAutocomplete(
   prefix: '/' | '$',
   query: string,
-  before: string,
+  triggerPosition: number,
   agentCommands: readonly SlashCommandSuggestion[],
   profile: NativeChatAgentProfile | null,
   discovery: NativeChatSkillDiscoverySnapshot,
@@ -145,7 +144,6 @@ function deriveSlashAutocomplete(
   sessionSkills: readonly NativeChatSessionSkill[] | undefined,
   acceptsCommandText?: (text: string) => boolean
 ): ComposerAutocomplete {
-  const triggerPosition = before.length - query.length - 1
   const triggerKey = `${prefix}:${triggerPosition}`
   if (dismissedTriggerKey === triggerKey) {
     return { mode: 'none' }
@@ -162,8 +160,6 @@ function deriveSlashAutocomplete(
     prefix,
     acceptsCommandText
   )
-  // Unspaced CJK queries keep exact/prefix name, displayName, and alias ranks (<= 1.5) only.
-  const prefixQuery = before.charAt(triggerPosition - 1).trim() && toComposedSearchQuery(query)
   return {
     mode: 'slash',
     query,
@@ -173,9 +169,7 @@ function deriveSlashAutocomplete(
     grouped: skillsEnabled && prefix === '/',
     commandsEnabled: agentCommands.length > 0,
     skillsEnabled,
-    items: prefixQuery
-      ? items.filter((item) => (getMatchRank(item, prefixQuery, false) ?? 2) <= 1.5)
-      : items,
+    items,
     skillStatus:
       profile !== null && sessionSkills === undefined
         ? discovery.status === 'idle'

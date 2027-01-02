@@ -62,7 +62,7 @@ export function useRepositoryIssueCommand({
   issueCommandReadOnly: boolean
   /** The stopped WSL distro that kept the command unread. */
   issueCommandStoppedDistro: string | null
-  commitIssueCommand: () => Promise<boolean>
+  commitIssueCommand: () => Promise<void>
 } {
   const [issueCommandDraft, setIssueCommandDraft] = useState('')
   const [hasSharedIssueCommand, setHasSharedIssueCommand] = useState(false)
@@ -71,7 +71,6 @@ export function useRepositoryIssueCommand({
   const [issueCommandStoppedDistro, setIssueCommandStoppedDistro] = useState<string | null>(null)
   const issueCommandDraftRef = useRef(issueCommandDraft)
   const saveScopeRef = useRef<ReturnType<typeof createIssueCommandSaveScope> | null>(null)
-  const stoppedDraftRef = useRef<string | null>(null)
   const updateIssueCommandDraft = useCallback((value: string) => {
     issueCommandDraftRef.current = value
     setIssueCommandDraft(value)
@@ -83,7 +82,6 @@ export function useRepositoryIssueCommand({
     setIssueCommandSaveError(null)
     setIssueCommandReadOnly(false)
     setIssueCommandStoppedDistro(null)
-    stoppedDraftRef.current = null
     const scope = createIssueCommandSaveScope(selectedHostId, repoId)
     saveScopeRef.current = scope
     // A refused read is re-asked once its distro runs: main's signal here, a bounded re-poll for a paired host.
@@ -130,11 +128,10 @@ export function useRepositoryIssueCommand({
     }
   }, [repoHostIdentity, repoId, selectedHostId, updateIssueCommandDraft])
 
-  const commitIssueCommand = useCallback(async (): Promise<boolean> => {
+  const commitIssueCommand = useCallback(async (): Promise<void> => {
     const scope = saveScopeRef.current
     if (!scope?.canSave) {
-      // An empty draft has nothing to lose; typed text before a refused read cannot be saved.
-      return issueCommandDraftRef.current.trim() === ''
+      return
     }
     const trimmed = issueCommandDraftRef.current.trim()
     updateIssueCommandDraft(trimmed)
@@ -145,9 +142,7 @@ export function useRepositoryIssueCommand({
       await save.written
       if (isNewest()) {
         setIssueCommandSaveError(null)
-        stoppedDraftRef.current = null
       }
-      return true
     } catch (error) {
       console.error('[RepositoryHooksSection] Failed to write issue command:', error)
       const message =
@@ -160,25 +155,17 @@ export function useRepositoryIssueCommand({
         setIssueCommandSaveError(message)
       }
       toast.error(message)
-      return false
     }
   }, [updateIssueCommandDraft])
-  useSaveBeforeWindowClose(issueCommandDraft, async (automatic, closeWaits) => {
-    const draft = issueCommandDraftRef.current.trim()
+  useSaveBeforeWindowClose(issueCommandDraft, async () => {
     const scope = saveScopeRef.current
     // Text typed before the first read answers cannot be saved until it does.
-    if (draft) {
+    if (issueCommandDraft.trim()) {
       await scope?.readAnswered.promise
     }
-    let saved = true
     if (saveScopeRef.current === scope) {
-      saved = await commitIssueCommand()
+      await commitIssueCommand()
     }
-    if (automatic === false && closeWaits() && stoppedDraftRef.current !== draft && !saved) {
-      stoppedDraftRef.current = draft
-      return false
-    }
-    return true
   })
 
   return {

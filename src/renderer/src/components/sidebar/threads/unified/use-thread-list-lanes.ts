@@ -1,3 +1,4 @@
+import { AppWindow, History } from 'lucide-react'
 import { useMemo } from 'react'
 import { useTranslate } from '@/i18n/use-translate'
 import type { Repo } from '#shared/repository/repo-types'
@@ -5,7 +6,6 @@ import { useAppStoreKeyWhen } from '@/store/use-app-store-keys'
 import type { UnifiedSidebarView } from '#shared/settings/unified-sidebar-view'
 import {
   AGENT_LIST_STATUS_RANK,
-  agentListHeadingStatus,
   agentListStatusNeedsYou,
   type AgentListStatus
 } from '#shared/agent-status/presentation/agent-list-status'
@@ -17,21 +17,9 @@ import { createThreadReviewSelector } from './thread-review-selector'
 import type { Worktree } from '#shared/worktree/types'
 import { getSidebarHeaderVisual } from '../../worktree-list/rows/header-visuals'
 import type { ThreadListHeading } from './thread-list-projects'
-import { WORKING_LANE_KEY } from './unified-thread-rows'
 
 // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the record's type lists exactly these keys.
 const AGENT_STATUSES = Object.keys(AGENT_LIST_STATUS_RANK) as AgentListStatus[]
-
-/** Everything that needs the user shares one lane. */
-const laneStatus = (status: AgentListStatus): AgentListStatus =>
-  agentListStatusNeedsYou(status) ? 'waiting' : agentListHeadingStatus(status)
-
-const agentLaneKey = (status: ReturnType<typeof threadAgentStatus>): string =>
-  status === 'working' ? WORKING_LANE_KEY : `threads:agent:${status}`
-
-// Folded by default, Working is one line above what needs reading.
-const laneRank = (status: AgentListStatus): number =>
-  status === 'working' ? -1 : AGENT_LIST_STATUS_RANK[status]
 
 export type ThreadListLanes = {
   headings: readonly ThreadListHeading[]
@@ -54,39 +42,36 @@ export function useThreadListLanes(
   const reviews = useAppStoreKeyWhen(byReview, 'prCache', selectReviews, null)
   return useMemo<ThreadListLanes | null>(() => {
     if (groupBy === 'agent-status') {
-      const agentStatuses = AGENT_STATUSES.filter((status) => laneStatus(status) === status).sort(
-        (a, b) => laneRank(a) - laneRank(b)
-      )
+      const agentStatuses = AGENT_STATUSES.filter(
+        (status) => !agentListStatusNeedsYou(status) || status === 'waiting'
+      ).sort((a, b) => AGENT_LIST_STATUS_RANK[a] - AGENT_LIST_STATUS_RANK[b])
       return {
         headings: [
           ...agentStatuses.map((status) => ({
-            key: agentLaneKey(status),
+            key: `threads:agent:${status}`,
             label:
               status === 'waiting'
                 ? t('sidebar.cardSlot.needsYou', 'Needs you')
                 : activityStatusLabel(status, t),
             depth: 0,
-            agentStatus: status,
-            visual: null
+            agentStatus: status
           })),
           {
             key: 'threads:agent:open',
             label: t('threads.open', 'Open'),
             depth: 0,
-            visual: null
+            visual: { icon: AppWindow, tone: 'text-muted-foreground' }
           },
           {
             key: 'threads:agent:closed',
             label: t('threads.closed', 'Closed'),
             depth: 0,
-            visual: null
+            visual: { icon: History, tone: 'text-muted-foreground' }
           }
         ],
         keyOf: (_, thread) => {
           const status = thread ? threadAgentStatus(thread) : 'open'
-          return agentLaneKey(
-            status === 'open' || status === 'closed' ? status : laneStatus(status)
-          )
+          return `threads:agent:${status !== 'open' && status !== 'closed' && agentListStatusNeedsYou(status) ? 'waiting' : status}`
         }
       }
     }

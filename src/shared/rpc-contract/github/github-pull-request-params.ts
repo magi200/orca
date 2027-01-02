@@ -93,7 +93,6 @@ export const RerunPullRequestCheck = lazyZodSchema(() =>
 export const RerunPullRequestChecks = lazyZodSchema(() =>
   PullRequest.extend({
     headSha: OptionalString,
-    expectedHeadSha: OptionalString,
     failedOnly: z.boolean().optional()
   })
 )

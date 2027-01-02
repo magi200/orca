@@ -8,10 +8,7 @@ import {
   getConnectionExecutionHostId,
   LOCAL_EXECUTION_HOST_ID
 } from '#shared/execution-host/execution-host'
-import {
-  attachOnlyViewOf,
-  attachViewAfterHiddenStart
-} from '../../../pty/delivery/attach-only-view'
+import { attachOnlyViewOf, attachViewAfterHiddenStart } from '../pane/attach-only-view'
 import { normalizePtySpawnSessionId } from '../spawn/spawn-operation'
 import { attachPaneView, mayAttachPty } from './attach-pane'
 import { isActiveManagedAuthBlocked } from '../../../orca-profiles/cloud-auth/active-team-capabilities'

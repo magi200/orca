@@ -16,10 +16,6 @@ import {
 } from '../../../shared/agent-launch/choices/tui-agent-launch-defaults'
 import { expandLeadingHomePath } from '../../filesystem/home-path-expansion'
 import { normalizeWorkspaceDirInput } from '../../../shared/worktree/paths/workspace-dir-input'
-import {
-  isActualPlainObject,
-  sanitizeStringRecord
-} from '#shared/settings/desktop-settings-value-checks'
 import type { RetiredGlobalSettings } from './retired-global-settings'
 
 /** A blank, raw ~ or padded absolute path resolves inside each repo (#23896, #34944, STA-14308); normalize at the store boundary. */
@@ -116,14 +112,11 @@ function runsRetiredAgyCopy(command: string): boolean {
 function withoutRetiredAgyCommand(
   overrides: GlobalSettings['agentCmdOverrides'] | undefined
 ): GlobalSettings['agentCmdOverrides'] | undefined {
-  if (!isActualPlainObject(overrides)) {
-    return overrides
-  }
-  const command = overrides.antigravity
+  const command = overrides?.antigravity
   if (typeof command !== 'string' || !runsRetiredAgyCopy(command)) {
     return overrides
   }
-  const { antigravity: _retiredCopy, ...rest } = overrides
+  const { antigravity: _retiredCopy, ...rest } = overrides ?? {}
   void _retiredCopy
   return rest
 }
@@ -151,11 +144,6 @@ export function stripRetiredGlobalSettings(
     experimentalAccountSwitching: retiredAccountSwitchingExperiment,
     botsOnboardingCardHidden: _retiredBotsOnboardingCardHidden,
     experimentalTerminalAttention: _retiredTerminalAttentionExperiment,
-    terminalAttentionDeprecationNotice: _retiredTerminalAttentionDeprecationNotice,
-    experimentalActivity: _retiredExperimentalActivity,
-    experimentalActivityDefaultedOffForAllUsers: _retiredExperimentalActivityDefaultedOff,
-    agentsSidebarIntroShown: _retiredAgentsSidebarIntroShown,
-    agentsSidebarMigratedFromExperimental: _retiredAgentsSidebarMigratedFromExperimental,
     experimentalThreadsView,
     experimentalRustTerminalHost: _retiredRustTerminalHostExperiment,
     ...rest
@@ -178,11 +166,6 @@ export function stripRetiredGlobalSettings(
   void _retiredAntigravityUsageOptIn
   void _retiredBotsOnboardingCardHidden
   void _retiredTerminalAttentionExperiment
-  void _retiredTerminalAttentionDeprecationNotice
-  void _retiredExperimentalActivity
-  void _retiredExperimentalActivityDefaultedOff
-  void _retiredAgentsSidebarIntroShown
-  void _retiredAgentsSidebarMigratedFromExperimental
   void _retiredRustTerminalHostExperiment
   // The old section was visible only when the experiment was on and the section wasn't hidden.
   if (experimentalThreadsView === true) {
@@ -306,13 +289,13 @@ export function migrateAgentYoloDefaults(
     }
   }
 
-  const commandOverrides = sanitizeStringRecord(settings?.agentCmdOverrides)
+  const commandOverrides = settings?.agentCmdOverrides ?? {}
   const migratedArgs = { ...existingArgs }
   for (const [agent, args] of Object.entries(DEFAULT_TUI_AGENT_ARGS)) {
-    if (Object.hasOwn(migratedArgs, agent)) {
+    if (agent in migratedArgs) {
       continue
     }
-    if (Object.hasOwn(commandOverrides, agent)) {
+    if (agent in commandOverrides) {
       migratedArgs[agent] = ''
       continue
     }
@@ -321,10 +304,10 @@ export function migrateAgentYoloDefaults(
 
   const migratedEnv = { ...existingEnv }
   for (const [agent, env] of Object.entries(DEFAULT_TUI_AGENT_ENV)) {
-    if (Object.hasOwn(migratedEnv, agent)) {
+    if (agent in migratedEnv) {
       continue
     }
-    if (Object.hasOwn(commandOverrides, agent)) {
+    if (agent in commandOverrides) {
       migratedEnv[agent] = {}
       continue
     }

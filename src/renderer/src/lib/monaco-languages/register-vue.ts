@@ -181,7 +181,7 @@ const vueMonarchLanguage: Monaco.languages.IMonarchLanguage = {
   }
 }
 
-const vueLanguageConfiguration: Monaco.languages.LanguageConfiguration = {
+export const vueLanguageConfiguration: Monaco.languages.LanguageConfiguration = {
   comments: { blockComment: ['<!--', '-->'] },
   brackets: [
     ['{', '}'],

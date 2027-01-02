@@ -1,4 +1,3 @@
-import { withInputOffer } from '../../native-chat/agent-session-wire/delivery/structured-agent-session-input-admission'
 import { stopAgentSessionProviderRoot } from '../../native-chat/agent-session-wire/termination/structured-agent-session-provider-exit-proof'
 import { randomUUID } from 'node:crypto'
 import { BoundedMap } from '#shared/collections/bounded-map'
@@ -157,7 +156,7 @@ export class PiRpcSessionAdapter implements StructuredAgentSessionAdapter {
   open: NonNullable<StructuredAgentSessionAdapter['open']> = (input) =>
     piStart.openPiStart(this.sessions, this.endings, input)
 
-  dispatch = withInputOffer(async (input) => {
+  dispatch: StructuredAgentSessionAdapter['dispatch'] = async (input) => {
     if (this.sessions.get(input.sessionId)?.rootExited) {
       return piExitedBeforeDispatch()
     }
@@ -168,7 +167,7 @@ export class PiRpcSessionAdapter implements StructuredAgentSessionAdapter {
       this.deps.logger,
       () => this.sessions.get(input.sessionId) === session
     )
-  })
+  }
 
   compact: NonNullable<StructuredAgentSessionAdapter['compact']> = async (input) =>
     compactPiRpcSession(this.session(input.sessionId, input.fence), input.command)

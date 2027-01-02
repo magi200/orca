@@ -64,7 +64,6 @@ export function applyChatTabBatchToSession(
   hostId: WorkspaceSessionPartitionId,
   session: WorkspaceSessionState,
   steps: readonly BatchedChatTabStep[],
-  equalizeGroupSplits: boolean,
   views?: PartitionHeldLayout
 ): PaneLayoutChange<BatchedChatTabRefusal[]> {
   const testing = import.meta.env.MODE === 'e2e' || import.meta.env.MODE === 'test'
@@ -100,7 +99,7 @@ export function applyChatTabBatchToSession(
         break
       }
       const visibility = step.visibilityFor?.(command)
-      const options = { equalizeGroupSplits, ...(visibility ? { visibility } : {}) }
+      const options = visibility ? { visibility } : undefined
       const applied = applyChatTabStep(input, state, read, { worktreeId, command, options })
       if (!applied.ok) {
         refused.push({ worktreeId, type: command.type, code: applied.code })

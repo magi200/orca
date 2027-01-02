@@ -222,13 +222,11 @@ export function trackTerminalSwitchContinued(
   hop: number,
   continued: boolean,
   reason: TerminalMoveOutcome['reason'],
-  recoverMs: number,
-  commandsRunning?: boolean
+  recoverMs: number
 ): void {
   trackAutomaticAccountSwitchContinued({
     provider,
     surface: 'terminal',
-    commandsRunning,
     hop,
     result: continued ? 'turn_started' : 'not_continued',
     ...(reason && { reason }),

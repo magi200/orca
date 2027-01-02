@@ -74,17 +74,15 @@ export function withBotWorkerSkills(
       update(sessionId, launchedLinkedSkills(section, delivered))
       chat.linkedSkillsLaunched(sessionId, section, delivered)
     },
-    plan: (sessionId, message, held, id, context) => {
+    plan: (sessionId, message, held, id) => {
       const worker = workers.get(sessionId)
-      return worker
-        ? planWorker(sessionId, worker, id)
-        : chat.plan(sessionId, message, held, id, context)
+      return worker ? planWorker(sessionId, worker, id) : chat.plan(sessionId, message, held, id)
     },
-    launchUpdate: async (sessionId, message, held, id, context) => {
+    launchUpdate: async (sessionId, message, held, id) => {
       const worker = workers.get(sessionId)
       return worker
         ? planWorker(sessionId, worker, id)
-        : (chat.launchUpdate?.(sessionId, message, held, id, context) ?? null)
+        : (chat.launchUpdate?.(sessionId, message, held, id) ?? null)
     },
     compacted: (sessionId, ...context) => {
       const worker = workers.get(sessionId)

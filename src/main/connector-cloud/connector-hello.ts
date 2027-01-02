@@ -14,7 +14,6 @@ import {
   type ConnectorCloudFeature,
   type ConnectorTrigger
 } from '#shared/connectors/connector-cloud-contract'
-import { CONNECTOR_CLOUD_BOT_OWN_NAME_FEATURE } from '#shared/connectors/connector-works-as'
 import {
   CONNECTOR_WAKE_FEATURE,
   ConnectorHelloWakeOfferSchema
@@ -29,12 +28,9 @@ import {
   CONNECTOR_SHARE_NAMES_FEATURE,
   CONNECTOR_SHARE_PHONES_FEATURE,
   CONNECTOR_SHARES_HELD_FEATURE,
-  CONNECTOR_TEAMS_ACCESS_REQUESTS_FEATURE,
-  CONNECTOR_FILES_OFFERED_FEATURE,
   CONNECTOR_TEAMS_READ_FEATURE,
   listsTeams
 } from '#shared/connector-cloud-features'
-import type { BotMarkNotes } from '../bots/move/bot-move-server'
 import type { ConnectorResult } from './connector-cloud-request'
 import { ITEM_LINKS_FEATURE } from '../../../cloud/packages/connector-contract/src/item-links'
 import type { ConnectorMachine, ConnectorTransport } from './connector-machine'
@@ -53,7 +49,6 @@ import { jsonBytes } from './connector-snapshot'
 // answers.itemLinks: an agent's item link reaches the cloud only for an item this machine has
 // (connector-item-links.ts). item.ask.card: Slack item-question cards and standalone item_answer
 // deliveries, listed only where this machine handles itemAnswer.
-// bots.ownName: a bot without a connected account can work on GitHub and Linear under its own name.
 const FEATURES = [
   'answer',
   CONNECTOR_ANSWER_TEXT_FEATURE,
@@ -75,8 +70,7 @@ const FEATURES = [
   CONNECTOR_SHARES_HELD_FEATURE,
   ITEM_LINKS_FEATURE,
   CONNECTOR_ITEM_ASK_CARD_REFRESH_FEATURE,
-  CONNECTOR_DISCORD_READ_FEATURE,
-  CONNECTOR_CLOUD_BOT_OWN_NAME_FEATURE
+  CONNECTOR_DISCORD_READ_FEATURE
 ]
 const PROMPT_KINDS = ['approval', 'question']
 // Listed by hand: a source joins only once this build's seam handles its conversations. Teams joins
@@ -88,9 +82,7 @@ const ConnectorHelloAnswer = lazyZodSchema(() =>
   ConnectorHelloResponse.extend({
     wake: ConnectorHelloWakeOfferSchema,
     // Absent from a cloud that doesn't say which shares it holds; unreadable, it holds none.
-    sharesHeld: z.array(z.string()).optional().catch([]),
-    marks: z.record(z.string(), z.string()).optional().catch(undefined),
-    deleted: z.record(z.string(), z.string()).optional().catch(undefined)
+    sharesHeld: z.array(z.string()).optional().catch([])
   })
 )
 
@@ -165,27 +157,13 @@ function helloBotPages(said: ConnectorHelloSaid) {
     : undefined
 }
 
-/** Only beside a whole list. They are no part of `said`: nothing waits for them, and none sends a hello. */
-const markNotes = (
-  machine: ConnectorMachine,
-  { bots, cut }: ConnectorHelloSaid,
-  account: string | null
-): BotMarkNotes =>
-  (bots !== null && !cut && account !== null && machine.botMarks?.said(account)) || {}
-
 /** What this host would have to omit now. Use the same projection for both the rule and byte limits. */
 export function omittedTriggers(
   machine: ConnectorMachine,
-  features: ReadonlySet<string> | null,
-  account: string | null
+  features: ReadonlySet<string> | null
 ): ConnectorTrigger[] {
   const said = connectorHelloSaid(machine, features)
-  const { body } = connectorHello(
-    machine,
-    said,
-    helloBotPages(said),
-    markNotes(machine, said, account)
-  )
+  const { body } = connectorHello(machine, said, helloBotPages(said))
   return body.triggersTruncated ? said.triggers.slice(body.triggers.length) : []
 }
 
@@ -194,11 +172,8 @@ export async function sayConnectorHello(
   machine: ConnectorMachine,
   said: ConnectorHelloSaid,
   transport: ConnectorTransport,
-  signal: AbortSignal,
-  account: string
+  signal: AbortSignal
 ): Promise<ConnectorResult<{ answer: z.infer<typeof ConnectorHelloAnswer>; trimmed: boolean }>> {
-  // Read with the list: a bot deleted while its pages go out is in the next one.
-  const notes = markNotes(machine, said, account)
   const botPages = helloBotPages(said)
   if (botPages && said.bots) {
     const { maxHelloBots } = CONNECTOR_CLIENT_LIMITS
@@ -215,14 +190,11 @@ export async function sayConnectorHello(
       }
     }
   }
-  const { body, trimmed } = connectorHello(machine, said, botPages, notes)
+  const { body, trimmed } = connectorHello(machine, said, botPages)
   const answer = await transport.call(CONNECTOR_PATHS.hello, body, ConnectorHelloAnswer, {
     method: 'PUT',
     signal
   })
-  if (answer.ok) {
-    machine.botMarks?.heard(account, notes, answer.value)
-  }
   return answer.ok ? { ok: true, value: { answer: answer.value, trimmed } } : answer
 }
 
@@ -240,8 +212,7 @@ export function connectorHello(
   machine: ConnectorMachine,
   said: ConnectorHelloSaid,
   /** For a paged hello: the staged pages it names. */
-  botPages?: { inventoryId: string; pages: number },
-  notes: BotMarkNotes = {}
+  botPages?: { inventoryId: string; pages: number }
 ): {
   body: Record<string, unknown> & { triggers: ConnectorTrigger[]; triggersTruncated: boolean }
   trimmed: boolean
@@ -263,15 +234,12 @@ export function connectorHello(
     features: [
       ...FEATURES,
       ...(machine.prEvent ? ['prEvents'] : []),
-      ...(said.teamsRead && machine.fileWanted ? [CONNECTOR_FILES_OFFERED_FEATURE] : []),
       ...(said.itemAskCard ? [CONNECTOR_ITEM_ASK_CARD_FEATURE] : []),
       ...(said.sharePhones ? [CONNECTOR_SHARE_PHONES_FEATURE] : []),
-      ...(said.teamsRead ? [CONNECTOR_TEAMS_READ_FEATURE] : []),
-      ...(said.teams ? [CONNECTOR_TEAMS_ACCESS_REQUESTS_FEATURE] : [])
+      ...(said.teamsRead ? [CONNECTOR_TEAMS_READ_FEATURE] : [])
     ],
     sources: said.teams ? [...SOURCES, 'teams'] : SOURCES,
-    ...(botPages ? { botPages } : said.bots ? { bots: said.bots } : {}),
-    ...notes
+    ...(botPages ? { botPages } : said.bots ? { bots: said.bots } : {})
   }
   let bytes = jsonBytes({ ...envelope, triggers: [], triggersTruncated: false })
   const fitting = <T>(entries: readonly T[]): T[] => {

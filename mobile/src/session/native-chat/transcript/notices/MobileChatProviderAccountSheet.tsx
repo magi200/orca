@@ -242,8 +242,7 @@ function MobileChatProviderAccountSheet({
 }
 
 /** The account's fullest account-wide window as a small meter, then "Out until 3:40 PM" while
- *  it blocks every turn, else "38% used". Model-only windows, usable extra usage, and hydrated
- *  readings (which omit extraUsage) never read as out. */
+ *  it blocks every turn, else "38% used". Model-only windows and usable extra usage never read as out. */
 function AccountUsageLine({
   limits: reading,
   now
@@ -268,13 +267,12 @@ function AccountUsageLine({
     return null
   }
   const { shown, color } = usageBarFill(used, false, display, colors)
-  // Phone skips overage balance and hydrated readings omit extraUsage; keep "Out until" off.
+  // The phone does not read extra usage's balance, so any enabled overage keeps "Out until" off.
   const extra = limits.extraUsage
   const overage = typeof extra === 'object' && extra !== null && 'enabled' in extra && extra.enabled
-  const spentUntil =
-    overage || limits.usageMetadata?.hydrated === true
-      ? undefined
-      : spentLimitWindowsUntil([limits.session, limits.weekly, limits.monthly], Infinity)
+  const spentUntil = overage
+    ? undefined
+    : spentLimitWindowsUntil([limits.session, limits.weekly, limits.monthly], Infinity)
   const words =
     typeof spentUntil === 'number' && spentUntil > now
       ? t('chat.usageLimit.accountOutUntil', 'Out until {{time}}', {

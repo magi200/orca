@@ -23,7 +23,6 @@ import {
   probedDefaultBranchRef
 } from '#shared/git/refs/branch-ref-label'
 import type { Repo } from '#shared/repository/repo-types'
-import { compareDisplayName } from '#shared/worktree/display-name-order'
 import type { Worktree } from '#shared/worktree/types'
 import { getRepoExecutionHostId } from '#shared/execution-host/execution-host'
 import { useCreateFromPickerRefs } from './create-from-picker-refs'
@@ -57,9 +56,7 @@ function createBranchOptions(
   }
   const merged = Array.from(options)
   const labels = branchRefLabels(merged)
-  merged.sort((left, right) =>
-    compareDisplayName(labels.get(left) ?? left, labels.get(right) ?? right)
-  )
+  merged.sort((left, right) => (labels.get(left) ?? left).localeCompare(labels.get(right) ?? right))
   return { options: merged, labels }
 }
 
@@ -184,16 +181,14 @@ export function CreateFromPicker({
       setOpen(nextOpen)
       if (!nextOpen) {
         cancelFocusFrame(focusFrameRef)
-        setQuery('')
       }
     },
-    [focusFrameRef, setOpen, setQuery]
+    [focusFrameRef, setOpen]
   )
 
   const pick = (baseBranch: string): void => {
     onValueChange(baseBranch)
     setOpen(false)
-    setQuery('')
     // Not once it has closed: the search field would swallow what is typed during the animation.
     focusAfterPickRef?.current?.focus()
   }

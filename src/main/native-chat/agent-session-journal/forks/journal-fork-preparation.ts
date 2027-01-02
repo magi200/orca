@@ -20,14 +20,7 @@ import { validateJournalForkSource, type JournalForkSourceProof } from './journa
 export type JournalForkPreparationInput = {
   source:
     | JournalForkSourceProof
-    | {
-        capability: 'move'
-        sessionId: string
-        installationId: string
-        path: string
-        /** Also sent, if this chat holds them. */
-        uploads: readonly string[]
-      }
+    | { capability: 'move'; sessionId: string; installationId: string; path: string }
   sourceThreadId?: string
   childThreadId?: string
 }

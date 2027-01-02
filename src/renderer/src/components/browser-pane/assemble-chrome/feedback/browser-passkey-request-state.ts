@@ -1,31 +1,59 @@
-import { createBrowserPageNotices, useBrowserPageNotice } from './browser-page-notices'
+import { useCallback, useSyncExternalStore } from 'react'
 import type { BrowserPasskeyRequestNotice } from '#shared/browser/prompts/browser-passkey-request'
 
-const passkeyRequests = createBrowserPageNotices<BrowserPasskeyRequestNotice>()
+const passkeyRequestsByPageId = new Map<string, BrowserPasskeyRequestNotice>()
+const listenersByPageId = new Map<string, Set<() => void>>()
+
+function notifyPage(browserPageId: string): void {
+  const listeners = listenersByPageId.get(browserPageId)
+  if (!listeners) {
+    return
+  }
+  for (const listener of listeners) {
+    listener()
+  }
+}
 
 function setBrowserPasskeyRequest(
   browserPageId: string,
   request: BrowserPasskeyRequestNotice | null
 ): void {
-  const previous = passkeyRequests.get(browserPageId)
+  const previous = passkeyRequestsByPageId.get(browserPageId) ?? null
   if (previous?.requestId === request?.requestId && previous?.origin === request?.origin) {
     return
   }
-  passkeyRequests.set(browserPageId, request)
+  if (request) {
+    passkeyRequestsByPageId.set(browserPageId, request)
+  } else {
+    passkeyRequestsByPageId.delete(browserPageId)
+  }
+  notifyPage(browserPageId)
 }
 
 export function clearBrowserPasskeyRequest(
   browserPageId: string,
   expectedRequestId?: number
 ): void {
-  const current = passkeyRequests.get(browserPageId)
+  const current = passkeyRequestsByPageId.get(browserPageId)
   if (!current) {
     return
   }
   if (expectedRequestId !== undefined && current.requestId !== expectedRequestId) {
     return
   }
-  passkeyRequests.set(browserPageId, null)
+  passkeyRequestsByPageId.delete(browserPageId)
+  notifyPage(browserPageId)
+}
+
+function clearAllBrowserPasskeyRequests(): void {
+  if (passkeyRequestsByPageId.size === 0) {
+    return
+  }
+  const pageIds = [...passkeyRequestsByPageId.keys()]
+  passkeyRequestsByPageId.clear()
+  for (const pageId of pageIds) {
+    notifyPage(pageId)
+  }
 }
 
 export function registerBrowserPasskeyRequestIpcBridge(unsubs: (() => void)[]): void {
@@ -55,12 +83,33 @@ export function registerBrowserPasskeyRequestIpcBridge(unsubs: (() => void)[]): 
   unsubs.push(() => {
     active = false
     unsubscribe()
-    passkeyRequests.clear()
+    clearAllBrowserPasskeyRequests()
   })
 }
 
 export function useBrowserPasskeyRequest(
   browserPageId: string
 ): BrowserPasskeyRequestNotice | null {
-  return useBrowserPageNotice(passkeyRequests, browserPageId)
+  const subscribe = useCallback(
+    (onStoreChange: () => void) => {
+      let bucket = listenersByPageId.get(browserPageId)
+      if (!bucket) {
+        bucket = new Set()
+        listenersByPageId.set(browserPageId, bucket)
+      }
+      bucket.add(onStoreChange)
+      return () => {
+        bucket.delete(onStoreChange)
+        if (bucket.size === 0 && listenersByPageId.get(browserPageId) === bucket) {
+          listenersByPageId.delete(browserPageId)
+        }
+      }
+    },
+    [browserPageId]
+  )
+  const getSnapshot = useCallback(
+    () => passkeyRequestsByPageId.get(browserPageId) ?? null,
+    [browserPageId]
+  )
+  return useSyncExternalStore(subscribe, getSnapshot, getSnapshot)
 }

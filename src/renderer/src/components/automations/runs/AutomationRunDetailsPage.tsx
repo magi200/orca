@@ -10,16 +10,12 @@ import { isRowActivationKey } from '@/lib/list-interaction/list-row-interaction'
 import { useIntlLocale, useTranslate } from '@/i18n/use-translate'
 import type { Automation } from '../../../../../shared/automations/automation-definition'
 import {
-  getAutomationRunListedAt,
   getAutomationRunOccurrenceAt,
   type AutomationRun
 } from '../../../../../shared/automations/history/automation-run'
 import { automationRunEventSourceKey } from '../../../../../shared/automations/automation-run-row-words'
 import { sayAutomationRun } from '../../native-chat/automation-run/automation-run-wording'
 import { automationAgentLabel } from '../authoring/automation-bot-runs-in-chat'
-import { getAgentLabel } from '@/lib/agent-catalog/agent-catalog'
-import { recomputeOn } from '@/lib/recompute-on'
-import { useHostAgentCatalogRevision } from '@/runtime/native-chat/agent-catalogs/use-host-structured-agent'
 import { getAutomationRunContent } from './automation-run-content'
 import { automationRunErrorText } from './automation-run-error-copy'
 import { useFullAutomationRun } from './use-full-automation-run'
@@ -58,7 +54,6 @@ export function AutomationRunDetailsPage({
   history,
   relativeNow,
   hostLabel,
-  executionHostId,
   workspaceName,
   workspaceActionLabel,
   linkTarget,
@@ -80,7 +75,6 @@ export function AutomationRunDetailsPage({
   history: SelectedAutomationRunHistoryOutcome
   relativeNow: number
   hostLabel: string
-  executionHostId?: string
   workspaceName: string | null
   workspaceActionLabel: string | null
   linkTarget: AutomationRunLinkTarget | null
@@ -95,7 +89,6 @@ export function AutomationRunDetailsPage({
 }): React.JSX.Element {
   const t = useTranslate()
   const intlLocale = useIntlLocale()
-  const { revision, statuses } = useHostAgentCatalogRevision(executionHostId)
   const full = useFullAutomationRun(listedRun, history)
   const run = full.run
   const failed = run.status === 'dispatch_failed'
@@ -103,15 +96,7 @@ export function AutomationRunDetailsPage({
   const startedAt = getAutomationRunLaunchedAt(run)
   const startedLate =
     startedAt !== null && Math.abs(startedAt - run.scheduledFor) >= RUN_START_DRIFT_LABEL_MS
-  // Why: editing the automation's agent must not relabel runs that already recorded theirs.
-  const recordedProvider = run.usage?.provider
-  const agentLabel = recomputeOn([revision, statuses], () =>
-    automation
-      ? !automation.bot && recordedProvider
-        ? getAgentLabel(recordedProvider, executionHostId, statuses)
-        : automationAgentLabel(automation, executionHostId, statuses)
-      : undefined
-  )
+  const agentLabel = automation ? automationAgentLabel(automation) : undefined
   const savedError = automationRunErrorText(run, agentLabel)
   const errorText =
     run.status === 'dispatch_failed' &&
@@ -236,11 +221,9 @@ export function AutomationRunDetailsPage({
             ) : (
               <span>
                 {formatAutomationDateTimeWithRelative(
-                  run.rerun && startedAt === null
-                    ? getAutomationRunListedAt(run)
-                    : run.status.startsWith('skipped')
-                      ? getAutomationRunOccurrenceAt(run)
-                      : run.scheduledFor,
+                  run.status.startsWith('skipped')
+                    ? getAutomationRunOccurrenceAt(run)
+                    : run.scheduledFor,
                   relativeNow,
                   t,
                   intlLocale

@@ -22,7 +22,6 @@ import { getStructuredAgentSessionHost } from '../../../../../native-chat/agent-
 import { defineOrchestrationMethod } from '../access/orchestration-method-access'
 import type { RuntimeHostPart } from '../../../../construction/runtime-host-part'
 import type { RuntimeOrchestrationPart } from '../../../../orchestration/runtime-orchestration-part'
-import { MEMBER_SCOPED } from '../../../callers/rpc-method-callers'
 import type { ChatHostRuntime } from '../../../../session-tabs/chat/structured-chat-host-contract'
 import type { PaneAgentsPart } from '../../../../agent-session/status/pane-agents-part'
 import {
@@ -44,7 +43,6 @@ import {
   type TerminalPresenceCandidate,
   type PartialTerminalPresenceReads
 } from './session-worker-terminal-presence'
-import { sessionWorkerStatusOnly } from './session-worker-status-only'
 import {
   filterDispatchFleetStatusRows,
   hasPendingQuestion,
@@ -61,20 +59,12 @@ export const ORCHESTRATION_SESSION_WORKERS_METHODS = [
     access: { kind: 'reads', targets: { session: 'session' } },
     permission: 'workspace',
     share: 'not-shared',
-    callers: { phone: 'refused', teammate: MEMBER_SCOPED, viewWindow: 'own-fact' },
+    callers: { phone: 'refused', teammate: 'refused', viewWindow: 'own-fact' },
     params: SessionWorkersParams,
-    handler: async (
-      params,
-      { runtime, callerScope }
-    ): Promise<OrchestrationSessionWorkersResult> => {
-      const workers = await readSessionWorkers(runtime, params.session, {
-        lostTerminalsEnded: true
-      })
-      return {
-        workers: callerScope?.kind === 'bot-share' ? workers.map(sessionWorkerStatusOnly) : workers,
-        workerNotices: true
-      }
-    }
+    handler: async (params, { runtime }): Promise<OrchestrationSessionWorkersResult> => ({
+      workers: await readSessionWorkers(runtime, params.session, { lostTerminalsEnded: true }),
+      workerNotices: true
+    })
   })
 ]
 
@@ -136,7 +126,7 @@ async function readSelectedWorkers(
   const now = Date.now()
   // Off the runtime's thread: wide worker, Task, federated, party and projected attention rows for every listed Dispatch.
   const reader = orchestrationReader()
-  const { rows, attentionFacts, federatedDispatches, chatParties, paired } = await reader.read(
+  const { rows, attentionFacts, federatedDispatches, chatParties } = await reader.read(
     db,
     'dispatchWorkerListing',
     { ...selector, now },
@@ -144,7 +134,7 @@ async function readSelectedWorkers(
   )
   signal?.throwIfAborted()
   if (rows.length === 0) {
-    return paired?.workers ?? []
+    return []
   }
   const rowIds = rows.map((row) => row.dispatchId)
   const parties = chatParties.length > 0 ? prefetchedSessionParties(db, chatParties) : undefined
@@ -211,14 +201,9 @@ async function readSelectedWorkers(
     }
   }
   signal?.throwIfAborted()
-  const local = options.lostTerminalsEnded
-    ? await projectTerminalPresence(runtime, reads)
+  return options.lostTerminalsEnded
+    ? projectTerminalPresence(runtime, reads)
     : reads.map(({ read }) => read)
-  if (!paired) {
-    return local
-  }
-  const byId = new Map([...paired.workers, ...local].map((worker) => [worker.dispatchId, worker]))
-  return paired.order.flatMap((id) => byId.get(id) ?? [])
 }
 
 /** The fleet projection of these rows: this machine's statuses, session records and paired hosts' verdicts. */

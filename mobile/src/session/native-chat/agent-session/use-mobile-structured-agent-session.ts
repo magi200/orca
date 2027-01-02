@@ -1,11 +1,10 @@
 import { useMobileStructuredAsyncQuestions } from './use-mobile-structured-async-questions'
 import { useMobileStructuredReadError } from './use-mobile-structured-read-error'
 import { useMobileChatAttentionReadState } from '../status/use-mobile-chat-attention-read'
-import { useMobileStartFailureId } from '../status/use-mobile-start-failure-id'
 import { useMobileUnresolvedFailureRows } from '../status/use-mobile-unresolved-failure-rows'
 import { structuredChatTranscriptIdentity } from '../transcript/persistence/mobile-native-chat-transcript-store'
-import { useCallback, useLayoutEffect, useMemo, useRef } from 'react'
-import { useMobileTuiAgentLabel } from '../../../agents/use-mobile-tui-agent-label'
+import { useMemo, useRef } from 'react'
+import { tuiAgentDisplayName } from '#shared/agent-launch/catalog/tui-agent-display-names'
 import {
   mobileStructuredAgentSessionWorking,
   preWorkAgent
@@ -50,7 +49,6 @@ import {
   useMobileStructuredThreadGoalSend
 } from '../input/tasks/use-mobile-structured-thread-goal'
 import { useMobileStructuredTranscript } from '../transcript/ingestion/use-mobile-structured-transcript'
-import { useMobileStreamedReply } from '../transcript/ingestion/mobile-streamed-reply'
 import { useMobileStructuredMcpPanel } from '../mcp/use-mobile-structured-mcp-panel'
 import { useMobileStructuredAgentRewind } from './use-mobile-structured-agent-rewind'
 import { useMobileNativeChatUsageLimit } from '../status/use-mobile-native-chat-usage-limit'
@@ -73,19 +71,12 @@ export function useMobileStructuredAgentSession(
     })
   const commandPendingRef = useRef(false)
   const stateArgs = { client, sessionId, sessionKey, enabled, connected, onCommandsChanged }
-  const sendsOpen = useRef(false)
-  const mayHold = useCallback(
-    () => args.holdsStreamedReply === true && !sendsOpen.current,
-    [args.holdsStreamedReply]
-  )
-  const sessionState = useMobileStructuredAgentState(
-    stateArgs,
-    args.showsPromptSuggestions,
-    mayHold
-  )
+  const sessionState = useMobileStructuredAgentState(stateArgs, args.showsPromptSuggestions)
   const { state, stateRef, queuedMessages, savedAt } = sessionState
   const common = { ...stateArgs, stateRef, onSendError, hostSupport }
-  const agentName = useMobileTuiAgentLabel(effectiveAgent)
+  const agentName = effectiveAgent
+    ? (tuiAgentDisplayName(effectiveAgent) ?? effectiveAgent)
+    : undefined
   const mutate = useMobileStructuredAgentMutate({ ...common, ...(agentName && { agentName }) })
   const turnId = runningStructuredAgentSessionTurnId(state)
   const options = useMobileStructuredAgentOptions({
@@ -116,31 +107,18 @@ export function useMobileStructuredAgentSession(
   // The read starts a commit after the chat shows, which is part of the same wait.
   const status = online && state.status === 'idle' ? 'loading' : state.status
 
-  const isWorking = mobileStructuredAgentSessionWorking(state)
-  // A new send also waits behind a queued one the host holds.
-  const sendsWait = isWorking || state.nextQueuedMessageId != null
   const sends = useMobileStructuredSends({
     ...common,
     cursor: state.cursor,
     submissions: state.submissions,
     queuedMessages,
-    sendsWait,
     confirmRecorded: useMobileStructuredSendRecorded(client, sessionId, hostSupport)
   })
   const optimistic = sends.optimistic
-  // An open send settles on the journal's cursor, which a held state leaves behind.
-  useLayoutEffect(() => {
-    sendsOpen.current = optimistic.length > 0 || sends.queueing.length > 0 || sends.unconfirmed
-  }, [optimistic, sends.queueing, sends.unconfirmed])
   const transcript = useMobileStructuredTranscript(effectiveAgent, state, optimistic, sessionKey)
   const { clearing, transcriptItems, messages, receipts } = transcript
   const timing = useMobileStructuredAgentTurnTiming({ ...state, items: transcriptItems }, turnId)
-  const streamedReply = useMobileStreamedReply(args.holdsStreamedReply === true, {
-    sessionState,
-    sessionKey: enabled ? sessionKey : null,
-    transcript,
-    turnJournal: timing.turnJournal
-  })
+  const isWorking = mobileStructuredAgentSessionWorking(state)
   const backgroundTasks = useMobileStructuredBackgroundTasks({
     sessionKey,
     state,
@@ -153,6 +131,8 @@ export function useMobileStructuredAgentSession(
     isWorking,
     isMonitoring: backgroundTasks.view.isMonitoring
   })
+  // A new send also waits behind a queued one the host holds.
+  const sendsWait = isWorking || state.nextQueuedMessageId != null
   const harnessSwitchBase = useMobileStructuredHarnessSwitch({
     ...args,
     sessionKey,
@@ -250,10 +230,8 @@ export function useMobileStructuredAgentSession(
     batchPromptOpen: approvalPrompt !== null || questionPrompt !== null,
     batchStopping: turnIndicator.stopping,
     queuedMessages,
-    queueing: sends.queueing,
     queuePause: sessionState.queuePause,
     submissions: state.submissions,
-    fence: state.fence,
     agentWorking: isWorking,
     chatActive: enabled,
     enabled: online,
@@ -282,7 +260,6 @@ export function useMobileStructuredAgentSession(
     session: {
       itemNavigation: savedAt === null ? linked.navigation : null,
       messages,
-      askers: state.askers,
       status,
       transcriptLoading: status === 'loading' || savedAt !== null,
       ...useMobileStructuredReadError(state, sessionState.retryRead),
@@ -304,9 +281,8 @@ export function useMobileStructuredAgentSession(
     cancelPrompt: (prompt?: { itemId: string; expectedRevision: number }) =>
       requestCancel(prompt ?? linked.promptIdentity),
     receipts,
-    streamedReply,
     actionablePromptIds: state.actionablePromptIds,
-    permission: useMobileStructuredPermission(approvalPrompt, { ...args, sessionKey, agentName }),
+    permission: useMobileStructuredPermission(approvalPrompt, { ...args, sessionKey }),
     question: projectStructuredQuestion(questionPrompt, sessionKey),
     ...promptResponses,
     queued,
@@ -330,11 +306,6 @@ export function useMobileStructuredAgentSession(
       send: rewindState.sendWithOutcome
     }),
     unresolvedFailureRows: useMobileUnresolvedFailureRows(state.items),
-    startFailureId: useMobileStartFailureId(state, {
-      client,
-      sessionId,
-      enabled: statusFeedEnabled
-    }),
     promptSuggestion: sessionState.promptSuggestion,
     preWorkAgent: preWorkAgent(sessionState, transcript, busy, queued, harnessSwitchBase),
     harnessSwitch: {

@@ -112,7 +112,6 @@ describe('runOnceDue expiry without a deadline', () => {
         parts: {
           automations: {
             getLatestAutomationOccurrence: () => null,
-            leavesWithBot: () => false,
             getAutomationScheduleSpreadMs: () => 0
           }
         }

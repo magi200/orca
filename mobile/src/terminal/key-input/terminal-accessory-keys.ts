@@ -1,5 +1,4 @@
 import {
-  encodeKittyModifiedEnter,
   TERMINAL_CSI_U_CTRL_ENTER_INPUT,
   TERMINAL_CTRL_BACKSPACE_INPUT,
   TERMINAL_KITTY_ALT_ENTER_INPUT,
@@ -188,11 +187,8 @@ function buildShortcutBytes(key: string, modifiers: TerminalShortcutModifier[]):
     if (hasOnlyModifier(modifiers, 'alt')) {
       return TERMINAL_KITTY_ALT_ENTER_INPUT
     }
-    const modifier = csiModifierParameter(modifiers)
-    if (modifier > 1) {
-      return encodeKittyModifiedEnter(modifier)
-    }
-    return '\r'
+    const bytes = '\r'
+    return modifiers.includes('alt') ? `${ESC}${bytes}` : bytes
   }
   if (key === 'backspace') {
     if (hasOnlyModifier(modifiers, 'ctrl')) {

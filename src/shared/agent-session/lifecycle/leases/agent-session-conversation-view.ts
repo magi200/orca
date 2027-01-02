@@ -1,11 +1,10 @@
 import { agentSessionLeaseNeverAcquired } from './agent-session-lease-adjudication'
-import type { AgentSessionMovedTo } from '../agent-session-moved-to'
 import type { AgentSessionLease, AgentSessionRecord } from '../agent-session-record'
 
 export type AgentSessionConversationView = Readonly<
   ReturnType<typeof agentSessionConversationView>
 > & {
-  readonly chatMove?: AgentSessionMovedTo
+  readonly chatMove?: { readonly state: 'locked' | 'moved'; readonly label: string }
 }
 export type AgentSessionOwnerObservation = AgentSessionConversationView['ownerObservation']
 

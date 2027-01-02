@@ -5,14 +5,13 @@ const REASONS = [
   'folderNotPrivate',
   'noAnswer',
   'serviceRestarted',
-  'modelProviderMissing',
   /** No cause is certain; an error code, when there is one, stands under Details. */
   'other'
 ] as const
 
 type AgentSessionStartProblemReason = (typeof REASONS)[number]
 
-/** Why no agent started. */
+/** Why Orca's background service started no agent. */
 export type AgentSessionStartProblem = {
   reason: AgentSessionStartProblemReason
   /** On `folderNotPrivate`: the folder, inside Orca's data folder. */

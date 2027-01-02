@@ -1,4 +1,3 @@
-import { parsePaneKey } from '#shared/workspace-layout/stable-pane-id'
 import { RendererTerminalSerializer } from '../view/renderer-terminal-serializer'
 import type { HeadlessScreenModels, HeadlessScreenState } from './headless-screen-models'
 import type { HeadlessScreensDeps } from './headless-screens-contract'
@@ -9,7 +8,7 @@ import { TrustedTerminalScreens } from './trusted-terminal-screens'
 
 /** What reads a screen back for clients, prompts and mail, from whichever copy of it is whole. */
 export function createHeadlessScreenReads(
-  { window, records, ptyHost, output, agents, recovery, tabs }: HeadlessScreensDeps,
+  { window, records, ptyHost, output, agents, recovery }: HeadlessScreensDeps,
   state: HeadlessScreenState,
   { headlessRetention, providerBuffers, terminalScreens }: HeadlessScreenModels
 ) {
@@ -39,20 +38,6 @@ export function createHeadlessScreenReads(
     providerBuffers
   )
 
-  const getUnsentLaunchDraft = (ptyId: string): string | undefined => {
-    const pty = records.ptysById.get(ptyId)
-    const pane = parsePaneKey(records.paneOfPty(pty).paneKey ?? '')
-    if (!pty || !pane) {
-      return undefined
-    }
-    const rows = tabs().mobileSessionTabsByWorktree.get(records.tabWorkspaceOf(pty))?.tabs
-    const row = rows?.find(
-      (tab) =>
-        tab.type === 'terminal' && tab.parentTabId === pane.tabId && tab.leafId === pane.leafId
-    )
-    return row?.type === 'terminal' ? row.launchDraft : undefined
-  }
-
   const paintedReads = new PaintedTerminalReads(
     {
       getModel,
@@ -63,8 +48,7 @@ export function createHeadlessScreenReads(
       getOutputSequence,
       getSize: (ptyId) => ptyHost.getTerminalSize(ptyId),
       isRecoveredWorker: (ptyId) => recovery().legacyWorkerRecovery.hasRecoveredPty(ptyId),
-      isUnattachedLocalDaemon: (ptyId) => ptyHost.isKnownUnattachedLocalDaemonPty(ptyId),
-      getUnsentLaunchDraft
+      isUnattachedLocalDaemon: (ptyId) => ptyHost.isKnownUnattachedLocalDaemonPty(ptyId)
     },
     terminalScreens,
     providerBuffers
@@ -74,7 +58,6 @@ export function createHeadlessScreenReads(
     {
       getModel,
       prefersProvider,
-      pendingAttach: (ptyId) => ptyHost.mainDaemonAttachments.pending(ptyId),
       isHydrating: (ptyId) => state.hydration.get(ptyId) === 'pending',
       getOutputSequence,
       getLifecycleGeneration,

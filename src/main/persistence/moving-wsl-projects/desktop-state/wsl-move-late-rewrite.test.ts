@@ -45,8 +45,7 @@ const text = (path: string, inSession: boolean): WslMoveUnsavedFile => ({
   worktreeId: 'repo-2::/w',
   fileKey: path,
   path,
-  inSession,
-  ...(inSession ? { text: 'typed' } : {})
+  inSession
 })
 
 /** The page's side of the lock, behind the real window adapter and relay. */
@@ -63,13 +62,11 @@ function fakeWindow() {
     state.locked ||= locks
     const saved = !locks || state.saves
     const { requestId } = request
-    // A look sends no text the lock's own save stores.
-    const looked = state.unsaved.map((file) => ({ ...file, text: undefined }))
     queueMicrotask(() =>
       ipcMain.emit(
         WSL_MOVE_TYPING_LOCK_RESPONSE_CHANNEL,
         { sender: contents },
-        { requestId, saved, unsavedFiles: locks ? state.unsaved : looked }
+        { requestId, saved, unsavedFiles: state.unsaved }
       )
     )
   }
@@ -143,9 +140,7 @@ beforeEach(async () => {
   second = fakeWindow()
   open = [main, second]
   // As in the app: every call wraps the windows anew.
-  setWslMoveReloadableWindows(() =>
-    open.map(({ contents }) => wslMoveReloadableWindow(contents, ipcMain))
-  )
+  setWslMoveReloadableWindows(() => open.map(({ contents }) => wslMoveReloadableWindow(contents)))
   onFlush = async () => {
     onFlush = async () => {}
     throw new Error('disk full')

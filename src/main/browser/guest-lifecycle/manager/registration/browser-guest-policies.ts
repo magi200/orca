@@ -31,7 +31,6 @@ import {
   readBrowserGuestDiscardProtection
 } from './browser-guest-discard-protection'
 import { readBrowserGuestSemanticVisibility } from './browser-guest-idle-protection'
-import { trackBrowserGuestDocument } from '../../browser-guest-document'
 import { getBrowserPageIdleDiscard } from '../../browser-page-idle-discard'
 import { installBrowserNavigationStallWatchdog } from '../navigation/browser-navigation-stall-watchdog'
 import { attachGuestFileProtocolRequestGate } from '../../../sessions/requests/browser-session-request-gate'
@@ -142,7 +141,6 @@ export class BrowserGuestPolicies {
     const disposeStallWatchdog = installBrowserNavigationStallWatchdog(guest, (stall) =>
       this.deps.guestEvents.reportLoadStall(guest.id, stall)
     )
-    const disposeDocumentTracking = trackBrowserGuestDocument(guest)
     const invalidate = (): void => this.deps.memory.invalidate(guest)
     const inPageNavigation = (_event: Electron.Event, _url: string, mainFrame: boolean): void => {
       if (mainFrame) {
@@ -200,7 +198,6 @@ export class BrowserGuestPolicies {
         disposeFileProtocolGate,
         disposeDiscardProtection,
         disposeStallWatchdog,
-        disposeDocumentTracking,
         disposeMetadata,
         () => guest.off('did-stop-loading', invalidate),
         () => guest.off('did-navigate', invalidate),

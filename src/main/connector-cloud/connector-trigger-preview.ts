@@ -33,7 +33,6 @@ export async function previewTriggerOmissions(
       triggers: () => triggers,
       bots: () => previewBots?.(cloud?.userId ?? null) ?? bots ?? []
     },
-    features,
-    cloud?.userId ?? null
+    features
   )
 }

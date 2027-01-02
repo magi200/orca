@@ -35,7 +35,6 @@ export type WorkspaceRemoval = {
       dropAgentTrust?: boolean
       keepArchivedMeta?: boolean
       snapshotPruneBatchId?: string
-      unsavedTextUnasked?: boolean
     }
   ): Promise<void>
 }

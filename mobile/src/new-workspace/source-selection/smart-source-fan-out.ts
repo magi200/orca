@@ -1,5 +1,5 @@
 import { translate } from '../../i18n/mobile-i18n'
-import { mobileLinearIssueReadFailure } from '../../tasks/providers/linear/linear-issue-read-failure'
+import { linearIssueReadFailureMessage } from '#shared/secure-storage/integration-credential-errors'
 import type { GitHubWorkItem } from '#shared/github/work-items/work-item-types'
 import type { GitLabWorkItem } from '#shared/gitlab/gitlab-types'
 import type { LinearIssue } from '#shared/linear/issue-types'
@@ -111,7 +111,7 @@ export async function fanOutSmartSearch(args: FanOutArgs): Promise<SmartFanOutRe
   }
   const [github, gitlab, linear, jira, branches] = await Promise.allSettled([
     tasks.github ?? Promise.resolve<GitHubWorkItem[]>([]),
-    tasks.gitlab ?? Promise.resolve({ items: [], error: null }),
+    tasks.gitlab ?? Promise.resolve<GitLabWorkItem[]>([]),
     tasks.linear ?? Promise.resolve<LinearIssue[]>([]),
     tasks.jira ?? Promise.resolve<JiraIssue[]>([]),
     tasks.branches ?? Promise.resolve<BaseRefSearchResult[]>([])
@@ -138,11 +138,9 @@ export async function fanOutSmartSearch(args: FanOutArgs): Promise<SmartFanOutRe
   }
   if (gitlab.status === 'rejected') {
     fail(gitlab.reason)
-  } else if (gitlab.value.error) {
-    fail(gitlab.value.error)
   }
   if (linear.status === 'rejected') {
-    fail(new Error(mobileLinearIssueReadFailure(linear.reason)))
+    fail(new Error(linearIssueReadFailureMessage(linear.reason)))
   }
   if (jira.status === 'rejected') {
     fail(jira.reason)
@@ -154,7 +152,7 @@ export async function fanOutSmartSearch(args: FanOutArgs): Promise<SmartFanOutRe
   return {
     ...EMPTY,
     githubItems: github.status === 'fulfilled' ? github.value : [],
-    gitlabItems: gitlab.status === 'fulfilled' ? gitlab.value.items : [],
+    gitlabItems: gitlab.status === 'fulfilled' ? gitlab.value : [],
     linearIssues: linear.status === 'fulfilled' ? linear.value : [],
     jiraIssues: jira.status === 'fulfilled' ? jira.value : [],
     branches: branches.status === 'fulfilled' ? branches.value : [],

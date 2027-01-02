@@ -17,10 +17,7 @@ import {
   windowOfSender,
   type AppWindowKind
 } from './app-window-registry'
-import {
-  isFullTrustRendererSender,
-  isRegisteredAppWindowSender
-} from '../ipc/renderer-requests/main-renderer-sender-trust'
+import { isFullTrustRendererSender } from '../ipc/renderer-requests/main-renderer-sender-trust'
 
 let nextWebContentsId = 1
 
@@ -108,9 +105,6 @@ describe('app window registry', () => {
     expect(isFullTrustRendererSender(workspace.webContents)).toBe(true)
     expect(isFullTrustRendererSender(dashboard.webContents)).toBe(false)
     expect(isFullTrustRendererSender(guest)).toBe(false)
-    expect(isRegisteredAppWindowSender(dashboard.webContents)).toBe(true)
-    expect(isRegisteredAppWindowSender(guest)).toBe(false)
-    expect(isRegisteredAppWindowSender(new FakeWebContents())).toBe(false)
 
     main.close()
     workspace.close()

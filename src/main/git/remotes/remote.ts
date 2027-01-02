@@ -28,7 +28,6 @@ import {
   withRepoRefMaintenancePaused
 } from '../refs/maintenance/local-repo-ref-maintenance'
 import { validateGitPushTarget } from './push-target-validation'
-import { assertBranchOwnsPushTarget } from './worktree-push-target-ownership'
 import {
   readUnmappedPushBranch,
   refreshUnmappedBranch,
@@ -128,9 +127,6 @@ export async function gitPush(
       remoteName,
       refspec
     ]
-    if (pushTarget) {
-      await assertBranchOwnsPushTarget(worktreePath, pushTarget, options)
-    }
     await runGit(args)
     if (unmapped) {
       await rememberRecordedBranch(runGit, unmapped)
@@ -258,9 +254,6 @@ async function gitPullWithArgs(
     const ref = pullTarget
       ? ['--end-of-options', pullTarget.remoteName, `refs/heads/${pullTarget.branchName}`]
       : []
-    if (target) {
-      await assertBranchOwnsPushTarget(worktreePath, target, options)
-    }
     const pullStderr = await withDanglingCheckpointRefRecovery(worktreePath, options, () =>
       runPullWithDivergenceFallback(effectivePullArgs, (args) =>
         runGit(['pull', ...args, ...ref]).then(({ stderr }) => stderr)

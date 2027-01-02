@@ -5,19 +5,16 @@ import { pluginFrameContentRevision } from '../development/plugin-dev-revision'
 import type { ValidDiscoveredPlugin } from '../discovery/plugin-discovery'
 
 /** What `plugins.open` / `plugins.shot` need of the plugin service; a fake in tests. */
-export type PluginViewSource =
-  | { approved: ValidDiscoveredPlugin; revision: string }
-  | {
-      list(): Promise<PluginHostListEntry[]>
-      findValidPlugin(pluginKey: string): ValidDiscoveredPlugin | null
-    }
+export type PluginViewSource = {
+  list(): Promise<PluginHostListEntry[]>
+  findValidPlugin(pluginKey: string): ValidDiscoveredPlugin | null
+}
 
 export type PluginViewPanelTarget = {
   pluginKey: string
   panelId: string
   title: string
   ui: 'components' | 'html'
-  placement: 'sidebar' | 'page'
   /** The `rev` its guest URL carries now; the drawn panel must come from it. */
   guestRevision: string
 }
@@ -33,13 +30,7 @@ const LIVE_STATUSES = new Set(['running', 'idle', 'restarting'])
 async function liveEntry(
   source: PluginViewSource,
   pluginKey: string
-): Promise<ValidDiscoveredPlugin> {
-  if ('approved' in source) {
-    if (source.approved.pluginKey !== pluginKey) {
-      throw new PluginNotFoundError(pluginKey)
-    }
-    return source.approved
-  }
+): Promise<{ entry: PluginHostListEntry; plugin: ValidDiscoveredPlugin }> {
   const entry = (await source.list()).find((candidate) => candidate.pluginKey === pluginKey)
   const plugin = source.findValidPlugin(pluginKey)
   if (!entry || !plugin) {
@@ -56,7 +47,7 @@ async function liveEntry(
         : `\`orca plugin logs ${pluginKey}\` shows why; fix it, then run this again.`
     ])
   }
-  return plugin
+  return { entry, plugin }
 }
 
 export async function resolvePluginViewPanel(
@@ -64,7 +55,7 @@ export async function resolvePluginViewPanel(
   pluginKey: string,
   panelId: string | undefined
 ): Promise<PluginViewPanelTarget> {
-  const plugin = await liveEntry(source, pluginKey)
+  const { plugin } = await liveEntry(source, pluginKey)
   const panels = plugin.manifest.contributes.panels
   const panel = panelId === undefined ? panels[0] : panels.find((entry) => entry.id === panelId)
   if (!panel) {
@@ -82,8 +73,7 @@ export async function resolvePluginViewPanel(
     panelId: panel.id,
     title: panel.title,
     ui: panel.ui === 'components' ? 'components' : 'html',
-    placement: panel.placement === 'page' ? 'page' : 'sidebar',
-    guestRevision: 'revision' in source ? source.revision : pluginFrameContentRevision(plugin)
+    guestRevision: pluginFrameContentRevision(plugin)
   }
 }
 
@@ -93,7 +83,7 @@ export async function resolvePluginViewEditor(
   pluginKey: string,
   filePath: string
 ): Promise<PluginViewEditorTarget> {
-  const plugin = await liveEntry(source, pluginKey)
+  const { plugin } = await liveEntry(source, pluginKey)
   const editors = plugin.manifest.contributes.customEditors
   const editor = editors.find((entry) => matchPluginFile(filePath, entry) !== null)
   if (!editor) {
@@ -117,6 +107,6 @@ export async function resolvePluginViewLive(
   source: PluginViewSource,
   pluginKey: string
 ): Promise<{ pluginKey: string; title: string }> {
-  const plugin = await liveEntry(source, pluginKey)
+  const { plugin } = await liveEntry(source, pluginKey)
   return { pluginKey, title: plugin.manifest.name }
 }

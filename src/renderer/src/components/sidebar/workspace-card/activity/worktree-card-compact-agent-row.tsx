@@ -1,21 +1,13 @@
 import { agentShownMessage } from '#shared/agent-status/presentation/agent-shown-message'
 import React, { useCallback, useState } from 'react'
 import { DashboardAgentChildDisclosure } from '@/components/dashboard/rows/DashboardAgentChildDisclosure'
-import {
-  AGENT_ROW_TITLE_BESIDE_ELSEWHERE,
-  AGENT_ROW_TITLE_BESIDE_MODEL_CHIP
-} from '@/components/dashboard/rows/agent-row-title-floor'
+import { AGENT_ROW_TITLE_BESIDE_MODEL_CHIP } from '@/components/dashboard/rows/agent-row-title-floor'
 import { AgentStateDot, type AgentDotState } from '@/components/agent/status/AgentStateDot'
-import { agentRowStoppingLabel } from '@/lib/agent-status/presentation/agent-row-stopping-label'
 import { agentStateLabel } from '@/lib/agent-status/presentation/agent-state-label'
 import { AgentChildRowContent } from '@/components/agent/status/AgentChildRowContent'
 import type { DashboardAgentRow as DashboardAgentRowData } from '@/lib/agent-status/presentation/dashboard-agent-row'
 import { AgentTypeIcon } from '@/components/agent/icons/agent-type-icon'
-import { getAgentLabel } from '@/lib/agent-catalog/agent-catalog'
-import { recomputeOn } from '@/lib/recompute-on'
-import { useHostAgentCatalogRevision } from '@/runtime/native-chat/agent-catalogs/use-host-structured-agent'
-import type { HostStructuredAgentsStatuses } from '@/runtime/native-chat/agent-catalogs/host-structured-agents'
-import type { ExecutionHostId } from '#shared/execution-host/execution-host'
+import { formatAgentTypeLabel } from '#shared/agent-status/presentation/agent-type-label'
 import { cn } from '@/lib/class-names'
 import { viewClaudeAgentFromRow } from '@/lib/agent-session/navigation/claude-agent-row-view'
 import { useClaudeAgentRowView } from '@/components/dashboard/rows/use-claude-agent-row-view'
@@ -36,8 +28,6 @@ import { getCompactAgentLineOrder } from './worktree-card-compact-agent-line-ord
 import type { ProgramStatusPresentation } from '#shared/program-status/presentation'
 import { resolveRowProgramStatus } from '@/lib/program-status/agent-row-presentation'
 import { useIntlLocale, useTranslate, type Translate } from '@/i18n/use-translate'
-import { AgentElsewhereLabel } from '../../AgentElsewhereLabel'
-import { rowHasRoomForElsewhere } from '../../use-agent-elsewhere-label'
 import { RowDoneButton } from '../../threads/unified/RowDoneButton'
 import { useAgentRowMenuTrigger } from '../../workspace-actions/context-menu/agent-row-menu-target'
 
@@ -55,8 +45,7 @@ export function getCompactAgentStatus(
   now: number,
   lastAssistantMessageOverride?: string,
   presentation: ProgramStatusPresentation = resolveRowProgramStatus(agent).presentation,
-  t?: Translate,
-  retrying?: Parameters<typeof compactAgentStatusLine>[0]['labels']['retrying']
+  t?: Translate
 ): string | null {
   const tr = t ?? translate
   return compactAgentStatusLine({
@@ -67,7 +56,6 @@ export function getCompactAgentStatus(
     labels: {
       stopping: tr('components.native-chat.status.stopping', 'Stopping…'),
       monitoring: agentStateLabel('monitoring', tr),
-      retrying,
       noUpdate: (entry, at) => agentNoUpdateText(entry, at, tr)
     },
     ...(lastAssistantMessageOverride !== undefined
@@ -82,8 +70,7 @@ export function getCompactAgentSecondary(
   hideIcon: boolean,
   lastAssistantMessageOverride?: string,
   presentation: ProgramStatusPresentation = resolveRowProgramStatus(agent).presentation,
-  t?: Translate,
-  hostScope?: { executionHostId?: ExecutionHostId; statuses?: HostStructuredAgentsStatuses }
+  t?: Translate
 ): string {
   const status = getCompactAgentStatus(agent, now, lastAssistantMessageOverride, presentation, t)
   if (status) {
@@ -97,7 +84,7 @@ export function getCompactAgentSecondary(
   if (agent.rowSource === 'subagent' && agent.entry.prompt?.trim() === agent.agentType.trim()) {
     return ''
   }
-  return getAgentLabel(agent.agentType, hostScope?.executionHostId, hostScope?.statuses)
+  return formatAgentTypeLabel(agent.agentType)
 }
 
 function CompactAgentTime({
@@ -130,7 +117,6 @@ function CompactAgentTime({
 type CompactAgentRowProps = {
   showModel?: boolean
   agent: DashboardAgentRowData
-  executionHostId?: ExecutionHostId
   now?: number
   parentConversationDescription?: string
   onActivate: (tabId: string, paneKey: string) => void
@@ -147,7 +133,6 @@ type CompactAgentRowProps = {
   hideIdentityIcon?: boolean
   cacheTimerActive?: boolean
   isUnvisited?: boolean
-  elsewhereLabel?: string | null
   /** Unified sidebar only. */
   onArchive?: (paneKey: string) => void
   archiveRunning?: boolean
@@ -155,7 +140,6 @@ type CompactAgentRowProps = {
 
 export const CompactAgentRow = React.memo(function CompactAgentRow({
   agent,
-  executionHostId,
   showModel = true,
   now: fixedNow,
   parentConversationDescription,
@@ -171,12 +155,10 @@ export const CompactAgentRow = React.memo(function CompactAgentRow({
   hideIdentityIcon = false,
   cacheTimerActive = true,
   isUnvisited = false,
-  elsewhereLabel,
   onArchive,
   archiveRunning
 }: CompactAgentRowProps) {
   const t = useTranslate()
-  const { revision, statuses } = useHostAgentCatalogRevision(executionHostId)
   const view = useClaudeAgentRowView(agent)
   const highlighted = view ? view.current && view.focused : isFocusedPane
   const hasChildDisclosure =
@@ -214,12 +196,7 @@ export const CompactAgentRow = React.memo(function CompactAgentRow({
     : getCompactAgentLineOrder(
         agent,
         primary,
-        recomputeOn([revision, statuses], () =>
-          getCompactAgentSecondary(agent, now, hideIcon, stableMessage, presentation, t, {
-            executionHostId,
-            statuses
-          })
-        ),
+        getCompactAgentSecondary(agent, now, hideIcon, stableMessage, presentation, t),
         t
       )
   const shownText = (text: string): string =>
@@ -262,17 +239,11 @@ export const CompactAgentRow = React.memo(function CompactAgentRow({
     highlighted && !isUnvisited && 'text-foreground'
   )
 
-  const stoppingLabel = agentRowStoppingLabel(agent.entry, agent.state, t)
-  const elsewhere =
-    elsewhereLabel && rowHasRoomForElsewhere(dotState, stoppingLabel, presentation) ? (
-      <AgentElsewhereLabel label={elsewhereLabel} highlighted={highlighted} />
-    ) : null
   const modelChip =
     showModel && model ? (
       <span
         className={cn(
           'min-w-0 max-w-24 truncate font-mono text-3xs',
-          elsewhere && 'shrink-99',
           highlighted ? 'text-foreground/80' : 'text-muted-foreground'
         )}
         title={model}
@@ -282,12 +253,7 @@ export const CompactAgentRow = React.memo(function CompactAgentRow({
     ) : null
   const line = order && (
     <span
-      className={cn(
-        'min-w-0 flex-1 truncate',
-        elsewhere
-          ? AGENT_ROW_TITLE_BESIDE_ELSEWHERE
-          : modelChip && AGENT_ROW_TITLE_BESIDE_MODEL_CHIP
-      )}
+      className={cn('min-w-0 flex-1 truncate', modelChip && AGENT_ROW_TITLE_BESIDE_MODEL_CHIP)}
       title={sendTargetDisabledReason ? undefined : rowTitle}
     >
       <span className={leadClassName}>{shownNode(order.leadingText)}</span>
@@ -351,23 +317,13 @@ export const CompactAgentRow = React.memo(function CompactAgentRow({
             unread={isUnvisited}
           />
           {!hideIcon && (
-            <span
-              className="inline-flex shrink-0"
-              title={recomputeOn([revision, statuses], () =>
-                getAgentLabel(agent.agentType, executionHostId, statuses)
-              )}
-            >
-              <AgentTypeIcon
-                agentType={agent.agentType}
-                executionHostId={executionHostId}
-                size={13}
-              />
+            <span className="inline-flex shrink-0" title={formatAgentTypeLabel(agent.agentType)}>
+              <AgentTypeIcon agentType={agent.agentType} size={13} />
             </span>
           )}
-          {modelChip || elsewhere ? (
+          {modelChip ? (
             <span className="flex min-w-0 flex-1 items-center gap-1">
               {line}
-              {elsewhere}
               {archiveBeforeBadges}
               {rowBadges}
               {modelChip}
@@ -400,8 +356,7 @@ export const CompactAgentRow = React.memo(function CompactAgentRow({
     <div
       draggable={false}
       className={cn(
-        // Why: a 1em line box lets truncate's overflow clip crop the top of CJK glyphs; 15px leaves ink headroom inside the 24px row.
-        'compact-agent-row agent-disclosure-row group/compact-agent-row min-w-0 cursor-pointer rounded-sm px-1 text-[11px] leading-3.75',
+        'compact-agent-row agent-disclosure-row group/compact-agent-row min-w-0 cursor-pointer rounded-sm px-1 text-[11px] leading-none',
         'text-muted-foreground worktree-agent-row-hover',
         hasChildDisclosure && 'worktree-agent-lineage-parent-row',
         isLineageChild && 'worktree-agent-lineage-child-row',

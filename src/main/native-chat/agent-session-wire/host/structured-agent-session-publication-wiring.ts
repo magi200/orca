@@ -46,11 +46,11 @@ export function createStructuredAgentSessionPublicationWiring(input: {
       takeProviderRelayFrontRefused(id)
       input.delivery().closed(id)
     },
-    deliver: (id, journal, { inputChanged, operational, asksQueue }) => {
+    deliver: (id, journal, { inputChanged, operational }) => {
       const client = input.client()
       client.subscribers.deliverFrames(id, journal, undefined, inputChanged)
       if (operational) {
-        client.publishJournal(id, journal, true, asksQueue)
+        client.publishJournal(id, journal, true, inputChanged)
       }
       if (inputChanged) {
         input.delivery().afterCommit(id, journal)

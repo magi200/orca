@@ -27,7 +27,6 @@ export type BackendDocument = {
   id: string
   terminalAdmitted?: boolean
   identity: Identity
-  retired: AbortController
   isCurrent(): boolean
   retire(reason?: RetirementReason): void
 }
@@ -53,7 +52,6 @@ export type BackendDocumentPortBrokerDeps = {
   onActivity: () => void
   openDocument?: (sender: WebContents) => Promise<string>
   onDocumentRetired: (documentId: string, reason: RetirementReason) => void
-  untilBack?: (signal: AbortSignal) => Promise<void> | null
   acquireReady: (purpose: BackendConnectionPurpose) => {
     ready: Promise<void> | null
     child: UtilityProcess | null
@@ -153,10 +151,6 @@ export class BackendDocumentPortBroker {
       document.retire()
       throw new Error('Orca is shutting down.')
     }
-    const back = this.deps.untilBack?.(document.retired.signal)
-    if (back) {
-      await back
-    }
     const { ready, child } = this.deps.acquireReady(admitted.purpose)
     if (!ready) {
       throw new Error('Usage is unavailable. Try refreshing the usage view.')
@@ -203,7 +197,6 @@ export class BackendDocumentPortBroker {
       frameToken,
       ...admission,
       id: randomUUID(),
-      retired: new AbortController(),
       isCurrent,
       retire: () => {}
     }
@@ -216,7 +209,6 @@ export class BackendDocumentPortBroker {
         return
       }
       this.documents.delete(contents.id)
-      document.retired.abort()
       contents.off('did-frame-navigate', onFrameNavigate)
       contents.off('did-navigate', replaced)
       contents.off('did-fail-load', onReplacementCheck)

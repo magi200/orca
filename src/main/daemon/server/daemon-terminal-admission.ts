@@ -134,7 +134,6 @@ export class DaemonTerminalAdmission {
           ? { startupNotice: payload.startupNotice }
           : {}),
         startupCommandDelivery: payload.startupCommandDelivery,
-        ...(payload.userWroteCommand === true ? { userWroteCommand: true } : {}),
         ...(attachOnly ? { attachOnly: true } : {}),
         ...(isTuiAgent(payload.launchAgent) ? { launchAgent: payload.launchAgent } : {}),
         shellOverride: payload.shellOverride,

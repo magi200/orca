@@ -8,7 +8,7 @@ import type { BotOfferDestination, BotProposal } from '#shared/bots/create/bot-p
 import { botInitial } from '#shared/bots/avatars/bot-avatar-fallback'
 import { BOTS_REMOTE_OFFER_ACCEPT_RUNTIME_CAPABILITY } from '#shared/bot-runtime-capabilities'
 import { MobileBotAvatar } from '../../../../bots/avatars/MobileBotAvatar'
-import { useBotAgentLabels } from '../../../../bots/core/mobile-bot-sheet-copy'
+import { botAgentLabel } from '../../../../bots/core/mobile-bot-sheet-copy'
 import { useMobileTranslation } from '../../../../i18n/use-mobile-translation'
 import { useRouteCapability } from '../../../../worktree/execution-hosts/use-route-capability'
 import { MobileAgentIcon } from '../../../../components/icons/MobileAgentIcon'
@@ -20,16 +20,13 @@ import { CHAT_CARD_ICON, CHAT_CARD_INSET } from '../kit/mobile-native-chat-card-
 import { MobileNativeChatCard, mobileNativeChatSavedForLater } from '../kit/MobileNativeChatCard'
 import { mobileNativeChatSessionOptionSay } from '../../input/session-options/native-chat-session-option-copy'
 import { mobileBotCreateOfferSay } from './mobile-bot-card-copy'
-import { useMobileBotOfferDestinationHostScope } from './mobile-bot-offer-destination-host'
 
 export function MobileBotOfferRunMetadata({
   host,
-  agentHostId,
   runs,
   fontScale
 }: {
   host?: string
-  agentHostId?: string
   runs: BotCreateOfferAgent | null
   fontScale: number
 }): React.JSX.Element | null {
@@ -54,7 +51,7 @@ export function MobileBotOfferRunMetadata({
         {runs ? (
           <View accessible accessibilityLabel={runs.label} style={styles.runPart}>
             {separator}
-            <MobileAgentIcon agentId={runs.agent} hostId={agentHostId} size={14} />
+            <MobileAgentIcon agentId={runs.agent} size={14} />
             <Text style={text}>{runs.text}</Text>
           </View>
         ) : null}
@@ -75,13 +72,11 @@ export function MobileRemoteBotOfferCard({
   const styles = useThemedStyles(stylesSheet)
   const t = useMobileTranslation()
   const canAccept = useRouteCapability(BOTS_REMOTE_OFFER_ACCEPT_RUNTIME_CAPABILITY)
-  const destinationHostId = useMobileBotOfferDestinationHostScope(destination)
-  const agentLabel = useBotAgentLabels(destinationHostId)
   const runs = botCreateOfferAgent(
     proposal,
     null,
     { kind: 'ready' },
-    agentLabel,
+    botAgentLabel,
     mobileBotCreateOfferSay(t),
     undefined,
     mobileNativeChatSessionOptionSay(t)
@@ -107,12 +102,7 @@ export function MobileRemoteBotOfferCard({
       fontScale={fontScale}
     >
       <View style={styles.onCard}>
-        <MobileBotOfferRunMetadata
-          host={destination.label}
-          agentHostId={destinationHostId}
-          runs={runs}
-          fontScale={fontScale}
-        />
+        <MobileBotOfferRunMetadata host={destination.label} runs={runs} fontScale={fontScale} />
       </View>
     </MobileNativeChatCard>
   )

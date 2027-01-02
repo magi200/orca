@@ -4,9 +4,7 @@ import { antigravityConversationIdFromTranscriptPath } from '../../../ai-vault/s
 import { createAntigravityImportCollector } from '../../../antigravity/transcripts/antigravity-imported-turn-record'
 import {
   decodeAntigravityTranscriptRecord,
-  isAntigravityDiscardedAttemptRecord,
-  isAntigravitySystemMessageRecord,
-  startsNextAntigravityAttempt
+  isAntigravitySystemMessageRecord
 } from '../../transcript-decoding/transcript-line-decoders-antigravity'
 import type { JournalReplacementItem } from '../context-epochs/journal-epoch-replacement'
 import type { JournalPayloadLimits } from '../item-lifecycle/journal-payload-bounds'
@@ -73,18 +71,6 @@ export async function prepareAntigravityImport(
   try {
     const collector = createAntigravityImportCollector(sessionId, retainedBytes)
     let decoded = 0
-    // A failed step waits here, since the next record may discard it.
-    let failedStep: { recordId: string; item: JournalReplacementItem } | null = null
-    const recordItem = (item: JournalReplacementItem) => {
-      decoded++
-      collector.recordItem(item)
-    }
-    const recordFailedStep = () => {
-      if (failedStep) {
-        recordItem(failedStep.item)
-      }
-      failedStep = null
-    }
     const { consumedBytes, salvaged } = await readLegacyImportTranscript(
       { filePath, codex: false, signal },
       (line) => {
@@ -93,42 +79,30 @@ export async function prepareAntigravityImport(
         if (!record) {
           return null
         }
-        if (isAntigravityDiscardedAttemptRecord(record)) {
-          failedStep = null
-          return null
-        }
-        const entry = decodeAntigravityTranscriptRecord(record)
-        // The same step written again replaces its earlier copy.
-        if (startsNextAntigravityAttempt(record) && entry?.recordId !== failedStep?.recordId) {
-          recordFailedStep()
-        }
         if (isAntigravitySystemMessageRecord(record)) {
           collector.recordSystemMessage()
           return null
         }
+        const entry = decodeAntigravityTranscriptRecord(record)
         if (!entry) {
           return null
         }
-        const item = replacementItem(
-          entry.message,
-          {
-            provider: 'legacy',
-            agent: 'antigravity',
-            sessionId,
-            recordId: entry.recordId
-          },
-          limits
+        decoded++
+        collector.recordItem(
+          replacementItem(
+            entry.message,
+            {
+              provider: 'legacy',
+              agent: 'antigravity',
+              sessionId,
+              recordId: entry.recordId
+            },
+            limits
+          )
         )
-        if (entry.failed) {
-          failedStep = { recordId: entry.recordId, item }
-        } else {
-          failedStep = null
-          recordItem(item)
-        }
         return null
       }
     )
-    recordFailedStep()
     prepared = {
       ok: true,
       items: collector.items(),

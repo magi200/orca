@@ -9,8 +9,7 @@ import {
   resolveCycledSidebarTarget,
   resolveCycledWorktreeId
 } from '@/components/sidebar/worktree-list/navigation/worktree-keyboard-cycle'
-import { listenForAppShortcuts } from '@/hooks/app-commands/keyboard-double-tap-reader'
-import type { KeybindingInput } from '#shared/keybindings/types'
+import { addAppKeyListener, removeAppKeyListener } from '@/lib/keyboard/app-keyboard-router'
 import { getShortcutPlatform } from '@/lib/keyboard/shortcut-platform'
 import { textFieldClaimsActionKey } from '@/lib/keyboard/text-field-shortcut-policy'
 import { hasVisibleOverlay } from '@/lib/overlay-interaction/visible-overlay'
@@ -81,12 +80,8 @@ function resolveCycledPublishedShortcutTarget(args: {
 
 /** In windows without a mounted worktree viewport handler (bot windows or closed sidebars), prev/next workspace cycles published targets or unmounted rows. */
 export function registerUnmountedWorkspaceCycleShortcutListener(): () => void {
-  const onKeyDown = (event: KeyboardEvent, input: KeybindingInput): void => {
-    if (
-      event.defaultPrevented ||
-      textInputOwnsComposition(event) ||
-      (event.target instanceof Element && event.target.closest('[data-shortcut-recorder-active]'))
-    ) {
+  const onKeyDown = (event: KeyboardEvent): void => {
+    if (event.defaultPrevented || textInputOwnsComposition(event)) {
       return
     }
     if (hasWorktreeViewportKeyboardHandler()) {
@@ -97,15 +92,15 @@ export function registerUnmountedWorkspaceCycleShortcutListener(): () => void {
       return
     }
     const platform = getShortcutPlatform()
-    const keybindings = store.keybindings
+    const keybindings = store.settings?.keybindings
     const cycleDirection = keybindingMatchesAction(
       'worktree.navigateUp',
-      input,
+      event,
       platform,
       keybindings
     )
       ? 'up'
-      : keybindingMatchesAction('worktree.navigateDown', input, platform, keybindings)
+      : keybindingMatchesAction('worktree.navigateDown', event, platform, keybindings)
         ? 'down'
         : null
     if (!cycleDirection) {
@@ -169,5 +164,6 @@ export function registerUnmountedWorkspaceCycleShortcutListener(): () => void {
       })
     }
   }
-  return listenForAppShortcuts(onKeyDown)
+  addAppKeyListener('keydown', onKeyDown)
+  return () => removeAppKeyListener('keydown', onKeyDown)
 }

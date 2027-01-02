@@ -1,8 +1,5 @@
 import { useTranslate, type Translate } from '@/i18n/use-translate'
 import { structuredAgentLabel } from '@/lib/agent-session/launch/structured-agent-session-launch-label'
-import { recomputeOn } from '@/lib/recompute-on'
-import { useHostAgentCatalogRevision } from '@/runtime/native-chat/agent-catalogs/use-host-structured-agent'
-import { getRuntimeTargetHostId } from '@/runtime/rpc/targets/runtime-client-target'
 import type { AgentType } from '#shared/agent-status/contracts/agent-status-types'
 import type { RuntimeClientTarget } from '#shared/remote-runtime/host-catalog/runtime-client-target'
 import {
@@ -15,10 +12,7 @@ import {
   useNativeChatHostOutage,
   type NativeChatHostOutage
 } from './use-native-chat-host-outage'
-import {
-  sharedBotEndedText,
-  useNativeChatHostOutageNotice
-} from './use-native-chat-host-outage-notice'
+import { useNativeChatHostOutageNotice } from './use-native-chat-host-outage-notice'
 
 /** Why Send waits on the chat's host: a stopped WSL distro only Start may boot, or a host that is reconnecting or offline. */
 function nativeChatHostOutageSendBlockedReason(
@@ -32,9 +26,6 @@ function nativeChatHostOutageSendBlockedReason(
     return t('components.native-chat.hostOutage.startToSend', 'Start {{distro}} to send.', {
       distro: outage.hostLabel
     })
-  }
-  if (outage.kind === 'ended') {
-    return sharedBotEndedText(t)
   }
   return outage.kind === 'offline'
     ? t('components.native-chat.hostOutage.offline', '{{hostName}} is offline', {
@@ -62,30 +53,26 @@ export function useNativeChatHostOutageTexts(target: RuntimeClientTarget | null)
   }
 }
 
-/** What holds Send on the chat's host: its permission check, a host outage, or its bot's pause. */
+/** What holds Send on the chat's host: its permission check, or a host outage. */
 export function useNativeChatHostSendGate(
   target: RuntimeClientTarget,
   agent: AgentType,
-  outage: NativeChatHostOutage | null,
-  pausedReason: string | null
+  outage: NativeChatHostOutage | null
 ): NativeChatHostPermissionGate {
   const t = useTranslate()
-  const executionHostId = getRuntimeTargetHostId(target)
-  const { revision, statuses } = useHostAgentCatalogRevision(executionHostId)
-  const agentLabel = recomputeOn([revision, statuses], () =>
-    structuredAgentLabel(agent, executionHostId, statuses)
-  )
   const permission = useNativeChatHostPermissionGate(
     target,
     agent,
-    agentLabel,
+    structuredAgentLabel(agent),
     outage !== null && outage.kind !== 'reconnecting'
   )
   const orcaAway = useOrcaAway()
-  const reason =
-    nativeChatHostOutageSendBlockedReason(orcaAway ? ORCA_AWAY_OUTAGE : outage, t) ?? pausedReason
-  if (permission.sendBlockedReason !== null || reason === null) {
+  const outageReason = nativeChatHostOutageSendBlockedReason(
+    orcaAway ? ORCA_AWAY_OUTAGE : outage,
+    t
+  )
+  if (permission.sendBlockedReason !== null || outageReason === null) {
     return permission
   }
-  return { ...permission, sendBlockedReason: reason }
+  return { ...permission, sendBlockedReason: outageReason }
 }

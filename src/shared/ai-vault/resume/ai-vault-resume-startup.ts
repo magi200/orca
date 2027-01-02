@@ -2,7 +2,6 @@
 
 import { isAntigravityReferenceSession } from '../../agent-session/lifecycle/provider-handles/antigravity-session-origin'
 import type { AiVaultSession } from '../contracts/ai-vault-types'
-import { aiVaultSessionInNewFolder } from './ai-vault-moved-folder'
 import {
   buildAiVaultResumeCommand,
   buildAiVaultResumeShellCommand,
@@ -20,8 +19,6 @@ import {
   resolveTuiAgentLaunchEnv,
   type AgentLaunchProfileSettings
 } from '../../agent-launch/choices/tui-agent-launch-defaults'
-import { resolveAgentStartupPlanInputs } from '../../agent-launch/startup/agent-startup-plan-inputs'
-import { buildAgentStartupPlan } from '../../agent-launch/startup/tui-agent-startup'
 import { buildAgentResumeStartupPlan } from '../../agent-launch/startup/tui-agent-resume-startup'
 import {
   resolveStartupShell,
@@ -42,7 +39,8 @@ import { buildAntigravityReferenceStartup } from './ai-vault-antigravity-referen
 export type AiVaultResumeCommandSession = Pick<
   AiVaultSession,
   'agent' | 'sessionId' | 'cwd' | 'codexHome'
-> & { fresh?: true } & Partial<
+> &
+  Partial<
     Pick<
       AiVaultSession,
       | 'executionHostId'
@@ -50,7 +48,6 @@ export type AiVaultResumeCommandSession = Pick<
       | 'resumeCommand'
       | 'filePath'
       | 'installedAgentCommand'
-      | 'movedTo'
     >
   >
 
@@ -132,14 +129,8 @@ export function buildAiVaultLocalResumeStartup(
     clearEnvNames?: readonly string[]
   }
 ): AiVaultResumeStartup {
-  const { settings, embedCwd, clearEnvNames } = args
+  const { session, settings, embedCwd, clearEnvNames } = args
   const { platform, codexHome, liveShell } = args.host
-  // A Windows shell has no `/mnt/d/…`: a chat that named its folder as Windows does keeps doing so.
-  const namesWindowsPath = platform === 'win32' && args.session.cwd?.startsWith('\\\\')
-  const session = aiVaultSessionInNewFolder(
-    args.session,
-    embedCwd && !namesWindowsPath ? 'command-line' : 'terminal'
-  )
   const resumeFilePath = normalizeAiVaultResumeFilePath(session.filePath, platform)
   const kiroHome = session.agent === 'kiro' ? kiroHomeFromSessionFilePath(resumeFilePath) : null
   const dshHome = session.agent === 'dsh' ? dshHomeFromSessionFilePath(resumeFilePath) : null
@@ -246,30 +237,8 @@ export function buildAiVaultLocalResumeStartup(
 export function buildAiVaultForkStartup(
   args: AiVaultResumeStartupArgs
 ): AiVaultResumeStartup | null {
-  const { settings } = args
-  const session = aiVaultSessionInNewFolder(args.session)
+  const { session, settings } = args
   const { platform, codexHome, liveShell } = args.host
-  if (session.fresh && isTuiAgent(session.agent)) {
-    const startup = buildAgentStartupPlan({
-      ...resolveAgentStartupPlanInputs({
-        agent: session.agent,
-        platform,
-        shell: liveShell,
-        isRemote: false,
-        settings: { ...settings, agentCmdOverrides: resumeCommandOverrides(args) }
-      }),
-      prompt: '',
-      allowEmptyPromptLaunch: true
-    })
-    return (
-      startup && {
-        command: startup.launchCommand,
-        launchConfig: startup.launchConfig,
-        ...(startup.env ? { env: startup.env } : {}),
-        ...(session.cwd ? { cwd: session.cwd } : {})
-      }
-    )
-  }
   const providerSession = getAiVaultAgentProviderSession({
     ...session,
     filePath: normalizeAiVaultResumeFilePath(session.filePath, platform)

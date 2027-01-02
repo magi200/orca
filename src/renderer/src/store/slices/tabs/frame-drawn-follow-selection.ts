@@ -115,11 +115,7 @@ export function withPendingFrameDrawnFollowSelections(
   // Every pending follow: a frame that only splits a tab rebuilds no workspace.
   for (const intent of pendingFrameDrawnFollows()) {
     const { worktreeId } = intent
-    const expired =
-      intent.expiresAt !== undefined
-        ? now >= intent.expiresAt
-        : now - intent.recordedAt > FRAME_DRAWN_FOLLOW_INTENT_TTL_MS
-    if (expired) {
+    if (now - intent.recordedAt > FRAME_DRAWN_FOLLOW_INTENT_TTL_MS) {
       clearPendingFrameDrawnFollow(worktreeId)
       continue
     }

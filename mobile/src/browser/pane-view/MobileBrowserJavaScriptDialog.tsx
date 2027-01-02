@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import { useMobileTranslation } from '../../i18n/use-mobile-translation'
 import { BottomDrawer } from '../../components/bottom-drawer/BottomDrawer'
-import { useReadBeforePress } from '../../components/bottom-drawer/second-tap-guard'
 import { ConfirmModal } from '../../components/sheets/ConfirmModal'
 import { TextInputSheetContent } from '../../components/sheets/TextInputModal'
 import { SettingsNote } from '../../settings/settings-screen-frame'
@@ -66,7 +65,6 @@ export function MobileBrowserJavaScriptDialog({
       title={title}
       message={shown.message}
       details={shown.error ? <SettingsNote error>{shown.error}</SettingsNote> : null}
-      detailsId={String(shown.occurrence)}
       confirmLabel={t('common.ok', 'OK')}
       cancelLabel={shown.dialogType === 'alert' ? null : undefined}
       onConfirm={() => accept()}
@@ -90,8 +88,6 @@ function JavaScriptPromptContent({
   const t = useMobileTranslation()
   // Null until typed: an untouched answer is left to the host, which knows the default even when it doesn't send one.
   const [typedText, setTypedText] = useState<string | null>(null)
-  // Return answers too, and the next prompt takes the field at once.
-  const wasRead = useReadBeforePress()
   return (
     <TextInputSheetContent
       title={title}
@@ -100,15 +96,10 @@ function JavaScriptPromptContent({
       onChangeText={setTypedText}
       submitLabel={t('common.ok', 'OK')}
       allowEmpty
-      readFirst
       selectTextOnFocus
       error={dialog.error}
       busy={dialog.pending !== undefined}
-      onSubmit={() => {
-        if (wasRead()) {
-          onAccept(typedText ?? undefined)
-        }
-      }}
+      onSubmit={() => onAccept(typedText ?? undefined)}
       onCancel={onCancel}
     />
   )

@@ -1,7 +1,7 @@
 import type { AddedReplyField } from '#shared/rpc-contract/added-reply-field'
 import { githubBodyImageUrls } from '../attachments/body-image-urls'
 import { hiddenCommentFields } from '../comments/hidden-comment-fields'
-import { validateSlugItemArgs } from './project-argument-validation'
+import { assertPositiveInt, validateSlugArgs } from './project-argument-validation'
 import { projectGhExecOptions } from './project-host-execution'
 import { githubProjectHost } from '#shared/github/projects/project-identity'
 import { runGraphql } from './project-graphql'
@@ -68,9 +68,13 @@ type RawWorkItemDetailsResponse = {
 export async function getWorkItemDetailsBySlug(
   args: ProjectWorkItemDetailsBySlugArgs
 ): Promise<ProjectWorkItemDetailsBySlugResult> {
-  const valid = validateSlugItemArgs(args.owner, args.repo, args.number, 'number')
-  if (!valid.ok) {
-    return valid
+  const validation = validateSlugArgs(args.owner, args.repo)
+  if (!validation.ok) {
+    return validation
+  }
+  const number = assertPositiveInt(args.number, 'number')
+  if (!number.ok) {
+    return { ok: false, error: number.error }
   }
   if (args.type !== 'issue' && args.type !== 'pr') {
     return {

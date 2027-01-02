@@ -23,8 +23,7 @@ export function pasteAgentLaunchPromptOnceReady(args: {
     worktreeId,
     tabId,
     agent,
-    submitted: submit,
-    droppedText: submit ? args.content : undefined
+    submitted: submit
   })
   return deliverLaunchPromptToAgentTab({
     tabId,

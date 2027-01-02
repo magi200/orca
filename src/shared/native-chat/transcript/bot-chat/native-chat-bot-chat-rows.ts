@@ -6,7 +6,6 @@
 import type { NativeChatMessage } from '../../native-chat-types'
 import {
   isAgentOwnItemStatusNote,
-  isBotItemLinkCommandNote,
   type BotItemNoteEntry,
   type BotItemNoteView
 } from '../../../bots/items/bot-item-note'
@@ -104,7 +103,7 @@ export function nativeChatBotChatRowKind(message: NativeChatMessage): NativeChat
     if (nativeChatBotNoteAskedItems(note).length > 0) {
       return 'ask'
     }
-    return isAgentOwnItemStatusNote(note) || isBotItemLinkCommandNote(note) ? 'update' : 'hidden'
+    return isAgentOwnItemStatusNote(note) ? 'update' : 'hidden'
   }
   if (message.queued || message.automationRunNotStarted) {
     return 'kept'

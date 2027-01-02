@@ -2,7 +2,6 @@ import { useCallback, useMemo, useRef } from 'react'
 import { toast } from 'sonner'
 import { useAppStore } from '@/store/index'
 import { appStoreActions } from '@/store/actions'
-import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { dirname } from '@/lib/path'
 import { useShortcutLabel } from '@/lib/keyboard/useShortcutLabel'
 import {
@@ -11,7 +10,6 @@ import {
   selectDeletionRoots
 } from './file-explorer-batch-deletion'
 import type { TreeNode } from '@/lib/files/explorer/file-explorer-types'
-import type { ConfirmationDialogContextValue } from '@/lib/confirmation/confirmation-dialog-context'
 import { captureFileExplorerOperationGuard } from '@/lib/files/explorer/file-explorer-operation-owner'
 import {
   getFileExplorerDeletionEditors,
@@ -52,7 +50,6 @@ import {
 } from './file-explorer-delete-undo-snapshot'
 import { translate } from '@/i18n/i18n'
 import { runWithFinally } from '@/lib/run-with-finally'
-import { getRelativePathInsideWorktree } from '@/runtime/files/runtime-file-routing'
 import type { RuntimeFileOperationArgs } from '@/runtime/files/runtime-file-client-types'
 
 type UseFileDeletionParams = {
@@ -69,14 +66,13 @@ type RunDeleteOptions = {
   onRecorded?: () => void
   /** The batch's one question was answered, or it had nothing to ask about. */
   skipConfirmation?: 'confirmed' | 'not-needed'
-  returnFocus?: () => void
 }
 
 type UseFileDeletionResult = {
   deleteShortcutLabel: string
-  requestDelete: (node: TreeNode, returnFocus?: () => void) => Promise<void>
+  requestDelete: (node: TreeNode) => Promise<void>
   /** Settles once the delete finished, failed or was cancelled. */
-  requestDeleteAll: (nodes: TreeNode[], returnFocus?: () => void) => Promise<void>
+  requestDeleteAll: (nodes: TreeNode[]) => Promise<void>
 }
 
 export function useFileDeletion({
@@ -86,8 +82,7 @@ export function useFileDeletion({
   setSelectedPaths,
   isWindows
 }: UseFileDeletionParams): UseFileDeletionResult {
-  const confirmOperation = useFileOperationConfirmation()
-  const workspaceHostId = useAppStoreKey('activeWorkspaceExecutionHostId')
+  const confirm = useFileOperationConfirmation()
   const deleteShortcutLabel = useShortcutLabel('fileExplorer.delete')
   // Deduplicate in-flight deletes per path without rerendering.
   const inFlightRef = useRef<Set<string>>(new Set())
@@ -98,8 +93,6 @@ export function useFileDeletion({
         return false
       }
       inFlightRef.current.add(node.path)
-      const confirm: ConfirmationDialogContextValue = (question) =>
-        confirmOperation({ ...question, returnFocus: options.returnFocus })
 
       // Unresolved owners use remote copy and fail closed below; they must never reach local filesystem authorization.
       const isRemote = node.operationOwner?.kind !== 'local'
@@ -133,12 +126,8 @@ export function useFileDeletion({
 
             // Confirmation/autosave may outlive reconnects; require the row’s original owner generation.
             operationGuard.assertCurrent()
-            // Read after the waits: in a folder moved meanwhile, the relative path names another file.
-            const worktree = activeWorktreeId
-              ? useAppStore
-                  .getState()
-                  .getKnownWorktreeById(activeWorktreeId, workspaceHostId ?? undefined)
-              : null
+            const state = useAppStore.getState()
+            const worktree = activeWorktreeId ? state.getKnownWorktreeById(activeWorktreeId) : null
             const fileContext = {
               target: operationRoute.target,
               worktreeId: activeWorktreeId,
@@ -150,19 +139,12 @@ export function useFileDeletion({
             }
 
             const parentDir = dirname(node.path)
-            // The folder's root can move while a dialog waits; read the same file that is deleted.
-            const snapshotFile = {
-              ...node,
-              relativePath:
-                getRelativePathInsideWorktree(fileContext.worktreePath, node.path) ??
-                node.relativePath
-            }
             // Snapshot before deletion, but record undo only after success to avoid poisoning the stack.
             // A link's read returns its target's text; writing that back would replace the link with a copy.
             const undoSnapshot =
               node.isDirectory || node.isSymlink
                 ? null
-                : await readDeleteUndoSnapshot(fileContext, snapshotFile)
+                : await readDeleteUndoSnapshot(fileContext, node)
 
             operationGuard.assertCurrent()
             const deletion = await deleteWithPermanentFallback({
@@ -210,7 +192,7 @@ export function useFileDeletion({
                     operationGuard.assertCurrent()
                   )
                   await settleDeletionEditors(editors)
-                  await assertRestoredFileUnchanged(currentContext(), snapshotFile, undoSnapshot)
+                  await assertRestoredFileUnchanged(currentContext(), node, undoSnapshot)
                   await deleteRuntimePath(currentContext(), node.path, node.isDirectory, {
                     permanent
                   })
@@ -250,15 +232,15 @@ export function useFileDeletion({
         }
       )
     },
-    [activeWorktreeId, closeFile, confirmOperation, isWindows, refreshDir, workspaceHostId]
+    [activeWorktreeId, closeFile, confirm, isWindows, refreshDir]
   )
 
   const requestDelete = useCallback(
-    (node: TreeNode, returnFocus?: () => void): Promise<void> => {
+    (node: TreeNode): Promise<void> => {
       const started = startFileExplorerOp()
       awaitUndoAfterFileOperation()
       setSelectedPaths(new Set([node.path]))
-      return runDelete(node, { started, onRecorded: started.end, returnFocus })
+      return runDelete(node, { started, onRecorded: started.end })
         .then((deleted) => {
           if (deleted) {
             setSelectedPaths(new Set())
@@ -270,12 +252,12 @@ export function useFileDeletion({
   )
 
   const requestDeleteAll = useCallback(
-    async (nodes: TreeNode[], returnFocus?: () => void): Promise<void> => {
+    async (nodes: TreeNode[]): Promise<void> => {
       if (nodes.length === 0) {
         return
       }
       if (nodes.length === 1) {
-        return requestDelete(nodes[0], returnFocus)
+        return requestDelete(nodes[0])
       }
       const roots = selectDeletionRoots(nodes)
       // Mixed batches must distinguish permanent remote deletion from local Trash.
@@ -293,7 +275,7 @@ export function useFileDeletion({
           // Local Trash remains prompt-free; only permanent deletes need confirmation.
           needsConfirmation,
           confirmBatch: () =>
-            confirmOperation({
+            confirm({
               title: translate('common.delete', 'Delete'),
               // Count selected children even when ancestor roots subsume their deletes.
               description: [
@@ -319,15 +301,13 @@ export function useFileDeletion({
                 'auto.components.right.sidebar.useFileDeletion.92276aceb7',
                 'Delete'
               ),
-              confirmVariant: 'destructive',
-              returnFocus
+              confirmVariant: 'destructive'
             }),
           deleteNode: (node) =>
             runDelete(node, {
               started,
               onRecorded: node === roots.at(-1) ? started.end : undefined,
-              skipConfirmation: needsConfirmation ? 'confirmed' : 'not-needed',
-              returnFocus
+              skipConfirmation: needsConfirmation ? 'confirmed' : 'not-needed'
             })
         })
         if (deletedRoots === null || deletedRoots.length === 0) {
@@ -336,7 +316,7 @@ export function useFileDeletion({
         setSelectedPaths(remainingDeletionSelection(nodes, deletedRoots))
       })().finally(started.end)
     },
-    [confirmOperation, isWindows, runDelete, requestDelete, setSelectedPaths]
+    [confirm, isWindows, runDelete, requestDelete, setSelectedPaths]
   )
 
   return useMemo(

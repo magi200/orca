@@ -203,7 +203,7 @@ export function applyJournalDomainItem(
       ? null
       : readJournalDomainSubmissionAttempt(db, target, input.options.atHandoverOf, false)?.handover
   const next = previous
-    ? journalItemRevisionValue(previous, rendered, input.options.recovered ? null : savedAt)
+    ? journalItemRevisionValue(previous, rendered)
     : handover
       ? { ...rendered, sequence: handover.sequence, sequenceIndex: 1 }
       : rendered

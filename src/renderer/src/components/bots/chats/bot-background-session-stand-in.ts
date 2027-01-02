@@ -23,7 +23,6 @@ import {
 } from '#shared/window-ownership/window-claims'
 import type { Tab } from '#shared/workspace-layout/tab-groups/tab-types'
 import { folderWorkspaceKey } from '#shared/workspace/identity/workspace-scope'
-import type { ExecutionHostId } from '#shared/execution-host/execution-host'
 import {
   structuredTabsShowingConversation,
   type StructuredTab
@@ -43,28 +42,14 @@ function currentBotStandInOwnership(): BotStandInOwnership {
   }
 }
 
-const groupHomesByHost = new WeakMap<
-  readonly BotGroup[],
-  Map<ExecutionHostId, Map<string, string>>
->()
+const groupHomesByGroups = new WeakMap<readonly BotGroup[], Map<string, string>>()
 
 /** Each current or former member session's group home; the first group holding it wins, as in findBotGroupRoomOfSession. */
-function groupHomesBySession(
-  groups: readonly BotGroup[],
-  executionHostId: ExecutionHostId
-): Map<string, string> {
-  let byHost = groupHomesByHost.get(groups)
-  if (!byHost) {
-    byHost = new Map()
-    groupHomesByHost.set(groups, byHost)
-  }
-  let homes = byHost.get(executionHostId)
+function groupHomesBySession(groups: readonly BotGroup[]): Map<string, string> {
+  let homes = groupHomesByGroups.get(groups)
   if (!homes) {
     homes = new Map()
     for (const group of groups) {
-      if (group.hostId !== executionHostId) {
-        continue
-      }
       const home = folderWorkspaceKey(group.folderWorkspaceId)
       for (const room of [group, ...(group.threads ?? [])]) {
         for (const sessionId of [
@@ -77,7 +62,7 @@ function groupHomesBySession(
         }
       }
     }
-    byHost.set(executionHostId, homes)
+    groupHomesByGroups.set(groups, homes)
   }
   return homes
 }
@@ -88,11 +73,11 @@ export function botSessionStandIn(
   bots: readonly Bot[],
   groups: readonly BotGroup[],
   unifiedTabsByWorktree: Record<string, Tab[]>,
-  ownership: BotStandInOwnership = currentBotStandInOwnership(),
-  executionHostId: ExecutionHostId = bots[0]?.hostId ?? ownBotHost().hostId
+  ownership: BotStandInOwnership = currentBotStandInOwnership()
 ): (summary: AgentSessionStatusSummary) => string | null {
+  const executionHostId = ownBotHost().hostId
   const homes = new Set<string>(bots.map((bot) => folderWorkspaceKey(bot.folderWorkspaceId)))
-  const groupHomes = groupHomesBySession(groups, executionHostId)
+  const groupHomes = groupHomesBySession(groups)
   const opened = new Map<string, Set<string>>()
   const singleMainWindow =
     ownership.windowKey === MAIN_WINDOW_KEY && !hasWorkspaceOwners(ownership.snapshot)
@@ -166,10 +151,10 @@ export function botSessionStandIn(
 
 export function projectBotSessions(
   sessions: AgentSessionStatusSnapshot,
-  standIn: (summary: AgentSessionStatusSummary) => string | null,
-  executionHostId: ExecutionHostId = ownBotHost().hostId
+  standIn: (summary: AgentSessionStatusSummary) => string | null
 ): readonly StructuredTab[] {
   const tabs: StructuredTab[] = []
+  const executionHostId = ownBotHost().hostId
   for (const summary of sessions.values()) {
     const worktreeId = standIn(summary)
     if (worktreeId === null) {

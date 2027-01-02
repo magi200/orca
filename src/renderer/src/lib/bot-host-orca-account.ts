@@ -24,16 +24,16 @@ import {
   MAX_SIGN_IN_FOLLOW_MS,
   resolveWaitingSignInPrompt,
   waitBotHostSignInStep
-} from './bots/hosts/bot-host-orca-account-browser'
+} from './bot-host-orca-account-browser'
 import { refreshBotHost } from './bot-host-refresh'
-import { onBotHostSignInMayHaveChanged } from './bots/hosts/bot-host-sign-in-changes'
+import { onBotHostSignInMayHaveChanged } from './bot-host-sign-in-changes'
 import { botHostGeneration, onBotHostCameBack } from './bot-host-link-read'
 import {
   IDLE,
   newBotHostAccountEntry,
   type BotHostAccountEntry,
   type BotHostSignInView
-} from './bots/hosts/bot-host-orca-account-entry'
+} from './bot-host-orca-account-entry'
 import { subscribeToNothing } from '#shared/collections/subscribe-to-nothing'
 
 export type { BotHostSignInView }

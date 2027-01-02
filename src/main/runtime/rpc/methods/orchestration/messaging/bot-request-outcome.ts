@@ -2,20 +2,13 @@
  * a post where the asker asked is noted so the answer is never passed on twice, and a request that
  * ends with no answer, or is dropped unread, wakes the sender to tell the asker. */
 
-import { structuredAgentSessionSendTurn } from '#shared/structured-agent-session-send-turn'
-import { structuredAgentSessionTurnFailureLine } from '#shared/agent-session/requests/structured-agent-session-turn-failure'
 import type { MessageRow } from '../../../../orchestration/db/orchestration-records'
 import type { OrchestrationDb } from '../../../../orchestration/db/orchestration-db'
 import type { OrcaRuntimeService } from '../../../../orca-runtime'
 import { botOfSession } from '../../../../../bots/chats/bot-session-tabs'
 import { botRequestRecord } from './bot-request-record'
 import { readBotTurnRequests } from './bot-turn-requests'
-import {
-  ensureSenderRecords,
-  tellSender,
-  tellSenderHeld,
-  tellSenderNotStarted
-} from './bot-request-sender-notice'
+import { ensureSenderRecords, tellSender, tellSenderNotStarted } from './bot-request-sender-notice'
 import { noteBotQuestionFailure } from './bot-question-notices'
 import { runLifecycleWriteTransaction } from '../../../../orchestration/db/lifecycle-write-transaction-runner'
 import {
@@ -26,18 +19,11 @@ import { formatUsageLimitResetClock } from '#shared/agent-session/failures/agent
 import { getStructuredAgentSessionHost } from '../../../../../native-chat/agent-session-wire/host/structured-agent-session-registry'
 import type { TurnEndedVerdict } from '../../../../../native-chat/agent-session-wire/structured-agent-session-turn-context'
 import type { StructuredAgentSessionRequestFailure } from '../../../../../native-chat/agent-session-wire/observations/structured-agent-session-request-failures'
-import type { JournalSqlReads } from '../../../../../native-chat/agent-session-journal/journal-sql-reads'
-import { requireStructuredHost } from '../../../../../bots/hosts/bot-structured-host'
+import { requireStructuredHost } from '../../../../../bots/chats/bot-chat-session'
 import { botRequestsTurnAnswered } from '../../../../../bots/requests/bot-turn-answered-requests'
 import { readChatRequestFailure } from '../../../../orchestration/workers/turn-stops/chat-request-error-read'
 import { agentSubmissionNeverHandedOver } from '../../../../../../shared/agent-session/requests/agent-did-not-start'
 import type { AgentJournalSubmission } from '../../../../../../shared/agent-session/journal/agent-session-journal-types'
-import {
-  chatRequestError,
-  withGatewayRefusalDetail
-} from '../../../../orchestration/workers/turn-stops/chat-worker-error-words'
-import { agentJournalSubmissionKey } from '#shared/agent-session/journal/agent-session-journal-item-key'
-import { PROVIDER_EXIT_ROW_PREFIX } from '#shared/agent-session/lifecycle/stopping/agent-session-stop-row-identity'
 import { redactFailure } from '../../../../orchestration/workers/turn-stops/worker-turn-stop-wording'
 import { alertBotSideChatFailure } from '../../../../../bots/runs/bot-side-chat-failure-alert'
 import { failureNamingHostCap } from './turn-host-cap-refusal'
@@ -48,8 +34,7 @@ import {
   atLatestTurnEnd,
   botChatWorking,
   finishBotHandoffs,
-  passedOnForEnded,
-  type HandoffRecovery
+  type WorkerRecovery
 } from './bot-handoff-end'
 
 export {
@@ -68,10 +53,8 @@ export async function settleBotRequestTurn(
   turnId: string,
   ended?: TurnEndedVerdict
 ): Promise<void> {
-  if (ended?.outcome !== 'failure' && botOfSession(runtime.parts.bots.records, sessionId)) {
-    const chat = new BotRequestChat(runtime, sessionId)
-    await chat.settle(turnId, { why: 'ended', ended })
-    await recheckBotHandoffs(runtime, chat.db, sessionId)
+  if (ended?.outcome !== 'failure') {
+    await settleBotRequests(runtime, sessionId, turnId, { why: 'ended', ended })
   }
 }
 
@@ -91,43 +74,30 @@ export async function settleBotRequestFailure(
     return
   }
   const limited = failure.kind === 'turn' && error?.kind === 'usageLimitReached'
-  const chat = new BotRequestChat(runtime, failure.sessionId)
-  const { host, db } = chat
   const notice = limited
-    ? await host?.usageLimitContinue
-        ?.noticeAt(failure.sessionId, failure.id)
-        .catch(() => 'held' as const)
+    ? await getStructuredAgentSessionHost()
+        ?.usageLimitContinue?.noticeAt(failure.sessionId, failure.id)
+        .catch(() => undefined)
     : undefined
-  if (notice === 'superseded') {
+  if (notice === 'moved') {
     return
   }
-  const switching = notice === 'moved' || notice === 'held'
-  if (switching) {
-    await chat.settle(failure.id, {
-      why: 'held',
-      reason:
-        notice === 'held'
-          ? 'Orca could not move this chat to another account yet. It is still trying.'
-          : undefined
-    })
-  }
-  if (switching || submission?.continuesTurnItemId) {
-    await recheckBotHandoffs(runtime, db, failure.sessionId)
-  }
-  if (switching) {
-    return
-  }
-  const scheduled = limited ? undefined : await host?.readUsageLimitContinue(failure.sessionId)
-  const continues =
-    typeof notice === 'number' ||
-    (scheduled?.turnItemId === failure.id && scheduled.state === 'scheduled')
+  const continues = limited
+    ? notice === 'held' || typeof notice === 'number'
+    : await continuesAfterUsageLimit(failure.sessionId)
   const why = continues ? 'failed-continues' : 'failed'
   const text =
-    typeof notice === 'number'
-      ? `Usage limit reached. Orca continues at ${formatUsageLimitResetClock(notice)}.`
-      : await failureNamingHostCap(db, failure, error)
+    notice === 'held'
+      ? 'Orca could not move this chat to another account yet. It is still trying.'
+      : typeof notice === 'number'
+        ? `Usage limit reached. Orca continues at ${formatUsageLimitResetClock(notice)}.`
+        : await failureNamingHostCap(
+            runtime.parts.orchestration.getOrchestrationDb(),
+            failure,
+            error
+          )
   // The reason is mailed to other agents and paired computers, so redact it as worker escalations do.
-  const reason = text ? redactFailure(withGatewayRefusalDetail(text, error)) : undefined
+  const reason = text ? redactFailure(text) : undefined
   noteBotQuestionFailure(failure.sessionId, { requestId: failure.id, why, reason })
   // A send never handed to the agent never reached it: the request is still open, and Orca hands it
   // over again on the chat's next turn that starts (or its Retry card does), so its sender hears
@@ -138,11 +108,11 @@ export async function settleBotRequestFailure(
     return
   }
   // A refused send settles only itself: other agents' mail refused says nothing of earlier requests.
-  const refusedSend = failure.kind === 'refused-send'
-  await chat.settle(failure.id, { why, reason, refusedSend })
-  if (!refusedSend) {
-    await recheckBotHandoffs(runtime, db, failure.sessionId, failure.id)
-  }
+  await settleBotRequests(runtime, failure.sessionId, failure.id, {
+    why,
+    reason,
+    refusedSend: failure.kind === 'refused-send'
+  })
   await alertBotSideChatFailure(runtime, bot, failure, { error, why, reason })
 }
 
@@ -196,98 +166,9 @@ async function tellPendingNotStarted(
   })
 }
 
-const PROVIDER_EXIT_ROW_KEY = agentJournalSubmissionKey(PROVIDER_EXIT_ROW_PREFIX)
-
-class BotRequestChat {
-  constructor(
-    readonly runtime: OrcaRuntimeService,
-    readonly sessionId: string,
-    readonly db = runtime.parts.orchestration.getOrchestrationDb(),
-    readonly host = getStructuredAgentSessionHost()
-  ) {}
-
-  private get current() {
-    return !this.db.isClosed && this.host === getStructuredAgentSessionHost()
-  }
-
-  async settle(turnId: string, verdict: Parameters<typeof settleBotRequests>[2]) {
-    if (this.current) {
-      await settleBotRequests(this, turnId, verdict)
-    }
-  }
-
-  private async openedBy(reads: JournalSqlReads, turn: string) {
-    const { opener } = await reads.turnAttribution(turn, Number.MAX_SAFE_INTEGER)
-    return opener ? await reads.acceptedSendOfRow(opener.itemId) : null
-  }
-
-  // A newer prompt can clear the chat’s stop. Only an automatic send continues this turn.
-  async follow(heldTurn: string, failedTurn?: string) {
-    const { host, sessionId } = this
-    if (!host) {
-      return
-    }
-    const reads = await host.journalReads(sessionId)
-    // A later Continue can name an earlier turn, so mail the held turn took is settled separately.
-    const settleFrom = async (last: string, verdict: Parameters<typeof this.settle>[1]) => {
-      for (const id of new Set([last, heldTurn])) {
-        await this.settle(id, verdict)
-      }
-    }
-    let turn = heldTurn
-    for (;;) {
-      // Every Antigravity Continue names the first limited turn, so also look from the one this turn continued.
-      const openedBy = await this.openedBy(reads, turn)
-      const turns = openedBy?.continuesTurnItemId ? [turn, openedBy.continuesTurnItemId] : [turn]
-      for (const id of turns) {
-        const disposition = await host.usageLimitContinue.disposition(sessionId, id)
-        if (disposition !== 'ended' || !this.current) {
-          return
-        }
-      }
-      const sent = await reads.turnContinuation(turns)
-      if (
-        !sent ||
-        sent.clientMessageId === openedBy?.clientMessageId ||
-        sent.dispatchState === 'rejected'
-      ) {
-        break
-      }
-      const { clientMessageId, payloadFingerprint: fingerprint } = sent
-      const snapshot = await reads.automationRun(clientMessageId, [clientMessageId])
-      const answer = structuredAgentSessionSendTurn(snapshot, { clientMessageId, fingerprint })
-      const next = answer.kind === 'turn' ? answer : answer.kind === 'shared' ? answer.turn : null
-      if (!next) {
-        return
-      }
-      if (next.turn.state !== 'completed' && next.itemId !== failedTurn) {
-        if (next.turn.state !== 'interrupted' || next.turn.outcome) {
-          return
-        }
-        // Interrupted can also mean that Orca quit. After a restart only the saved exit row proves a crash.
-        const { items } = await reads.requestFailure('turn', next.itemId)
-        if (!items.some((item) => item.itemId.startsWith(PROVIDER_EXIT_ROW_KEY))) {
-          return
-        }
-      }
-      if (next.turn.outcome === 'success') {
-        await settleFrom(next.itemId, { why: 'ended' })
-        return
-      }
-      turn = next.itemId
-    }
-    const snapshot = await reads.requestFailure('turn', turn)
-    const line = structuredAgentSessionTurnFailureLine(snapshot.items, turn) ?? ''
-    const error = chatRequestError(snapshot, { kind: 'turn', id: turn })
-    await settleFrom(turn, {
-      why: 'failed',
-      reason: redactFailure(withGatewayRefusalDetail(line, error))
-    })
-  }
-}
-
 async function settleBotRequests(
-  { runtime, sessionId, db }: BotRequestChat,
+  runtime: OrcaRuntimeService,
+  sessionId: string,
   turnId: string,
   {
     why,
@@ -295,7 +176,7 @@ async function settleBotRequests(
     refusedSend = false,
     ended
   }: {
-    why: 'ended' | 'failed' | 'failed-continues' | 'held'
+    why: 'ended' | 'failed' | 'failed-continues'
     reason?: string
     refusedSend?: boolean
     ended?: TurnEndedVerdict
@@ -306,6 +187,7 @@ async function settleBotRequests(
   if (!bot) {
     return
   }
+  const db = runtime.parts.orchestration.getOrchestrationDb()
   const host = await requireStructuredHost(runtime)
   const reads = await host.journalReads(sessionId)
   const { requestIds, noticeIds, turnMailIds, wokenParentIds, workerReports } =
@@ -318,7 +200,7 @@ async function settleBotRequests(
   const inheritsRuns = noticeIds.length > 0
   const settle = async (
     ids: readonly string[],
-    recovery?: HandoffRecovery
+    recovery?: WorkerRecovery
   ): Promise<'stale' | void> => {
     // Questions are decided by the question reconciler (mailbox/questions), from who took them.
     const open = ids.filter((id) => {
@@ -327,15 +209,8 @@ async function settleBotRequests(
         request?.purpose === 'handoff' && db.botRequestOutcomes.getBotRequestOutcome(id) === null
       )
     })
-    if (open.length === 0 && !recovery?.answered?.length) {
+    if (open.length === 0) {
       return
-    }
-    if (why === 'held' || why === 'failed-continues') {
-      // The mailbox may be a Run. Save the actual chat and turn that took these requests.
-      db.botRequestOutcomes.saveHandoffLimit(open, sessionId, turnId)
-      if (why === 'held' && !reason) {
-        return
-      }
     }
     // The worker snapshot already checked this handoff, including Runs from a replaced Home.
     if (!recovery && botChatWorking(db, sessionId, inheritsRuns)) {
@@ -346,9 +221,9 @@ async function settleBotRequests(
       why === 'ended'
         ? open.filter((id) => {
             const record = botRequestRecord(db, id)
-            // While its parent is open, a chain child stays open so its sender waits instead of redoing it.
+            // A chain child stays open on soft end so its sender keeps waiting instead of redoing it.
             if (record?.answersRequest !== undefined && !record.group) {
-              return recovery !== undefined && passedOnForEnded(db, id)
+              return false
             }
             // A parent yields while a linked child request is still open; child settlement wakes it.
             return (
@@ -360,10 +235,8 @@ async function settleBotRequests(
               })
             )
           })
-        : why === 'held'
-          ? open.filter((id) => botRequestRecord(db, id)?.group)
-          : open
-    if (toSettle.length === 0 && !recovery?.answered?.length) {
+        : open
+    if (toSettle.length === 0) {
       return
     }
     const messages = toSettle.map((id) => db.inbox.getMessageById(id))
@@ -378,23 +251,10 @@ async function settleBotRequests(
           ...noticeIds,
           ...(recovery?.otherReports ?? [])
         ])
-      const old = new Set(recovery?.old)
-      const closing: string[] = []
       for (const message of messages) {
         if (message && (!deferActing || wokenParentIds.has(message.id))) {
-          if (old.has(message.id)) {
-            closing.push(message.id)
-            continue
-          }
-          if (why === 'failed-continues' && tellSenderHeld(runtime, db, message, reason) !== null) {
-            continue
-          }
-          const outcome = why === 'held' ? 'failed-continues' : why
-          tellSender(runtime, db, message, 'unanswered', outcome, reason)
+          tellSender(runtime, db, message, 'unanswered', why, reason)
         }
-      }
-      if (closing.length > 0) {
-        db.botRequestOutcomes.recordHandoffsUnanswered(closing)
       }
     }
     if (!recovery) {
@@ -413,9 +273,6 @@ async function settleBotRequests(
       }
       if (!recovery.current()) {
         return 'stale'
-      }
-      if (recovery.answered?.length) {
-        db.botRequestOutcomes.recordBotHandoffsEnded(recovery.answered)
       }
       notify()
     })
@@ -440,21 +297,11 @@ async function settleBotRequests(
   )
 }
 
-export async function recheckBotHandoffs(
-  runtime: OrcaRuntimeService,
-  db: OrchestrationDb,
-  only?: string,
-  failedTurn?: string
-) {
+/** Orca sends the chat "continue" once the limit resets, which runs the failed turn's work again.
+ *  Nothing else reruns a failed turn on its own: Resume releases only the mail queued behind it. */
+async function continuesAfterUsageLimit(sessionId: string): Promise<boolean> {
   const host = getStructuredAgentSessionHost()
-  if (!host || db.isClosed) {
-    return
-  }
-  for (const { chat, turn } of db.botRequestOutcomes.listHeldBotHandoffs(only)) {
-    await new BotRequestChat(runtime, chat, db, host)
-      .follow(turn, failedTurn)
-      .catch((error: unknown) => console.warn('[bots] could not check a held handoff', error))
-  }
+  return (await host?.readUsageLimitContinue(sessionId))?.state === 'scheduled'
 }
 
 /** Run mailboxes this chat coordinated that have no other live coordinator now. */
@@ -508,8 +355,8 @@ export async function dropUnreadBotRequests(
         droppedById.set(message.id, message)
       }
     }
-    // A pause's Stop ends the turn, which settles a handoff it had read, and workers go on; so only
-    // terminal chat/bot drops settle read-but-unanswered handoffs here.
+    // Pausing only holds new unread mail and does not abort running turns or workers, so only
+    // terminal chat/bot drops settle read-but-unanswered handoffs.
     if (why !== 'paused') {
       const ownedRuns = onlyTo ? ownedRunMailboxes(db, onlyTo) : null
       for (const { message } of db.botRequestOutcomes.listOpenBotHandoffs(botId)) {

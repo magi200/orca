@@ -1,4 +1,4 @@
-type DiagnosticFetchTimeout = {
+export type DiagnosticFetchTimeout = {
   readonly signal: AbortSignal
   readonly timedOut: boolean
   dispose: () => void

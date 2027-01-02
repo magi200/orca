@@ -4,7 +4,6 @@
 // second row.
 import type { BotTeamShareOffer } from '#shared/bots/sharing/bot-team-share-seal'
 import { isDevicePublicKeyB64 } from '#shared/remote-runtime/pairing/device-key-proof'
-import { sameRelayAccount } from '../../../mobile-cloud-relay/authentication/same-relay-account'
 import type { RelayDeviceBinding } from '../../../mobile-cloud-relay/pairing/relay-revoke-outbox'
 import type { MobileRelayPairingProvider } from '../runtime-rpc-pairing-types'
 import type { AccountPhone } from './device-entry'
@@ -12,11 +11,9 @@ import type { BotShareDevice, BotShareDeviceStore, BotShareGrant } from './bot-s
 
 /** `devicePublicKey`: the device's Ed25519 key, which it signs in to Relay and this host with.
  *  `accountPhone`: a phone's own sign-in accepted, as its pass proves it, with no computer behind it.
- *  `acceptedShareId`: the share that was accepted.
  *  `phone`: the teammate's computer that asked for a phone's key, and the share it is under. */
 type BotShareOfferAsk = BotShareGrant & {
   devicePublicKey: string
-  acceptedShareId?: string
   accountPhone?: AccountPhone
   phone?: { parentDeviceId: string; shareId: string }
 }
@@ -66,7 +63,6 @@ export async function bindBotShareDevice(
       scope: ask.phone || ask.accountPhone ? 'mobile' : 'runtime',
       ...(ask.accountPhone ? { accountPhone: ask.accountPhone } : {}),
       devicePublicKeyB64: ask.devicePublicKey,
-      ...(ask.acceptedShareId ? { acceptedShareId: ask.acceptedShareId } : {}),
       ...ask.phone
     }
   )
@@ -108,6 +104,6 @@ function holdsResumeCredential(device: BotShareDevice, minted: RelayDeviceBindin
     current !== undefined &&
     current.inviteExpiresAt === undefined &&
     current.relayHostId === minted.relayHostId &&
-    sameRelayAccount(current.ownerIdentityKey, minted.ownerIdentityKey)
+    current.ownerIdentityKey === minted.ownerIdentityKey
   )
 }

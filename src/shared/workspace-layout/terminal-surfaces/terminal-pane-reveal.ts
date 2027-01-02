@@ -12,14 +12,7 @@ export type TerminalPaneRevealTarget = {
 /** Without a tab, the window shows the workspace as it last left it. */
 export type TerminalRevealTarget = Omit<TerminalPaneRevealTarget, 'tabId'> & { tabId?: string }
 
-export type TerminalPaneRevealOptions = {
-  signal?: AbortSignal
-  timeoutMs?: number
-}
-
-export type TerminalPaneRevealRequest =
-  | (TerminalRevealTarget & { requestId: string; deadlineAtMs?: number; cancel?: false })
-  | { requestId: string; cancel: true }
+export type TerminalPaneRevealRequest = TerminalRevealTarget & { requestId: string }
 
 export type TerminalPaneRevealReply = { requestId: string; revealed: boolean }
 

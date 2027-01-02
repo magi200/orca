@@ -13,10 +13,6 @@ import {
   type MobileMarkdownTreeCache
 } from './mobile-markdown-growing-tree'
 import { parseMobileMarkdownTree } from './mobile-markdown-tree'
-import {
-  createMobileMarkdownSettledCache,
-  mobileMarkdownSettledVariantKey
-} from './mobile-markdown-settled-cache'
 import { protectMobileMarkdownVisualLines } from '../blocks/mobile-markdown-visual-lines'
 import {
   drawMobileMarkdownBotMentions,
@@ -24,22 +20,72 @@ import {
 } from './mobile-markdown-mentions'
 import { showSlackBold, showSlackCodeEscapes } from '#shared/connectors/slack-message-markup'
 import { showSlackMentionTokens, type ChatPeople } from '#shared/connectors/slack-mention-tokens'
-import {
-  showNativeChatInvocations,
-  type NativeChatInvocations
-} from '#shared/native-chat/input/commands/native-chat-invocation-tokens'
 import { replaceMdastEmojiShortcodes } from '#shared/markdown/chat-emoji-shortcodes'
 
 const NO_DIRECTIVES: NativeChatVisualDirective[] = []
 const NO_CARDS: NativeChatDirectiveBotCard[] = []
 
-const settledTreeCache = createMobileMarkdownSettledCache()
-const resolveSettledTree = settledTreeCache.resolve
-const storeSettledTree = settledTreeCache.storeLinked
+const MAX_SETTLED_TREE_ENTRIES = 256
+const MAX_SETTLED_TREE_CHARS = 1_500_000
+const MAX_SETTLED_TREE_ENTRY_CHARS = 64_000
+type SettledTreeEntry = { readonly root: Root; readonly chars: number }
+
+const settledTrees = new Map<string, SettledTreeEntry>()
+let settledTreeChars = 0
+
+function cloneMdastValue(value: unknown): unknown {
+  if (Array.isArray(value)) {
+    return value.map(cloneMdastValue)
+  }
+  if (value && typeof value === 'object') {
+    const copy: Record<string, unknown> = {}
+    for (const [key, entry] of Object.entries(value)) {
+      copy[key] = key === 'position' ? entry : cloneMdastValue(entry)
+    }
+    return copy
+  }
+  return value
+}
+
+function cloneMdastRoot(root: Root): Root {
+  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: recursive structural clone preserves mdast Root shape
+  return cloneMdastValue(root) as Root
+}
+
+function readSettledTree(key: string): Root | undefined {
+  const hit = settledTrees.get(key)
+  if (!hit) {
+    return undefined
+  }
+  settledTrees.delete(key)
+  settledTrees.set(key, hit)
+  return hit.root
+}
+
+function writeSettledTree(key: string, root: Root, chars: number): void {
+  const prev = settledTrees.get(key)
+  if (prev) {
+    settledTreeChars -= prev.chars
+    settledTrees.delete(key)
+  }
+  settledTrees.set(key, { root, chars })
+  settledTreeChars += chars
+  while (
+    settledTrees.size > MAX_SETTLED_TREE_ENTRIES ||
+    settledTreeChars > MAX_SETTLED_TREE_CHARS
+  ) {
+    const oldest = settledTrees.entries().next().value
+    if (!oldest) {
+      break
+    }
+    settledTrees.delete(oldest[0])
+    settledTreeChars -= oldest[1].chars
+  }
+}
 
 /** Chat links drawn into the tree: host-confirmed file paths and `#123` refs; with
  *  `slackMentions`, a Slack message's mentions, code and bold; with `slackPeople`, Slack's mention
- *  tokens; with `invocations`, the commands and skills a person's message invokes. */
+ *  tokens. */
 type MobileMarkdownTreeLinks = {
   fileLinkExists: FileLinkExists | undefined
   /** The folder name relative paths resolve from. */
@@ -47,7 +93,6 @@ type MobileMarkdownTreeLinks = {
   githubRepo: MobileMarkdownLinks['githubRepo'] | undefined
   slackMentions?: boolean
   slackPeople?: ChatPeople | null
-  invocations?: NativeChatInvocations | null
   emojiShortcodes?: boolean
 }
 
@@ -57,10 +102,6 @@ function isStarredEmphasis(node: { type: string; data?: EmphasisData }): boolean
 
 function mentionNode(value: string): { type: string; value: string } {
   return { type: 'mention', value }
-}
-
-function invocationNode(value: string): { type: string; value: string; invocation: true } {
-  return { type: 'mention', value, invocation: true }
 }
 
 /** The tree MobileMarkdown draws; with `visuals`, directive lines become placeholders. With
@@ -76,7 +117,6 @@ export function useMobileMarkdownTree(
     githubRepo,
     slackMentions = false,
     slackPeople = null,
-    invocations = null,
     emojiShortcodes = false
   }: MobileMarkdownTreeLinks,
   documentImages = false
@@ -90,8 +130,8 @@ export function useMobileMarkdownTree(
     [text, visuals]
   )
   const source = visualLines?.text ?? text
-  const applyLink = useMemo(
-    () => (tree: Root, exists: FileLinkExists | undefined) => {
+  const link = useMemo(
+    () => (tree: Root) => {
       drawMobileMarkdownBotMentions(tree)
       if (slackMentions) {
         drawMobileMarkdownSlackMentions(tree)
@@ -100,12 +140,9 @@ export function useMobileMarkdownTree(
       } else if (slackPeople) {
         showSlackMentionTokens(tree, slackPeople, mentionNode)
       }
-      if (invocations) {
-        showNativeChatInvocations(tree, invocations, invocationNode)
-      }
       // Same order as desktop: file links first, so a path's `#` never becomes an issue link.
-      if (exists) {
-        linkNativeChatFilePaths(tree, exists, false, fileLinkRootName)
+      if (fileLinkExists) {
+        linkNativeChatFilePaths(tree, fileLinkExists, false, fileLinkRootName)
       }
       if (githubRepo) {
         linkGitHubReferences(tree, githubRepo === 'qualified-only' ? null : githubRepo)
@@ -114,72 +151,34 @@ export function useMobileMarkdownTree(
         replaceMdastEmojiShortcodes(tree)
       }
     },
-    [emojiShortcodes, fileLinkRootName, githubRepo, invocations, slackMentions, slackPeople]
-  )
-  const link = useMemo(
-    () => (tree: Root) => applyLink(tree, fileLinkExists),
-    [applyLink, fileLinkExists]
-  )
-  const hasFileLinkExists = fileLinkExists !== undefined
-  const variant = useMemo(
-    () =>
-      mobileMarkdownSettledVariantKey({
-        chatMath,
-        documentImages,
-        slackMentions,
-        slackPeople,
-        invocations,
-        hasFileLinkExists,
-        fileLinkRootName,
-        githubRepo,
-        emojiShortcodes
-      }),
-    [
-      chatMath,
-      documentImages,
-      slackMentions,
-      slackPeople,
-      invocations,
-      hasFileLinkExists,
-      fileLinkRootName,
-      githubRepo,
-      emojiShortcodes
-    ]
+    [emojiShortcodes, fileLinkExists, fileLinkRootName, githubRepo, slackMentions, slackPeople]
   )
   // Streaming text grows a little each frame; blocks it finished earlier are not parsed again.
   const cache = useRef<MobileMarkdownTreeCache | null>(null)
   const root = useMemo(() => {
-    if (!growing) {
-      // react-doctor-disable-next-line react-doctor/no-ref-current-in-render
-      const previous = cache.current
-      // react-doctor-disable-next-line react-doctor/no-ref-current-in-render
-      cache.current = null
-      if (!fileLinkExists && previous !== null && previous.offset > 0) {
-        const parsed = parseGrowingMobileMarkdownTree(
-          previous,
-          source,
-          false,
-          chatMath,
-          link,
-          documentImages
-        )
-        storeSettledTree({ source, variant, root: parsed.root })
-        return parsed.root
+    if (!growing && source.length <= MAX_SETTLED_TREE_ENTRY_CHARS) {
+      const settledKey = `${chatMath ? 1 : 0}\0${documentImages ? 1 : 0}\0${source}`
+      const hit = readSettledTree(settledKey)
+      if (hit) {
+        // react-doctor-disable-next-line react-doctor/no-ref-current-in-render
+        cache.current = null
+        const cloned = cloneMdastRoot(hit)
+        link(cloned)
+        return cloned
       }
-      return resolveSettledTree({
-        source,
-        chatMath,
-        documentImages,
-        variant,
-        fileLinkExists,
-        parse: () => parseMobileMarkdownTree(source, false, chatMath, undefined, documentImages),
-        link: applyLink
-      })
+      // react-doctor-disable-next-line react-doctor/no-ref-current-in-render
+      if (cache.current === null) {
+        const base = parseMobileMarkdownTree(source, false, chatMath, undefined, documentImages)
+        writeSettledTree(settledKey, base, source.length)
+        const cloned = cloneMdastRoot(base)
+        link(cloned)
+        return cloned
+      }
     }
     const parsed = parseGrowingMobileMarkdownTree(
       cache.current,
       source,
-      true,
+      growing,
       chatMath,
       link,
       documentImages
@@ -188,7 +187,7 @@ export function useMobileMarkdownTree(
     // react-doctor-disable-next-line react-doctor/no-ref-current-in-render
     cache.current = parsed.cache
     return parsed.root
-  }, [source, growing, chatMath, documentImages, variant, applyLink, link, fileLinkExists])
+  }, [source, growing, chatMath, link, documentImages])
   return {
     root,
     directives: visualLines?.directives ?? NO_DIRECTIVES,

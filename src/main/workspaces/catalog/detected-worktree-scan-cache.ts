@@ -44,9 +44,9 @@ import {
 } from './worktree-catalog-observation-hygiene'
 
 // The sidebar accepts an observation this long after its scan finished; fresher demand refreshes the shared owner.
-const DETECTED_WORKTREE_SCAN_CACHE_TTL_MS = 5_000
+export const DETECTED_WORKTREE_SCAN_CACHE_TTL_MS = 5_000
 
-type DetectedWorktreeSideEffectToken = Readonly<{
+export type DetectedWorktreeSideEffectToken = Readonly<{
   generation: number
   authorizedRootsRevision: number
   wslDistro?: string
@@ -54,13 +54,12 @@ type DetectedWorktreeSideEffectToken = Readonly<{
   authorityCurrent?: () => boolean
 }>
 
-type DetectedWorktreeMetadataPrune = Readonly<{
+export type DetectedWorktreeMetadataPrune = Readonly<{
   expectation: NativeLocalWorktreeMetadataScanExpectation
 }>
 
-type DetectedWorktreeScanResult = {
+export type DetectedWorktreeScanResult = {
   gitWorktrees: GitWorktreeInfo[]
-  selectedCheckoutCanonicalPath?: string
   fresh: boolean
   /** Mutation overtook this scan; publishing its missing rows as authoritative would falsely delete new worktrees. */
   superseded: boolean
@@ -140,9 +139,6 @@ export async function listDetectedGitWorktrees(
   const authorityCurrent = (): boolean => isCurrentWorktreeCatalogObservation(observation)
   return {
     gitWorktrees,
-    ...(observation.selectedCheckoutCanonicalPath
-      ? { selectedCheckoutCanonicalPath: observation.selectedCheckoutCanonicalPath }
-      : {}),
     authorityCurrent,
     fresh: claim !== null,
     superseded: superseded || !generationCurrent,
@@ -275,7 +271,7 @@ export async function applyFreshDetectedWorktreeScanSideEffects(
   return true
 }
 
-function rememberLocalWorktreeRoots(
+export function rememberLocalWorktreeRoots(
   store: Store,
   repo: Repo,
   gitWorktrees: GitWorktreeInfo[],

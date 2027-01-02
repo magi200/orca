@@ -65,8 +65,7 @@ export function createBackendShutdownCheckpointService(
             senderId: writer?.webContentsId ?? 0,
             args: [capture, senderWindowKey, writer]
           },
-          controller.signal,
-          { holdUntilBack: true }
+          controller.signal
         )
         .then((result): ShutdownCheckpointResult =>
           isShutdownCheckpointResult(result) ? result : { ok: false }

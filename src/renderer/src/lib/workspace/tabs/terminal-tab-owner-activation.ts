@@ -11,8 +11,7 @@ export function activateTerminalTabOnOwner(
   tabId: string,
   leafId: string | null,
   ownerEnvironmentId?: string | null,
-  expectedPairingRevision?: number,
-  options?: { signal?: AbortSignal; focusIntentExpiresAt?: number }
+  expectedPairingRevision?: number
 ): void {
   const state = useAppStore.getState()
   const environmentId =
@@ -28,11 +27,7 @@ export function activateTerminalTabOnOwner(
     environmentId,
     leafId,
     expectedPairingRevision,
-    expectedCurrentLocalTabId: resolveWebSessionVisibleTabId(state, worktreeId),
-    ...(options?.signal ? { signal: options.signal } : {}),
-    ...(options?.focusIntentExpiresAt !== undefined
-      ? { focusIntentExpiresAt: options.focusIntentExpiresAt }
-      : {})
+    expectedCurrentLocalTabId: resolveWebSessionVisibleTabId(state, worktreeId)
   })
 }
 

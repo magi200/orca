@@ -2,8 +2,7 @@ import { readTerminalPathExistence } from './terminal-path-exists-cache'
 import type { TerminalPathExistsCache } from './terminal-path-exists-cache'
 import {
   findTerminalFileLinksAtBufferPosition,
-  findSoftWrappedTerminalHttpLinkAtBufferPosition,
-  isDirectTerminalFileLinkGuess
+  findSoftWrappedTerminalHttpLinkAtBufferPosition
 } from '#shared/terminal/links/terminal-link-buffer-hit-testing'
 import { terminalLogicalLinkHasOscLink } from '#shared/terminal/links/terminal-osc-link-cells'
 import { findTableCellFileLinksOnRow } from './terminal-table-cell-file-links'
@@ -42,7 +41,6 @@ type FileLinkHitTestDeps = {
 
 type ClickedFileLink = FileLinkTarget & {
   pathText: string
-  displayText: string
   cachedExists: boolean | undefined
   hasOscLink: boolean
   /** Opens only once the host has found its file. */
@@ -120,7 +118,6 @@ export function openFilePathLinkAtBufferPosition(
     links.push({
       ...target,
       pathText: parsed.pathText,
-      displayText: parsed.displayText,
       cachedExists,
       guess,
       fromRepoRoot: prefersRepoRoot && resolveHost === repoRootHost,
@@ -133,13 +130,16 @@ export function openFilePathLinkAtBufferPosition(
     })
   }
 
-  // Why: only a written path, a confirmed guess, or an unspaced `$` / trailing-prose file URI guess without an OSC 8 link takes the click; prose beside a path stays ordinary text.
+  // Why: only a written path, a confirmed guess, or an unspaced `$` guess without an OSC 8 link takes the click; prose beside a path stays ordinary text.
   if (
     !links.some(
       (link) =>
         !link.guess ||
         link.cachedExists === true ||
-        (link.cachedExists !== false && !link.hasOscLink && isDirectTerminalFileLinkGuess(link))
+        (link.cachedExists !== false &&
+          !link.hasOscLink &&
+          link.pathText.includes('$') &&
+          !/\s/.test(link.pathText))
     )
   ) {
     return false

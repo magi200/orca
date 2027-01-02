@@ -55,7 +55,7 @@ function Initials({ name }: { name: string }): React.JSX.Element {
 }
 
 /** Where a message came from, as one quiet line over the bubble: "Sam Lee via Slack". */
-function MobileNativeChatConnectorAskerTag({
+export function MobileNativeChatConnectorAskerTag({
   asker,
   fontScale,
   nameless = false
@@ -251,7 +251,11 @@ export function MobileNativeChatUserMessageNotes({
   )
 }
 
-function MobileNativeChatSentAsGoal({ fontScale }: { fontScale: number }): React.JSX.Element {
+export function MobileNativeChatSentAsGoal({
+  fontScale
+}: {
+  fontScale: number
+}): React.JSX.Element {
   const colors = useMobileColors()
   const styles = useThemedStyles(stylesSheet)
   const t = useMobileTranslation()
@@ -266,7 +270,7 @@ function MobileNativeChatSentAsGoal({ fontScale }: { fontScale: number }): React
 }
 
 /** Collapsed under one note, each line muted and marked, so they read as context, never a request. */
-function MobileNativeChatConnectorNoAccessNote({
+export function MobileNativeChatConnectorNoAccessNote({
   asker,
   fontScale
 }: {

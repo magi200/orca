@@ -26,8 +26,7 @@ export function BrowserAnnotateSelectionOverlays({
   pendingDraftKey,
   initialDraft,
   onDraftChange,
-  onClearDraft,
-  onPickMore
+  onClearDraft
 }: {
   activeTool: BrowserAnnotateTool | null
   notesPageId: string
@@ -41,12 +40,12 @@ export function BrowserAnnotateSelectionOverlays({
   initialDraft: BrowserAnnotationDraft | undefined
   onDraftChange: (draft: BrowserAnnotationDraft) => void
   onClearDraft: (key: string) => void
-  onPickMore: () => void
 }): React.JSX.Element {
   const {
     pendingAnnotationPayload,
     selectedPayloads = [],
     handleOpenPendingFromSelection,
+    handlePickMoreElements,
     handleRemoveSelectedElement,
     handleClearSelectedElements,
     handleCopySelectedElements,
@@ -123,7 +122,7 @@ export function BrowserAnnotateSelectionOverlays({
           }}
           onCancel={handleCancelPendingBrowserAnnotation}
           onRemoveElement={handleRemoveSelectedElement}
-          onPickMore={onPickMore}
+          onPickMore={handlePickMoreElements}
           onCopyElements={handleCopySelectedElements}
           onCutElements={handleCutSelectedElements}
           onNavigateElement={handleNavigateGrabSelection}

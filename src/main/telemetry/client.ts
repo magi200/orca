@@ -10,7 +10,6 @@ import type { GlobalSettings } from '#shared/settings/global-settings-types'
 import { consumeBurstToken, resetBurstCapsForSession } from './burst-cap'
 import { isDesktopProfileTelemetryOwner } from '../startup/profile-startup/desktop-profile-instance-lock'
 import { createSidebarChoiceReporter } from './sidebar-choice'
-import * as routineCleanup from './routine-cleanup-filter'
 import * as sampling from './event-sampling'
 import * as openPerformanceSummary from './open-performance-summary'
 import * as protectedMilestones from './protected-milestones'
@@ -132,15 +131,11 @@ export function initTelemetry(
   setRolloutInstallId(store.getSettings().telemetry?.installId ?? null)
   resetBurstCapsForSession()
   dailyRows = observationExpiries.item.length = observationExpiries.other.length = 0
-  const isOrdinaryDesktopMain =
-    options?.desktopCoreOwner !== 'backend' &&
-    options?.desktopCoreOwner !== 'backend_restarted' &&
-    options?.isServeMode !== true
+  const isBackendOwner =
+    options?.desktopCoreOwner === 'backend' || options?.desktopCoreOwner === 'backend_restarted'
   sampling.resetEventSamplingForSession({
-    dedupeAgentStarted: isOrdinaryDesktopMain,
-    enforceDeliveryRules: isOrdinaryDesktopMain
+    dedupeAgentStarted: !isBackendOwner && options?.isServeMode !== true
   })
-  routineCleanup.setRoutineCleanupFiltering(isOrdinaryDesktopMain)
   openPerformanceSummary.resetOpenPerformanceSummary()
   shuttingDown = false
   // Reset banner/app-open gating each launch, not once per install.
@@ -204,7 +199,7 @@ export function initTelemetry(
   postHogStart.deferStart(WRITE_KEY, store, scheduleStart, () => void startPostHogClient())
   startOwnedSidebarChoices(false)
   openPerformanceSummary.bindOpenPerformanceSummary(store, isTelemetryEnabled, track)
-  if (isOrdinaryDesktopMain) {
+  if (!isBackendOwner && options?.isServeMode !== true) {
     dailyUsage.bindDailyUsageSession(installId)
   }
   telemetryAdmissionListeners.notify()
@@ -280,8 +275,6 @@ function ensurePostHogClient(): PostHog | null {
 }
 
 export const isTelemetryInitialized = (): boolean => storeRef !== null
-export const isRoutineCleanupFilteringActive = (): boolean =>
-  !shuttingDown && storeRef !== null && routineCleanup.shouldFilterRoutineCleanupReports()
 
 export const telemetrySettings = (): GlobalSettings['telemetry'] | undefined =>
   storeRef?.getSettings().telemetry
@@ -322,7 +315,7 @@ export function trackAndConfirm<N extends events.EventName>(
   return track(name, props)
 }
 
-type TrackOutcome = 'tracked' | 'daily_suppressed' | 'routine_skipped' | 'dropped'
+type TrackOutcome = 'tracked' | 'daily_suppressed' | 'dropped'
 
 export function track<N extends events.EventName>(name: N, props: events.EventProps<N>): boolean {
   return trackEvent(name, props) === 'tracked'
@@ -335,10 +328,6 @@ export function trackAgentStarted(
   return trackEvent('agent_started', props, observeDailySuppression)
 }
 
-export const trackLegacyJournalRetirement = (
-  props: events.EventProps<'legacy_journal_retirement'>
-): TrackOutcome => trackEvent('legacy_journal_retirement', props)
-
 function trackRemoteOutcomeObserved(id: string, props: Readonly<Record<string, unknown>>): boolean {
   const key = props && typeof props === 'object' && 'key' in props ? props.key : null
   const bucket = typeof key === 'string' && key.startsWith('bot_item_show_') ? 'item' : 'other'
@@ -349,6 +338,20 @@ function trackRemoteOutcomeObserved(id: string, props: Readonly<Record<string, u
   observationExpiries[bucket] = [...expiries.slice(-29), performance.now() + 60_000]
   const result = isTelemetryEnabled() && validate('remote_outcome_observed', props)
   return Boolean(result && result.ok && remote.rollUpRemoteOutcome(result.props))
+}
+
+function isAgentStartedDailySuppressed(
+  observeDailySuppression: boolean,
+  name: events.EventName,
+  installSampleRate: number | undefined,
+  sampleRate: number
+): boolean {
+  return (
+    observeDailySuppression &&
+    name === 'agent_started' &&
+    installSampleRate === undefined &&
+    sampleRate === 0
+  )
 }
 
 function trackEvent<N extends events.EventName>(
@@ -368,27 +371,22 @@ function trackEvent<N extends events.EventName>(
     return trackRemoteOutcomeObserved(id, props) ? 'tracked' : 'dropped'
   }
   const now = Date.now()
-  const dailyRuleOutcome = dailyUsage.tryRecordDailyRuleEvent(name, props, storeRef, id, now)
-  if (dailyRuleOutcome !== null) {
-    return dailyRuleOutcome
-  }
   const installSampleRate = sampling.telemetryInstallSampleRate(name, props, id)
   const sampleRate =
     installSampleRate ?? sampling.telemetryEventSampleRate(name, props, now, telemetrySettings)
   const sampledOut =
     sampleRate === 0 ||
     (installSampleRate === undefined && sampleRate < 1 && Math.random() >= sampleRate)
-  const suppressed = routineCleanup.suppressedTrackOutcome(
+  const dailySuppressed = isAgentStartedDailySuppressed(
     observeDailySuppression,
     name,
-    props,
     installSampleRate,
     sampleRate
   )
   // Milestones and daily usage derive from every consented input, so sampling and budgets cannot hide them.
   const milestoneDay = protectedMilestones.observationDay(name)
   const countsDailyUsage = dailyUsage.isCountedUsageEvent(name)
-  if (sampledOut && milestoneDay === null && !countsDailyUsage && !suppressed) {
+  if (sampledOut && milestoneDay === null && !countsDailyUsage && !dailySuppressed) {
     return 'dropped'
   }
 
@@ -407,7 +405,7 @@ function trackEvent<N extends events.EventName>(
       : name === 'remote_outcomes_daily'
         ? dailyRows++ < 10
         : consumeBurstToken(name))
-  if (!withinBudget && milestoneDay === null && !countsDailyUsage && !suppressed) {
+  if (!withinBudget && milestoneDay === null && !countsDailyUsage && !dailySuppressed) {
     return 'dropped'
   }
 
@@ -430,7 +428,7 @@ function trackEvent<N extends events.EventName>(
     dailyUsage.recordUsageEvent(name, result.props, settings, id, now)
   }
   if (!withinBudget) {
-    return suppressed ?? 'dropped'
+    return dailySuppressed ? 'daily_suppressed' : 'dropped'
   }
   if (
     dashboardActive &&

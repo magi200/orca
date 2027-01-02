@@ -36,7 +36,6 @@ type PairedRuntimeBrowserHostLeaseConnectionOptions = {
 }
 
 export class PairedRuntimeBrowserHostLeaseConnection {
-  private opening?: AbortController
   private subscription: RemoteRuntimeTransportSubscription | null = null
   private readyTimeout: ReturnType<typeof setTimeout> | null = null
   private resolveReady = (_authority: BrowserClientHostLeaseAuthority): void => {}
@@ -74,35 +73,17 @@ export class PairedRuntimeBrowserHostLeaseConnection {
       return await ready
     }
     try {
-      let subscription: RemoteRuntimeTransportSubscription & { activate?: () => void }
+      let subscription: RemoteRuntimeTransportSubscription
       try {
-        const subscribe =
-          this.options.lease.subscribe ??
-          ((...args) =>
-            subscribePreparedRemoteRuntimeTransport(
-              environmentId,
-              this.options.lease.connection,
-              ...args
-            ))
-        if (this.options.lease.subscribe) {
-          this.opening = new AbortController()
-          this.startReadyTimeout()
-        }
-        const signal = this.options.lease.subscription?.signal
-        subscription = await subscribe(
+        subscription = await subscribePreparedRemoteRuntimeTransport(
+          this.options.lease.environmentId ?? '',
+          this.options.lease.connection,
           'browser.clientHost.attach',
           request.params,
           this.options.timeoutMs,
           this.callbacks(request),
           {
             ...this.options.lease.subscription,
-            ...(this.opening
-              ? {
-                  signal: signal
-                    ? AbortSignal.any([signal, this.opening.signal])
-                    : this.opening.signal
-                }
-              : {}),
             // The runtime accepts page metadata only on the lease connection declaring this capability.
             clientCapabilities: [
               ...(this.options.lease.subscription?.clientCapabilities ?? []),
@@ -115,8 +96,6 @@ export class PairedRuntimeBrowserHostLeaseConnection {
       } catch (error) {
         this.fail(toError(error))
         return await ready
-      } finally {
-        this.opening = undefined
       }
       if (this.closed || this.failed) {
         subscription.close()
@@ -124,10 +103,13 @@ export class PairedRuntimeBrowserHostLeaseConnection {
         return await ready
       }
       this.subscription = subscription
-      if (!this.readyTimeout) {
-        this.startReadyTimeout()
-      }
-      subscription.activate?.()
+      this.readyTimeout = setTimeout(
+        () =>
+          this.fail(
+            new RemoteRuntimeClientError('runtime_timeout', 'Browser host lease attach timed out.')
+          ),
+        this.options.timeoutMs
+      )
       return await ready
     } finally {
       this.clearReadyTimeout()
@@ -139,8 +121,7 @@ export class PairedRuntimeBrowserHostLeaseConnection {
       return
     }
     this.closed = true
-    this.opening?.abort()
-    if (this.subscription || this.opening) {
+    if (this.subscription) {
       this.rejectReady(error)
     }
     this.clearReadyTimeout()
@@ -287,15 +268,6 @@ export class PairedRuntimeBrowserHostLeaseConnection {
       return
     }
     this.fail(new Error(`Browser host lease revoked: ${revoked.reason}`))
-  }
-
-  private startReadyTimeout(): void {
-    this.readyTimeout = setTimeout(() => {
-      this.opening?.abort()
-      this.fail(
-        new RemoteRuntimeClientError('runtime_timeout', 'Browser host lease attach timed out.')
-      )
-    }, this.options.timeoutMs)
   }
 
   private clearReadyTimeout(): void {

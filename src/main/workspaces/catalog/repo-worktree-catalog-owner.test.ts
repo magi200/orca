@@ -1,18 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Repo } from '#shared/repository/repo-types'
-import type * as WorktreeScanCache from '../../git/worktrees/catalog/worktree-scan-cache'
-
-const rawScanState = vi.hoisted(() => ({ inFlight: false }))
-
-vi.mock('../../git/worktrees/catalog/worktree-scan-cache', async (importOriginal) => {
-  const actual = await importOriginal<typeof WorktreeScanCache>()
-  return {
-    ...actual,
-    hasInFlightWorktreeScanForRepo: (canonicalRepoPath: string) =>
-      rawScanState.inFlight || actual.hasInFlightWorktreeScanForRepo(canonicalRepoPath)
-  }
-})
-
 import type {
   WorktreeAdminProbeResult,
   WorktreeCatalogFlightPlan,
@@ -25,7 +12,6 @@ import {
   readWorktreeCatalog
 } from './repo-worktree-catalog-owner'
 import { setWorktreeCatalogRouteResolver } from './repo-worktree-catalog-route'
-import { setWorktreeAdminWatchCoverageTokenProvider } from '../../runtime/workspaces/catalog/worktree-scan-admin-budget'
 
 const repo: Repo = {
   id: 'freshness-repo',
@@ -69,8 +55,6 @@ describe('worktree catalog freshness', () => {
     invalidateWorktreeCatalogForRepo(repo.id)
   })
   afterEach(() => {
-    rawScanState.inFlight = false
-    setWorktreeAdminWatchCoverageTokenProvider(null)
     vi.useRealTimers()
   })
 
@@ -156,27 +140,6 @@ describe('worktree catalog freshness', () => {
     expect(pending).toHaveLength(0)
     expect(reused.observation?.outcome).toMatchObject({ worktrees: [{ path: 'v2' }] })
   })
-
-  it('clears watchCoverageToken when a flight joins a pre-existing raw Git scan', async () => {
-    const target = repoFor('joined-raw-scan')
-    const scans = controlledScans()
-    setWorktreeAdminWatchCoverageTokenProvider(() => 7)
-
-    rawScanState.inFlight = true
-    const joinedPromise = read(scans.plan, target)
-    await vi.waitFor(() => expect(scans.pending).toHaveLength(1))
-    await scans.finish('/repos/joined-raw-scan/v1', 1_000)
-    const joined = await joinedPromise
-    expect(joined.observation?.watchCoverageToken).toBeNull()
-
-    rawScanState.inFlight = false
-    invalidateWorktreeCatalogForRepo(target.id)
-    const freshPromise = read(scans.plan, target)
-    await vi.waitFor(() => expect(scans.pending).toHaveLength(1))
-    await scans.finish('/repos/joined-raw-scan/v2', 2_000)
-    const fresh = await freshPromise
-    expect(fresh.observation?.watchCoverageToken).toBe(7)
-  })
 })
 
 describe('worktree catalog hygiene recertification', () => {
@@ -188,8 +151,6 @@ describe('worktree catalog hygiene recertification', () => {
     setWorktreeCatalogRouteResolver(null)
   })
   afterEach(() => {
-    rawScanState.inFlight = false
-    setWorktreeAdminWatchCoverageTokenProvider(null)
     vi.useRealTimers()
   })
 

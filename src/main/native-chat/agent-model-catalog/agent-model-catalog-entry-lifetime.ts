@@ -1,9 +1,5 @@
 import { newestModelList } from './agent-model-catalog-models'
-import {
-  agentModelCatalogEntryIsVerified,
-  agentModelListingExpired,
-  carryHermesRetry
-} from './agent-model-catalog-verification'
+import { carryHermesRetry, agentModelListingExpired } from './agent-model-catalog-verification'
 import { fillUnknownModelEfforts } from '#shared/agent-session/options/model-catalog/agent-session-model-efforts'
 import {
   isPersistedAgentModelCatalogEntryFresh,
@@ -202,32 +198,6 @@ function retainHermesModels(
   }
 }
 
-/** `kilo models` and `mimo models` exit cleanly without the models of a provider they could not
- *  reach, so a timed recheck only adds models; a changed setup or an outdated list still replaces them. */
-function keepForkModels(
-  state: AgentModelCatalogSuccessState,
-  standing: AgentModelCatalogEntry | undefined,
-  success: AgentModelCatalogSuccess
-): AgentModelCatalogSuccess {
-  const now = state.now()
-  if (
-    (standing?.agent !== 'kilo' && standing?.agent !== 'mimo-code') ||
-    success.unavailable ||
-    !agentModelListingExpired(standing, now) ||
-    !agentModelCatalogEntryIsVerified(state, standing, now)
-  ) {
-    return success
-  }
-  const listed = new Set(success.models.map(({ id }) => id))
-  const missing = standing.models.filter(({ id }) => !listed.has(id))
-  return missing.length === 0
-    ? success
-    : {
-        ...success,
-        models: [...success.models, ...missing.map((model) => ({ ...model, isDefault: false }))]
-      }
-}
-
 function recordOfflineFallback(
   state: AgentModelCatalogSuccessState,
   fingerprint: string,
@@ -237,7 +207,7 @@ function recordOfflineFallback(
   state.failures.probeFailed(
     fingerprint,
     agent,
-    new Error(`${agent} model listing fell back to bundled catalog`)
+    new Error('codex model listing fell back to bundled catalog')
   )
 }
 
@@ -337,9 +307,6 @@ function writeAgentModelCatalogSuccess(
     source === 'discovery' &&
     success.complete !== true &&
     standing?.discovered?.complete === true
-  if (source === 'discovery') {
-    success = keepForkModels(state, standing, success)
-  }
   const fallback = source === 'discovery' && success.offlineFallback === true
   const reading = {
     startupFallback:

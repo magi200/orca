@@ -1,8 +1,7 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Text, View } from 'react-native'
 import { useMobileTranslation } from '../../../../i18n/use-mobile-translation'
 import { searchMobilePrBaseRefs } from '../../creation/mobile-pr-create-draft'
-import { MobileLoadErrorState } from '../../../../components/feedback/MobileStateView'
 import { SheetHeader } from '../../../../components/nav-bar/SheetHeader'
 import { ListGroup, ListRow } from '../../../../components/list/ListGroup'
 import { MobileSearchField } from '../../../../components/controls/MobileSearchField'
@@ -29,51 +28,39 @@ export function PrBasePicker({
   const [query, setQuery] = useState('')
   const [results, setResults] = useState<string[] | null>(null)
   const [answeredQuery, setAnsweredQuery] = useState('')
-  const [failed, setFailed] = useState<{ error: unknown; retrying?: boolean } | null>(null)
-  const [attempt, setAttempt] = useState(0)
-  const retriedAttemptRef = useRef(0)
+  const [failed, setFailed] = useState(false)
 
   useEffect(() => {
-    const isRetry = attempt !== retriedAttemptRef.current
-    retriedAttemptRef.current = attempt
     const trimmed = query.trim()
     if (!client || !trimmed) {
       setResults(null)
-      setFailed(null)
+      setFailed(false)
       return
     }
     let stale = false
-    // The failure stays until an answer, so the sheet doesn't jump or show the current base as one.
-    setFailed((failure) => failure && { ...failure, retrying: true })
-    const run = () => {
+    setFailed(false)
+    // Same debounce as desktop's base search.
+    const timer = setTimeout(() => {
       void searchMobilePrBaseRefs(client, worktreeId, trimmed)
         .then((refs) => {
           if (!stale) {
             setResults(refs)
             setAnsweredQuery(trimmed)
-            setFailed(null)
+            setFailed(false)
           }
         })
-        .catch((error: unknown) => {
+        .catch(() => {
           if (!stale) {
             setResults(null)
-            setFailed({ error })
+            setFailed(true)
           }
         })
-    }
-    if (isRetry) {
-      run()
-      return () => {
-        stale = true
-      }
-    }
-    // Same debounce as desktop's base search.
-    const timer = setTimeout(run, 200)
+    }, 200)
     return () => {
       stale = true
       clearTimeout(timer)
     }
-  }, [attempt, client, query, worktreeId])
+  }, [client, query, worktreeId])
 
   const options = results ?? (current ? [current] : null)
   const searching = answeredQuery !== query.trim()
@@ -82,7 +69,7 @@ export function PrBasePicker({
     <View>
       <SheetHeader
         title={t('pullRequest.createSheet.base', 'Base')}
-        leading={{ label: t('common.back', 'Back'), takesBack: true, onPress: onBack }}
+        leading={{ label: t('common.back', 'Back'), symbol: 'back', onPress: onBack }}
       />
       <View style={sheetStyles.body}>
         <MobileSearchField
@@ -92,15 +79,9 @@ export function PrBasePicker({
           autoFocus
         />
         {failed ? (
-          <MobileLoadErrorState
-            title={t('pullRequest.createSheet.branchSearchFailed', 'Branch search failed.')}
-            error={failed.error}
-            action={{
-              label: t('common.retry', 'Retry'),
-              disabled: failed.retrying,
-              onPress: () => setAttempt((count) => count + 1)
-            }}
-          />
+          <Text style={sheetStyles.error}>
+            {t('pullRequest.createSheet.branchSearchFailed', 'Branch search failed.')}
+          </Text>
         ) : !options ? null : options.length === 0 ? (
           // Hidden, not removed, while a newer search runs, so the sheet keeps its height.
           <Text

@@ -213,9 +213,7 @@ export function useModalLifecycle(
     const sent =
       props.folderLaunch || !props.hostId || !props.closesOnSend
         ? {
-            ask: async () => sentDraft?.ask(),
-            finish: async (result: WorkspaceSendResult) =>
-              sentDraft?.finish(draftResult(result, place))
+            finish: async (result: WorkspaceSendResult) => sentDraft?.finish(draftResult(result))
           }
         : trackSentWorkspace(
             props.hostId,

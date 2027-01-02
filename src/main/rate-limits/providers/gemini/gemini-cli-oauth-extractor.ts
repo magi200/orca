@@ -1,7 +1,11 @@
+import { execFile } from 'node:child_process'
+import { windowsSystem32Binary } from '@orca/process-host/windows-system-binary'
 import { access, readdir, readFile, realpath } from 'node:fs/promises'
+import { promisify } from 'node:util'
 import { homedir } from 'node:os'
 import path from 'node:path'
-import { resolveCommandOnLocalPath } from '../../../command-path/command-path-resolver'
+
+const execFileAsync = promisify(execFile)
 
 async function fileExists(filePath: string): Promise<boolean> {
   try {
@@ -15,9 +19,22 @@ async function fileExists(filePath: string): Promise<boolean> {
 const OAUTH2_SUBPATH = path.join('dist', 'src', 'code_assist', 'oauth2.js')
 
 async function resolveGeminiBinary(): Promise<string | null> {
-  const fromPath = await resolveCommandOnLocalPath('gemini')
-  if (fromPath) {
-    return fromPath
+  const [lookup, args] =
+    process.platform === 'win32'
+      ? [windowsSystem32Binary('where.exe'), ['gemini']]
+      : ['which', ['gemini']]
+  try {
+    // Shell execution defeats Windows console hiding; use execFile (#14543, #10488).
+    const { stdout } = await execFileAsync(lookup, args, {
+      encoding: 'utf-8',
+      windowsHide: true
+    })
+    const fromPath = stdout.trim().split(/\r?\n/)[0]
+    if (fromPath && (await fileExists(fromPath))) {
+      return fromPath
+    }
+  } catch {
+    // Fall through to known install prefixes when lookup fails.
   }
 
   // GUI PATH may omit common macOS/Linux install prefixes.

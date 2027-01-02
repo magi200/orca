@@ -9,9 +9,6 @@ import { rolldown } from 'rolldown'
 const VIRTUAL_ID = /^([a-z][\w-]+):(.*)$/s
 const INLINE_MAP = /\n\/\/# sourceMappingURL=data:application\/json;base64,([\w+/=]+)\s*$/
 const RELATIVE_IMPORT = /(\bfrom |\bimport |\bimport\()"(\.{1,2}\/[^"]+)"/g
-// Released phones refuse a page of more than 256 files, so a tiny image travels inside the script that shows it.
-const INLINE_IMAGE_TYPES = { '.png': 'image/png', '.webp': 'image/webp' }
-const INLINE_IMAGE_MAX_BYTES = 2 * 1024
 const escapeRegExp = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 
 function splitId(id) {
@@ -145,14 +142,6 @@ async function pluginFromEsbuild(options, modules, aboveRoutes, lazyRouteModule)
         }
         if (namespace === 'file' && assetFilter.test(path)) {
           const source = await readFile(path)
-          const inlineType = INLINE_IMAGE_TYPES[extname(path)]
-          if (inlineType && source.length <= INLINE_IMAGE_MAX_BYTES) {
-            return {
-              code: `module.exports = ${JSON.stringify(`data:${inlineType};base64,${source.toString('base64')}`)}`,
-              moduleType: 'js',
-              moduleSideEffects: false
-            }
-          }
           const hash = createHash('sha256').update(source).digest('hex').slice(0, 16)
           const fileName = `${hash}${extname(path)}`
           this.emitFile({ type: 'asset', fileName, source })
@@ -286,11 +275,8 @@ function esbuildResult(options, output, modules) {
   return { errors: [], warnings: [], outputFiles, metafile: { inputs, outputs } }
 }
 
-/**
- * `moduleGroups`: modules (real paths) to keep in one chunk each; `lazyRouteModule`: matches the module that
- * lazily imports the routes; `evalModules`: matches boot modules to keep in a chunk of their own.
- */
-export async function build(options, { moduleGroups = [], lazyRouteModule, evalModules } = {}) {
+/** `moduleGroups`: modules (real paths) to keep in one chunk each; `lazyRouteModule`: matches the module that lazily imports the routes. */
+export async function build(options, { moduleGroups = [], lazyRouteModule } = {}) {
   const groupOf = new Map(
     moduleGroups.flatMap((group, index) => group.map((id) => [id, `group-${index}`]))
   )
@@ -343,7 +329,6 @@ export async function build(options, { moduleGroups = [], lazyRouteModule, evalM
       codeSplitting: {
         includeDependenciesRecursively: false,
         groups: [
-          ...(evalModules ? [{ name: 'eval', test: evalModules, priority: 3 }] : []),
           {
             name: 'boot',
             tags: ['$initial'],

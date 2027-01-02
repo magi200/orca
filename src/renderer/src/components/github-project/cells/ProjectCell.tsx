@@ -4,7 +4,7 @@ import {
   projectContentField,
   projectContentFieldLabel
 } from '#shared/github/projects/project-content-field'
-import { TYPE_FIELD_DATA_TYPE } from '#shared/github/projects/project-group-sort'
+import { TYPE_FIELD_DATA_TYPE } from '../table/columns'
 import type {
   GitHubIssueType,
   GitHubProjectField,

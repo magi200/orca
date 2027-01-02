@@ -212,8 +212,7 @@ export async function ensureHooksApproved(
   review?: 'automation',
   preinspectedHooks?: OrcaHooks | null
 ): Promise<HookTrustApproval> {
-  let recheckTrusted = async (trusted: HookTrustApproval): Promise<HookTrustApproval> => trusted
-  const approval = await enqueueTrustPrompt(async (): Promise<HookTrustApproval> => {
+  return enqueueTrustPrompt(async () => {
     if (isCancelled() || signal?.aborted) {
       return skipHookApproval('cancelled')
     }
@@ -233,15 +232,6 @@ export async function ensureHooksApproved(
     const paired = await readPairedTrustOrSkip(inspectedHostId, signal, isCancelled)
     if (paired.skip) {
       return paired.skip
-    }
-    if (scriptKind === 'archive') {
-      recheckTrusted = async (trusted) => {
-        const { pairing } = paired
-        const groupId = group?.id
-        const args = { state, repoId, scriptKind, inspectedHostId, groupId, pairing }
-        const content = await readHookScriptContentForApproval(args)
-        return content.ok && content.unreadable ? { ...trusted, unreadable: true } : trusted
-      }
     }
     const trustRepos = [...reposForPairedHookTrustHost(state.repos, inspectedHostId)]
     const alreadyTrusted = paired.trust
@@ -287,5 +277,4 @@ export async function ensureHooksApproved(
     )
     return content.unreadable ? { ...approval, unreadable: true } : approval
   })
-  return approval.repoWideTrusted && !approval.unreadable ? recheckTrusted(approval) : approval
 }

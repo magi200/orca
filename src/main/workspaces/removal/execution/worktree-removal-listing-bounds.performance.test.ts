@@ -109,7 +109,6 @@ function createContext(repo: Repo, mainWindow: BrowserWindow): WorktreeRemovalCo
       getWorktreeMeta: () => undefined,
       removeWorktreeMeta: () => {},
       getAllWorktreeMeta: () => ({}),
-      getFolderWorkspaces: () => [],
       getRepos: () => [repo],
       getRepo: (id: string) => (id === repo.id ? repo : undefined),
       getSettings: () => ({}),

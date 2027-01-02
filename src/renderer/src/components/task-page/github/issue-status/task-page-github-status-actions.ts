@@ -5,7 +5,7 @@ import type {
 } from '#shared/work-items/issue-mutation-types'
 import {
   includesComposedSearchText,
-  toSearchWords
+  toComposedSearchQuery
 } from '#shared/quick-open/quick-open-path-search'
 import { foldSearchText } from '#shared/locale-lowercase-index'
 
@@ -96,12 +96,18 @@ export function getTaskPageGitHubDuplicateCandidates(
   currentIssueNumber: number,
   query: string
 ): GitHubWorkItem[] {
-  const searchWords = toSearchWords(query)
+  const trimmed = withoutIssueHash(query)
+  const searchQuery = trimmed ? toComposedSearchQuery(foldSearchText(trimmed)) : null
   return items.filter((candidate) => {
     if (candidate.type !== 'issue' || candidate.number === currentIssueNumber) {
       return false
     }
-    const text = foldSearchText(`#${candidate.number} ${candidate.title}`)
-    return searchWords.every((word) => includesComposedSearchText(text, word))
+    if (!searchQuery) {
+      return true
+    }
+    return (
+      includesComposedSearchText(foldSearchText(candidate.title), searchQuery) ||
+      String(candidate.number).includes(searchQuery.lower)
+    )
   })
 }

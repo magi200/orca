@@ -197,7 +197,6 @@ export function installMainWindowAgentStatusListeners(
     }
     const launchConfig = state.core.runtime?.parts.launches.getLaunchStatementForPaneKey(paneKey, {
       agentType: payload.agentType,
-      harness: payload.harness,
       launchToken,
       providerSession
     })
@@ -238,7 +237,7 @@ export function installMainWindowAgentStatusListeners(
     const orchestration =
       runtime?.parts.agents.getAgentStatusOrchestrationContextForPaneKey(paneKey)
     const terminalHandle = runtime?.parts.agents.getAgentStatusTerminalHandleForPaneKey(paneKey)
-    const event = {
+    const statusEvent = {
       ...(authorityRestartId && isReplay !== true ? { authorityRestartId } : {}),
       ...payload,
       paneKey,
@@ -272,7 +271,6 @@ export function installMainWindowAgentStatusListeners(
       // Mark reconnect replays so cached completions do not notify again.
       ...(isReplay === true ? { isReplay: true } : {})
     }
-    const statusEvent = runtime?.parts.agents.agentTransitions.withLimitSwitch(event) ?? event
     sendAgentStatusToFullWindows(statusEvent, worktreeId, connectionId)
     appWindowOfKind('dashboard')?.webContents.send('agentStatus:set', statusEvent)
     // A facet-only republish (progress tick) or a settled id is not a state the agent entered.

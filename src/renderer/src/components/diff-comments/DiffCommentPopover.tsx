@@ -4,13 +4,11 @@ import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from
 import { CornerDownLeft } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { useMountedRef } from '@/hooks/useMountedRef'
-import { typingFocusTarget } from '@/components/languages/focus-return'
-import { focusAtEnd } from '@/lib/text-input/focus/editable-target'
 import { getCommentBodySubmitState } from '@/lib/source-control/review/comments/comment-body-submit-state'
 import { useTranslate } from '@/i18n/use-translate'
 import { installOpenDraftAddReviewNoteGuard } from '../editor/commands/editor-shortcuts'
 import { resolveDiffCommentPopoverTop } from './diff-comment-popover-position'
-import { EDITOR_PARK_SCOPE_ATTR, useActiveEditorTransientDraft } from './active-diff-comment-drafts'
+import { useActiveEditorTransientDraft } from './active-diff-comment-drafts'
 import { DiffCommentQuote } from './DiffCommentQuote'
 
 // Why: a DOM sibling overlay rather than a Monaco content widget, so it can own a React auto-resizing textarea.
@@ -29,8 +27,6 @@ type Props = {
   submittingLabel?: string
   /** Text a box that comes back after its view left starts with. */
   initialBody?: string
-  /** That text was being typed when its view left. */
-  takesFocusBack?: boolean
   /** Every change, so the owner of the box can keep the text when the view leaves. */
   onBodyChange?: (body: string) => void
   onCancel: () => void
@@ -58,7 +54,6 @@ export function DiffCommentPopover({
   submitLabel: submitLabelOverride,
   submittingLabel: submittingLabelOverride,
   initialBody = '',
-  takesFocusBack = false,
   onBodyChange,
   onCancel,
   onSubmit
@@ -130,23 +125,14 @@ export function DiffCommentPopover({
     return () => observer.disconnect()
   }, [measureResolvedTop])
 
-  // Why: a box that comes back with text must not pull the focus from where the user is typing now. Its own
-  // document doesn't count: that took the focus because the box was not there yet.
-  const focusTextareaRef = useCallback(
-    (textarea: HTMLTextAreaElement | null): void => {
-      if (!textarea?.value) {
-        textarea?.focus()
-        return
-      }
+  // Why: a box that comes back with text must not pull the focus from where the user is typing now.
+  const focusTextareaRef = useCallback((textarea: HTMLTextAreaElement | null): void => {
+    if (textarea?.value) {
       autoResize(textarea)
-      const typingIn = typingFocusTarget()
-      const editor = textarea.closest(`[${EDITOR_PARK_SCOPE_ATTR}]`)
-      if (takesFocusBack && (!typingIn || editor?.contains(typingIn))) {
-        focusAtEnd(textarea, { preventScroll: true })
-      }
-    },
-    [takesFocusBack]
-  )
+    } else {
+      textarea?.focus()
+    }
+  }, [])
 
   // Why: consume the add-review-note chord on the popover subtree, not window, so a repeat chord doesn't remount the draft.
   useEffect(() => {
@@ -249,8 +235,7 @@ export function DiffCommentPopover({
             // Why: Shift+Enter inserts a newline; skip isComposing so IME composition Enter doesn't submit a half-typed CJK note.
             if (e.key === 'Enter' && !e.nativeEvent.isComposing && !e.shiftKey && !e.altKey) {
               e.preventDefault()
-              // Why: an Enter still held from opening the tab must not save the note that got the focus back.
-              if (submitting || e.repeat) {
+              if (submitting) {
                 return
               }
               void handleSubmit()

@@ -18,10 +18,6 @@ import {
 import type { GitHubPrRepoSlug } from '../../github-operations/github-pr-repo-slug'
 import type { UnvalidatedRpcRequestPort } from '../../../../transport/rpc/unvalidated-rpc-request-port'
 import type { PRCheckDetail } from '#shared/github/checks/check-types'
-import {
-  getPRCheckRerunHeadSha,
-  normalizePRCheckHeadSha
-} from '#shared/github/checks/pr-check-head'
 import type { GitLabAssignableUser, GitLabProjectRef } from '#shared/gitlab/gitlab-types'
 import {
   createGitLabPrActionMutations,
@@ -41,7 +37,7 @@ export type PrActionsInput = {
   connState: ConnectionState
   worktreeId: string
   prNumber: number
-  prHeadSha?: string | null
+  headSha?: string | null
   prRepo?: GitHubPrRepoSlug | null
   gitlabProject?: GitLabProjectRef | null
   checks?: readonly PRCheckDetail[]
@@ -75,7 +71,7 @@ export function useMobilePrActions(input: PrActionsInput) {
     connState,
     worktreeId,
     prNumber,
-    prHeadSha,
+    headSha,
     prRepo,
     gitlabProject = null,
     checks = NO_CHECKS,
@@ -115,18 +111,15 @@ export function useMobilePrActions(input: PrActionsInput) {
           })
         : realMutations(client, worktreeId))
 
-  const checksHeadSha =
-    normalizePRCheckHeadSha(getPRCheckRerunHeadSha(checks, prHeadSha ?? undefined)) ?? null
-
   const engineRef = useRef<PrActionsEngine | null>(null)
   if (engineRef.current === null) {
     engineRef.current = new PrActionsEngine({
       mutations: buildMutations(),
       provider,
       prNumber,
+      headSha,
       prRepo,
       gitlabProject,
-      checksHeadSha,
       refetch,
       onChange: forceRender
     })
@@ -138,9 +131,9 @@ export function useMobilePrActions(input: PrActionsInput) {
       mutations: buildMutations(),
       provider,
       prNumber,
+      headSha,
       prRepo,
       gitlabProject,
-      checksHeadSha,
       refetch,
       onChange: forceRender
     })
@@ -151,10 +144,10 @@ export function useMobilePrActions(input: PrActionsInput) {
     client,
     worktreeId,
     prNumber,
+    headSha,
     prRepo,
     gitlabProject,
     checks,
-    checksHeadSha,
     gitlabReviewers,
     reviewerQueue,
     hostId,
@@ -220,14 +213,11 @@ export function useMobilePrActions(input: PrActionsInput) {
       },
       [engine, ready]
     ),
-    rerunFailingChecks: useCallback(
-      (heads: { headSha?: string; expectedHeadSha?: string }) => {
-        if (ready) {
-          void engine.rerunFailingChecks(heads)
-        }
-      },
-      [engine, ready]
-    ),
+    rerunFailingChecks: useCallback(() => {
+      if (ready) {
+        void engine.rerunFailingChecks()
+      }
+    }, [engine, ready]),
     resolveAutoMerge: useCallback(
       (authoritative: boolean) => engine.resolveAutoMerge(authoritative),
       [engine]

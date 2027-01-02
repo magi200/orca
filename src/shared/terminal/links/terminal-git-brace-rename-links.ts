@@ -9,7 +9,7 @@ const SUMMARY_MODE_PREFIX = /^ (?:(?:create|delete) mode \d{6}|mode change \d{6}
 
 // Why: git prints a stat or summary path field as `prefix{old => new}suffix` when both paths share
 // directories (diff.c pprint_rename); the field may contain spaces, so read it by the line's shape.
-export function readGitPathField(lineText: string): { start: number; field: string } | null {
+function readGitPathField(lineText: string): { start: number; field: string } | null {
   // Only --numstat puts the path last, with no alignment padding after it.
   const numstat = GIT_NUMSTAT_PREFIX.exec(lineText)
   if (numstat) {
@@ -20,10 +20,9 @@ export function readGitPathField(lineText: string): { start: number; field: stri
   const summaryPrefix = SUMMARY_PREFIXES.find((prefix) => line.startsWith(prefix))
   if (summaryPrefix) {
     const similarity = SUMMARY_SIMILARITY.exec(line)
-    if (similarity) {
-      const start = summaryPrefix.length
-      return { start, field: line.slice(start, similarity.index) }
-    }
+    return similarity
+      ? { start: summaryPrefix.length, field: line.slice(summaryPrefix.length, similarity.index) }
+      : null
   }
   const fieldPrefix = SUMMARY_MODE_PREFIX.exec(line)?.[0]
   if (fieldPrefix) {
@@ -102,7 +101,7 @@ function isUntabbedNumstatRow(lineText: string): boolean {
 }
 
 // Git prints a directory named "~" literally, even when the shell would expand it.
-export function gitPathText(path: string): string {
+function gitPathText(path: string): string {
   return /^~[\\/]/.test(path) ? `./${path}` : path
 }
 
@@ -142,7 +141,7 @@ export function detectGitSinglePathLinks(lineText: string): ParsedTerminalFileLi
   }
   const destination = link(arrow + 4)
   // A stat row can name a literal file containing " => ". The longest existing path wins.
-  return SUMMARY_PREFIXES.includes(lineText.slice(0, start))
+  return SUMMARY_PREFIXES.some((prefix) => lineText.startsWith(prefix))
     ? [destination]
     : [link(0), destination]
 }

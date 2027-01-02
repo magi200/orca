@@ -80,10 +80,8 @@ export function createCodexJournalTranslatorWriters(deps: CodexJournalTranslator
     if (!admission.accepted || event.threadId !== primaryThreadId()) {
       return admission
     }
-    const running = activeTurns.current(event.threadId)
-    const turnId = readCodexTurnId(event.params) ?? running
-    // A command left running reports under its finished turn, which must not replace this one's line.
-    if (!turnId || (running && turnId !== running)) {
+    const turnId = readCodexTurnId(event.params) ?? activeTurns.current(event.threadId)
+    if (!turnId) {
       return admission
     }
     const activity = readActivity(event.method, event.params, event.observedAt)

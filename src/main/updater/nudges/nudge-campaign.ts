@@ -2,7 +2,7 @@ import { mainSessionFetch } from '../../network/main-session-fetch'
 import { compareVersions, isValidVersion } from '../releases/updater-fallback'
 import { recordRolloutPayload } from '../rollout/rollout-flags'
 
-type NudgeConfig = {
+export type NudgeConfig = {
   id: string
   minVersion?: string
   maxVersion?: string
@@ -63,7 +63,7 @@ export async function fetchNudge(): Promise<NudgeConfig | null> {
   }
 }
 
-function versionMatchesRange(
+export function versionMatchesRange(
   appVersion: string,
   range: { minVersion?: string; maxVersion?: string }
 ): boolean {

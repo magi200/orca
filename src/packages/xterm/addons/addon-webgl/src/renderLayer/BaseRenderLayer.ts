@@ -25,7 +25,7 @@ export abstract class BaseRenderLayer extends Disposable implements IRenderLayer
 
   constructor(
     terminal: Terminal,
-    protected readonly _container: HTMLElement,
+    private _container: HTMLElement,
     id: string,
     zIndex: number,
     private _alpha: boolean,
@@ -35,8 +35,6 @@ export abstract class BaseRenderLayer extends Disposable implements IRenderLayer
   ) {
     super();
     this._canvas = this._coreBrowserService.mainDocument.createElement('canvas');
-    this._canvas.width = 0;
-    this._canvas.height = 0;
     this._canvas.classList.add(`xterm-${id}-layer`);
     this._canvas.style.zIndex = zIndex.toString();
     this._initCanvas();
@@ -45,8 +43,6 @@ export abstract class BaseRenderLayer extends Disposable implements IRenderLayer
       this.reset(terminal);
     }));
     this._register(toDisposable(() => {
-      this._canvas.width = 0;
-      this._canvas.height = 0;
       this._canvas.remove();
     }));
   }
@@ -83,17 +79,13 @@ export abstract class BaseRenderLayer extends Disposable implements IRenderLayer
     this.handleGridChanged(terminal, 0, terminal.rows - 1);
   }
 
-  protected _updateDimensions(dim: IRenderDimensions): void {
+  public resize(terminal: Terminal, dim: IRenderDimensions): void {
     this._deviceCellWidth = dim.device.cell.width;
     this._deviceCellHeight = dim.device.cell.height;
     this._deviceCharWidth = dim.device.char.width;
     this._deviceCharHeight = dim.device.char.height;
     this._deviceCharLeft = dim.device.char.left;
     this._deviceCharTop = dim.device.char.top;
-  }
-
-  public resize(terminal: Terminal, dim: IRenderDimensions): void {
-    this._updateDimensions(dim);
     this._canvas.width = dim.device.canvas.width;
     this._canvas.height = dim.device.canvas.height;
     this._canvas.style.width = `${dim.css.canvas.width}px`;

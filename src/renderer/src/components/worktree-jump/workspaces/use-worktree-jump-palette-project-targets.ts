@@ -16,12 +16,8 @@ import { getCmdJQuickActions } from '@/components/cmd-j/quick-actions'
 import { filterPaletteSettingsResults } from '@/components/cmd-j/palette-filter'
 import {
   buildPluginNewFileQuickActions,
-  buildPluginPageQuickActions,
   buildPluginQuickActions
 } from '@/components/cmd-j/plugin-quick-actions'
-import { collectPluginPages } from '@/components/plugins/pages/plugin-pages'
-import { isMainWindow } from '@/lib/workspace/ownership/window-ownership-identity'
-import { usePluginListDerived } from '@/store/plugins/catalog/plugin-contribution-catalog'
 import type { ProjectTargetPaletteItem } from '../worktree-jump-palette-model'
 import type { WorktreeJumpPaletteFilter } from '../results/use-worktree-jump-palette-filter'
 import type { WorktreeJumpPaletteLocalState } from '../state/use-worktree-jump-palette-local-state'
@@ -66,16 +62,14 @@ export function useWorktreeJumpPaletteProjectTargets({
     () => filterPaletteSettingsResults(baseSettingsResults, matchesProjectSettingsRepoId),
     [baseSettingsResults, matchesProjectSettingsRepoId]
   )
-  const pluginPages = usePluginListDerived(collectPluginPages)
   const actionResults = useMemo(
     () =>
       buildCmdJActionResults([
         ...getCmdJQuickActions(),
-        ...buildPluginPageQuickActions(isMainWindow() ? pluginPages : []),
         ...buildPluginNewFileQuickActions(pluginNewFiles),
         ...buildPluginQuickActions(pluginCommands, floatingWorkspaceShortcutsActive)
       ]),
-    [floatingWorkspaceShortcutsActive, pluginCommands, pluginNewFiles, pluginPages]
+    [floatingWorkspaceShortcutsActive, pluginCommands, pluginNewFiles]
   )
   const renderableProjectRepoIds = useMemo(() => {
     const ids = new Set<string>()

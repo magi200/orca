@@ -179,8 +179,7 @@ async function launchDaemonChildInEitherScope(
       '[daemon] durable cgroup-scope launch failed, retrying without cgroup isolation:',
       errorMessage(error)
     )
-    // Its own nonce, so stopping this attempt can't erase the first one's crash record.
-    return launchDaemonChildAttempt({ ...options, launchNonce: randomUUID() }, false, signal)
+    return launchDaemonChildAttempt(options, false, signal)
   }
 }
 
@@ -244,10 +243,7 @@ async function launchDaemonChildAttempt(
         ? new Error(`${error.message}\nDaemon stderr (tail):\n${stderrTail}`, { cause: error })
         : error
       try {
-        // Killed here, so its record would count as a crash; one that exited by itself keeps it.
-        if (await terminateLaunchedDaemonChild(child)) {
-          await removeBunDaemonRun(getDaemonRuntimeDirPath(), launchNonce)
-        }
+        await terminateLaunchedDaemonChild(child)
       } catch (cleanupError) {
         reject(
           new DaemonStartupCleanupError(

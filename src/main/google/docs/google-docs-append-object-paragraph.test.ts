@@ -94,8 +94,7 @@ it('uses the linked tab body and targets every append request at that tab', asyn
         updateTextStyle: {
           range: { startIndex: 15, endIndex: 20, tabId: 't.release' },
           textStyle: {},
-          fields:
-            'bold,italic,underline,strikethrough,smallCaps,baselineOffset,foregroundColor,backgroundColor,link,weightedFontFamily'
+          fields: 'bold,italic,link,weightedFontFamily'
         }
       },
       {

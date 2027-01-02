@@ -4,7 +4,6 @@ import {
   normalizeRuntimePathForComparison,
   relativePathInsideRoot
 } from '#shared/file-access/cross-platform-path'
-import { setsEqual } from '#shared/collections/sets-equal'
 import { isWslUncPath } from '#shared/file-access/wsl-paths'
 import { parseRoutableExecutionHostId } from '#shared/execution-host/execution-host'
 import {
@@ -42,7 +41,7 @@ import type { ConnectionState } from '../../../transport/connection/connection-s
 import { fetchGithubRepoSlug } from '../../../source-control/review/github-operations/github-pr-rpc'
 import { githubPrRepoSlugSchema } from '../../../source-control/review/github-operations/github-pr-read-reply-schema'
 import { nativeChatRepoListRead } from '../../agent-launch/mobile-runtime-repo-operations'
-import { EMPTY_WORKSPACE_ROOTS } from './known-workspace-roots'
+import { EMPTY_WORKSPACE_ROOTS, sameWorkspaceRootSet } from './known-workspace-roots'
 
 type MobileNativeChatFileLinkExistence = NativeChatFileLinkExistence & {
   /** Updates cached workspace root keys in place without discarding files.pathsExist answers. */
@@ -169,7 +168,7 @@ export function createMobileNativeChatFileLinkExistence(
       return hostPaths.checks() ? rootName : undefined
     },
     setKnownWorkspaceRoots: (next) => {
-      if (setsEqual(knownWorkspaceRoots, next)) {
+      if (sameWorkspaceRootSet(knownWorkspaceRoots, next)) {
         return
       }
       knownWorkspaceRoots = next

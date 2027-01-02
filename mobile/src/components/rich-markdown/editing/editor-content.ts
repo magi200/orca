@@ -14,7 +14,6 @@ import { detectDominantEol, restoreEol, toLf } from '#shared/editor/saving/edito
 import {
   extractFrontMatter,
   frontMatterLineEnding,
-  keepDelimitersInBody,
   prependFrontMatter
 } from '#shared/markdown/markdown-front-matter'
 import { splitByteOrderMark, withByteOrderMarkOf } from '#shared/text/byte-order-mark'
@@ -30,7 +29,11 @@ export function currentMarkdown(scope: RichMarkdownEditorScope): string {
     : null
   scope.blockMarkdown ??= createBlockMarkdownCache(editor)
   const body = blocksMarkdown(editor, 'document', false, metadata, scope.blockMarkdown).trimEnd()
-  return scope.frontMatter ? body : keepDelimitersInBody(body)
+  // Two body delimiters around ordinary text must not reopen as read-only metadata.
+  if (scope.frontMatter || !extractFrontMatter(body)) {
+    return body
+  }
+  return body.startsWith('---') ? `***${body.slice(3)}` : `&#43;${body.slice(1)}`
 }
 
 // A task's own words: its checkbox label, nested lists and code blocks are not part of its name.

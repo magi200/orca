@@ -8,7 +8,6 @@ import type {
   JournalForkPreparationInput,
   JournalForkPreparationResult
 } from './forks/journal-fork-preparation'
-import type { ReceivedChat } from './forks/chat-move-file-check'
 import type { JournalSqlFailure } from './journal-sql-failure'
 import type { JournalDomainImportHeader, JournalDomainImportPage } from './journal-domain-import'
 import type {
@@ -29,7 +28,6 @@ export type JournalLegacyChatComparison = { revision: string; held: boolean } | 
 export type JournalSqlReaderOperation =
   | { kind: 'legacy-proof'; cursor: LegacyProofCursor }
   | { kind: 'fork-prepare'; input: JournalForkPreparationInput }
-  | { kind: 'chat-file-check'; chat: ReceivedChat }
   | { kind: 'history-page'; cursor: number; index: number }
   | { kind: 'history-release'; cursor: number }
   | { kind: 'fork-next'; preparationId: number }
@@ -49,7 +47,7 @@ export type JournalSqlReaderOperation =
   | { kind: 'conversion-storage'; sessionId?: string; sizedAt?: string }
 
 export type JournalSqlReaderRequest = { id: number; operation: JournalSqlReaderOperation }
-/** Sent to an idle, opening, or busy reader: it stops queued work, closes its databases, and exits without answering. */
+/** Sent only to an idle reader: it closes its databases and exits, answering nothing. */
 export type JournalSqlReaderClose = { type: 'close' }
 /** A charged reply's bytes, which main releases once the caller has taken it. */
 type JournalSqlReaderReplyCharge = {
@@ -60,7 +58,6 @@ type JournalSqlReaderReplyCharge = {
 }
 export type JournalSqlReaderReply = (
   | { type: 'legacy-proof'; id: number; page: LegacyProofPage }
-  | { type: 'chat-file-checked'; id: number }
   | { type: 'fork-prepared'; id: number }
   | ({ type: 'history-page'; id: number; cursor: number; index: number } & HistoryChunk)
   | { type: 'fork-next'; id: number; result: JournalForkPreparationResult }

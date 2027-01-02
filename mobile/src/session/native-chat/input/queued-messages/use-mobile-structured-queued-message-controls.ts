@@ -7,7 +7,6 @@ import {
 import { useCallback, useMemo } from 'react'
 import { translate } from '../../../../i18n/mobile-i18n'
 import { useMobileTranslation } from '../../../../i18n/use-mobile-translation'
-import { useMobileTuiAgentLabels } from '../../../../agents/use-mobile-tui-agent-label'
 import type {
   AgentJournalRenderItem,
   AgentJournalSubmission
@@ -17,18 +16,13 @@ import type {
   AgentSessionQueuedMessage,
   AgentSessionQueuePause
 } from '#shared/agent-session/requests/agent-session-queued-message-wire'
-import {
-  heldQueuedMessageIds,
-  queuedMessagesQueuePause
-} from '#shared/agent-session/view/structured-agent-session-queued-cards'
+import { queuedMessagesQueuePause } from '#shared/agent-session/view/structured-agent-session-queued-cards'
 import { createWaitingAgentMailRows } from '#shared/agent-session/view/structured-agent-session-waiting-agent-mail'
 import type { NativeChatMessage } from '#shared/native-chat/native-chat-types'
 import {
   createStatedFailureFacts,
   mobileQueuedMessageCards,
-  mobileSendingQueuedMessageCards,
-  type MobileQueuedMessageCard,
-  type MobileQueueingSend
+  type MobileQueuedMessageCard
 } from './mobile-structured-queued-message-cards'
 import {
   useMobileQueuedBatch,
@@ -52,8 +46,7 @@ const CLEAR_DELETE_CONCURRENCY = 8
 export type MobileQueuedMessageEdit = (messageId: string, onCopied?: () => void) => Promise<boolean>
 
 export type MobileStructuredQueuedMessageControls = {
-  /** Every message the host holds, other agents' waiting mail included, in queue order, then this
-   *  phone's own on their way there. */
+  /** Every message the host holds, other agents' waiting mail included, in queue order. */
   cards: MobileQueuedMessageCard[]
   send: (messageId: string) => Promise<boolean>
   sendAll?: QueueBatchControl
@@ -67,7 +60,7 @@ export type MobileStructuredQueuedMessageControls = {
   pause: AgentSessionQueuePause | null
   resume: () => Promise<boolean>
   sessionKey: string
-  /** The host still holds this message, also one of Orca's that shows no card. */
+  /** The host still holds this message as a card. */
   holds: (messageId: string) => boolean
 }
 
@@ -83,7 +76,6 @@ export function useMobileStructuredQueuedMessageControls(args: {
   editCapable: boolean | null
   imagesCapable?: boolean
   skillsCapable?: boolean
-  deleteFingerprintCapable?: boolean
   composerScopeKey?: string | null
   reorderCapable?: boolean
   chatAgent?: string
@@ -102,11 +94,8 @@ export function useMobileStructuredQueuedMessageControls(args: {
   batchPromptOpen?: boolean
   batchStopping?: boolean
   queuedMessages: readonly AgentSessionQueuedMessage[] | null
-  /** This phone's sends on their way to the queue. */
-  queueing?: readonly MobileQueueingSend[]
   queuePause: AgentSessionQueuePause | null
   submissions: readonly AgentJournalSubmission[]
-  fence: number | null
   agentWorking?: boolean
   mutate: MobileStructuredAgentMutate
   // Without a live composer or a successful copy, Edit must refuse.
@@ -132,15 +121,12 @@ export function useMobileStructuredQueuedMessageControls(args: {
   const failureItems = returned ? args.journalItems : undefined
   const statedFailures = useMemo(() => failureFacts(failureItems), [failureFacts, failureItems])
   const hostUpdate = useHostUpdateToast().message
-  const agentLabel = useMobileTuiAgentLabels()
-  const { chatAgent, nextWhileMonitoring, queueing } = args
-  const queueFacts = useMemo(
-    () => ({ agentWorking, chatAgent, nextWhileMonitoring, queuePaused, agentLabel }),
-    [agentWorking, chatAgent, nextWhileMonitoring, queuePaused, agentLabel]
-  )
   const allCards = useMemo(() => {
     const visibleCards = mobileQueuedMessageCards(queuedMessages, submissions, t, {
-      ...queueFacts,
+      agentWorking,
+      chatAgent: args.chatAgent,
+      nextWhileMonitoring: args.nextWhileMonitoring,
+      queuePaused,
       agentName: args.agentName,
       statedFailures,
       hostUpdate
@@ -155,26 +141,18 @@ export function useMobileStructuredQueuedMessageControls(args: {
       return message.limitHeld ? { ...card, limitHeld: true as const } : card
     })
   }, [
+    agentWorking,
     args.agentName,
+    args.chatAgent,
+    args.nextWhileMonitoring,
     statedFailures,
     hostUpdate,
     orderedMessages,
-    queueFacts,
+    queuePaused,
     queuedMessages,
     submissions,
     t
   ])
-  const heldCards = useQueuedCommandStop(args, allCards)
-  const cards = useMemo(
-    () =>
-      queueing?.length
-        ? [
-            ...heldCards,
-            ...mobileSendingQueuedMessageCards(queueing, queuedMessages, submissions, t, queueFacts)
-          ]
-        : heldCards,
-    [heldCards, queueFacts, queuedMessages, queueing, submissions, t]
-  )
   const resolved = useCallback(
     (accepted: boolean): boolean => {
       if (accepted) {
@@ -311,18 +289,17 @@ export function useMobileStructuredQueuedMessageControls(args: {
       ),
     [mutate, resolved]
   )
-  const heldIds = useMemo(
-    () => heldQueuedMessageIds(allCards, queuedMessages, submissions),
-    [allCards, queuedMessages, submissions]
+  const holds = useCallback(
+    (messageId: string): boolean => allCards.some((card) => card.messageId === messageId),
+    [allCards]
   )
-  const holds = useCallback((messageId: string): boolean => heldIds.has(messageId), [heldIds])
   const clearIds = useMemo(
     () => allCards.filter(clearAllTakes).map((card) => card.messageId),
     [allCards]
   )
 
   return {
-    cards,
+    cards: useQueuedCommandStop(args, allCards),
     send,
     sendAll,
     delete: deleteDraft,

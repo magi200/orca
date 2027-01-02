@@ -21,7 +21,6 @@ import type { TaskSourceContext } from '#shared/work-items/task-source-context'
 import type { PullRequestPageProjectOrigin } from '../page-types'
 import { translate } from '@/i18n/i18n'
 import type { GitHubPRMergeStatePresentation } from '@/components/github/github-pr-merge-state'
-import { failedRereadMessage } from '@/components/github-item-dialog/load-item-details/failed-details-reread'
 import { codeHostErrorText } from '@/lib/source-control/remote/code-host-error-copy'
 
 export async function changePullRequestState(args: {
@@ -113,7 +112,6 @@ export async function changePullRequestState(args: {
 
 export async function mergePullRequest(args: {
   mergeDisabled: boolean
-  rereadFailed: () => boolean
   method: GitHubPRMergeMethod
   item: GitHubWorkItem
   /** The PR head the page shows; the host refuses the merge if GitHub's head moved past it. */
@@ -133,7 +131,7 @@ export async function mergePullRequest(args: {
   announce: (message: string) => void
   onMutated: () => void
 }): Promise<void> {
-  if (args.mergeDisabled || args.rereadFailed()) {
+  if (args.mergeDisabled) {
     return
   }
   const label = getPullRequestMergeMethodLabel(args.method)
@@ -146,10 +144,6 @@ export async function mergePullRequest(args: {
     confirmLabel: label
   })
   if (!confirmed) {
-    return
-  }
-  if (args.rereadFailed()) {
-    toast.error(failedRereadMessage())
     return
   }
   const address = { ...args, target: args.mergeTarget }
@@ -186,7 +180,6 @@ export async function mergePullRequest(args: {
 
 export async function setPullRequestAutoMerge(args: {
   canMergeWithRepoContext: boolean
-  rereadFailed: () => boolean
   mergePresentation: GitHubPRMergeStatePresentation
   item: GitHubWorkItem
   repoPath: string | null
@@ -202,9 +195,6 @@ export async function setPullRequestAutoMerge(args: {
     return
   }
   const enabled = args.mergePresentation.autoMergeAction.kind === 'enable'
-  if (enabled && args.rereadFailed()) {
-    return
-  }
   const address = { ...args, target: args.mergeTarget }
   args.setMergePending(true)
   try {

@@ -93,8 +93,7 @@ export function EmulatorScreenStreamContent({
     )
   }
 
-  // The next JPEG must mount while the parent's streamError is still set so onLoad can clear it.
-  if (showStream && frameStream.frameUrl && !frameStream.error) {
+  if (showStream && frameStream.frameUrl) {
     return (
       <img
         key={`${previewUrl}::${streamKey ?? ''}`}
@@ -122,8 +121,7 @@ export function EmulatorScreenStreamContent({
   const displayError = streamError || Boolean(mediaError)
 
   return (
-    // The screen behind is black in every theme.
-    <div className="dark flex h-full w-full flex-col items-center justify-center gap-3 bg-muted/20 text-muted-foreground">
+    <div className="flex h-full w-full flex-col items-center justify-center gap-3 bg-muted/20 text-muted-foreground">
       {loading || waitingForFrame ? (
         <>
           <Loader2 className="size-6 animate-spin text-primary" />

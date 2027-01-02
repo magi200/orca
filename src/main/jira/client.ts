@@ -14,16 +14,15 @@ import {
   deleteToken,
   getSiteFile,
   inSiteRegistryOrder,
-  isAccessRefused,
   readToken,
   saveToken,
-  withListedSites,
   writeSiteFile,
   getSiteTokenProtection
 } from './site-credential-store'
 import {
   apiBasePath,
   authHeader,
+  JiraApiError,
   jiraRequest,
   type JiraClientForSite
 } from './authenticated-request'
@@ -35,8 +34,6 @@ import {
   toViewer
 } from './site-identity'
 import { verifyJiraCredentials } from './credential-verification'
-
-export { isAuthError } from './jira-api-error'
 
 export async function getClients(
   selection?: JiraSiteSelection | null
@@ -73,24 +70,10 @@ async function readClients(
   return clients.flat()
 }
 
-/** hideRefused: leaves out sites whose login Jira refused, for clients that cannot show them. */
-export type JiraStatusOptions = { hideRefused?: boolean }
-
-export async function getStatus({
-  hideRefused = false
-}: JiraStatusOptions = {}): Promise<JiraConnectionStatus> {
+export async function getStatus(): Promise<JiraConnectionStatus> {
+  const file = await getSiteFile()
   // getSiteFile already filters out sites without a stored token.
-  const saved = await getSiteFile()
-  const marked: JiraSite[] = await Promise.all(
-    saved.sites.map(async (site) =>
-      (await isAccessRefused(site.id)) ? { ...site, accessRefused: true } : site
-    )
-  )
-  const file = withListedSites(
-    saved,
-    hideRefused ? marked.filter((site) => !site.accessRefused) : marked
-  )
-  const { sites } = file
+  const sites = file.sites
   const activeSite = sites.find((site) => site.id === file.activeSiteId) ?? sites[0] ?? null
   const credentialError = sites.length
     ? (await Promise.all(sites.map((site) => getCredentialError(site.id)))).find(
@@ -193,21 +176,18 @@ export async function disconnect(siteId?: string): Promise<void> {
   })
 }
 
-export async function selectSite(
-  siteId: JiraSiteSelection,
-  options?: JiraStatusOptions
-): Promise<JiraConnectionStatus> {
+export async function selectSite(siteId: JiraSiteSelection): Promise<JiraConnectionStatus> {
   return inSiteRegistryOrder(async () => {
     const file = await getSiteFile()
     if (siteId !== 'all' && !file.sites.some((site) => site.id === siteId)) {
-      return getStatus(options)
+      return getStatus()
     }
     await writeSiteFile({
       ...file,
       activeSiteId: siteId === 'all' ? file.activeSiteId : siteId,
       selectedSiteId: siteId
     })
-    return getStatus(options)
+    return getStatus()
   })
 }
 
@@ -239,4 +219,31 @@ export async function testConnection(
   } finally {
     release()
   }
+}
+
+export async function clearToken(failedClient: JiraClientForSite): Promise<void> {
+  await inSiteRegistryOrder(async () => {
+    const siteId = failedClient.site.id
+    let currentClient: JiraClientForSite | undefined
+    try {
+      currentClient = (await readClients(siteId))[0]
+    } catch (error) {
+      if (error instanceof CredentialDecryptionError) {
+        return
+      }
+      throw error
+    }
+    if (!currentClient || currentClient.authorization !== failedClient.authorization) {
+      return
+    }
+    await deleteToken(siteId)
+    clearAttachmentImagesForSite(siteId)
+    const file = await getSiteFile()
+    await writeSiteFile({ ...file, sites: file.sites.filter((site) => site.id !== siteId) })
+  })
+}
+
+export function isAuthError(error: unknown): boolean {
+  // Jira 403 may mean missing project permissions; only an unscoped 401 invalidates the credential.
+  return error instanceof JiraApiError && error.status === 401 && !error.scopeMismatch
 }

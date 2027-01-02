@@ -104,28 +104,21 @@ export async function createBotContextRig(options: { soul: string; memory: strin
   })
   bound = rig
 
-  const settle = (id: string, how: 'ran' | 'withdrawn' | 'unknown'): Promise<void> =>
+  const settle = (id: string, how: 'ran' | 'withdrawn'): Promise<void> =>
     how === 'ran'
       ? rig.settleAccepted(id, id)
-      : how === 'unknown'
-        ? rig.host.mutations.settleLateDispatch({
-            sessionId: SESSION,
-            clientMessageId: id,
-            state: 'unknown',
-            reason: 'provider idle'
+      : rig.host.mutations.settleLateDispatch({
+          sessionId: SESSION,
+          clientMessageId: id,
+          state: 'rejected',
+          unrun: true,
+          ...agentSessionFailureWords(agentSessionFailureFact('cancelled'), {
+            surface: 'rejection'
           })
-        : rig.host.mutations.settleLateDispatch({
-            sessionId: SESSION,
-            clientMessageId: id,
-            state: 'rejected',
-            unrun: true,
-            ...agentSessionFailureWords(agentSessionFailureFact('cancelled'), {
-              surface: 'rejection'
-            })
-          })
+        })
   /** One message, admitted on write and then settled; what the agent was handed. */
   const send = async (
-    how: 'ran' | 'withdrawn' | 'unknown' = 'ran',
+    how: 'ran' | 'withdrawn' = 'ran',
     sendOptions?: RigSendOptions
   ): Promise<string> => {
     const fence = rig.store.getRecord(SESSION)!.lease.runtimeFence

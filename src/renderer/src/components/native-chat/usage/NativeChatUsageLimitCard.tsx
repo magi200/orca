@@ -4,7 +4,7 @@ import { GaugeMaxIcon } from '@/components/icons/GaugeMaxIcon'
 import { Collapse } from '@/components/ui/collapse'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { useTranslate, type Translate } from '@/i18n/use-translate'
-import { getIntlLocaleForCopy, systemHourCycle } from '@/i18n/i18n'
+import { getIntlLocaleForCopy } from '@/i18n/i18n'
 import { validResetAt } from '@/components/status-bar/usage/usage-reset-caption'
 import { NativeChatDockJoinedCardFrame } from '../pane/dock/native-chat-dock-joined-card'
 import type { NativeChatTextBlock } from '#shared/native-chat/native-chat-types'
@@ -28,7 +28,6 @@ import { useUsageLimitContinueClock, useUsageLimitLocalDay } from './use-usage-l
 import { usageLimitNoticeCopyText } from './native-chat-usage-limit-copy-text'
 import { usageLimitRowWords, type UsageLimitPhase } from './native-chat-usage-limit-row-words'
 import { copyClipboardText } from '@/lib/clipboard/copy-clipboard-text'
-import { cn } from '@/lib/class-names'
 import {
   restoreUsageLimitFocus,
   UsageLimitAutoContinueTool,
@@ -62,7 +61,7 @@ async function copyUsageLimitError(
 function formatCardClock(at: number, copyKey: string, short = false): string {
   const locale = getIntlLocaleForCopy(copyKey)
   return formatUsageLimitResetClock(at, undefined, locale, {
-    hour24: locale.toLowerCase().startsWith('zh') && systemHourCycle !== 'h12',
+    hour24: locale.toLowerCase().startsWith('zh'),
     short
   })
 }
@@ -105,7 +104,7 @@ export function NativeChatUsageLimitCard({
   const manualAt = validResetAt(view.usageLimitContinueAt ?? limit?.resetsAt) ?? undefined
   const passed = useUsageLimitContinueClock(manualAt)
   // Continue can apply before the provider's reset (an account switch); only the reset itself
-  // says the limit has reset. Also wake on local day/zone changes for schedule-only cards.
+  // says the agent has usage again. Also wake on local day/zone changes for schedule-only cards.
   const resetAt = validResetAt(limit?.resetsAt) ?? undefined
   const resetIsManual = resetAt === manualAt
   const secondaryWakeAt =
@@ -177,7 +176,6 @@ export function NativeChatUsageLimitCard({
       sameTime,
       actionable,
       limitedAccount,
-      window: limit?.window,
       ...(limit?.window === 'weeklyModel'
         ? { modelLimit: modelFamily ? { family: modelFamily } : {} }
         : {})
@@ -301,12 +299,7 @@ export function NativeChatUsageLimitCard({
           aria-hidden="true"
           className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-1.5 gap-y-0.5 leading-tight"
         >
-          <span
-            className={cn(
-              'max-w-full font-semibold text-chat-foreground',
-              phase === 'ready' ? 'text-balance wrap-anywhere' : 'truncate'
-            )}
-          >
+          <span className="max-w-full truncate font-semibold text-chat-foreground">
             {words.title}
           </span>
           {words.subline ? (

@@ -10,8 +10,6 @@ import {
   DialogTitle,
   DialogFooter
 } from '@/components/ui/dialog'
-import { useCancelledDialogFocus } from '@/components/dismiss/use-cancelled-dialog-focus'
-import { typingFocusTarget } from '@/components/languages/focus-return'
 import { isSecondaryAppWindow } from '@/lib/workspace/ownership/window-ownership-client'
 import { useTranslate } from '@/i18n/use-translate'
 import { BotFolderIconPicker } from './BotFolderIconPicker'
@@ -54,11 +52,6 @@ export function BotFolderDialog({
   const [keys, setKeys] = useState<readonly string[]>(action.kind === 'new' ? action.keys : [])
   const [savingLayout, setSavingLayout] = useState<FolderLayout | null>(null)
   const [stale, setStale] = useState(false)
-  const { markCancelled, focusProps } = useCancelledDialogFocus(typingFocusTarget)
-  const cancel = (): void => {
-    markCancelled()
-    onClose()
-  }
   const saving = savingLayout !== null
   const visibleLayout = savingLayout ?? layout
   const adding = action.kind === 'add'
@@ -117,8 +110,6 @@ export function BotFolderDialog({
       if (unfoldsHere && adding && folder?.folded) {
         toggleBotFolder(folder)
       }
-      // After a save, too, nothing else takes the keyboard.
-      markCancelled()
       onSaved(deleting ? null : id)
     } else {
       setSavingLayout(null)
@@ -130,7 +121,7 @@ export function BotFolderDialog({
       open
       onOpenChange={(open) => {
         if (!open && !saving) {
-          cancel()
+          onClose()
         }
       }}
     >
@@ -138,16 +129,8 @@ export function BotFolderDialog({
         size="confirm"
         scrollable
         busy={saving}
-        onInteractOutside={preventOutsideDismissWhenDirty(
-          () =>
-            (adding && chosen.length > 0) ||
-            name !== (folder?.name ?? '') ||
-            appearance.icon !== (folder?.icon ?? 'Layers') ||
-            appearance.color !== folder?.color
-        )}
-        onCloseAutoFocus={focusProps.onCloseAutoFocus}
+        onInteractOutside={preventOutsideDismissWhenDirty(() => adding && chosen.length > 0)}
         onOpenAutoFocus={(event) => {
-          focusProps.onOpenAutoFocus()
           // The closing menu takes the name's autofocus back; the first control here is the icon button.
           const nameField =
             creating && event.target instanceof HTMLElement
@@ -214,7 +197,7 @@ export function BotFolderDialog({
             />
           )}
           <DialogFooter>
-            <Button variant="ghost" type="button" onClick={cancel} disabled={saving}>
+            <Button variant="ghost" type="button" onClick={onClose} disabled={saving}>
               {t('common.cancel', 'Cancel')}
             </Button>
             <Button

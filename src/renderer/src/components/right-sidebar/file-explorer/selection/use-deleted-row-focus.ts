@@ -7,7 +7,6 @@ import {
 } from './file-explorer-keyboard-navigation'
 
 const LATE_PANE_FOCUS_MS = 1000
-const MENU_ROW = '[data-file-explorer-row][data-state="open"]'
 const OVERLAY = '[role="dialog"], [role="alertdialog"], [role="menu"]'
 // A click inside an embedded page never reaches this document.
 const CLICKED_PAGE = 'webview:hover, iframe:hover'
@@ -91,7 +90,7 @@ export function useDeletedRowFocus({
   rowProjection: FileExplorerRowProjection
   activeWorktreeId: string | null
   scrollToIndex: (index: number) => void
-  requestDeleteAll: (nodes: TreeNode[], returnFocus?: () => void) => Promise<void>
+  requestDeleteAll: (nodes: TreeNode[]) => Promise<void>
 }): (nodes: TreeNode[]) => void {
   const deletingRef = useRef<{ worktreeId: string | null; paths: string[]; index: number } | null>(
     null
@@ -151,35 +150,20 @@ export function useDeletedRowFocus({
     (nodes) => {
       const paths = nodes.map((node) => node.path)
       const indexes = paths.flatMap((path) => rowProjection.getIndexByPath(path) ?? [])
-      const list = containerRef.current
-      const active = document.activeElement
-      const row =
-        list?.querySelector<HTMLElement>(MENU_ROW) ??
-        (active instanceof HTMLElement && list?.contains(active) ? active : null)
-      const index = indexes.length > 0 ? Math.min(...indexes) : null
       keptFocusRef.current?.stop()
       deletingRef.current = null
-      let keptFocus: KeptListFocus | null = null
-      if (index !== null) {
+      if (indexes.length > 0) {
+        const index = Math.min(...indexes)
         deletingRef.current = { worktreeId: activeWorktreeId, paths, index }
-        keptFocus = keepListFocus(
+        keptFocusRef.current = keepListFocus(
           () => containerRef.current,
           () => focusRow(index)
         )
-        keptFocusRef.current = keptFocus
-      }
-      const returnFocus = (): void => {
-        if (row?.isConnected) {
-          row.focus({ preventScroll: true })
-        } else if (index !== null && keptFocus?.isActive()) {
-          // The delete can finish before the dialog has faded out.
-          focusRow(index)
-        }
       }
       const pending = pendingDeletesRef.current
       pending.count += 1
       // Also after a failed or cancelled delete, whose rows stay.
-      void requestDeleteAll(nodes, returnFocus).finally(() => {
+      void requestDeleteAll(nodes).finally(() => {
         pending.count -= 1
         if (pending.count === 0 && pending === pendingDeletesRef.current) {
           keptFocusRef.current?.stopSoon()

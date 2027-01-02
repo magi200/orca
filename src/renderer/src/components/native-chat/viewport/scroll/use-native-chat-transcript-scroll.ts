@@ -20,6 +20,7 @@ import type {
   NativeChatTranscriptScrollOptions
 } from './native-chat-transcript-scroll-types'
 import type { NativeChatAlignEdge } from '../virtualization/use-native-chat-viewport-align'
+import { holdNativeChatFreeSpace } from './native-chat-held-free-space'
 import { nextKeyedTranscriptState } from '../keyed-transcript-state'
 
 export function useNativeChatTranscriptScroll({
@@ -66,6 +67,7 @@ export function useNativeChatTranscriptScroll({
 
   const syncScrollState = useCallback(
     (knownGeometry?: ScrollGeometry): ScrollGeometry | null => {
+      holdNativeChatFreeSpace(scrollRef.current, contentRef.current, followingRef.current)
       if (followingRef.current) {
         detachedScrollTopRef.current = null
         setShowJump(false)
@@ -80,7 +82,7 @@ export function useNativeChatTranscriptScroll({
       setShowJump(shouldShowJumpToLatest(false, geometry))
       return geometry
     },
-    [scrollRef, setShowJump]
+    [contentRef, scrollRef, setShowJump]
   )
 
   const holdPlace = useCallback(() => {
@@ -118,6 +120,7 @@ export function useNativeChatTranscriptScroll({
 
   const followTo = useCallback(
     (offset?: number) => {
+      holdNativeChatFreeSpace(scrollRef.current, contentRef.current, true)
       if (
         !isVisibleRef.current ||
         !hasMeasurableViewport(scrollRef.current) ||
@@ -132,6 +135,7 @@ export function useNativeChatTranscriptScroll({
       return true
     },
     [
+      contentRef,
       clearForwardedScroll,
       deferPinIfForwarding,
       performApplicationScroll,

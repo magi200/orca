@@ -55,7 +55,7 @@ export async function repairExistingDaemonHistoryDirPermissions(): Promise<void>
   void scheduleTerminalHistoryPermissionRepair(dir)
 }
 
-type DaemonEntryFileName = 'daemon-entry.js' | 'daemon-relay-entry.js'
+export type DaemonEntryFileName = 'daemon-entry.js' | 'daemon-relay-entry.js'
 
 export function getDaemonEntryPath(entryFileName: DaemonEntryFileName = 'daemon-entry.js'): string {
   const appPath = getAppEnvironment().getAppPath()

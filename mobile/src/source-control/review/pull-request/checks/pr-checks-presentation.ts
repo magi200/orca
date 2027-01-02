@@ -4,7 +4,6 @@ import {
   getProviderChecksOutcome,
   summarizeProviderChecks
 } from '#shared/source-control/checks/provider-check-summary'
-import { getWorkflowJobIdentity } from '#shared/source-control/checks/workflow-job-identity'
 import { prStateToken } from '../../status/pr-state-token'
 import type { Translate } from '../../../../i18n/mobile-i18n'
 
@@ -125,7 +124,7 @@ export function prCheckKey(check: PRCheckDetail): string {
     return `run:${check.checkRunId}`
   }
   if (typeof check.workflowRunId === 'number') {
-    return getWorkflowJobIdentity(check)
+    return `wf:${check.workflowRunId}`
   }
   return `name:${check.name}`
 }

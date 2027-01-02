@@ -1,8 +1,6 @@
 import type { ComposerGroups } from '../composer-groups'
 import { getProjectGroupingSettings } from '../../../../../shared/project/grouping/project-grouping-settings'
 
-import { sameExecutionHostId } from '@/lib/workspace/creation/project-host-workspace-target-legacy'
-import type { ExecutionHostId } from '#shared/execution-host/execution-host'
 import { useCallback } from 'react'
 import {
   isLinearLinkedWorkItem,
@@ -18,7 +16,6 @@ import {
 } from '@/lib/workspace/creation/project-host-setup-options'
 import { useAppStore } from '@/store/index'
 import { getNewWorkspaceDialogEligibleRepos } from '../../../../../shared/new-workspace/new-workspace-dialog-repo'
-import { isRepoIdOnSeveralHosts } from './composer-picker-repos'
 import { retargetGitHubPrStartPointSelection } from '../composer-decisions'
 
 export function useTargetChangeActions(
@@ -42,7 +39,6 @@ export function useTargetChangeActions(
   } = groups.initialTargetState
   const {
     folderSourceRepos,
-    selectedRepoExecutionHostId,
     moveStartPoint,
     projectHostSetupOptions,
     repoId,
@@ -66,8 +62,7 @@ export function useTargetChangeActions(
     setReuseSelectedBranch,
     setStartFromResetHint
   } = groups.workspaceIdentityState
-  const { branchAutoNameRef, clearAutoFilledText, setCreateError, smartSourceSelectionRef } =
-    groups.asyncComposerState
+  const { branchAutoNameRef, setCreateError, smartSourceSelectionRef } = groups.asyncComposerState
   const { reset: resetSparseCheckout } = groups.sparseCheckout
 
   const handleRepoChange = useCallback(
@@ -139,10 +134,9 @@ export function useTargetChangeActions(
         setLinkedGitLabIssue(null)
         setLinkedGitLabMR(null)
         // Keep workspace-scoped Jira/Linear sources while changing their implementation repo; repo-scoped sources reset.
-        if (!shouldPreserveWorkspaceSourceOnRepoChange(linkedWorkItem)) {
+        if (linkedWorkItem && !shouldPreserveWorkspaceSourceOnRepoChange(linkedWorkItem)) {
           setLinkedWorkItem(null)
           setLinkedTaskSourceContext(null)
-          clearAutoFilledText()
         }
       }
       resetSparseCheckout()
@@ -168,7 +162,6 @@ export function useTargetChangeActions(
       repoId,
       setRepoId,
       branchAutoNameRef,
-      clearAutoFilledText,
       setBaseBranch,
       setBranchNameOverride,
       setBranchNameOverridePreservesNameEdits,
@@ -193,28 +186,6 @@ export function useTargetChangeActions(
     ]
   )
 
-  /** The host decides only where several hosts share the repo id. */
-  const handleHostRepoChange = useCallback(
-    (value: string, hostId?: ExecutionHostId, forceReset = false): void => {
-      const sharedIdHostId =
-        hostId &&
-        isRepoIdOnSeveralHosts(
-          getNewWorkspaceDialogEligibleRepos(useAppStore.getState().repos),
-          value
-        )
-          ? hostId
-          : null
-      handleRepoChange(value, {
-        forceResetStartFrom:
-          forceReset ||
-          (sharedIdHostId !== null &&
-            !sameExecutionHostId(sharedIdHostId, selectedRepoExecutionHostId))
-      })
-      setRepoId(value, sharedIdHostId)
-    },
-    [handleRepoChange, selectedRepoExecutionHostId, setRepoId]
-  )
-
   const handleFolderSourceRepoChange = useCallback(
     (value: string): void => {
       if (!folderSourceRepos.some((repo) => repo.id === value)) {
@@ -226,9 +197,8 @@ export function useTargetChangeActions(
       setLinkedWorkItem((current) =>
         current && !shouldPreserveWorkspaceSourceOnRepoChange(current) ? null : current
       )
-      if (!shouldPreserveWorkspaceSourceOnRepoChange(linkedWorkItem)) {
+      if (linkedWorkItem && !shouldPreserveWorkspaceSourceOnRepoChange(linkedWorkItem)) {
         setLinkedTaskSourceContext(null)
-        clearAutoFilledText()
       }
       setLinkedIssue('')
       setLinkedPR(null)
@@ -236,7 +206,6 @@ export function useTargetChangeActions(
       setLinkedGitLabMR(null)
     },
     [
-      clearAutoFilledText,
       folderSourceRepos,
       linkedWorkItem,
       setCreateError,
@@ -299,7 +268,6 @@ export function useTargetChangeActions(
 
   return {
     handleRepoChange,
-    handleHostRepoChange,
     handleFolderSourceRepoChange,
     handleProjectHostSetupChange
   }

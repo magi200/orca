@@ -2,8 +2,6 @@
 // A link this computer already made a bot from offers that bot first.
 import { useEffect, useState } from 'react'
 import { toast } from 'sonner'
-import { useCancelledDialogFocus } from '@/components/dismiss/use-cancelled-dialog-focus'
-import { typingFocusTarget } from '@/components/languages/focus-return'
 import { Button } from '@/components/ui/button'
 import {
   Dialog,
@@ -17,7 +15,6 @@ import { Input } from '@/components/ui/input'
 import { useIntlLocale, useTranslate } from '@/i18n/use-translate'
 import { uiDateTimeFormat } from '@/i18n/ui-intl-formatters'
 import { openBotHomeTab, useBots } from '@/lib/bot-catalog'
-import { preventOutsideDismissWhenDirty } from '@/lib/overlay-interaction/outside-dismiss-guard'
 import type { Bot } from '#shared/bot-types'
 import type { BotShareReview } from '#shared/bots/sharing/bot-share-received'
 import { parseBotShareId } from '#shared/skills/sharing/skill-share-link'
@@ -41,18 +38,9 @@ function PasteLink({ onLink }: { onLink: (shareId: string) => void }): React.JSX
   const t = useTranslate()
   const [value, setValue] = useState('')
   const shareId = parseBotShareId(value)
-  const { markCancelled, focusProps } = useCancelledDialogFocus(typingFocusTarget)
-  const cancel = (): void => {
-    markCancelled()
-    closeBotShareLink()
-  }
   return (
-    <Dialog open onOpenChange={(next) => !next && cancel()}>
-      <DialogContent
-        {...focusProps}
-        className="max-w-md sm:max-w-md"
-        onInteractOutside={preventOutsideDismissWhenDirty(() => value.trim() !== '')}
-      >
+    <Dialog open onOpenChange={(next) => !next && closeBotShareLink()}>
+      <DialogContent className="max-w-md sm:max-w-md">
         <DialogHeader>
           <DialogTitle>{t('bots.share.receive.fromLink', 'From a link')}</DialogTitle>
           <DialogDescription>
@@ -69,6 +57,7 @@ function PasteLink({ onLink }: { onLink: (shareId: string) => void }): React.JSX
           }}
         >
           <Input
+            autoFocus
             autoComplete="off"
             spellCheck={false}
             value={value}
@@ -80,7 +69,7 @@ function PasteLink({ onLink }: { onLink: (shareId: string) => void }): React.JSX
             onChange={(event) => setValue(event.target.value)}
           />
           <DialogFooter>
-            <Button type="button" variant="outline" size="sm" onClick={cancel}>
+            <Button type="button" variant="outline" size="sm" onClick={closeBotShareLink}>
               {t('bots.new.cancel', 'Cancel')}
             </Button>
             <Button type="submit" size="sm" disabled={!shareId}>

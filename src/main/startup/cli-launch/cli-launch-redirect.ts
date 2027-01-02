@@ -1,11 +1,7 @@
 import { existsSync } from 'node:fs'
 import { posix, resolve, win32 } from 'node:path'
 import { runProcessSync } from '@orca/process-host'
-import {
-  CLI_BOOLEAN_FLAGS,
-  cliPositionalWords,
-  findCliCommandIndex
-} from '#shared/cli/cli-argument-boundary'
+import { CLI_BOOLEAN_FLAGS, findCliCommandIndex } from '#shared/cli/cli-argument-boundary'
 import { ELECTRON_NO_SANDBOX_REQUEST_ENV } from '#shared/app-lifecycle/launch/electron-no-sandbox-request'
 import { errorMessage } from '#shared/errors/error-message'
 import { CLI_COMMAND_NAMES } from './cli-command-names'
@@ -132,13 +128,9 @@ export function getDirectServeLaunch(
     }
   }
   const rest = [...leading, ...args.slice(commandIndex)]
-  const stripped = stripDesktopFlags(rest, rest.length)
-  if (cliPositionalWords(stripped).length <= 1) {
-    // Plain serve reads the switches itself; its subcommands, such as serve service status, take none.
-    return { args, userDataPath: null, noSandbox: false }
-  }
   return {
-    args: stripped,
+    // Strip everywhere: serve accepts no desktop flags, though in-process serve once tolerated trailing ones.
+    args: stripDesktopFlags(rest, rest.length),
     userDataPath: userDataPath ? resolve(userDataPath) : null,
     noSandbox: rest.includes('--no-sandbox')
   }
@@ -226,8 +218,7 @@ function getCommandLaunchArgs(
 
 function findCommandIndex(args: readonly string[], commandNames: readonly string[]): number {
   return findCliCommandIndex(
-    // `--no-sandbox=` takes no next word, so `serve` after it is never read as its value.
-    args.map((arg) => (DESKTOP_FLAGS.has(arg) ? `${arg}=` : arg)),
+    args,
     commandNames.map((name) => [name]),
     CLI_LAUNCH_VALUE_FLAG_NAMES
   )
@@ -239,8 +230,7 @@ function stripDesktopFlags(args: readonly string[], commandIndex: number): strin
   for (let index = 0; index < args.length; index += 1) {
     const arg = args[index]!
     if (index < boundary) {
-      // The CLI has no such flag, and pins X11 itself for serve.
-      if (DESKTOP_FLAGS.has(arg) || arg.startsWith('--ozone-platform=')) {
+      if (DESKTOP_FLAGS.has(arg)) {
         continue
       }
       if (DESKTOP_VALUE_FLAGS.has(flagName(arg))) {

@@ -104,7 +104,7 @@ type SnapshotVariableMeta = Pick<
 >
 
 /** Carry publication fields with the cap: measuring snapshot text alone omits caller-owned metadata. */
-type MobileSnapshotByteBudget = {
+export type MobileSnapshotByteBudget = {
   bytes: number
   streamId: number
   frame: Omit<

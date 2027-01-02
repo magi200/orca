@@ -39,15 +39,14 @@ export const runtimeApi = {
       : ipcRenderer.invoke('runtime:call', args),
   subscribe: async (
     args: { method: string; params?: unknown },
-    callback: (response: RuntimeRpcResponse<unknown>) => void,
-    onLost?: () => void
+    callback: (response: RuntimeRpcResponse<unknown>) => void
   ): Promise<RuntimeEnvironmentSubscriptionHandle> => {
     const subscriptionId = `desktop-${crypto.randomUUID()}`
     if (
       documentIpcEnabled &&
       isDocumentRuntimeMethod(BACKEND_RUNTIME_SUBSCRIBE_METHOD, args.method)
     ) {
-      return subscribeRuntime(subscriptionId, args, callback, onLost)
+      return subscribeRuntime(subscriptionId, args, callback)
     }
     const channel = `runtime:subscription:${subscriptionId}`
     const listener = (_event: Electron.IpcRendererEvent, response: RuntimeRpcResponse<unknown>) =>

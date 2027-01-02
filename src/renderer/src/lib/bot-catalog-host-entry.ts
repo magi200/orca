@@ -22,8 +22,6 @@ export type BotHostState = 'live' | 'connecting' | 'offline' | 'full'
 export type BotHostEntry = {
   state: BotHostState
   bots: readonly Bot[]
-  // The bots as the host last answered them, without the edits still on their way.
-  confirmed: readonly Bot[]
   // Until the first full read, an empty list says nothing about whether the host has a bot. A list kept
   // from an earlier launch shows, but only this session's read says a bot missing from it is gone.
   listed: 'pending' | 'kept' | 'read' | 'failed'
@@ -61,7 +59,6 @@ export function emptyBotHostEntry(state: BotHostState): BotHostEntry {
   return {
     state,
     bots: [],
-    confirmed: [],
     listed: 'pending',
     firstReadEnded: false,
     threadReplies: false,
@@ -114,12 +111,10 @@ export function stampBotHostEntries(hostId: ExecutionHostId, bots: readonly Bot[
 /** A paired server first listed this session starts from its kept last read, if any. */
 export function startingBotHostEntry(hostId: ExecutionHostId, state: BotHostState): BotHostEntry {
   const kept = hostId === LOCAL_EXECUTION_HOST_ID ? null : readKeptBotHostList(hostId)
-  const bots = stampBotHostEntries(hostId, kept?.bots ?? [])
   return kept
     ? {
         state,
-        bots,
-        confirmed: bots,
+        bots: stampBotHostEntries(hostId, kept.bots),
         listed: 'kept',
         firstReadEnded: false,
         threadReplies: kept.threadReplies,

@@ -110,22 +110,21 @@ export async function noteStructuredAgentSessionReportedOptions(
   sessionId: string,
   fence: number,
   reported: AgentSessionOptionsResult['current']
-): Promise<boolean> {
+): Promise<void> {
   const child = currentChild(context, sessionId, fence)
   const ran = reportedRan(reported)
   if (!child || !ran) {
-    return false
+    return
   }
   const runs = childRuns.get(child)
   childRuns.set(child, { ...runs, reported: ran })
   if (runs?.owed && ran.model) {
     const owed = runs.owed
-    return recordStructuredAgentSessionRanOptions(context, sessionId, fence, {
+    await recordStructuredAgentSessionRanOptions(context, sessionId, fence, {
       ...owed,
       executed: { ...owed.executed, model: ran.model }
     })
   }
-  return false
 }
 
 export type StructuredAgentSessionRanRecorder = (
@@ -177,7 +176,7 @@ export function createStructuredAgentSessionRanRecorder(
             }
           : handed,
         checkpoint
-      ).then(() => undefined)
+      )
     },
     {
       prepareInput: () => {
@@ -236,12 +235,12 @@ async function recordStructuredAgentSessionRanOptions(
   fence: number,
   handed: StructuredAgentSessionHandedOptions,
   checkpoint?: { reported?: RanOptions }
-): Promise<boolean> {
+): Promise<void> {
   const child = currentChild(context, sessionId, fence)
   const { store, logger, agents } = context.deps
   const record = store.getRecord(sessionId)
   if (!child || !record) {
-    return false
+    return
   }
   const { message, executed } = handed
   const runs = childRuns.get(child)
@@ -260,12 +259,12 @@ async function recordStructuredAgentSessionRanOptions(
       handed
     )
   ) {
-    return false
+    return
   }
   const model = executed ? (executed.model ?? newerModel) : message?.model
   childRuns.set(child, { ...childRuns.get(child), owed: executed && !model ? handed : undefined })
   if (!model) {
-    return false
+    return
   }
   // Prefer dispatch proof, else the message's effort; its tier or Fast may not have run.
   const proposed: Readonly<Record<string, string | undefined>> = executed ?? {
@@ -282,12 +281,10 @@ async function recordStructuredAgentSessionRanOptions(
     }
   }
   if (!ran.model) {
-    return false
+    return
   }
-  const beforeModel = record.options?.model
-  const beforeEffort = record.options?.effort
-  try {
-    const updated = await store.updateRecord(sessionId, {
+  await store
+    .updateRecord(sessionId, {
       kind: 'ran-options',
       args: {
         sessionId,
@@ -298,18 +295,11 @@ async function recordStructuredAgentSessionRanOptions(
         now: context.now()
       }
     })
-    return (
-      (beforeModel !== ran.model && updated.options?.model === ran.model) ||
-      (ran.effort !== undefined &&
-        beforeEffort !== ran.effort &&
-        updated.options?.effort === ran.effort)
+    .catch((error: unknown) =>
+      logger.warn('recording the options a turn ran failed', {
+        scope: 'ran-options',
+        sessionId,
+        error
+      })
     )
-  } catch (error: unknown) {
-    logger.warn('recording the options a turn ran failed', {
-      scope: 'ran-options',
-      sessionId,
-      error
-    })
-    return false
-  }
 }

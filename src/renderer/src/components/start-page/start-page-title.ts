@@ -1,4 +1,3 @@
-import { botMentionLabel, splitBotMentions } from '#shared/bots/turns/bot-mention-context'
 import { getMarkdownFenceRanges } from '#shared/markdown/markdown-fence-scanner'
 import { basename } from '@/lib/path'
 import type { Translate } from '@/i18n/use-translate'
@@ -47,9 +46,6 @@ function hasOpenCodeSpan(text: string): boolean {
 // A token cut by the boundary or Markdown that can close later needs the complete parser.
 function prefixTitle(text: string): string | undefined {
   const prefix = text.slice(0, MAX_DRAFT_TITLE * 3)
-  if (prefix.includes('[Bot: ')) {
-    return
-  }
   const { written } = withoutChips(prefix)
   // The longest chip suffix is "image:" plus a 200-character attachment id.
   if (
@@ -89,24 +85,12 @@ export function startPageTaskTitle(
       return title
     }
   }
-  // Keep bot names opaque to the file parser, including names containing a literal @/path.
-  const labels: string[] = []
-  const slot = (label: string) => `\uFFFC${labels.push(label) - 1}\uFFFC`
-  const masked = text.includes('[Bot: ')
-    ? splitBotMentions(text)
-        .map((part) =>
-          typeof part === 'string' ? part.replaceAll('\uFFFC', slot) : slot(botMentionLabel(part))
-        )
-        .join('')
-    : text
-  const { written, pasted } = withoutChips(masked)
+  const { written, pasted } = withoutChips(text)
   const task = nativeChatAttachmentDisplay(written, isAbsoluteChatPath)
-  const labeled = labels.length
-    ? task.text.replace(/\uFFFC(\d+)\uFFFC/g, (_, index) => labels[Number(index)])
-    : task.text
   const [file] = [...task.paths, ...images.map((image) => image.path || image.unavailableName)]
   return (
-    labeled.trim() || (file ? attachmentName(file, t) : pasted ? nativeChatPastedTextLabel(t) : '')
+    task.text.trim() ||
+    (file ? attachmentName(file, t) : pasted ? nativeChatPastedTextLabel(t) : '')
   )
 }
 

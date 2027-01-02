@@ -10,7 +10,6 @@ const ENCODING_SAMPLE_BYTES = 8 * 1024
 const LATE_SAMPLE_LEAD_BYTES = 1024
 // ICU/chardet scores 0-100: multi-byte matches hit 100, short SBCS sentences score ~55+, and weak guesses <= 25.
 const MINIMUM_GUESS_CONFIDENCE = 50
-const MULTI_BYTE_ENCODING = /^(?:gb|big5|cp950|shiftjis|euc)/
 const DECODE_CHUNK_BYTES = 256 * 1024
 const UTF8_BOM = Buffer.from([0xef, 0xbb, 0xbf])
 const UTF16_LE_BOM = Buffer.from([0xff, 0xfe])
@@ -109,22 +108,15 @@ export async function decodeGitDiffUtf16Text(
   if (!encoding || bytes.length % 2 !== 0) {
     return undefined
   }
-  const text = await decodeGitDiffTextAs(bytes, encoding)
+  const text = await decodeWithEncoding(bytes, encoding)
   // oxlint-disable-next-line eslint/no-control-regex -- Keep forced decoding from turning binary controls into editable text.
   return text !== undefined && (bom || !/[\x01-\x08\x0b\x0e-\x1f]/u.test(text)) ? text : undefined
 }
 
-/** `evidence` ranks the guesses of two sides. chardet's own score can't: one accented letter may beat a sentence. */
-type EncodingGuess = { encoding: string; evidence: number }
-
-/** Text in an encoding older than Unicode; without `text` nothing reads it for sure. */
-export type LegacyGitDiffText = Partial<EncodingGuess> & { text?: string }
-
-/** Undefined for Unicode, and when nobody may guess. */
 export async function decodeLegacyGitDiffText(
   bytes: Buffer,
   { fileEncoding, guessFileEncoding = true }: GitDiffEncodingOptions
-): Promise<LegacyGitDiffText | undefined> {
+): Promise<string | undefined> {
   if (beginsWith(bytes, UTF8_BOM) || utf16BomEncoding(bytes) || isUtf8(bytes)) {
     return undefined
   }
@@ -132,9 +124,9 @@ export async function decodeLegacyGitDiffText(
     const explicit =
       fileEncoding === 'utf16le' || fileEncoding === 'utf16be'
         ? await decodeGitDiffUtf16Text(bytes, fileEncoding, true)
-        : await decodeGitDiffTextAs(bytes, fileEncoding)
+        : await decodeWithEncoding(bytes, fileEncoding)
     if (explicit !== undefined) {
-      return { text: explicit, encoding: fileEncoding, evidence: Infinity }
+      return explicit
     }
   }
   if (!guessFileEncoding) {
@@ -146,24 +138,17 @@ export async function decodeLegacyGitDiffText(
   if (lateSample && isMostlyUtf8(lateSample)) {
     return undefined
   }
-  const late = lateSample && (await guessEncoding(lateSample))
+  const lateEncoding = lateSample && (await guessEncoding(lateSample))
   // Short French and Portuguese score as ISO-8859-2, so Latin text keeps the guess from the file's start.
-  if (late && late.encoding !== 'iso88592') {
-    const text = await decodeGitDiffTextAs(bytes, late.encoding)
-    if (text !== undefined) {
-      return { text, ...late }
+  if (lateEncoding && lateEncoding !== 'iso88592') {
+    const decoded = await decodeWithEncoding(bytes, lateEncoding)
+    if (decoded !== undefined) {
+      return decoded
     }
   }
 
-  const guess = await guessEncoding(head)
-  if (guess?.encoding.startsWith('utf')) {
-    return undefined
-  }
-  const text = guess && (await decodeGitDiffTextAs(bytes, guess.encoding))
-  if (text !== undefined) {
-    return { text, ...guess }
-  }
-  return isMostlyUtf8(head) ? undefined : {}
+  const encoding = await guessEncoding(head)
+  return encoding && !encoding.startsWith('utf') ? decodeWithEncoding(bytes, encoding) : undefined
 }
 
 function sampleAroundFirstNonAscii(bytes: Buffer): Buffer {
@@ -183,27 +168,17 @@ function isMostlyUtf8(sample: Buffer): boolean {
   return nonAscii.length > invalid * 2
 }
 
-async function guessEncoding(sample: Buffer): Promise<EncodingGuess | undefined> {
+async function guessEncoding(sample: Buffer): Promise<string | undefined> {
   const { analyse } = await import('chardet')
   const match = analyse(sample)[0]
   if (!match || match.confidence < MINIMUM_GUESS_CONFIDENCE) {
     return undefined
   }
   const detected = match.name.toLowerCase().replace(/[^a-z0-9]/g, '')
-  if (detected === 'ascii') {
-    return undefined
-  }
-  const nonAsciiBytes = sample.filter((byte) => byte > 0x7f).length
-  // Single-byte encodings fit nearly any bytes, so every multi-byte guess outranks them.
-  const evidence = nonAsciiBytes + (MULTI_BYTE_ENCODING.test(detected) ? ENCODING_SAMPLE_BYTES : 0)
-  return { encoding: detected, evidence }
+  return detected === 'ascii' ? undefined : detected
 }
 
-/** Undefined when a byte does not fit the encoding. */
-export async function decodeGitDiffTextAs(
-  bytes: Buffer,
-  encoding: string
-): Promise<string | undefined> {
+async function decodeWithEncoding(bytes: Buffer, encoding: string): Promise<string | undefined> {
   if (encoding === 'iso88591') {
     const decoded = bytes.toString('latin1')
     return decoded.includes('\0') ? undefined : decoded

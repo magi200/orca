@@ -1,5 +1,5 @@
 import type { Dirent } from 'node:fs'
-import { basename, dirname, join } from 'node:path'
+import { join } from 'node:path'
 import {
   DIRECTORY_MTIME_GRANULARITY_MS,
   type SessionDiscoveryStatCache
@@ -10,9 +10,7 @@ import {
   ANTIGRAVITY_TRANSCRIPT_FILE
 } from './session-scanner-antigravity-paths'
 
-// Sized above multi-thousand-chat profiles so sequential scans never thrash LRU.
-const MAX_CACHED_SLOTS = 16_384
-const MAX_CACHED_BRAIN_ROOTS = 64
+const MAX_CACHED_SLOTS = 2_048
 // Bounds layout-cache trust when callers pass no statCache (matches chunk discovery cadence).
 const SLOT_LAYOUT_NO_STAT_CACHE_TTL_MS = 5 * 60_000
 
@@ -42,7 +40,7 @@ type CachedSlotLogs = {
   hasChunksOnly: boolean
 }
 
-export type CachedSlotBrain = {
+type CachedSlotBrain = {
   brainDev: number
   brainIno: number
   brainMtimeMs: number
@@ -54,12 +52,10 @@ export type CachedSlotBrain = {
 
 export type SlotDirFs = {
   lstatDirIdentity: (dirPath: string) => Promise<DirIdentity | null>
-  statDirIdentity?: (dirPath: string) => Promise<DirIdentity | null>
   readDirSafe: (dirPath: string) => Promise<Dirent[] | null>
 }
 
 const slotBrainCache = new Map<string, CachedSlotBrain>()
-const brainRootCache = new Map<string, CachedSlotBrain>()
 
 function canReuseDirCache(
   observedAt: number,
@@ -86,45 +82,25 @@ function matchesDirIdentity(
   )
 }
 
-function touchCachedBrain(
-  cache: Map<string, CachedSlotBrain>,
-  key: string
-): CachedSlotBrain | undefined {
-  const entry = cache.get(key)
+function touchCachedSlotBrain(slotDir: string): CachedSlotBrain | undefined {
+  const entry = slotBrainCache.get(slotDir)
   if (!entry) {
     return undefined
   }
-  cache.delete(key)
-  cache.set(key, entry)
+  slotBrainCache.delete(slotDir)
+  slotBrainCache.set(slotDir, entry)
   return entry
 }
 
-function storeCachedBrain(
-  cache: Map<string, CachedSlotBrain>,
-  key: string,
-  entry: CachedSlotBrain,
-  maxSize: number
-): void {
-  cache.delete(key)
-  cache.set(key, entry)
-  while (cache.size > maxSize) {
-    const oldest = cache.keys().next().value
+function storeCachedSlotBrain(slotDir: string, entry: CachedSlotBrain): void {
+  slotBrainCache.delete(slotDir)
+  slotBrainCache.set(slotDir, entry)
+  while (slotBrainCache.size > MAX_CACHED_SLOTS) {
+    const oldest = slotBrainCache.keys().next().value
     if (oldest === undefined) {
       break
     }
-    cache.delete(oldest)
-  }
-}
-
-export function pruneCachedSlotsForRoot(
-  slotsRoot: string,
-  liveSlotNames: ReadonlySet<string>
-): void {
-  const normalizedRoot = dirname(join(slotsRoot, '-'))
-  for (const slotDir of slotBrainCache.keys()) {
-    if (dirname(slotDir) === normalizedRoot && !liveSlotNames.has(basename(slotDir))) {
-      slotBrainCache.delete(slotDir)
-    }
+    slotBrainCache.delete(oldest)
   }
 }
 
@@ -132,18 +108,14 @@ export async function resolveCachedSlotBrain(
   slotDir: string,
   brainDir: string,
   fs: SlotDirFs,
-  statCache?: SessionDiscoveryStatCache,
-  standalone = false
+  statCache?: SessionDiscoveryStatCache
 ): Promise<CachedSlotBrain | null> {
-  const cache = standalone ? brainRootCache : slotBrainCache
-  const brainStat = await (standalone && fs.statDirIdentity
-    ? fs.statDirIdentity(brainDir)
-    : fs.lstatDirIdentity(brainDir))
+  const brainStat = await fs.lstatDirIdentity(brainDir)
   if (brainStat === null) {
-    cache.delete(slotDir)
+    slotBrainCache.delete(slotDir)
     return null
   }
-  const cached = touchCachedBrain(cache, slotDir)
+  const cached = touchCachedSlotBrain(slotDir)
   if (
     cached &&
     matchesDirIdentity(cached.brainDev, cached.brainIno, cached.brainMtimeMs, brainStat) &&
@@ -153,7 +125,7 @@ export async function resolveCachedSlotBrain(
   }
   const entries = await fs.readDirSafe(brainDir)
   if (!entries) {
-    cache.delete(slotDir)
+    slotBrainCache.delete(slotDir)
     return null
   }
   const conversationIds = entries.filter((e) => e.isDirectory()).map((e) => e.name)
@@ -180,11 +152,7 @@ export async function resolveCachedSlotBrain(
     conversationsById,
     logsByConversationId
   }
-  if (brainStat.dev !== 0) {
-    storeCachedBrain(cache, slotDir, next, standalone ? MAX_CACHED_BRAIN_ROOTS : MAX_CACHED_SLOTS)
-  } else {
-    cache.delete(slotDir)
-  }
+  storeCachedSlotBrain(slotDir, next)
   return next
 }
 
@@ -235,75 +203,13 @@ export async function resolveCachedSlotConversation(
   return { convDir, conversation: next }
 }
 
-function parseConversationLogsEntries(entries: readonly Dirent[]): {
-  fileNames: string[]
-  hasChunksOnly: boolean
-} {
-  const fileNames: string[] = []
-  let hasChunksDir = false
-  // Order full transcript first so reuse passes can skip statting its outranked compact sibling.
-  for (const entry of entries) {
-    if (entry.isFile()) {
-      if (entry.name === ANTIGRAVITY_FULL_TRANSCRIPT_FILE) {
-        fileNames.unshift(entry.name)
-      } else if (entry.name === ANTIGRAVITY_TRANSCRIPT_FILE) {
-        fileNames.push(entry.name)
-      }
-    } else if (entry.isDirectory() && entry.name === 'chunks') {
-      hasChunksDir = true
-    }
-  }
-  return { fileNames, hasChunksOnly: fileNames.length === 0 && hasChunksDir }
-}
-
-/** Dirent-only walk for dev=0 filesystems (e.g. WSL 9P) where directory identity cannot cache. */
-export async function resolveDirentConversationLogs(
-  brainDir: string,
-  convId: string,
-  fs: Pick<SlotDirFs, 'readDirSafe'>
-): Promise<{
-  convDir: string
-  artifactFileName: string | null
-  logs: { logsDir: string; fileNames: readonly string[]; hasChunksOnly: boolean } | null
-} | null> {
-  const convDir = join(brainDir, convId)
-  const convEntries = await fs.readDirSafe(convDir)
-  if (!convEntries) {
-    return null
-  }
-  const artifactFileName = firstVisibleAntigravityArtifactFileName(convEntries)
-  if (!convEntries.some((entry) => entry.isDirectory() && entry.name === '.system_generated')) {
-    return { convDir, artifactFileName, logs: null }
-  }
-  const systemDir = join(convDir, '.system_generated')
-  const systemEntries = await fs.readDirSafe(systemDir)
-  if (!systemEntries?.some((entry) => entry.isDirectory() && entry.name === 'logs')) {
-    return { convDir, artifactFileName, logs: null }
-  }
-  const logsDir = join(systemDir, 'logs')
-  const logsEntries = await fs.readDirSafe(logsDir)
-  if (!logsEntries) {
-    return { convDir, artifactFileName, logs: null }
-  }
-  return {
-    convDir,
-    artifactFileName,
-    logs: { logsDir, ...parseConversationLogsEntries(logsEntries) }
-  }
-}
-
 export async function resolveCachedConversationLogs(
   brain: CachedSlotBrain,
   brainDir: string,
   convId: string,
   fs: SlotDirFs,
   statCache?: SessionDiscoveryStatCache
-): Promise<{
-  logsDir: string
-  logs: CachedSlotLogs
-  logsMtimeMs: number
-  reusedCache: boolean
-} | null> {
+): Promise<{ logsDir: string; logs: CachedSlotLogs } | null> {
   // Verify `.system_generated` is a real directory so symlinked subtrees cannot escape the slot.
   const systemDir = join(brainDir, convId, '.system_generated')
   const systemStat = await fs.lstatDirIdentity(systemDir)
@@ -326,14 +232,26 @@ export async function resolveCachedConversationLogs(
     matchesDirIdentity(cached.logsDev, cached.logsIno, cached.logsMtimeMs, logsStat) &&
     canReuseDirCache(cached.observedAt, cached.logsMtimeMs, statCache)
   ) {
-    return { logsDir, logs: cached, logsMtimeMs: logsStat.mtimeMs, reusedCache: true }
+    return { logsDir, logs: cached }
   }
   const entries = await fs.readDirSafe(logsDir)
   if (!entries) {
     brain.logsByConversationId.delete(convId)
     return null
   }
-  const { fileNames, hasChunksOnly } = parseConversationLogsEntries(entries)
+  const fileNames: string[] = []
+  let hasChunksDir = false
+  for (const entry of entries) {
+    if (
+      entry.isFile() &&
+      (entry.name === ANTIGRAVITY_TRANSCRIPT_FILE ||
+        entry.name === ANTIGRAVITY_FULL_TRANSCRIPT_FILE)
+    ) {
+      fileNames.push(entry.name)
+    } else if (entry.isDirectory() && entry.name === 'chunks') {
+      hasChunksDir = true
+    }
+  }
   const next: CachedSlotLogs = {
     systemDev: systemStat.dev,
     systemIno: systemStat.ino,
@@ -342,8 +260,8 @@ export async function resolveCachedConversationLogs(
     logsMtimeMs: logsStat.mtimeMs,
     observedAt: Date.now(),
     fileNames,
-    hasChunksOnly
+    hasChunksOnly: fileNames.length === 0 && hasChunksDir
   }
   brain.logsByConversationId.set(convId, next)
-  return { logsDir, logs: next, logsMtimeMs: logsStat.mtimeMs, reusedCache: false }
+  return { logsDir, logs: next }
 }

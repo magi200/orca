@@ -13,12 +13,9 @@ export function createPierreHighlightsCoreAliasPlugin(): Plugin {
     resolveId: {
       filter: { id: /^@pierre\/highlights$/ },
       handler(source, importer) {
-        const from = importer?.replaceAll('\\', '/')
         if (
           source !== '@pierre/highlights' ||
-          !from?.includes('/@pierre/diffs/') ||
-          // The dev server runs worker files through this plugin too, and nothing would load their WASM.
-          from.includes('/@pierre/diffs/dist/worker/')
+          !importer?.replaceAll('\\', '/').includes('/@pierre/diffs/')
         ) {
           return null
         }

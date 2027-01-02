@@ -88,7 +88,8 @@ function Corner({ stacked = false }: { stacked?: boolean }): React.JSX.Element {
   )
 }
 
-// Scenes to hover at a 600px viewport: the narrowest main window, where the toaster switches to its narrow layout.
+// Scenes for tests/component-fixtures/resume-toast-hover.spec.ts, which hovers them with a real pointer
+// at a 600px viewport (the narrowest main window, where the toaster switches to its narrow layout).
 export const corner = defineFixture({ width: 600, render: () => <Corner /> })
 
 /** Another toast was already up when the report arrived, so the report sits in front of it. */

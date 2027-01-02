@@ -40,8 +40,6 @@ import type { IDisposable } from '@xterm/xterm'
 export type PtyInputForward = {
   terminalSelectionFitGuard: TerminalSelectionFitGuard | null
   forwardPtyInput: (data: string, wasUserInput?: boolean) => void
-  /** True when this input is refused or belongs to a line that lost its start. */
-  dropsInput: (ptyId: string | null, data: string, typed: boolean) => boolean
   sequencedInterruptStatusBaseline: AgentStatusEntry | null | undefined
   interruptStatusBaselineSequence: number
   onDataDisposable: { hasUserInputSignal: boolean; dispose: () => void }
@@ -75,29 +73,6 @@ type PtyInputForwardSession = PaneSessionBase &
     | 'requestRecoveryForUndeliverableInput'
     | 'gridDriftProbe'
   >
-
-type InputBlockSession = PaneSessionBase &
-  Pick<ConnectPanePtySession, 'dropsInput' | 'captureAgentPreReadyInput'>
-
-function isPaneInputBlocked(session: PaneSessionBase): boolean {
-  const { tabId, worktreeId } = session.deps
-  const panePtyId = session.transport.getPtyId()
-  return (
-    // Account switches change runtime auth; block stale-pane typing until restart, using persisted IDs during unbound reconnect windows.
-    isCodexPaneStale({ tabId, worktreeId, panePtyId }) ||
-    // Mobile driver lock withholds desktop input until explicit Take back restores input and dimensions.
-    (panePtyId !== null && isPtyLocked(panePtyId))
-  )
-}
-
-/** For a paste that skips `forwardPtyInput`. Ask once per paste: it can end the quarantine or join a typed draft. */
-export function dropsBlockedPaste(session: InputBlockSession, text: string): boolean {
-  return (
-    isPaneInputBlocked(session) ||
-    session.dropsInput(session.transport.getPtyId(), text, true) ||
-    session.captureAgentPreReadyInput(text, true)
-  )
-}
 
 // One subscription per document. Refuse before a paste or a pre-ready draft can queue it.
 let inputAvailable: boolean | undefined
@@ -203,7 +178,7 @@ function paneInputGuard(session: PtyInputForwardSession) {
 
 export function installPtyInputForward(session: PtyInputForwardSession): void {
   session.interruptedLine = createInterruptedLineGuard()
-  session.dropsInput = paneInputGuard(session)
+  const shouldDrop = paneInputGuard(session)
   const staleMouseTrackingGuard = createSessionStaleMouseTrackingGuard(session)
   session.forwardPtyInput = (data: string, wasUserInput = false): void => {
     if (wasUserInput) {
@@ -224,7 +199,19 @@ export function installPtyInputForward(session: PtyInputForwardSession): void {
       session.sendDesktopQueryReplyImmediate(data)
       return
     }
-    if (isPaneInputBlocked(session)) {
+    // Account switches change runtime auth; block stale-pane typing until restart, using persisted IDs during unbound reconnect windows.
+    if (
+      isCodexPaneStale({
+        tabId: session.deps.tabId,
+        worktreeId: session.deps.worktreeId,
+        panePtyId: currentPtyId
+      })
+    ) {
+      session.clearPendingTerminalInputIntent()
+      return
+    }
+    // Mobile driver lock withholds desktop input until explicit Take back restores input and dimensions.
+    if (currentPtyId && isPtyLocked(currentPtyId)) {
       session.clearPendingTerminalInputIntent()
       return
     }
@@ -240,7 +227,7 @@ export function installPtyInputForward(session: PtyInputForwardSession): void {
       // disabling the mode would permanently silence focus events on resume.
       return
     }
-    if (session.dropsInput(currentPtyId, data, wasUserInput)) {
+    if (shouldDrop(currentPtyId, data, wasUserInput)) {
       session.clearPendingTerminalInputIntent()
       return
     }

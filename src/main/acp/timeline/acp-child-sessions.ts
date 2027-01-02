@@ -51,8 +51,6 @@ function scopeAnnouncedChildUpdate(
 export class AcpChildSessions {
   /** ACP has no message end; a child's text closes at the next message on its channel, or when it ends. */
   private readonly openText = new Map<string, ProviderTimelineTextItem>()
-  /** Each child's latest text item, until a user message or image; a change starts a new anonymous message. */
-  private readonly latestText = new Map<string, string>()
   /** The current run's latest message: its reply if the run completes before more tool work. */
   private readonly replies = new Map<string, { item: string; text: string; final: boolean }>()
   /** Children that have not reported an ending, which a user's Stop also ends. */
@@ -118,7 +116,6 @@ export class AcpChildSessions {
 
   dispose(): void {
     this.openText.clear()
-    this.latestText.clear()
     this.replies.clear()
     this.running.clear()
     this.executing.clear()
@@ -252,7 +249,6 @@ export class AcpChildSessions {
     // A child that notifies on its own session supplies only its outcome.
     const state = this.dialect.subagentSessionEnd?.(method, params)
     if (state) {
-      this.latestText.delete(id)
       this.openChildTools.delete(id)
       this.suppressedNativeToolKeys.delete(id)
       this.activeCalls.clearChild(id)
@@ -302,12 +298,7 @@ export class AcpChildSessions {
                 ...(child.started ? { restart: true as const } : {}),
                 ...(child.error ? { error: child.error } : {}),
                 ...(reply ? { reply } : {}),
-                ...(child.parentAgentId ? { ownerId: child.parentAgentId } : {}),
-                ...(child.state === undefined &&
-                !this.running.has(child.agentId) &&
-                subagents.isNonStoppable(child.agentId)
-                  ? { stoppable: false as const }
-                  : {})
+                ...(child.parentAgentId ? { ownerId: child.parentAgentId } : {})
               }
             ],
             { thread: rootSessionId, ...(turn === undefined ? {} : { turn }) },
@@ -350,7 +341,6 @@ export class AcpChildSessions {
   }
 
   private settle(id: string): ProviderTimelineEvent[] {
-    this.latestText.delete(id)
     this.running.delete(id)
     this.executing.delete(id)
     this.openChildTools.delete(id)
@@ -412,10 +402,6 @@ export class AcpChildSessions {
       update.sessionUpdate === 'agent_thought_chunk'
     ) {
       if (update.content.type !== 'text') {
-        this.latestText.delete(producer.agentId)
-        return []
-      }
-      if (this.dialect.isPlaceholderThought?.(update)) {
         return []
       }
       const channel = update.sessionUpdate === 'agent_thought_chunk' ? 'reasoning' : 'assistant'
@@ -425,24 +411,12 @@ export class AcpChildSessions {
       // OpenCode keeps one fragment per channel open, so only a new message on the same channel ends one.
       const slot = `${producer.agentId}:${channel}`
       const open = this.openText.get(slot)
-      const startsMessage =
-        'stream' in item && this.latestText.get(producer.agentId) !== textKey(item)
       events = [
         ...(open === undefined || textKey(open) === textKey(item) ? [] : this.closeText(slot)),
-        {
-          type: 'text.delta',
-          item,
-          channel,
-          text: update.content.text,
-          ...(startsMessage ? { startsMessage } : {})
-        }
+        { type: 'text.delta', item, channel, text: update.content.text }
       ]
       this.openText.set(slot, item)
-      this.latestText.set(producer.agentId, textKey(item))
       if (channel === 'assistant') {
-        if (startsMessage) {
-          this.replies.delete(producer.agentId)
-        }
         this.recordReply(producer.agentId, textKey(item), update.content.text)
       }
     } else if (
@@ -477,9 +451,6 @@ export class AcpChildSessions {
         this.subagents.toolCalled(producer.agentId, update.toolCallId, toolBody, at)
       }
     } else {
-      if (update.sessionUpdate === 'user_message_chunk') {
-        this.latestText.delete(producer.agentId)
-      }
       return []
     }
     return events.map((event) =>

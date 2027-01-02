@@ -229,8 +229,7 @@ export async function settledVerdict(
 }
 
 export function restartNoteWriter(
-  host: Pick<StructuredAgentSessionContinuationHost, 'sessions' | 'conversationFence' | 'now'>,
-  cause = ''
+  host: Pick<StructuredAgentSessionContinuationHost, 'sessions' | 'conversationFence' | 'now'>
 ): StructuredAgentSessionContinuationDeps['note'] {
   return async (sessionId, text, tone, continuationId) => {
     const session = host.sessions.get(sessionId)
@@ -241,7 +240,7 @@ export function restartNoteWriter(
     await session.journal.appendItem(
       {
         provider: 'orca',
-        clientMessageId: `${RESTART_CONTINUATION_ROW_PREFIX}${cause}${sessionId}:${host.now()}`
+        clientMessageId: `${RESTART_CONTINUATION_ROW_PREFIX}${sessionId}:${host.now()}`
       },
       { kind: 'status', text, ...(tone ? { tone } : {}) },
       {

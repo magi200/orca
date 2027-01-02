@@ -8,13 +8,13 @@ import type { CrashReportDiagnosticBundle } from '#shared/crash-reporting/crash-
 
 export const CRASH_REPORT_SUBMIT_FAILURE_TOAST_ID = 'crash-report-submit-failure'
 
-type CrashReportSubmitFailureNotice = {
+export type CrashReportSubmitFailureNotice = {
   title: string
   description: string
   actionLabel: string
 }
 
-type CrashReportSubmitWarningNotice = {
+export type CrashReportSubmitWarningNotice = {
   title: string
   description: string
 }

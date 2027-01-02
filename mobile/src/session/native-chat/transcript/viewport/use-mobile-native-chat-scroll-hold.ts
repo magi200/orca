@@ -113,12 +113,7 @@ export function useMobileNativeChatScrollHold<RenderItem, ResolveRow, Footer>(ar
       touching.current = false
       if (heldRef.current) {
         clearTimeout(settleTimer.current)
-        // iOS still reads the lift: rows released under it would stretch the words a long press just selected.
-        if (globalThis.document?.getSelection?.()?.isCollapsed === false) {
-          settleTimer.current = setTimeout(() => settle.current(), SCROLL_HOLD_REST_MS)
-        } else {
-          settle.current()
-        }
+        settle.current()
       }
     }
     const contact = connectMobileNativeChatScrollContact(s, down, up, { capture: true })

@@ -22,10 +22,7 @@ import { NATIVE_CHAT_ONE_LINE_ROW_PX } from '../../viewport/virtualization/nativ
 import { nativeChatBotFoldDisclosureKey } from '../../messages/disclosure/native-chat-disclosure-keys'
 import { nativeChatMessageSlotHeight } from './native-chat-message-slot-height'
 import { timedSlotMessages } from './native-chat-timed-slot-messages'
-import {
-  createNativeChatCutZoneCursor,
-  type NativeChatTranscriptSlotsInput
-} from './native-chat-transcript-input'
+import type { NativeChatTranscriptSlotsInput } from './native-chat-transcript-input'
 import type {
   NativeChatMessageSlot,
   NativeChatTranscriptSlot
@@ -139,7 +136,6 @@ export function nativeChatGroupedSlots(
     | 'resolvedAskMessageIds'
     | 'timedRows'
     | 'unfoldBotUpdates'
-    | 'paintedCut'
   >
 ): NativeChatTranscriptSlot[] {
   const withQuestions = slots.map((slot) => {
@@ -224,16 +220,10 @@ function nativeChatBotChatFolds(
     foldedRequestMail,
     resolvedAskMessageIds,
     unfoldBotUpdates,
-    typography,
-    paintedCut
+    typography
   }: Pick<
     NativeChatTranscriptSlotsInput,
-    | 'timedRows'
-    | 'foldedRequestMail'
-    | 'resolvedAskMessageIds'
-    | 'unfoldBotUpdates'
-    | 'typography'
-    | 'paintedCut'
+    'timedRows' | 'foldedRequestMail' | 'resolvedAskMessageIds' | 'unfoldBotUpdates' | 'typography'
   > = {}
 ): NativeChatTranscriptSlot[] {
   const timedAnchors = timedRows?.length
@@ -307,21 +297,7 @@ function nativeChatBotChatFolds(
     }
     members = []
   }
-  const cutZone = createNativeChatCutZoneCursor(paintedCut)
-  let activeZone: number | undefined
   for (const slot of slots) {
-    if (cutZone && slot.kind === 'message') {
-      const zone = cutZone((slot.message.mergedEvents?.at(-1) ?? slot.message).journalPosition)
-      if (zone !== undefined) {
-        if (activeZone !== undefined && zone !== activeZone) {
-          flush()
-          settleRun()
-          last = covered = undefined
-          crossed = false
-        }
-        activeZone = zone
-      }
-    }
     if (
       nativeChatSlotIsBotUpdate(slot, workers, resolvedAskMessageIds) &&
       !timedAnchors.has(slot.message.id)

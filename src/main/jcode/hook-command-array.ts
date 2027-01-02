@@ -7,7 +7,7 @@ import {
 
 type HookCommandElement = ParsedTomlString & { comma: number | null }
 
-type JcodeHookCommandArray = {
+export type JcodeHookCommandArray = {
   elements: HookCommandElement[]
   close: number
   /** Offset after the last token before `]`: `[`, an element, or its comma. */

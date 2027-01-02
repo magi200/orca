@@ -89,7 +89,6 @@ const base: LanguagePickerViewProps = {
   onQueryChange: noop,
   pinned: null,
   builtIns: builtIns('system'),
-  official: [pack('fr', 'stablyai', { needsInstall: false })],
   community: allCommunity(),
   catalogStatus: 'ready',
   catalogSupported: true,

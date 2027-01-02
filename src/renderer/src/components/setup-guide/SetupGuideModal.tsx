@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type JSX } from 'react'
+import { useEffect, useMemo, useState, type JSX } from 'react'
 import {
   FEATURE_WALL_SETUP_STEP_IDS,
   getFirstIncompleteFeatureWallSetupStepId,
@@ -12,7 +12,6 @@ import {
   DialogHeader,
   DialogTitle
 } from '@/components/ui/dialog'
-import { useAppStore } from '@/store/index'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { FeatureWallSetupChecklist } from '../feature-wall/setup/FeatureWallSetupChecklist'
 import { useSetupGuideProgress } from './use-setup-guide-progress'
@@ -22,11 +21,7 @@ import { appStoreActions } from '@/store/actions'
 
 const SETUP_GUIDE_CLOSE_LINGER_MS = 300
 
-export default function SetupGuideModal({
-  onCloseAutoFocus
-}: {
-  onCloseAutoFocus?: (event: Event) => void
-} = {}): JSX.Element | null {
+export default function SetupGuideModal(): JSX.Element | null {
   const open = useAppStoreKey('activeModal', (activeModal) => activeModal === 'setup-guide')
   const [lingering, setLingering] = useState(open)
   useEffect(() => {
@@ -41,29 +36,19 @@ export default function SetupGuideModal({
   if (!open && !lingering) {
     return null
   }
-  return (
-    <SetupGuideModalContent open={open} lingering={lingering} onCloseAutoFocus={onCloseAutoFocus} />
-  )
+  return <SetupGuideModalContent open={open} lingering={lingering} />
 }
 
 function SetupGuideModalContent({
   open,
-  lingering,
-  onCloseAutoFocus
+  lingering
 }: {
   open: boolean
   lingering: boolean
-  onCloseAutoFocus?: (event: Event) => void
 }): JSX.Element {
   const t = useTranslate()
   const modalData = useAppStoreKey('modalData')
   const closeModal = appStoreActions.closeModal
-  const dismissedRef = useRef(false)
-  useLayoutEffect(() => {
-    if (open) {
-      dismissedRef.current = false
-    }
-  }, [open])
   const setupSteps = useMemo(() => getFeatureWallSetupSteps(), [])
   const [userSelectedStep, setUserSelectedStep] = useState(false)
   const [orchestrationSkillInstalled, setOrchestrationSkillInstalled] = useState(false)
@@ -138,7 +123,6 @@ function SetupGuideModalContent({
 
   const handleOpenChange = (nextOpen: boolean): void => {
     if (!nextOpen) {
-      dismissedRef.current = true
       closeModal()
     }
   }
@@ -148,12 +132,6 @@ function SetupGuideModalContent({
       <DialogContent
         className="grid h-[min(780px,calc(100vh-2rem))] w-[min(1080px,calc(100vw-2rem))] max-w-none grid-rows-[auto_minmax(0,1fr)] gap-0 p-0 sm:max-w-none"
         tabIndex={-1}
-        onCloseAutoFocus={(event) => {
-          event.preventDefault()
-          if (dismissedRef.current && useAppStore.getState().activeModal === 'none') {
-            onCloseAutoFocus?.(event)
-          }
-        }}
       >
         <DialogHeader className="gap-1 border-b border-border px-7 py-4">
           <DialogTitle className="text-lg">

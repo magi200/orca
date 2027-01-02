@@ -1,7 +1,7 @@
 import type { AutomationRunMessage } from '#shared/automations/automation-run-message'
 import { botOfSession } from '../../../../../bots/chats/bot-session-tabs'
 import { botShareAskerOf } from '#shared/bots/chats/bot-home-of'
-import { requireStructuredHost } from '../../../../../bots/hosts/bot-structured-host'
+import { requireStructuredHost } from '../../../../../bots/chats/bot-chat-session'
 import { readBotConversationActsFor } from '../../../../../bots/access/bot-conversation-acts-for'
 import {
   readBotActingTurn,
@@ -91,15 +91,10 @@ function botTurnPeople(
   runtime: OrcaRuntimeService,
   sessionId: string
 ): Required<Pick<BotActingTurnLookups, 'bot' | 'onTeam' | 'personName'>> {
-  const { botSessions, records } = runtime.parts.bots
-  const bot = botOfSession(records, sessionId)
+  const bot = botOfSession(runtime.parts.bots.records, sessionId)
   return {
     bot,
-    // Not known counts as one: whoever asked is looked for past Orca's own messages.
-    onTeam:
-      bot !== null &&
-      (records.shareRoles.mayHaveMembers(bot.id) ||
-        botSessions.writerLines.membersAtStart(sessionId).size > 0),
+    onTeam: Boolean(bot?.shares?.length && runtime.parts.bots.records.shareRoles.teamOf(bot.id)),
     personName: (accountId) => (bot && botShareAskerOf(bot, accountId).name) ?? null
   }
 }

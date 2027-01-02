@@ -1,28 +1,37 @@
-import { useLayoutEffect, useRef, useState, type RefObject } from 'react'
+import { useRef, useState, type RefObject } from 'react'
 import { Loader2, Share2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Popover, PopoverAnchor, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
-import { ArtifactLinkLookupStatus } from './ArtifactLinkLookupStatus'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
+import { useOrcaTeamFeatureBlocked } from '@/lib/orca-team-policy'
+import { ORCA_CLOUD_TEAM_POLICY_FLAGS } from '#shared/orca-profiles/orca-cloud-team-policy'
 import { ArtifactPublishedLinkPanel } from './ArtifactPublishedLinkPanel'
 import { ArtifactSharingOffNotice } from './ArtifactSharingOffNotice'
-import { ArtifactSharePrompt } from './ArtifactSharePrompt'
-import { useArtifactLinkCopy } from './use-artifact-link-copy'
+import { ArtifactSignInPrompt } from './ArtifactSignInPrompt'
 import { useDismissOnEmbeddedPageFocus } from './use-dismiss-on-embedded-page-focus'
-import { useArtifactSharingAccess } from './use-artifact-sharing-access'
 import { usePublishedArtifactLink } from './use-published-artifact-link'
 import {
   publishArtifactFromSurface,
   type ArtifactRequestSource,
-  type PublishedArtifact,
   type PreparedArtifactRequest
 } from './artifact-publish-flow'
 import { OrcaSignInWaitNotice } from '../orca-profiles/OrcaSignInProgress'
 import { appStoreActions } from '@/store/actions'
 
-type ArtifactPublishButtonProps = {
+export function ArtifactPublishButton({
+  sourceKey,
+  createRequest,
+  className,
+  variant = 'ghost',
+  size = 'icon-sm',
+  disabled,
+  anchorRef,
+  open: controlledOpen,
+  onOpenChange
+}: {
   sourceKey: string
   createRequest: ArtifactRequestSource
   className?: string
@@ -37,158 +46,80 @@ type ArtifactPublishButtonProps = {
       open: boolean
       onOpenChange: (open: boolean) => void
     }
-)
-
-/** Keyed by source: a header reused across tabs must not carry one file's share into another's. */
-export function ArtifactPublishButton(props: ArtifactPublishButtonProps): React.JSX.Element {
-  return <ArtifactShareControl key={props.sourceKey} {...props} />
-}
-
-function ArtifactShareControl({
-  sourceKey,
-  createRequest,
-  className,
-  variant = 'ghost',
-  size = 'icon-sm',
-  disabled,
-  anchorRef,
-  open: controlledOpen,
-  onOpenChange
-}: ArtifactPublishButtonProps): React.JSX.Element {
+)): React.JSX.Element {
   const t = useTranslate()
   const [ownOpen, setOwnOpen] = useState(false)
   const open = controlledOpen ?? ownOpen
   const setOpen = onOpenChange ?? setOwnOpen
-  // Closing abandons a share until its upload starts; from then on the popover stays to show the link.
-  const [sharing, setSharing] = useState(false)
-  const [uploading, setUploading] = useState(false)
-  const [lastShare, setLastShare] = useState<PublishedArtifact | null>(null)
+  const [publishing, setPublishing] = useState(false)
   // A read whose notice the sharer has to see before it goes out.
-  const [held, setHeld] = useState<PreparedArtifactRequest | null>(null)
-  const shareVisit = useRef(0)
-  useLayoutEffect(() => {
-    if (!open) {
-      return
-    }
-    // Only leaving ends a visit: the click that opens the popover also starts the share.
-    return () => {
-      shareVisit.current += 1
-      setSharing(false)
-      setUploading(false)
-      setLastShare(null)
-      setHeld(null)
-    }
-  }, [open])
+  const [heldFor, setHeldFor] = useState<{
+    sourceKey: string
+    prepared: PreparedArtifactRequest
+  } | null>(null)
+  // Only for the source it was read from: a surface that moved on to another file drops it.
+  const held = heldFor?.sourceKey === sourceKey && open ? heldFor.prepared : null
+  const setHeld = (prepared: PreparedArtifactRequest | null): void =>
+    setHeldFor(prepared ? { sourceKey, prepared } : null)
   const popoverContentRef = useRef<HTMLDivElement>(null)
-  const {
-    signedIn,
-    signingIn,
-    signInUnavailable,
-    teamBlocked,
-    sharingEnabled,
-    canTurnOnSharing,
-    sharingAllowed,
-    canShare,
-    accountKey
-  } = useArtifactSharingAccess()
+  const authStatus = useAppStoreKey('orcaProfileAuthStatus')
+  const openSettingsPage = appStoreActions.openSettingsPage
+  const openSettingsTarget = appStoreActions.openSettingsTarget
+  const settings = useAppStoreKey('settings')
+  const signedIn = authStatus?.state === 'connected'
+  const teamBlocked = useOrcaTeamFeatureBlocked(ORCA_CLOUD_TEAM_POLICY_FLAGS.artifactSharing)
+  const sharingEnabled = !teamBlocked && settings?.artifactSharingEnabled === true
+  const accountKey =
+    authStatus?.state === 'connected'
+      ? JSON.stringify([
+          authStatus.activeProfileId,
+          authStatus.cloud?.userId ?? null,
+          authStatus.cloud?.cloudProfileId ?? null,
+          authStatus.cloud?.activeOrgId ?? null
+        ])
+      : null
   const lookupKey = accountKey ? JSON.stringify([accountKey, sourceKey]) : null
-  const { copied, copyLink, markCopied } = useArtifactLinkCopy()
+  const busy = publishing
+  const blocked = disabled || busy
 
   const publishedLinkLookup = usePublishedArtifactLink({ sourceKey, lookupKey, open })
   const { status: lookupStatus, shareUrl: publishedLink } = publishedLinkLookup
   const checkingLink = signedIn && lookupStatus !== 'loaded' && lookupStatus !== 'error'
-  const dismissedByExternalFocusRef = useDismissOnEmbeddedPageFocus(open && !uploading, setOpen)
+  const dismissedByExternalFocusRef = useDismissOnEmbeddedPageFocus(open && !busy, setOpen)
 
   const publish = async (): Promise<void> => {
-    if (disabled || sharing || !canShare) {
+    if (blocked || !signedIn || !sharingEnabled) {
       return
     }
-    const visit = shareVisit.current
-    const isAbandoned = (): boolean => shareVisit.current !== visit
-    const confirmed = held
-    setHeld(null)
-    setLastShare(null)
-    setSharing(true)
-    // The button that started this may be about to go away.
-    popoverContentRef.current?.focus({ preventScroll: true })
+    setPublishing(true)
     try {
-      const published = await publishArtifactFromSurface(
-        confirmed ? async () => confirmed.request : createRequest,
-        {
-          ...(confirmed ? {} : { hold: setHeld }),
-          turnOnSharing: canTurnOnSharing,
-          isAbandoned,
-          onUploadingChange: (next) => {
-            if (!isAbandoned()) {
-              setUploading(next)
-            }
-          }
-        }
-      )
-      if (published && !isAbandoned()) {
-        publishedLinkLookup.recordPublished(published.shareUrl)
-        setLastShare(published)
-        if (published.copied) {
-          markCopied()
-        }
+      const confirmed = held
+      setHeld(null)
+      const result = confirmed
+        ? await publishArtifactFromSurface(async () => confirmed.request)
+        : await publishArtifactFromSurface(createRequest, setHeld)
+      if (result) {
+        publishedLinkLookup.recordPublished(result.item.shareUrl)
       }
     } finally {
-      if (!isAbandoned()) {
-        setSharing(false)
-        setUploading(false)
-      }
+      setPublishing(false)
     }
   }
 
-  const justShared = lastShare && lastShare.shareUrl === publishedLink ? lastShare : null
   const openArtifactsSettings = (): void => {
     setOpen(false)
-    appStoreActions.openSettingsTarget({ pane: 'artifacts', repoId: null })
-    appStoreActions.openSettingsPage()
+    openSettingsTarget({ pane: 'artifacts', repoId: null })
+    openSettingsPage()
   }
 
-  // Setup steps still get explained first; after that the icon itself is the share button.
-  const sharesOnClick = signedIn && sharingEnabled
-  const label = sharesOnClick
-    ? t(
-        'auto.components.artifacts.ArtifactPublishButton.shareAndCopy',
-        'Share as artifact and copy public link'
-      )
-    : t('auto.components.artifacts.ArtifactPublishButton.a4a49da6af', 'Share as artifact')
-  const sharePrompt = (
-    <ArtifactSharePrompt
-      notice={held?.notice ?? null}
-      signedIn={signedIn}
-      signInUnavailable={signInUnavailable}
-      turnsOnSharing={canTurnOnSharing}
-      sharing={sharing}
-      disabled={disabled === true || !canShare}
-      onShare={() => void publish()}
-    />
-  )
-  const linkPanel = (
-    <ArtifactPublishedLinkPanel
-      shareUrl={publishedLink}
-      justShared={justShared}
-      copied={copied}
-      publishing={sharing}
-      onCopy={() => publishedLink && void copyLink(publishedLink)}
-      onUpdate={sharingEnabled && !justShared ? () => void publish() : undefined}
-      onManage={() => {
-        setOpen(false)
-        appStoreActions.openArtifactsPage()
-      }}
-    />
-  )
+  const label = t('auto.components.artifacts.ArtifactPublishButton.a4a49da6af', 'Share as artifact')
   return (
     <Popover
       open={open}
       onOpenChange={(nextOpen) => {
-        if (!uploading) {
+        if (!busy) {
+          setHeld(null)
           setOpen(nextOpen)
-          if (nextOpen && sharesOnClick) {
-            void publish()
-          }
         }
       }}
     >
@@ -206,10 +137,10 @@ function ArtifactShareControl({
                 variant={variant}
                 size={size}
                 className={cn('shrink-0', className)}
-                disabled={disabled || uploading}
+                disabled={blocked}
                 aria-label={label}
               >
-                {uploading ? <Loader2 className="animate-spin" /> : <Share2 />}
+                {publishing ? <Loader2 className="animate-spin" /> : <Share2 />}
               </Button>
             </PopoverTrigger>
           </TooltipTrigger>
@@ -221,7 +152,6 @@ function ArtifactShareControl({
 
       <PopoverContent
         ref={popoverContentRef}
-        aria-label={label}
         tabIndex={-1}
         align="end"
         sideOffset={6}
@@ -243,26 +173,106 @@ function ArtifactShareControl({
           anchorRef.current?.focus({ preventScroll: true })
         }}
       >
-        {sharing && !signingIn && (uploading || sharesOnClick) ? (
-          linkPanel
-        ) : sharing ? (
-          sharePrompt
-        ) : checkingLink || lookupStatus === 'error' ? (
-          <ArtifactLinkLookupStatus checking={checkingLink} onRetry={publishedLinkLookup.retry} />
-        ) : publishedLink && !held ? (
-          linkPanel
-        ) : sharingAllowed ? (
-          sharePrompt
-        ) : null}
-        {!sharingAllowed || (publishedLink && !sharingEnabled && !sharing) ? (
-          <div className={cn('p-4', publishedLink && 'border-t border-border/60')}>
+        <div className="space-y-1 border-b border-border/60 px-4 py-3.5">
+          <h3 className="text-sm font-semibold">
+            {t('auto.components.artifacts.ArtifactPublishButton.confirmTitle', 'Share as artifact')}
+          </h3>
+          <p className="text-xs leading-5 text-muted-foreground">
+            {publishedLink
+              ? t(
+                  'auto.components.artifacts.ArtifactPublishButton.publishedDescription',
+                  'Anyone with this link can view the shared file.'
+                )
+              : t(
+                  'auto.components.artifacts.ArtifactPublishButton.confirmDescription',
+                  'This publishes the current file at a link anyone with the URL can view.'
+                )}
+          </p>
+        </div>
+
+        <div className="space-y-3 p-4">
+          {!signedIn ? (
+            <ArtifactSignInPrompt
+              configured={authStatus?.configured === true}
+              reconnectRequired={authStatus?.state === 'reconnect-required'}
+            />
+          ) : null}
+          {!signedIn ? <OrcaSignInWaitNotice /> : null}
+
+          {!sharingEnabled ? (
             <ArtifactSharingOffNotice
               teamBlocked={teamBlocked}
+              signedIn={signedIn}
               onOpenSettings={openArtifactsSettings}
             />
-          </div>
-        ) : null}
-        <OrcaSignInWaitNotice className="px-4 pb-3" />
+          ) : null}
+
+          {checkingLink ? (
+            <div className="flex items-center justify-center gap-2 py-2 text-xs text-muted-foreground">
+              <Loader2 className="size-3.5 animate-spin" />
+              {t(
+                'auto.components.artifacts.ArtifactPublishButton.checkingLink',
+                'Checking for an existing link…'
+              )}
+            </div>
+          ) : lookupStatus === 'error' ? (
+            <div className="space-y-2">
+              <p className="text-xs leading-5 text-muted-foreground">
+                {t(
+                  'auto.components.artifacts.ArtifactPublishButton.checkFailed',
+                  'Could not check for an existing link.'
+                )}
+              </p>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                className="w-full"
+                onClick={publishedLinkLookup.retry}
+              >
+                {t('auto.components.artifacts.ArtifactPublishButton.tryAgain', 'Try again')}
+              </Button>
+            </div>
+          ) : held ? (
+            <div className="space-y-2">
+              <p className="text-xs leading-5 text-muted-foreground">{held.notice}</p>
+              <Button
+                type="button"
+                size="sm"
+                className="w-full"
+                disabled={!signedIn || !sharingEnabled || busy}
+                onClick={() => void publish()}
+              >
+                {publishing ? <Loader2 className="animate-spin" /> : <Share2 />}
+                {t('auto.components.artifacts.ArtifactPublishButton.shareAnyway', 'Share anyway')}
+              </Button>
+            </div>
+          ) : publishedLink ? (
+            <ArtifactPublishedLinkPanel
+              key={publishedLink}
+              shareUrl={publishedLink}
+              publishing={publishing}
+              sharingEnabled={sharingEnabled}
+              onUpdate={() => void publish()}
+            />
+          ) : (
+            <Button
+              type="button"
+              size="sm"
+              className="w-full"
+              disabled={!signedIn || !sharingEnabled || busy}
+              onClick={() => void publish()}
+            >
+              {publishing ? <Loader2 className="animate-spin" /> : <Share2 />}
+              {publishing
+                ? t('auto.components.artifacts.ArtifactPublishButton.sharing', 'Sharing…')
+                : t(
+                    'auto.components.artifacts.ArtifactPublishButton.sharePublicLink',
+                    'Generate link'
+                  )}
+            </Button>
+          )}
+        </div>
       </PopoverContent>
     </Popover>
   )

@@ -4,23 +4,10 @@ import { cn } from '@/lib/class-names'
 import { AgentIcon } from '@/components/agent/icons/AgentIcon'
 import { useTranslate } from '@/i18n/use-translate'
 import { getAgentLabel } from '@/lib/agent-catalog/agent-catalog'
-import { recomputeOn } from '@/lib/recompute-on'
-import {
-  LOCAL_EXECUTION_HOST_ID,
-  parseExecutionHostId,
-  toRuntimeExecutionHostId,
-  UNRESOLVED_OWNER_HOST_ID,
-  type ExecutionHostId
-} from '#shared/execution-host/execution-host'
 import { agentTypeToIconAgent } from '../../../../../../shared/agent-status/presentation/agent-type-icon-agent'
 import { isRegisteredCustomAgentId } from '#shared/agent-status/presentation/custom-agent-label-registry'
 import { formatAgentTypeLabel } from '../../../../../../shared/agent-status/presentation/agent-type-label'
-import {
-  readHostStructuredAgents,
-  readRegisteredAgentIcon
-} from '@/runtime/native-chat/agent-catalogs/host-structured-agents'
-import { useHostAgentCatalogRevision } from '@/runtime/native-chat/agent-catalogs/use-host-structured-agent'
-import { useAppStoreKey } from '@/store/use-app-store-keys'
+import { readRegisteredAgentIcon } from '@/runtime/native-chat/agent-catalogs/host-structured-agents'
 import type { Bot } from '../../../../../../shared/bot-types'
 import type { BotItem, BotItemEvent } from '../../../../../../shared/bots/items/bot-items'
 import {
@@ -82,79 +69,21 @@ function workerAgentMonogram(agent: string): string {
   return word.slice(0, 2).toUpperCase() || '?'
 }
 
-/** Catalog host where a bot item's linked worker ran; fails closed when cross-host ownership is unknown. */
-export function botItemWorkerExecutionHostId(
-  link: Pick<WorkerEntry['link'], 'host' | 'hostEnvironmentId'>,
-  botHostId: ExecutionHostId
-): ExecutionHostId {
-  if (link.hostEnvironmentId) {
-    return botHostId === LOCAL_EXECUTION_HOST_ID
-      ? toRuntimeExecutionHostId(link.hostEnvironmentId)
-      : UNRESOLVED_OWNER_HOST_ID
-  }
-  if (link.host) {
-    return UNRESOLVED_OWNER_HOST_ID
-  }
-  return botHostId
-}
-
-function WorkerStartIcon({
-  agent,
-  executionHostId
-}: {
-  agent: unknown
-  executionHostId?: string
-}): React.JSX.Element {
-  const { revision, statuses } = useHostAgentCatalogRevision(executionHostId)
+function WorkerStartIcon({ agent }: { agent: unknown }): React.JSX.Element {
   // The desktop renderer does not parse the schema, so a non-string agent must be handled here.
   const trimmed = typeof agent === 'string' ? agent.trim() : undefined
   const knownOrCustom = trimmed && trimmed !== 'unknown' ? trimmed : null
-  const isLocalCustomConfig = useAppStoreKey('settings', (settings) => {
-    if (!knownOrCustom || parseExecutionHostId(executionHostId)?.kind !== 'local') {
-      return false
-    }
-    return Boolean(
-      settings?.customAcpAgents?.some((entry) => entry.id === knownOrCustom) ||
-      settings?.customCliAgents?.some((entry) => entry.id === knownOrCustom)
-    )
-  })
-  const iconAgent = recomputeOn(
-    [revision, knownOrCustom, executionHostId, statuses, isLocalCustomConfig],
-    () => {
-      const builtIn = agentTypeToIconAgent(knownOrCustom)
-      if (builtIn) {
-        return builtIn
-      }
-      if (!knownOrCustom) {
-        return null
-      }
-      if (executionHostId !== undefined) {
-        if (isLocalCustomConfig) {
-          return knownOrCustom
-        }
-        return readHostStructuredAgents(executionHostId, statuses)?.some(
-          (row) => row.agent === knownOrCustom
-        )
-          ? knownOrCustom
-          : null
-      }
-      return isRegisteredCustomAgentId(knownOrCustom) ||
-        readRegisteredAgentIcon(knownOrCustom) !== null
-        ? knownOrCustom
-        : null
-    }
-  )
-  const name = recomputeOn([revision, iconAgent, knownOrCustom, executionHostId, statuses], () =>
-    iconAgent
-      ? getAgentLabel(iconAgent, executionHostId, statuses)
-      : knownOrCustom
-        ? formatAgentTypeLabel(
-            knownOrCustom,
-            undefined,
-            executionHostId !== undefined ? { ignoreCustomRegistry: true } : undefined
-          )
-        : undefined
-  )
+  const iconAgent =
+    agentTypeToIconAgent(knownOrCustom) ??
+    (knownOrCustom &&
+    (isRegisteredCustomAgentId(knownOrCustom) || readRegisteredAgentIcon(knownOrCustom) !== null)
+      ? knownOrCustom
+      : null)
+  const name = iconAgent
+    ? getAgentLabel(iconAgent)
+    : knownOrCustom
+      ? formatAgentTypeLabel(knownOrCustom)
+      : undefined
   return (
     <span
       className={cn(
@@ -166,7 +95,7 @@ function WorkerStartIcon({
       aria-label={name}
     >
       {iconAgent ? (
-        <AgentIcon agent={iconAgent} executionHostId={executionHostId} size={14} monochrome />
+        <AgentIcon agent={iconAgent} size={14} monochrome />
       ) : knownOrCustom ? (
         // Two-letter 18px/8px chip for logo-less agents (intentionally distinct from the status-row letter icon).
         <span
@@ -184,12 +113,10 @@ function WorkerStartIcon({
 
 function WorkerStartRow({
   entry,
-  actor,
-  executionHostId
+  actor
 }: {
   entry: WorkerEntry
   actor: string
-  executionHostId?: string
 }): React.JSX.Element {
   const t = useTranslate()
   const title = entry.link.title ?? entry.link.ref
@@ -206,7 +133,7 @@ function WorkerStartRow({
           BOT_ITEM_RAIL_ROW
         )}
       >
-        <WorkerStartIcon agent={entry.link.agent} executionHostId={executionHostId} />
+        <WorkerStartIcon agent={entry.link.agent} />
         <span className="line-clamp-2 min-w-0 [overflow-wrap:anywhere]">
           <b className={BOT_ITEM_ACTOR}>{actor}</b> {started}{' '}
           <b className={BOT_ITEM_ACTOR}>{title}</b>
@@ -357,13 +284,7 @@ export function BotItemActivityList({
     }
     if (entry.kind === 'worker') {
       if (entry.phase === 'started') {
-        return (
-          <WorkerStartRow
-            entry={entry}
-            actor={bot.name}
-            executionHostId={botItemWorkerExecutionHostId(entry.link, bot.hostId)}
-          />
-        )
+        return <WorkerStartRow entry={entry} actor={bot.name} />
       }
       return (
         <BotItemActivityCard

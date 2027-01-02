@@ -1,19 +1,17 @@
 // A shared agent's People tab, built like Connectors: who has access, each opening their own workspace
 // here, and who was asked; your row brings your own tabs back. Unshared, it offers the Share dialog.
-// A teammate sees the same people by name and opens their workspaces as the owner does, a team's Member
-// the names alone; asking and removing people is the owner's alone.
+// A teammate sees the same people by name and opens their workspaces as the owner does; asking and
+// removing people is the owner's alone.
 import { useMemo, useState } from 'react'
-import { Search, Share2, Trash2 } from 'lucide-react'
+import { ArrowRight, Search, Share2, Trash2 } from 'lucide-react'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
-import { useIntlLocale, useTranslate } from '@/i18n/use-translate'
-import { formatUiRelativeTime } from '@/i18n/relative-time-format'
-import { useNow } from '@/lib/window-activity/use-now'
+import { useTranslate } from '@/i18n/use-translate'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { useBotHostOrcaAccount } from '@/lib/bot-host-orca-account'
 import { botRefKey, botTarget } from '@/lib/bot-hosts'
 import type { Bot } from '#shared/bot-types'
-import { botAccountDisplayName, botHome, botHomeStartedAt } from '#shared/bots/chats/bot-home-of'
+import { botAccountDisplayName } from '#shared/bots/chats/bot-home-of'
 import { botChatPeople } from '#shared/bots/chats/bot-chat-people'
 import { foldSearchText } from '#shared/locale-lowercase-index'
 import {
@@ -32,24 +30,16 @@ import { BotTeamShareDialogHost } from '../team-share/BotTeamShareDialogHost'
 import { useBotPanelSharing } from '../team-share/use-bot-panel-sharing'
 import { useBotTeamShareList, type BotTeamShareList } from '../team-share/use-bot-team-share-list'
 import {
-  teamSharePeople,
+  teamSharePersonName,
   teamSharePersonWaiting,
   type TeamSharePerson
-} from '#shared/bots/sharing/bot-share-people'
-import {
-  nameWithEmail,
-  shareLevelName,
-  teamAccessLabel,
-  teamSharePersonName
 } from '../team-share/bot-team-share-people'
-import { personLevel } from '../team-share/BotTeamShareLevels'
 import { PersonRow, WaitingPersonRow } from './BotPersonRow'
 import { BotConnectorList } from '@/components/settings/bots/BotConnectorsSection'
 import {
   useCanViewOwner,
   useCanViewTeammates,
   endTeammateView,
-  seesOthersWorkspaces,
   viewTeammateWorkspace
 } from '@/runtime/teammate-view/teammate-view-owner'
 import { useTeammateTabChanges } from '@/runtime/teammate-view/teammate-tab-changes'
@@ -80,20 +70,18 @@ export default function BotPeoplePanel(): React.JSX.Element | null {
   )
 }
 
-/** When each person's own chats were last active, by account; the owner's (no person) by
- *  OWNER_VIEW_ACCOUNT. A viewer's tabs and chats in someone's workspace are the viewer's, so they
- *  never read as that person's. A team's Member reads none, though an older host still sends them. */
+/** When each person's chats were last active, by account; the owner's (no person) by
+ *  OWNER_VIEW_ACCOUNT. */
 function useLastActive(bot: Bot): ReadonlyMap<string, number> {
   const tree = useBotOwnChatTree(bot)
-  const seesOthers = seesOthersWorkspaces(bot)
   return useMemo(() => {
     const lastActive = new Map<string, number>()
-    for (const chat of seesOthers ? tree.chats : []) {
+    for (const chat of tree.chats) {
       const id = chat.person?.accountId ?? OWNER_VIEW_ACCOUNT
       lastActive.set(id, Math.max(lastActive.get(id) ?? 0, chat.lastActiveAt))
     }
     return lastActive
-  }, [tree.chats, seesOthers])
+  }, [tree.chats])
 }
 
 function teammateOf(
@@ -127,18 +115,12 @@ function OwnersPeople({ bot }: { bot: Bot }): React.JSX.Element {
         )
         // Only someone who accepted has tabs to open; the rest list as asked.
         return share?.kind === 'account' && share.acceptedAt !== undefined
-          ? [
-              {
-                ...teammateOf(bot, person, share.email, lastActive),
-                shareId: share.shareId,
-                listed: teamSharePeople([share])[0]
-              }
-            ]
+          ? [{ ...teammateOf(bot, person, share.email, lastActive), shareId: share.shareId }]
           : []
       }),
     [bot, lastActive]
   )
-  const list = useBotTeamShareList(bot, { readsTeam: false })
+  const list = useBotTeamShareList(bot)
   const account = useBotHostOrcaAccount(bot.hostId)
   const ownName = account?.state === 'signed-in' ? (botAccountDisplayName(account) ?? '') : ''
   return (
@@ -164,8 +146,8 @@ function OwnersPeople({ bot }: { bot: Bot }): React.JSX.Element {
   )
 }
 
-/** A teammate's People: the same people by name, each workspace opening here. An Admin's host sends the
- *  share list too, so they add and remove Members; a Member sees no emails or invites. */
+/** A teammate's People: the same people by name, each workspace opening here; only the owner adds
+ *  or removes anyone, and only the owner sees emails and invites. */
 function TeammatesPeople({
   bot,
   viewer
@@ -175,44 +157,29 @@ function TeammatesPeople({
 }): React.JSX.Element {
   const t = useTranslate()
   const lastActive = useLastActive(bot)
-  const { sharing, setSharing, sharingOffered } = useBotPanelSharing()
-  const list = useBotTeamShareList(bot, { readsTeam: false })
-  const listed = list.showsLevels ? viewer.people : undefined
-  const teammates = useMemo(() => {
-    const shareOf = (accountId: string) =>
-      listed?.find((share) => share.kind === 'account' && share.accountId === accountId)
-    return viewer.teammates.flatMap((person) =>
-      person.joined && person.accountId !== viewer.accountId
-        ? [
-            {
-              ...teammateOf(
+  const teammates = useMemo(
+    () =>
+      viewer.teammates.flatMap((person) =>
+        person.joined && person.accountId !== viewer.accountId
+          ? [
+              teammateOf(
                 bot,
                 // A row its host gave neither display name nor email falls back to a plain label.
                 { ...person, name: person.name || t('bots.teamShare.teammate', 'Teammate') },
-                shareOf(person.accountId)?.email ?? '',
+                '',
                 lastActive
-              ),
-              shareId: shareOf(person.accountId)?.shareId
-            }
-          ]
-        : []
-    )
-  }, [bot, viewer, listed, lastActive, t])
-  const manages = listed !== undefined
-  // As `useBotPanelSharing` closes it: made an Admin again, they don't find it open.
-  if (!manages && sharing === 'people') {
-    setSharing(null)
-  }
-  const withRows = teammates.map((person) => ({
-    ...person,
-    listed: list.people.find(({ key }) => key === person.shareId)
-  }))
+              )
+            ]
+          : []
+      ),
+    [bot, viewer, lastActive, t]
+  )
   const ownName =
     viewer.teammates.find((person) => person.accountId === viewer.accountId)?.name || undefined
   return (
     <PeopleList
       bot={bot}
-      teammates={withRows}
+      teammates={teammates}
       you={{
         name: ownName ?? t('bots.chats.filter.you', 'You'),
         searchName: ownName ?? '',
@@ -222,19 +189,7 @@ function TeammatesPeople({
         name: viewer.ownerName ?? t('bots.teamShare.owner', 'Owner'),
         lastActiveAt: lastActive.get(OWNER_VIEW_ACCOUNT) ?? 0
       }}
-      manage={
-        manages
-          ? {
-              list,
-              waiting: list.people.filter(teamSharePersonWaiting),
-              onShare: sharingOffered ? () => setSharing('people') : null,
-              dialog:
-                sharing === 'people' ? (
-                  <BotTeamShareDialogHost bot={bot} onClose={() => setSharing(null)} />
-                ) : null
-            }
-          : null
-      }
+      manage={null}
     />
   )
 }
@@ -254,8 +209,7 @@ function PeopleList({
   manage
 }: {
   bot: Bot
-  /** `listed`: their row of the Share dialog, on the owner's list. */
-  teammates: readonly (Teammate & { shareId?: string; listed?: TeamSharePerson })[]
+  teammates: readonly (Teammate & { shareId?: string })[]
   you: { name: string; searchName: string; description: string }
   /** On a teammate's window: the owner, whose own workspace opens as anyone's does. */
   owner?: { name: string; lastActiveAt: number } | null
@@ -263,12 +217,6 @@ function PeopleList({
   manage: PeopleManage | null
 }): React.JSX.Element {
   const t = useTranslate()
-  const intlLocale = useIntlLocale()
-  const now = useNow(60_000)
-  const lastChat = (at: number): string =>
-    t('bots.people.lastChat', 'Last chat {{when}}', {
-      when: formatUiRelativeTime(Math.min(0, at - now), intlLocale, now)
-    })
   const [query, setQuery] = useState('')
   const activeWorktreeId = useAppStoreKey('activeWorktreeId')
   const ownerKey = owner
@@ -278,16 +226,12 @@ function PeopleList({
         accountId: OWNER_VIEW_ACCOUNT
       })
     : null
-  const opensOthers = seesOthersWorkspaces(bot)
-  const ownerOpens = useCanViewOwner(bot) && ownerKey !== null && opensOthers
+  const ownerOpens = useCanViewOwner(bot) && ownerKey !== null
   // The owner's list is watched as anyone's is, where his host lets them open it.
-  const fresh = useTeammateTabChanges(
+  const changes = useTeammateTabChanges(
     useMemo(
-      () =>
-        opensOthers
-          ? [...teammates.map(({ key }) => key), ...(ownerOpens && ownerKey ? [ownerKey] : [])]
-          : [],
-      [teammates, opensOthers, ownerOpens, ownerKey]
+      () => [...teammates.map(({ key }) => key), ...(ownerOpens && ownerKey ? [ownerKey] : [])],
+      [teammates, ownerOpens, ownerKey]
     ),
     botTarget(bot)
   )
@@ -296,7 +240,6 @@ function PeopleList({
       ? ownerKey
       : teammates.find((person) => person.key === activeWorktreeId)?.key
   const waiting = manage?.waiting ?? []
-  const everyone = manage?.list.everyone
   if (teammates.length === 0 && waiting.length === 0 && !owner) {
     return (
       <div className="@container/connectors-panel bg-sidebar px-2 py-3 text-sidebar-foreground">
@@ -305,29 +248,6 @@ function PeopleList({
       </div>
     )
   }
-  const sameName = (name: string): string => foldSearchText(name.trim().replace(/\s+/g, ' '))
-  const shownNames = [
-    you.name,
-    ...(owner ? [owner.name] : []),
-    ...teammates.map(({ name }) => name),
-    ...waiting.map(teamSharePersonName)
-  ].map(sameName)
-  /** Tells two people of one name apart; anyone else's is left to the Share dialog and the search. */
-  const emailOfNamesake = (name: string, email: string): string =>
-    sameName(name) !== sameName(email) &&
-    shownNames.filter((other) => other === sameName(name)).length > 1
-      ? email
-      : ''
-  /** Only the owner's copy says for sure who never opened the bot. */
-  const activityOf = ({ accountId, lastActiveAt }: Teammate): string =>
-    lastActiveAt > 0
-      ? lastChat(lastActiveAt)
-      : manage &&
-          !owner &&
-          botHome(bot, { accountId }) === null &&
-          botHomeStartedAt(bot, { accountId }) === undefined
-        ? t('bots.people.notOpened', 'Hasn’t opened {{name}} yet', { name: bot.name })
-        : ''
   const showOwn = (): void =>
     endTeammateView(folderWorkspaceKey(bot.folderWorkspaceId), 'pick-self')
   // A hidden field filters nothing: removing someone can hide it with a query still typed.
@@ -337,15 +257,19 @@ function PeopleList({
   const matches = (...names: string[]): boolean =>
     needle.lower.length === 0 ||
     names.some((name) => includesComposedSearchText(foldSearchText(name), needle))
+  // Their last tab change, as their host stamps it; an older host's lists show their last chat.
+  const changedAt = (person: Teammate): number =>
+    changes.changedAt.get(person.key) ?? person.lastActiveAt
   const shown = teammates
     .filter((person) => matches(person.name, person.email))
-    .sort((a, b) => b.lastActiveAt - a.lastActiveAt)
+    .sort((a, b) => changedAt(b) - changedAt(a))
   const waitingShown = waiting.filter((person) =>
     matches(teamSharePersonName(person), person.email)
   )
   const youShown = matches(youLabel, you.searchName)
   const ownerLabel = t('bots.teamShare.owner', 'Owner')
   const ownerShown = owner !== null && matches(owner.name, ownerLabel)
+  const viewTabs = t('bots.people.viewTabs', 'View tabs')
   return (
     <div className="scrollbar-sleek @container/connectors-panel flex min-h-0 flex-1 flex-col overflow-y-auto px-2 py-3">
       <section className="flex flex-col gap-0.5">
@@ -374,7 +298,7 @@ function PeopleList({
             <PersonRow
               rowKey="you"
               name={you.name}
-              description={[you.name === you.description ? '' : you.description]}
+              description={you.name === you.description ? null : you.description}
               selected={viewed === undefined}
               onOpen={showOwn}
               actions={[]}
@@ -384,18 +308,27 @@ function PeopleList({
             <PersonRow
               rowKey="owner"
               name={owner.name}
-              description={[
-                owner.name === ownerLabel ? '' : ownerLabel,
-                owner.lastActiveAt > 0 ? lastChat(owner.lastActiveAt) : ''
-              ]}
+              description={owner.name === ownerLabel ? null : ownerLabel}
               selected={viewed === ownerKey}
-              fresh={ownerKey !== null && fresh.has(ownerKey)}
+              fresh={ownerKey !== null && changes.fresh.has(ownerKey)}
+              changedAt={(ownerKey && changes.changedAt.get(ownerKey)) || owner.lastActiveAt}
               onOpen={
                 ownerOpens
                   ? () => viewTeammateWorkspace(bot, OWNER_VIEW_ACCOUNT, 'people-row')
                   : null
               }
-              actions={[]}
+              actions={
+                ownerOpens
+                  ? [
+                      {
+                        key: 'view',
+                        label: viewTabs,
+                        icon: <ArrowRight />,
+                        onSelect: () => viewTeammateWorkspace(bot, OWNER_VIEW_ACCOUNT, 'row-menu')
+                      }
+                    ]
+                  : []
+              }
             />
           ) : null}
           {shown.map((person) => (
@@ -403,28 +336,19 @@ function PeopleList({
               key={person.accountId}
               rowKey={person.accountId}
               name={person.name}
-              description={[
-                activityOf(person),
-                manage?.list.showsLevels && person.listed
-                  ? shareLevelName(t, person.listed.level ?? 'member')
-                  : teamAccessLabel(person.shareId, everyone, t)
-              ]}
-              email={emailOfNamesake(person.name, person.email)}
+              description={!person.email || person.name === person.email ? null : person.email}
               selected={viewed === person.key}
-              fresh={fresh.has(person.key)}
-              onOpen={
-                opensOthers
-                  ? () => viewTeammateWorkspace(bot, person.accountId, 'people-row')
-                  : null
-              }
-              level={
-                manage && person.listed
-                  ? personLevel(t, bot.name, person.listed, manage.list)
-                  : null
-              }
-              actions={
-                // The team gives it to them, also while it can't be read: nothing to take away here.
-                manage && person.shareId && !person.listed?.fromTeam && !person.listed?.fixed
+              fresh={changes.fresh.has(person.key)}
+              changedAt={changedAt(person)}
+              onOpen={() => viewTeammateWorkspace(bot, person.accountId, 'people-row')}
+              actions={[
+                {
+                  key: 'view',
+                  label: viewTabs,
+                  icon: <ArrowRight />,
+                  onSelect: () => viewTeammateWorkspace(bot, person.accountId, 'row-menu')
+                },
+                ...(manage && person.shareId
                   ? [
                       {
                         key: 'remove',
@@ -434,26 +358,17 @@ function PeopleList({
                         onSelect: () =>
                           void manage.list.removal.confirmAndRemove({
                             shareId: person.shareId!,
-                            name: nameWithEmail(
-                              person.name,
-                              emailOfNamesake(person.name, person.email)
-                            )
+                            name: person.name
                           })
                       }
                     ]
-                  : []
-              }
+                  : [])
+              ]}
             />
           ))}
           {manage
             ? waitingShown.map((person) => (
-                <WaitingPersonRow
-                  key={person.key}
-                  agent={bot.name}
-                  person={person}
-                  email={emailOfNamesake(teamSharePersonName(person), person.email)}
-                  list={manage.list}
-                />
+                <WaitingPersonRow key={person.key} person={person} list={manage.list} />
               ))
             : null}
           {!youShown && !ownerShown && shown.length === 0 && waitingShown.length === 0 ? (

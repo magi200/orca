@@ -53,7 +53,6 @@ export function PRFilterValueMenu({
   reviewerKind,
   onChange,
   onPick,
-  sectionRowRef,
   onClearAll,
   onSetDefaultPreset
 }: {
@@ -62,7 +61,6 @@ export function PRFilterValueMenu({
   reviewerKind: 'requested' | 'reviewed-by'
   onChange: (change: PRFilterChange) => void
   onPick: (s: SectionKey) => void
-  sectionRowRef?: (section: SectionKey, element: HTMLElement | null) => void
   onClearAll: (() => void) | null
   onSetDefaultPreset?: (preset: TaskViewPresetId) => void
 }): React.JSX.Element {
@@ -175,7 +173,6 @@ export function PRFilterValueMenu({
       {rows.map((row) => (
         <DropdownMenuItem
           key={row.key}
-          ref={(element) => sectionRowRef?.(row.key, element)}
           onSelect={(event) => {
             event.preventDefault()
             onPick(row.key)

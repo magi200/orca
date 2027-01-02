@@ -8,9 +8,8 @@ import { randomUUID } from 'node:crypto'
 import { lstat, mkdir, rmdir } from 'node:fs/promises'
 import { findEnclosingGitDir } from '../../git/source-control/resolve-git-dir'
 import { join } from 'node:path'
-import { isRepoOnCatalogHost, LOCAL_EXECUTION_HOST_ID } from '#shared/execution-host/execution-host'
+import { isRepoOnCatalogHost } from '#shared/execution-host/execution-host'
 import {
-  createNormalizedPathInsideOrEqualMatcher,
   isPathInsideOrEqual,
   normalizeRuntimePathForComparison
 } from '#shared/file-access/cross-platform-path'
@@ -134,18 +133,16 @@ async function removeUnreferencedDirectory(store: RuntimeStore, folderPath: stri
   }
 }
 
-/** A tab moved to another workspace still starts in its old folder. */
-async function savedTabMayStartIn(store: RuntimeStore, folderPath: string): Promise<boolean> {
-  const inside = createNormalizedPathInsideOrEqualMatcher(folderPath)
-  const usesFolder = (path?: string) =>
-    path !== undefined && inside(normalizeRuntimePathForComparison(path))
-  const terminals = store.getWorkspaceSession(LOCAL_EXECUTION_HOST_ID).tabsByWorktree
-  if (Object.values(terminals).some((tabs) => tabs.some((tab) => usesFolder(tab.startupCwd)))) {
-    return true
-  }
+/** A chat moved to another workspace still starts in its old folder. */
+async function savedChatMayStartIn(folderPath: string): Promise<boolean> {
   const chats = peekActiveAgentSessionRecordStore()
   return chats
-    ? chats.listHeldSessionIds().some((id) => usesFolder(chats.retainedLaunchDirectory(id)))
+    ? chats
+        .listRecords()
+        .some(
+          ({ launchDirectory }) =>
+            launchDirectory !== undefined && isPathInsideOrEqual(folderPath, launchDirectory)
+        )
     : hasStartupJournalFiles(getProfileUserDataPath())
 }
 
@@ -156,7 +153,7 @@ export async function removeEmptyThreadFolder(store: RuntimeStore, workspace: Fo
     store
       .getProjectGroups()
       .some((group) => group.id === workspace.projectGroupId && isThreadHomeGroup(group)) &&
-    !(await savedTabMayStartIn(store, workspace.folderPath))
+    !(await savedChatMayStartIn(workspace.folderPath))
   ) {
     await removeUnreferencedDirectory(store, workspace.folderPath)
   }

@@ -22,14 +22,10 @@ const APP_RAIL_ITEM_IDS = [
   'revealCurrent',
   'account'
 ] as const
-/** Plugin pages use their panel's tab key. */
-export type AppRailItemId = (typeof APP_RAIL_ITEM_IDS)[number] | `plugin:${string}`
+export type AppRailItemId = (typeof APP_RAIL_ITEM_IDS)[number]
 
 export function isAppRailItemId(value: unknown): value is AppRailItemId {
-  return (
-    APP_RAIL_ITEM_IDS.some((id) => id === value) ||
-    (typeof value === 'string' && value.startsWith('plugin:'))
-  )
+  return APP_RAIL_ITEM_IDS.some((id) => id === value)
 }
 
 type AppRailButtonProps = Omit<React.ComponentProps<'button'>, 'id'> & {

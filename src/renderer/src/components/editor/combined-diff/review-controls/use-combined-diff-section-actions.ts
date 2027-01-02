@@ -6,7 +6,7 @@ import { useAppStore } from '@/store'
 import { detectLanguage } from '#shared/editor-language/editor-language-detect'
 import { joinGitFilePath } from '@/lib/path'
 import { openFilePreviewToSide } from '@/lib/browser/documents/file-preview'
-import { openMarkdownPreviewToSide } from '@/components/editor/combined-diff/review-controls/markdown-preview-to-side'
+import { openMarkdownPreviewToSide } from '@/lib/files/open/markdown-preview-to-side'
 import type { AppState } from '@/store/types'
 import type { OpenFile } from '@/store/slices/editor/types/open-file'
 import type { GitBranchChangeEntry } from '#shared/git/diff/git-diff-compare-types'
@@ -57,7 +57,6 @@ export function useCombinedDiffSectionActions({
   const openAllDiffs = appStoreActions.openAllDiffs
   const openBranchAllDiffs = appStoreActions.openBranchAllDiffs
   const openFile = appStoreActions.openFile
-  const openDiff = appStoreActions.openDiff
   const openBranchDiff = appStoreActions.openBranchDiff
   const openCommitDiff = appStoreActions.openCommitDiff
   const { handleSectionSaveRef, modifiedEditorsRef } = useCombinedDiffSectionSave({
@@ -103,19 +102,9 @@ export function useCombinedDiffSectionActions({
         return
       }
 
-      const filePath = joinGitFilePath(file.filePath, section.path)
-      // A deleted file has nothing on disk to open.
-      if (section.status === 'deleted') {
-        openDiff(file.worktreeId, filePath, section.path, language, section.area === 'staged', {
-          ...placement,
-          runtimeEnvironmentId: file.runtimeEnvironmentId
-        })
-        return
-      }
-
       openFile(
         {
-          filePath,
+          filePath: joinGitFilePath(file.filePath, section.path),
           relativePath: section.path,
           worktreeId: file.worktreeId,
           runtimeEnvironmentId: file.runtimeEnvironmentId,
@@ -135,7 +124,6 @@ export function useCombinedDiffSectionActions({
       isCommitMode,
       openBranchDiff,
       openCommitDiff,
-      openDiff,
       openFile,
       sectionsRef
     ]

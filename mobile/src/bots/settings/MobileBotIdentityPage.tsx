@@ -118,11 +118,6 @@ export function MobileBotIdentityPage(props: {
     t('bots.picture.profile', 'Bot profile'),
     props.onCancel
   )
-  const cancel = () => {
-    if (!guard.back() && !busy) {
-      props.onCancel()
-    }
-  }
   const done = async () => {
     if (locked || trimmed === '') {
       return
@@ -223,11 +218,13 @@ export function MobileBotIdentityPage(props: {
         titleAccessibilityLabel={t('bots.picture.title', 'Name and picture')}
         leading={{
           label: t('common.cancel', 'Cancel'),
-          onPress: cancel,
+          symbol: 'close',
+          onPress: props.onCancel,
           disabled: busy
         }}
         trailing={{
           label: t('common.done', 'Done'),
+          symbol: 'check',
           onPress: () => void done(),
           disabled: locked || trimmed === '',
           busy
@@ -343,7 +340,6 @@ function Tile(props: {
     <Pressable
       accessibilityRole="radio"
       accessibilityState={{ checked: props.checked, disabled: props.disabled }}
-      aria-checked={props.checked}
       accessibilityLabel={props.label}
       disabled={props.disabled}
       onPress={() => {

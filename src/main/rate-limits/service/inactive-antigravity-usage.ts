@@ -5,7 +5,10 @@ import type { AntigravityUsageAccounts } from './antigravity-usage-accounts'
 import type { FetchCycles } from './fetch-cycles'
 import { publishedInactiveAntigravityReads } from './inactive-antigravity-read-status'
 import type { ProviderUsageGate } from './provider-usage-gate'
-import type { InactiveAntigravityQueueHost } from './service-inactive-antigravity'
+import {
+  startInactiveAntigravityFetch,
+  type InactiveAntigravityQueueHost
+} from './service-inactive-antigravity'
 
 /** Usage of the saved Antigravity accounts that are not signed in. */
 export class InactiveAntigravityUsage {
@@ -35,9 +38,7 @@ export class InactiveAntigravityUsage {
   }
 
   fetch(force: boolean): Promise<void> {
-    return import('./service-inactive-antigravity').then(({ startInactiveAntigravityFetch }) =>
-      startInactiveAntigravityFetch(this.host(), force)
-    )
+    return startInactiveAntigravityFetch(this.host(), force)
   }
 
   publishedReads(): InactiveAntigravityRead[] {

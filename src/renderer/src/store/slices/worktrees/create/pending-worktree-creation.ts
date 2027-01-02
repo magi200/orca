@@ -130,11 +130,7 @@ export function createRemovePendingWorktreeCreation(
         .cancelProvision({ provisionId: creationId })
         .catch(() => undefined)
     }
-    if (
-      removedEntry.workspaceCreated ||
-      !removedEntry.request.ephemeralVmRuntimeId ||
-      !window.api?.ephemeralVm?.cleanup
-    ) {
+    if (!removedEntry.request.ephemeralVmRuntimeId || !window.api?.ephemeralVm?.cleanup) {
       return
     }
     void cleanupFailedEphemeralVmWorkspace(removedEntry.request, {

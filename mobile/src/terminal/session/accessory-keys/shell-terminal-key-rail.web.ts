@@ -14,7 +14,6 @@ import type {
 } from '../../../mobile-web-shell/bridge/native-capabilities/bridge-terminal-key'
 import { usePageBridgeClient } from '../../../transport/connection/client-context.web'
 import { recomputeOn } from '../../../hooks/recompute-on'
-import { useSideRailStrip } from '../../../layout/side-rail'
 
 let nextInputOwner = 0
 
@@ -32,8 +31,6 @@ export function useShellTerminalKeyRail(
   toolbar?: BridgeTerminalToolbar
 ): BridgeTerminalKeyRail {
   const client = usePageBridgeClient()
-  // A page laid out over the strip stands its own pill there; one laid out clear of it asks the app to.
-  const ownsStrip = useSideRailStrip() !== null
   const keys = useSyncExternalStore(
     client.onTerminalKeyRailUpdate,
     () => client.getShellSession()?.terminalKeyRail ?? NO_RAIL_KEYS
@@ -46,7 +43,7 @@ export function useShellTerminalKeyRail(
       return () => setFocused(false)
     }, [])
   )
-  const claiming = shown && focused && !ownsStrip
+  const claiming = shown && focused
   const inputOwner = useMemo(
     () => recomputeOn([focusedTerminal, claiming], () => `rail-${++nextInputOwner}`),
     [focusedTerminal, claiming]

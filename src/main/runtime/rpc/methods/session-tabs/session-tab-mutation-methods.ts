@@ -1,4 +1,3 @@
-import { botShareMemberOf } from '../../../../bots/team-share/bot-share-chats'
 import { assertBotLinkOpenAuthority } from '../../../../bots/connectors/bot-link-open-authority'
 import { resolveRuntimeNavigationTarget } from '#shared/remote-runtime/session-graph/runtime-navigation'
 import { resolveChatTabActivation } from '../../../session-tabs/chat/agent-session-tab-identity'
@@ -121,13 +120,9 @@ export const SESSION_TAB_MUTATION_METHODS = [
       const tabTarget = await resolveSessionTabTarget(params, context)
       let translated: Parameters<typeof translateProjectedSessionTabMove>[2] = params
       if (clientKind) {
-        const shown = await tabTarget.list()
-        // A Member's own list may hold chats it does not show them, whose places the move keeps.
-        const raw = botShareMemberOf(context)
-          ? await runtime.parts.tabs.clientTabLists.readFor(shown.worktree, context.pairedDeviceId)
-          : shown
+        const raw = await tabTarget.list()
         const projected = projectSessionTabsForClient(
-          shown,
+          raw,
           clientKind,
           clientCapabilities,
           runtime.parts.browser,

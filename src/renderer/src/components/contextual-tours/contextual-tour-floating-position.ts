@@ -59,7 +59,7 @@ const startArrow: Middleware = {
   }
 }
 
-async function getContextualTourFloatingPosition(args: {
+export async function getContextualTourFloatingPosition(args: {
   arrowElement: Element
   floatingElement: HTMLElement
   panelHost: HTMLElement | null

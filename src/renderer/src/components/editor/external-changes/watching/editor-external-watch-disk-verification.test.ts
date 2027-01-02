@@ -52,7 +52,6 @@ const notification = {
   worktreeId: target.worktreeId,
   worktreePath: target.worktreePath,
   relativePath: 'todo.md',
-  connectionId: undefined,
   runtimeEnvironmentId: null
 }
 
@@ -110,8 +109,6 @@ describe('scheduleEditorChangedOnDiskMark', () => {
 describe('a reload for the other views of a file', () => {
   beforeEach(() => {
     vi.useFakeTimers()
-    mocks.readRuntimeFileContent.mockReset()
-    mocks.markFileChangedOnDisk.mockReset()
   })
 
   afterEach(() => {
@@ -145,32 +142,20 @@ describe('a reload for the other views of a file', () => {
     await vi.runAllTimersAsync()
     expect(reloaded.pop()).toEqual(['tab-1', 'preview'])
 
-    // Its first edit came after a harmless event, such as the one for a file Orca just created.
-    mocks.readRuntimeFileContent.mockResolvedValue({ content: 'saved version\n', isBinary: false })
+    // Its first edit came after the change, so nothing has compared it.
     scheduleDebouncedEditorExternalReload(notification)
     mocks.openFiles = edited
     await vi.runAllTimersAsync()
-    expect(reloaded.pop()).toEqual(['preview'])
-    expect(mocks.markFileChangedOnDisk).not.toHaveBeenCalled()
+    expect(reloaded.pop()).toEqual(['tab-1', 'preview'])
 
-    // The same after a real change.
+    // The same while Orca reads the disk to tell the change from its own save.
     mocks.openFiles = saved
     mocks.readRuntimeFileContent.mockResolvedValue({ content: 'from outside\n', isBinary: false })
-    scheduleDebouncedEditorExternalReload(notification)
-    mocks.openFiles = edited
-    await vi.runAllTimersAsync()
-    expect(reloaded.pop()).toEqual(['preview'])
-    expect(mocks.markFileChangedOnDisk.mock.calls.map(([, file]) => file.id)).toEqual(['tab-1'])
-
-    // And while Orca reads the disk to tell the change from its own save.
-    mocks.openFiles = saved
-    mocks.markFileChangedOnDisk.mockReset()
     scheduleSelfWriteAwareEditorExternalReload(target, notification, saved[0], {
       content: 'saved version\n'
     })
     mocks.openFiles = edited
     await vi.runAllTimersAsync()
-    expect(reloaded.pop()).toEqual(['preview'])
-    expect(mocks.markFileChangedOnDisk.mock.calls.map(([, file]) => file.id)).toEqual(['tab-1'])
+    expect(reloaded.pop()).toEqual(['tab-1', 'preview'])
   })
 })

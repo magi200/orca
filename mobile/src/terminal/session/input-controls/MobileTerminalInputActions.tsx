@@ -19,7 +19,6 @@ import {
 import { useMobileTranslation } from '../../../i18n/use-mobile-translation'
 import { useMobileColors } from '../../../theme/use-mobile-color-scheme'
 import { useThemedStyles } from '../../../theme/themed-styles'
-import { AppColorScheme } from '../../../theme/AppColorScheme'
 import {
   heldPressDelay,
   keepHeldPressThroughLongPress
@@ -143,17 +142,15 @@ export function MobileTerminalLeadingButton({
         )}
       </Pressable>
       {/* Uploads go through host RPC, so remote and SSH terminals attach the same way as local ones. */}
-      <AppColorScheme>
-        <ActionSheetModal
-          visible={attachOpen}
-          onClose={() => setAttachOpen(false)}
-          actions={mobileNativeChatAttachActions({
-            onPhotos: onAttachImage,
-            onFiles: onAttachFile,
-            t
-          })}
-        />
-      </AppColorScheme>
+      <ActionSheetModal
+        visible={attachOpen}
+        onClose={() => setAttachOpen(false)}
+        actions={mobileNativeChatAttachActions({
+          onPhotos: onAttachImage,
+          onFiles: onAttachFile,
+          t
+        })}
+      />
     </>
   )
 }

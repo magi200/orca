@@ -26,7 +26,7 @@ import {
   type ImportProgress
 } from './browser-extensions-staged-install'
 
-type BrowserExtensionsImportCategoryResult = {
+export type BrowserExtensionsImportCategoryResult = {
   status: 'success' | 'warning' | 'error'
   installedCount: number
   alreadyInstalledCount: number

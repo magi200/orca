@@ -2,7 +2,7 @@ import { stat } from 'node:fs/promises'
 import type { Stats } from 'node:fs'
 import type { FilesystemPathFlavor } from '#shared/file-access/filesystem-path-flavor'
 
-type DriveListing = {
+export type DriveListing = {
   resolvedPath: string
   entries: { name: string; isDirectory: boolean; isSymlink: boolean }[]
   pathFlavor: FilesystemPathFlavor

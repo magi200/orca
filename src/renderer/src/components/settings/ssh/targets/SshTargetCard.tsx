@@ -16,7 +16,6 @@ import {
   DropdownMenuTrigger
 } from '../../../ui/dropdown-menu'
 import { isConnectingSshStatus } from '../../../../ssh/ssh-connection-recoverability'
-import { sshHostShownStatus } from '@/ssh/ssh-host-shown-status'
 import type { SshTargetBusyAction } from './ssh-target-action-state'
 import { sshIdentityFileName } from './ssh-target-list-model'
 import { isManagedServerSshHost } from './SshManagedHostRemoveDialog'
@@ -106,9 +105,7 @@ export function SshTargetCard({
   onServerChanged
 }: SshTargetCardProps): React.JSX.Element {
   const t = useTranslate()
-  const status = sshHostShownStatus(state)
-  // A test closes the SSH connection it used, so it must go by the real one.
-  const sshStatus: SshConnectionStatus = state?.status ?? 'disconnected'
+  const status: SshConnectionStatus = state?.status ?? 'disconnected'
   const [actionInFlight, setActionInFlight] = useState<'connect' | 'disconnect' | null>(null)
   const [serverDialog, setServerDialog] = useState<SshTargetServerDialog | null>(null)
   const hasActionInFlight = actionInFlight !== null || busyAction !== undefined
@@ -287,8 +284,8 @@ export function SshTargetCard({
               disabled={
                 testing ||
                 hasActionInFlight ||
-                sshStatus === 'connected' ||
-                isConnectingSshStatus(sshStatus)
+                status === 'connected' ||
+                isConnectingSshStatus(status)
               }
               onSelect={() => void onTest(target)}
             >

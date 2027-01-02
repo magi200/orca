@@ -6,10 +6,7 @@
 import { useSyncExternalStore } from 'react'
 import * as z from 'zod'
 import { lazyZodSchema } from '#shared/schema/lazy-zod-schema'
-import {
-  checkpointNativeChatComposerDraft,
-  persistNativeChatComposerDraft
-} from '@/store/native-chat/drafts/native-chat-composer-draft-persistence'
+import { persistNativeChatComposerDraft } from '@/store/native-chat/drafts/native-chat-composer-draft-persistence'
 import {
   draftScopeOfReplyTarget,
   replyTargetDraftScopeKey
@@ -52,7 +49,7 @@ export type NativeChatReplyTarget = {
 }
 
 /** Scopes remembered at once; older targets are dropped first. */
-const NATIVE_CHAT_REPLY_TARGETS_MAX = 30
+export const NATIVE_CHAT_REPLY_TARGETS_MAX = 30
 
 const targets = new Map<string, NativeChatReplyTarget>()
 const listeners = new Map<string, Set<() => void>>()
@@ -125,12 +122,6 @@ function saveReply(scopeKey: string, target: NativeChatReplyTarget): void {
     })
     persistNativeChatComposerDraft(savedKey, 'immediate')
   }
-}
-
-/** True once the scope's reply outlives a crash, so its source can be deleted. */
-export function checkpointNativeChatReplyTarget(scopeKey: string): boolean {
-  const savedKey = replyTargetDraftScopeKey(scopeKey)
-  return savedKey !== null && checkpointNativeChatComposerDraft(savedKey)
 }
 
 function removeSavedReply(scopeKey: string): void {

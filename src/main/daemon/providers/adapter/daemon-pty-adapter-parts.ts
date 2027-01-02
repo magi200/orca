@@ -179,7 +179,7 @@ export function createDaemonPtyAdapterParts(
       { protocolVersion: client.protocolVersion, listsSession: (id) => probes.listsSession(id) }
     ]
   )
-  const requests = new DaemonPtySpawnRequest({ ...shared, routing })
+  const requests = new DaemonPtySpawnRequest(shared)
   const spawnParts = { ...shared, recovery, coldRestores, pendingSpawns, requests, snapshots }
   const spawns = new DaemonPtySessionSpawn({
     ...spawnParts,
@@ -193,7 +193,6 @@ export function createDaemonPtyAdapterParts(
   })
 
   const watch = watchDaemonConnection({
-    releaseHeldEvents: () => routing.releaseAll(),
     ...shared,
     respawn,
     recovery,

@@ -16,7 +16,6 @@ import { feedback, typography } from '../../theme/mobile-theme'
 import { themedStyleSheet, useThemedStyles } from '../../theme/themed-styles'
 import { COMMIT_VELOCITY, projectedRelease } from '../motion/gesture-release-motion'
 import type { SwipeRowAction } from './SwipeRowActions'
-import { useTapAfterFlick } from './use-tap-after-flick'
 import {
   ACTION_WIDTH,
   COMMIT_EXIT_MS,
@@ -308,7 +307,7 @@ function useSwipeStyles(offset: SharedValue<number>, collapsed: SharedValue<numb
 }
 
 /** One action, an even share of what the swipe uncovers until the last one takes it all. */
-export function TrailingAction(props: {
+function TrailingAction(props: {
   offset: SharedValue<number>
   filled: SharedValue<number>
   index: number
@@ -331,10 +330,9 @@ export function TrailingAction(props: {
   return <Animated.View style={[styles.trailing, style]}>{props.children}</Animated.View>
 }
 
-export function ActionFace({ action, onPress }: { action: SwipeRowAction; onPress: () => void }) {
+function ActionFace({ action, onPress }: { action: SwipeRowAction; onPress: () => void }) {
   const styles = useThemedStyles(stylesSheet)
   const Icon = action.icon
-  const tap = useTapAfterFlick(onPress, false)
   return (
     <Pressable
       style={({ pressed }) => [
@@ -342,7 +340,7 @@ export function ActionFace({ action, onPress }: { action: SwipeRowAction; onPres
         { backgroundColor: action.background },
         pressed && styles.facePressed
       ]}
-      {...tap}
+      onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={action.accessibilityLabel}
     >

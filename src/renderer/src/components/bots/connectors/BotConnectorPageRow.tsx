@@ -1,4 +1,4 @@
-import React, { useEffect, useId, useRef } from 'react'
+import React, { useEffect, useRef } from 'react'
 import { ChevronLeft, ChevronRight, LoaderCircle } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { useTranslate } from '@/i18n/use-translate'
@@ -24,7 +24,6 @@ export function BotConnectorPageRow({
   rowKey,
   page,
   onOpen,
-  openLabel,
   selected = false,
   muted = false,
   emphasized = false,
@@ -34,8 +33,6 @@ export function BotConnectorPageRow({
   page: string | null
   /** What a click does in place of opening the row's page, e.g. a person's tabs; null opens nothing. */
   onOpen?: (() => void) | null
-  /** What a screen reader calls the row, where its name alone is not enough. */
-  openLabel?: string
   /** What the row stands for is showing, e.g. the person whose tabs are up. */
   selected?: boolean
   /** Greyed out: asked, not in yet. */
@@ -46,11 +43,7 @@ export function BotConnectorPageRow({
   const t = useTranslate()
   const shown = page === rowKey
   const open = (): void => openBotConnectorPage(rowKey)
-  // A chevron promises a page of its own; a row with another act has none.
-  const opensPage = onOpen === undefined
-  const openRow = opensPage ? open : onOpen
-  const secondLineId = useId()
-  const hasSecondLine = Boolean(props.fix || props.status || props.description)
+  const openRow = onOpen === undefined ? open : onOpen
   const rowButton = useRef<HTMLButtonElement>(null)
   const backButton = useRef<HTMLButtonElement>(null)
   const wasShown = useRef(false)
@@ -154,12 +147,9 @@ export function BotConnectorPageRow({
                 ref={rowButton}
                 type="button"
                 onClick={openRow}
-                aria-label={openLabel}
-                aria-describedby={hasSecondLine ? secondLineId : undefined}
                 className={cn(
                   'flex max-w-full min-w-0 text-left text-sm outline-none after:absolute after:inset-0 after:rounded-[inherit] focus-visible:after:ring-[3px] focus-visible:after:ring-ring/50',
-                  emphasized ? 'font-semibold' : 'font-medium',
-                  !opensPage && 'wrap-anywhere'
+                  emphasized ? 'font-semibold' : 'font-medium'
                 )}
               >
                 <RowName name={name} />
@@ -168,7 +158,6 @@ export function BotConnectorPageRow({
               <span
                 className={cn(
                   'flex max-w-full min-w-0 text-sm font-medium',
-                  !opensPage && 'wrap-anywhere',
                   muted && 'text-muted-foreground'
                 )}
               >
@@ -177,10 +166,7 @@ export function BotConnectorPageRow({
             )}
             {/* What needs the owner takes the line; its fix waits on the page. */}
             {props.fix || props.status ? (
-              <p
-                id={secondLineId}
-                className="flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground"
-              >
+              <p className="flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground">
                 {props.fix ? (
                   <AttentionDot />
                 ) : (
@@ -192,15 +178,7 @@ export function BotConnectorPageRow({
                 <span className="truncate">{props.fix?.label ?? props.status?.label}</span>
               </p>
             ) : props.description ? (
-              <p
-                id={secondLineId}
-                className={cn(
-                  'text-xs text-muted-foreground',
-                  opensPage ? 'truncate' : 'wrap-anywhere'
-                )}
-              >
-                {props.description}
-              </p>
+              <p className="truncate text-xs text-muted-foreground">{props.description}</p>
             ) : null}
           </div>
           {props.notice}
@@ -208,12 +186,13 @@ export function BotConnectorPageRow({
             <LoaderCircle className="size-4 shrink-0 animate-spin text-muted-foreground" />
           ) : null}
           {props.trailing}
-          {opensPage ? (
-            <ChevronRight
-              aria-hidden
-              className="pointer-events-none size-4 shrink-0 text-muted-foreground group-hover/header:text-foreground"
-            />
-          ) : null}
+          <ChevronRight
+            aria-hidden
+            className={cn(
+              'pointer-events-none size-4 shrink-0 text-muted-foreground group-hover/header:text-foreground',
+              !openRow && 'invisible'
+            )}
+          />
         </div>
       )}
       <div hidden={!shown} className={shown ? 'flex flex-col' : undefined}>

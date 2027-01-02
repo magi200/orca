@@ -16,6 +16,7 @@ import type { AgentSessionClaimedSpawnResult } from '../../../../shared/agent-se
 import {
   resumeSpawnRefusal,
   SavedResumeFreshRefusal,
+  suppressSavedResumeLaunch,
   type ResumeSpawnRefusal
 } from '../../../pty/host-env/saved-resume-admission'
 import { cancelRegistration, failPtySpawnExecute } from './spawn-execute-failure'
@@ -23,7 +24,7 @@ import { providerSnapshotLead } from '../../../runtime/terminal/output/provider-
 import { matchEarlyAttachOutput } from './early-attach-output'
 import type { PtySpawnOperationState, PtySpawnExecutionFacts } from './spawn-operation-state'
 import { excludeReplacedPaneOwner } from '../pane/replaced-pane-owner'
-import { attachViewWithoutOwner } from '../../../pty/delivery/attach-only-view'
+import { attachViewWithoutOwner } from '../pane/attach-only-view'
 import {
   LocalPtyHostShuttingDownError,
   LocalPtyProviderChangedError
@@ -34,7 +35,7 @@ import { isHostStoppingOrShuttingDown } from '../../../host/host-shutdown-state'
 import { assertNoMoveMetPtyStart } from '../../../pty/host-env/spawn-cwd'
 import { isWslTerminalSpawn } from '../../../pty/host-env/wsl-terminal-spawn'
 import { noteLocalWslTerminalSpawn } from './spawn-wsl-distro-notes'
-import { forwardLaunchEnvToWsl } from '../../../pty/host-env/terminal-project-env'
+import { forwardLaunchEnvToWsl } from './terminal-project-env'
 import { spawnAdmittedStart } from './spawn-admitted-start'
 
 export async function executePtySpawn(
@@ -195,9 +196,10 @@ export async function executePtySpawn(
           throw error
         }
         // The claim has unwound; the refused shell must never become its agent owner.
-        if (!resumeSpawnRefusal(ctx.resumeAdmission)) {
-          await chooseFresh(error.admission)
-        }
+        suppressSavedResumeLaunch(args, ctx.spawnOptions)
+        await chooseFresh(error.admission)
+        ctx.validateCodexResumeDispatch = undefined
+        facts.suppressRefusedLaunch?.()
         delete args.agentSessionEnsure
         delete ctx.spawnOptions.agentSessionEnsure
         validateDispatch()

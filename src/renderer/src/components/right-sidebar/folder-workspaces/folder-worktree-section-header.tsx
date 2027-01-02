@@ -11,7 +11,6 @@ type FolderWorktreeSectionHeaderProps = {
   repoName: string
   worktreeName?: string
   branch: string
-  branchIdentity?: string
   ahead?: number
   behind?: number
   changeCount: number
@@ -47,7 +46,6 @@ export function FolderWorktreeSectionHeader({
   repoName,
   worktreeName,
   branch,
-  branchIdentity = branch,
   ahead,
   behind,
   changeCount,
@@ -63,7 +61,7 @@ export function FolderWorktreeSectionHeader({
     'auto.components.rightSidebar.FolderWorkspaceSourceControl.openWorktree',
     'Open this worktree'
   )
-  const showWorktreeName = !!worktreeName && worktreeName !== branchIdentity
+  const showWorktreeName = !!worktreeName && worktreeName !== branch
   // Expanded cards show the branch once, in the body's picker; collapsed cards have no body.
   const showSummaryRow = showBranchInHeader && (!!branch || !!ahead || !!behind || changeCount > 0)
   return (

@@ -57,7 +57,6 @@ export type AppRelaunchReason =
   | 'installed-bundle-replaced'
   | 'profile-switch'
   | 'profile-transfer'
-  | 'renderer-crash-loop'
   | 'renderer-launch-failed'
   | 'renderer-request'
   | 'windows-administrator'

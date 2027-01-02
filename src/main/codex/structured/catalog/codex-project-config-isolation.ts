@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto'
-import { stat } from 'node:fs/promises'
+import { realpath, stat } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { dirname, join, resolve as resolvePath } from 'node:path'
 import { parse as parseToml } from 'smol-toml'
@@ -16,11 +16,9 @@ import {
   joinTomlBlocks
 } from '../../configuration/toml/config-toml-runtime-owned-sections'
 import { readCodexTopLevelString } from '../../configuration/toml/config-toml-top-level-string'
-import { codexProjectTrustKeys } from '../launch/codex-structured-workspace-trust'
 import { findProjectTrustLevelEntries } from '../../trust/toml/config-toml-project-trust-level'
 import { expandLeadingHomePath } from '../../../filesystem/home-path-expansion'
 import { agentModelCatalogInputStamp } from '../../../native-chat/agent-model-catalog/agent-model-catalog-input-stamp'
-import { codexModelProfileFiles } from './codex-configured-provider-models'
 
 const configDigestCache = new BoundedMap<string, string>({ maxEntries: 8 })
 
@@ -68,7 +66,13 @@ function isolatedCatalogConfigDigest(bytes: Buffer): string {
  *  above `dir` is read. Override keys split on dots, so the folders go in the value. A managed
  *  config that trusts the folder still wins. */
 export async function codexProjectConfigIsolationArgs(dir: string): Promise<string[]> {
-  const table = (await codexProjectTrustKeys(dir))
+  const real = await realpath(dir).catch(() => dir)
+  // Windows Codex tries an ASCII-lowercased key first; a saved "trusted" one would win.
+  const spellings =
+    process.platform === 'win32'
+      ? [dir, real].map((folder) => folder.replace(/[A-Z]/g, (letter) => letter.toLowerCase()))
+      : []
+  const table = [...new Set([dir, real, ...spellings])]
     .map((folder) => `${JSON.stringify(folder)}={trust_level="untrusted"}`)
     .join(',')
   return ['-c', `projects={${table}}`]
@@ -95,21 +99,15 @@ export async function createCodexCatalogInputStamper(input: {
     isSharedMirror || isManagedAccount ? systemHome : accountHomePath,
     'config.toml'
   )
-  // An account added in Orca gets ~/.codex's providers from the mirror; its profiles stay there.
-  const modelProfileFiles = await codexModelProfileFiles(dirname(systemConfigPath))
-  const configFiles = [
-    ...new Set([
-      systemConfigPath,
-      ...(isManagedAccount ? [join(accountHomePath, 'config.toml')] : []),
-      ...modelProfileFiles
-    ])
-  ]
+  const configFiles = isManagedAccount
+    ? [...new Set([systemConfigPath, join(accountHomePath, 'config.toml')])]
+    : [systemConfigPath]
   const stampEnv = input.launchDirectory
     ? envWithPathRelativeTo(input.env, input.launchDirectory)
     : input.env
   const credentialFiles = (
     isSharedMirror ? [...new Set([systemHome, accountHomePath])] : [accountHomePath]
-  ).flatMap((home) => [join(home, 'auth.json'), join(home, '.env')])
+  ).map((home) => join(home, 'auth.json'))
   const compute = async (): Promise<{ stamp: string; systemConfig: Buffer | null }> => {
     let systemConfig: Buffer | null = null
     const stamp = await agentModelCatalogInputStamp({
@@ -128,9 +126,6 @@ export async function createCodexCatalogInputStamper(input: {
       },
       // Codex resolves model_catalog_json against config.toml's folder (~ is profile on Windows).
       referencedFileFor: (bytes, file) => {
-        if (modelProfileFiles.includes(file)) {
-          return undefined
-        }
         const path = readCodexTopLevelString(bytes.toString('utf8'), 'model_catalog_json')
         const home =
           process.platform === 'win32' ? homedir() : (input.environment?.HOME ?? homedir())
@@ -144,7 +139,6 @@ export async function createCodexCatalogInputStamper(input: {
   const initial = await compute()
   return {
     isManagedAccount,
-    modelProfileFiles,
     initialStamp: initial.stamp,
     stampAfterPrepare: async (): Promise<string | null> => {
       const next = await compute()

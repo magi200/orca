@@ -15,7 +15,7 @@ export type ActiveTerminalNoteTarget = {
   leafId: string
 }
 
-type ActiveTerminalNoteTargetState = {
+export type ActiveTerminalNoteTargetState = {
   activeWorktreeId: AppState['activeWorktreeId']
   activeTabType: AppState['activeTabType']
   activeTabId: AppState['activeTabId']

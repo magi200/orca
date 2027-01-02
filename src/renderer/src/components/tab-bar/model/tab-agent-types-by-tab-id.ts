@@ -8,7 +8,7 @@ import type { TerminalLayoutSnapshot } from '#shared/workspace-layout/terminal-t
 import { isTerminalTabWideFallbackSafe as isNativeChatTabWideFallbackSafe } from '#shared/agent-status/mobile-terminal-status-shaping'
 import { resolveNativeChatActiveLayoutLeafId } from '@/lib/agent-session/tab-identity/native-chat-leaf-routing'
 
-type TabBarAgentProjectionState = {
+export type TabBarAgentProjectionState = {
   agentStatusByPaneKey?: AgentStatusRows
   terminalLayoutsByTabId?: Record<string, TerminalLayoutSnapshot>
 }
@@ -17,7 +17,7 @@ export type TabBarAgentProjections = {
   nativeChatTabWideFallbackUnsafeTabsById: Record<string, true>
   revision?: number
 }
-function selectTabAgentTypesByTabId(
+export function selectTabAgentTypesByTabId(
   statuses: AgentStatusRows,
   layouts: Record<string, TerminalLayoutSnapshot> = {}
 ): Record<string, AgentType> {
@@ -47,7 +47,7 @@ function selectTabAgentTypesByTabId(
   }
   return types
 }
-function selectNativeChatTabWideFallbackUnsafeTabsById(
+export function selectNativeChatTabWideFallbackUnsafeTabsById(
   layouts: Record<string, TerminalLayoutSnapshot> = {}
 ): Record<string, true> {
   return Object.fromEntries(
@@ -56,7 +56,7 @@ function selectNativeChatTabWideFallbackUnsafeTabsById(
       .map(([key]) => [key, true])
   )
 }
-function createTabBarAgentProjectionSelector(): (
+export function createTabBarAgentProjectionSelector(): (
   state: TabBarAgentProjectionState
 ) => TabBarAgentProjections {
   let source: AgentStatusRows | undefined,

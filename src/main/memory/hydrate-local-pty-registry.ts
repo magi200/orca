@@ -56,9 +56,7 @@ let hydrationInFlight: Promise<void> | null = null
 
 export function hydrateLocalPtyRegistryAtBoot(
   store: HydrationStore,
-  onHydratedPty?: (ptyId: string, worktreeId: string) => void,
-  /** A backend restart: a saved, unarchived local row proves a worktree without asking Git. */
-  trustSavedRows = false
+  onHydratedPty?: (ptyId: string, worktreeId: string) => void
 ): Promise<void> {
   if (hasHydrated) {
     return Promise.resolve()
@@ -73,7 +71,7 @@ export function hydrateLocalPtyRegistryAtBoot(
   }, LOCAL_PTY_REGISTRY_BOOT_HYDRATION_DEADLINE_MS)
   let attempt!: Promise<void>
   attempt = waitForPromiseWithSignal(
-    hydrateLocalPtyRegistry(store, controller.signal, trustSavedRows, onHydratedPty),
+    hydrateLocalPtyRegistry(store, controller.signal, onHydratedPty),
     controller.signal
   )
     .then((complete) => {
@@ -97,7 +95,6 @@ export function hydrateLocalPtyRegistryAtBoot(
 async function hydrateLocalPtyRegistry(
   store: HydrationStore,
   signal: AbortSignal,
-  trustSavedRows: boolean,
   onHydratedPty?: (ptyId: string, worktreeId: string) => void
 ): Promise<boolean> {
   throwIfSignalAborted(signal)
@@ -108,7 +105,7 @@ async function hydrateLocalPtyRegistry(
 
   const repoCatalog = getLocalRepoCatalog(store.getRepos())
   const reposById = repoCatalog.byId
-  const verifiedSavedWorktreeIds = getVerifiedSavedWorktreeIds(store, repoCatalog, trustSavedRows)
+  const verifiedFolderWorktreeIds = getVerifiedFolderWorktreeIds(store, repoCatalog)
   const liveGitWorktreeIdsByKey = new Map<string, string | null>()
   const resolvedRepoIds = new Set<string>()
   let inventory = await collectSessionInfos(provider, signal)
@@ -121,13 +118,8 @@ async function hydrateLocalPtyRegistry(
       if (alreadyRegistered.has(info.sessionId)) {
         continue
       }
-      const worktreeId = workspaceOfPtyId(info.sessionId) ?? ''
-      const parsed = splitWorktreeId(worktreeId)
-      if (
-        !parsed ||
-        resolvedRepoIds.has(parsed.repoId) ||
-        verifiedSavedWorktreeIds.has(worktreeId)
-      ) {
+      const parsed = splitWorktreeId(workspaceOfPtyId(info.sessionId) ?? '')
+      if (!parsed || resolvedRepoIds.has(parsed.repoId)) {
         continue
       }
       const repo = reposById.get(parsed.repoId)
@@ -234,7 +226,7 @@ async function hydrateLocalPtyRegistry(
       const home = homeOfPersonWorkspace(worktreeId)
       return home !== null && verifiedLocalFolderKeys.has(home)
     }
-    if (verifiedLocalFolderKeys.has(worktreeId) || verifiedSavedWorktreeIds.has(worktreeId)) {
+    if (verifiedLocalFolderKeys.has(worktreeId) || verifiedFolderWorktreeIds.has(worktreeId)) {
       return true
     }
     return typeof liveGitWorktreeIdsByKey.get(worktreeIdentityKey(worktreeId)) === 'string'
@@ -262,10 +254,9 @@ function getLocalRepoCatalog(repos: Repo[]): LocalRepoCatalog {
   return { byId, ownerCountById }
 }
 
-function getVerifiedSavedWorktreeIds(
+function getVerifiedFolderWorktreeIds(
   store: HydrationStore,
-  repoCatalog: LocalRepoCatalog,
-  trustSavedRows: boolean
+  repoCatalog: LocalRepoCatalog
 ): Set<string> {
   const verified = new Set<string>()
   const metadata = readAllWorktreeMetaForHost(store, LOCAL_EXECUTION_HOST_ID)
@@ -277,10 +268,9 @@ function getVerifiedSavedWorktreeIds(
       (meta.hostId === undefined && repoCatalog.ownerCountById.get(parsed?.repoId ?? '') === 1)
     if (
       repo &&
+      isFolderRepo(repo) &&
       hasLocalAuthority &&
-      (isFolderRepo(repo)
-        ? isFolderWorkspaceIdForRepo(repo, worktreeId)
-        : trustSavedRows && !meta.isArchived && !meta.archivedCheckout)
+      isFolderWorkspaceIdForRepo(repo, worktreeId)
     ) {
       verified.add(worktreeId)
     }
@@ -329,16 +319,12 @@ async function collectSessionInfos(
 
 export function hydrateDesktopPtyRegistry(
   store: Store,
-  runtime: OrcaRuntimeService,
-  trustSavedRows = false
+  runtime: OrcaRuntimeService
 ): Promise<void> {
-  return hydrateLocalPtyRegistryAtBoot(
-    store,
-    (ptyId, worktreeId) =>
-      runtime.parts.window.windowOwnership.bindPty(
-        ptyId,
-        runtime.parts.catalog.resolveWorkspaceIdentity(worktreeId, LOCAL_EXECUTION_HOST_ID)
-      ),
-    trustSavedRows
+  return hydrateLocalPtyRegistryAtBoot(store, (ptyId, worktreeId) =>
+    runtime.parts.window.windowOwnership.bindPty(
+      ptyId,
+      runtime.parts.catalog.resolveWorkspaceIdentity(worktreeId, LOCAL_EXECUTION_HOST_ID)
+    )
   )
 }

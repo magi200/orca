@@ -1,4 +1,3 @@
-import { balanceChangedGroupRuns } from './tab-group-balance'
 import type { TabGroupLayoutNode, TabGroupSplitDirection } from './tab-types'
 
 export function buildSplitNode(
@@ -135,8 +134,7 @@ export function collapseGroupLayout(
   worktreeId: string,
   groupId: string,
   fallbackGroupId: string | null | undefined,
-  replaceEntries: ReplaceRecordEntries,
-  equalize: boolean
+  replaceEntries: ReplaceRecordEntries
 ): {
   layoutByWorktree: Record<string, TabGroupLayoutNode>
   activeGroupIdByWorktree: Record<string, string>
@@ -149,8 +147,7 @@ export function collapseGroupLayout(
     currentLayout,
     activeGroupIdByWorktree[worktreeId],
     groupId,
-    fallbackGroupId,
-    equalize
+    fallbackGroupId
   )
   return {
     layoutByWorktree: replaceEntries(layoutByWorktree, [[worktreeId, collapsed.layout]]),
@@ -165,12 +162,10 @@ export function collapseWorktreeGroupLayout<A extends string | undefined>(
   currentLayout: TabGroupLayoutNode,
   currentActiveGroupId: A,
   groupId: string,
-  fallbackGroupId: string | null | undefined,
-  equalize: boolean
+  fallbackGroupId?: string | null
 ): { layout: TabGroupLayoutNode | null; activeGroupId: string | A } {
-  const remaining = removeGroupLayoutLeaf(currentLayout, groupId)
   return {
-    layout: equalize ? balanceChangedGroupRuns(currentLayout, remaining) : remaining,
+    layout: removeGroupLayoutLeaf(currentLayout, groupId),
     activeGroupId:
       currentActiveGroupId === undefined || currentActiveGroupId === groupId
         ? (findClosedGroupSuccessorId(currentLayout, groupId) ??

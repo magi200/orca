@@ -76,7 +76,6 @@ function revokedLiveSummary(summary: AgentSessionStatusSummary): AgentSessionSta
     !summary.hostExecutionOwned &&
     !summary.stopping &&
     !summary.compacting &&
-    !summary.retrying &&
     !summary.restartResume &&
     !summary.usageLimitSwitch &&
     !summary.steering &&
@@ -90,7 +89,6 @@ function revokedLiveSummary(summary: AgentSessionStatusSummary): AgentSessionSta
     startingMcpServers: _startingMcpServers,
     stopping: _stopping,
     compacting: _compacting,
-    retrying: _retrying,
     restartResume: _restartResume,
     usageLimitSwitch: _usageLimitSwitch,
     steering: _steering,

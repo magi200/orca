@@ -5,7 +5,7 @@ import { rm } from 'node:fs/promises'
 import { join } from 'node:path'
 import type { SharedBotHostStore } from './shared-bot-host-store'
 
-type SharedBotHomeCleanupDeps = {
+export type SharedBotHomeCleanupDeps = {
   userDataPath: string
   store: SharedBotHostStore
   folderWorkspaceIds: () => readonly string[]

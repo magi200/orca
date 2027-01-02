@@ -176,7 +176,7 @@ export function renderCodexAccountRow(
               ? undefined
               : {
                   label: t('accounts.codex.signInAgain', 'Sign in again'),
-                  disabled: isBusy || !!model.codexLoginUrl,
+                  disabled: isBusy,
                   pending: codexAction === `reauth:${account.id}`,
                   onSignInAgain: () => reauthenticateCodexAccount(account, model)
                 }

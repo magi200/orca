@@ -90,17 +90,13 @@ const graphQLErrorsSchema = lazyZodSchema(() =>
   })
 )
 
-export function readGitHubGraphQLErrors(payload: unknown) {
-  const parsed = graphQLErrorsSchema.safeParse(payload)
-  return parsed.success ? (parsed.data.errors ?? []) : []
-}
-
 function workflowRunUnavailable({ payload, failure }: GitHubGraphQLResponse): boolean {
   // gh exits nonzero whenever the response carries GraphQL errors.
   if (!failure) {
     return false
   }
-  const errors = readGitHubGraphQLErrors(payload)
+  const parsed = graphQLErrorsSchema.safeParse(payload)
+  const errors = parsed.success ? (parsed.data.errors ?? []) : []
   return (
     errors.length > 0 &&
     errors.every(

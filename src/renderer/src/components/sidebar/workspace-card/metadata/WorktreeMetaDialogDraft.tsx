@@ -1,5 +1,4 @@
 import React, { useCallback, useRef, useState } from 'react'
-import { useCancelledDialogFocus } from '@/components/dismiss/use-cancelled-dialog-focus'
 import { getWorktreeMetaDialogOwner } from './worktree-meta-dialog-owner'
 import { Plus } from 'lucide-react'
 import { useAppStore } from '@/store/index'
@@ -50,12 +49,7 @@ const WorktreeMetaDialogDraft = React.memo(function WorktreeMetaDialogDraft() {
   useUiLanguageRevision()
   const activeModal = useAppStoreKey('activeModal')
   const modalData = useAppStoreKey('modalData')
-  const { markCancelled, focusProps } = useCancelledDialogFocus()
-  // After a save, too, nothing else takes the keyboard.
-  const close = (): void => {
-    markCancelled()
-    appStoreActions.closeModal()
-  }
+  const closeModal = appStoreActions.closeModal
   const updateWorktreeMeta = appStoreActions.updateWorktreeMeta
   const isOpen = activeModal === 'edit-meta'
   const dialogOwner = getWorktreeMetaDialogOwner({ activeModal, modalData })
@@ -167,7 +161,7 @@ const WorktreeMetaDialogDraft = React.memo(function WorktreeMetaDialogDraft() {
           }
           return
         }
-        close()
+        closeModal()
         if (typeof modalData.afterSave === 'function') {
           try {
             void Promise.resolve(modalData.afterSave({ worktreeId, updates })).catch(console.error)
@@ -198,30 +192,27 @@ const WorktreeMetaDialogDraft = React.memo(function WorktreeMetaDialogDraft() {
     [isOpen]
   )
 
-  const hasUnsavedEdits =
-    displayNameInput !== initial.displayName ||
-    commentInput !== initial.comment ||
-    attachmentEdits.linkedItems !== undefined
-
   return (
     <Dialog
       open={isOpen}
       onOpenChange={(open) => {
         if (!open && !saving) {
-          close()
+          closeModal()
         }
       }}
     >
       <DialogContent
         ref={setDialogElement}
-        data-unsaved-draft={hasUnsavedEdits || undefined}
         className="max-h-[calc(100vh-3rem)] grid-rows-[auto_minmax(0,1fr)_auto] sm:max-w-[640px]"
-        onInteractOutside={preventOutsideDismissWhenDirty(() => hasUnsavedEdits)}
+        onInteractOutside={preventOutsideDismissWhenDirty(
+          () =>
+            displayNameInput !== initial.displayName ||
+            commentInput !== initial.comment ||
+            attachmentEdits.linkedItems !== undefined
+        )}
         onEscapeKeyDown={(event) => {
           const search = linkInputRef.current
-          // Esc in the link search clears it first; a held key must not close the dialog after it clears.
           if (
-            event.repeat ||
             isImeOwnedKeyboardEvent(event) ||
             textareaRef.current?.dataset.imeComposing === 'true' ||
             search?.dataset.imeComposing === 'true' ||
@@ -230,9 +221,7 @@ const WorktreeMetaDialogDraft = React.memo(function WorktreeMetaDialogDraft() {
             event.preventDefault()
           }
         }}
-        onCloseAutoFocus={focusProps.onCloseAutoFocus}
         onOpenAutoFocus={(event) => {
-          focusProps.onOpenAutoFocus()
           event.preventDefault()
           if (focusField === 'displayName') {
             displayNameInputRef.current?.focus()
@@ -391,7 +380,7 @@ const WorktreeMetaDialogDraft = React.memo(function WorktreeMetaDialogDraft() {
             <p className="mr-auto text-xs text-muted-foreground">
               {t('workspace.links.saveHint', 'Changes apply when you save')}
             </p>
-            <Button variant="ghost" size="sm" disabled={saving} onClick={close}>
+            <Button variant="ghost" size="sm" disabled={saving} onClick={closeModal}>
               {t('auto.components.sidebar.WorktreeMetaDialog.3db0a2a593', 'Cancel')}
             </Button>
             <Button size="sm" onClick={handleSave} disabled={!worktreeId || !worktree || saving}>

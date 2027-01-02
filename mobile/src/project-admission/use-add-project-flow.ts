@@ -64,7 +64,6 @@ export function useAddProjectFlow<Tag = undefined>(args: {
   const [addError, setAddError] = useState<{ path: string; message: string } | null>(null)
 
   const [url, setUrl] = useState('')
-  const [givenUrl, setGivenUrl] = useState('')
   const [cloneName, setCloneName] = useState('')
   const [cloneInto, setCloneInto] = useState<HostPath | null>(null)
   const projectClone = useProjectClone<Tag>(
@@ -107,7 +106,6 @@ export function useAddProjectFlow<Tag = undefined>(args: {
     setCreateError(null)
     if (options.cloneUrl !== undefined && cloneJob.status !== 'cloning') {
       setUrl(options.cloneUrl)
-      setGivenUrl(options.cloneUrl)
       setCloneName('')
       setCloneJob({ status: 'idle' })
     }
@@ -154,12 +152,6 @@ export function useAddProjectFlow<Tag = undefined>(args: {
   const parent = onHost(createIn) ?? hostPlaces?.defaultParent ?? null
   const trimmedUrl = url.trim()
   const trimmedCloneName = cloneName.trim()
-  // Text a close would drop. The link Tasks fills in is not typed, and a clone on its way has used its own.
-  const hasTyped =
-    page === 'clone' || page === 'cloneInto'
-      ? (cloneJob.status === 'idle' || cloneJob.status === 'failed') &&
-        (trimmedCloneName !== '' || (trimmedUrl !== '' && trimmedUrl !== givenUrl))
-      : (page === 'create' || page === 'createIn') && createName.trim() !== ''
   // The host derives the folder from the URL and says whether it is taken, as the desktop asks it.
   // Only while the Clone sheet shows: a closed sheet's check would load the host for nothing.
   const checking =
@@ -322,7 +314,6 @@ export function useAddProjectFlow<Tag = undefined>(args: {
     chooseHost,
     hostPlaces,
     placesError,
-    hasTyped,
     folder: { adding, addError, addFolder },
     cloneForm: {
       url,

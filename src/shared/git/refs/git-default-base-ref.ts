@@ -12,11 +12,6 @@ export type GitExec = (argv: string[]) => Promise<{ stdout: string }>
 
 /** Resolve the same default-base ordering through a host-owned Git executor; a failed read rejects. */
 export async function readDefaultBaseRefViaExec(exec: GitExec): Promise<string | null> {
-  return (await readRecordedDefaultBaseRefViaExec(exec)) ?? readUnrecordedDefaultBranchViaExec(exec)
-}
-
-/** The branch origin/HEAD records, else the first probe that exists. */
-export async function readRecordedDefaultBaseRefViaExec(exec: GitExec): Promise<string | null> {
   const originHeadRef = 'refs/remotes/origin/HEAD'
   const refs = [originHeadRef, ...DEFAULT_BASE_REF_PROBES.map(({ ref }) => ref)]
   // A character class forces exact matching instead of including descendants such as main/topic.
@@ -35,40 +30,46 @@ export async function readRecordedDefaultBaseRefViaExec(exec: GitExec): Promise<
     }
     presentRefs.add(ref)
   }
-  return DEFAULT_BASE_REF_PROBES.find(({ ref }) => presentRefs.has(ref))?.returnAs ?? null
+  return (
+    DEFAULT_BASE_REF_PROBES.find(({ ref }) => presentRefs.has(ref))?.returnAs ??
+    readRemotelessDefaultBranchViaExec(exec)
+  )
 }
 
 /**
- * For a repo without origin/HEAD, main or master, such as one that was published with a push, which records
- * no origin/HEAD: init.defaultBranch, else the primary checkout's branch. As with the probes, the one on origin
- * comes before the local one, which is qualified because clients read a bare name other than main/master as a
- * remote ref.
+ * With no remote, the repo's own default: init.defaultBranch if that branch exists, else HEAD's branch.
+ * HEAD is the cwd's worktree, so run this from the primary checkout, not a linked worktree.
+ * Qualified because clients read a bare name other than main/master as a remote ref.
  */
-export async function readUnrecordedDefaultBranchViaExec(exec: GitExec): Promise<string | null> {
+async function readRemotelessDefaultBranchViaExec(exec: GitExec): Promise<string | null> {
   const config = await readGitConfigSnapshot(exec)
-  const remoteUrlKeys = [...config.keys()].filter((key) => /^remote\..+\.url$/.test(key))
-  // A repo that only knows another remote may have its default branch there.
-  if (remoteUrlKeys.length > 0 && !remoteUrlKeys.includes('remote.origin.url')) {
-    return null
+  for (const key of config.keys()) {
+    if (/^remote\..+\.url$/.test(key)) {
+      return null
+    }
   }
   const initDefaultBranch = config.get('init.defaultbranch')?.at(-1)
-  const primaryHead = await exec(['symbolic-ref', '--quiet', 'main-worktree/HEAD'])
+  const initDefaultRef = initDefaultBranch ? `refs/heads/${initDefaultBranch}` : null
+  const headSymbolicRef = await exec(['symbolic-ref', '--quiet', 'HEAD'])
     .then(({ stdout }) => stdout.trim())
     .catch(() => '')
-  const candidates = [initDefaultBranch ?? '', primaryHead.replace(/^refs\/heads\//, '')]
-    .filter(Boolean)
-    .flatMap((name) => [`refs/remotes/origin/${name}`, `refs/heads/${name}`])
+  const candidateHeadRef = headSymbolicRef.startsWith('refs/heads/') ? headSymbolicRef : null
+  const candidates = [
+    ...(initDefaultRef ? [initDefaultRef] : []),
+    ...(candidateHeadRef && candidateHeadRef !== initDefaultRef ? [candidateHeadRef] : [])
+  ]
   if (candidates.length === 0) {
     return null
   }
-  // The character class forces exact matching, as above.
-  const patterns = candidates.map((ref) =>
-    ref.replace(/[*?[\]\\]/g, '\\$&').replace(/^(refs\/\w+)s\//, '$1[s]/')
+  const patterns = candidates.map(
+    (ref) => `refs/head[s]/${ref.slice('refs/heads/'.length).replace(/([*?[\]\\])/g, '\\$1')}`
   )
   const { stdout } = await exec(['for-each-ref', '--format=%(refname)', ...patterns])
-  const present = new Set(iterateProcessOutputLines(stdout))
-  const found = candidates.find((ref) => present.has(ref))
-  return found?.replace(/^refs\/remotes\//, '') ?? null
+  const present = new Set(Array.from(iterateProcessOutputLines(stdout), (line) => line.trim()))
+  if (initDefaultRef && present.has(initDefaultRef)) {
+    return initDefaultRef
+  }
+  return candidateHeadRef && present.has(candidateHeadRef) ? candidateHeadRef : null
 }
 
 /** Like readDefaultBaseRefViaExec, but a failed read counts as no default base. */

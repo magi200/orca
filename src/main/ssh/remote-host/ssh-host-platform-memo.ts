@@ -69,6 +69,6 @@ export function knownSshHostPlatform(targetId: string): SshHostPlatformFacts | n
   return known.get(targetId) ?? null
 }
 
-function forgetSshHostPlatform(targetId: string): void {
+export function forgetSshHostPlatform(targetId: string): void {
   known.delete(targetId)
 }

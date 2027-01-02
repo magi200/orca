@@ -1,4 +1,4 @@
-import { validateSlugItemArgs } from './project-argument-validation'
+import { assertPositiveInt, validateSlugArgs } from './project-argument-validation'
 import { projectGhExecOptions } from './project-host-execution'
 import { runGraphql, type GraphqlVars } from './project-graphql'
 import type { GitHubProjectMutationResult } from '#shared/github/projects/project-result-types'
@@ -7,9 +7,13 @@ import type { UpdateIssueTypeBySlugArgs } from '#shared/github/projects/project-
 export async function updateIssueTypeBySlug(
   args: UpdateIssueTypeBySlugArgs
 ): Promise<GitHubProjectMutationResult> {
-  const valid = validateSlugItemArgs(args.owner, args.repo, args.number, 'number')
-  if (!valid.ok) {
-    return valid
+  const validation = validateSlugArgs(args.owner, args.repo)
+  if (!validation.ok) {
+    return validation
+  }
+  const number = assertPositiveInt(args.number, 'number')
+  if (!number.ok) {
+    return { ok: false, error: number.error }
   }
   const lookup = await runGraphql<{
     repository?: { issue?: { id?: string } | null } | null

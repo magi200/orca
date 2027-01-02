@@ -9,7 +9,6 @@ import {
   replaceJournalDomainQueueRow,
   type JournalDomainQueueRow
 } from '../journal-domain-queue-rows'
-import { dispatchedQueueCard } from './journal-queue-fold'
 import { journalDomainMessageEditHeld } from './journal-domain-edit-leases'
 import { repointJournalConnectorClaim } from '../connector-replies/journal-connector-replies'
 import { appendJournalSqlEvent } from '../maintenance/journal-sql-event-tail'
@@ -54,7 +53,14 @@ export function settleJournalDomainCarriedCards(
     return { cards: [], coordinates: [] }
   }
   const cards = rows.map((prior) => {
-    const card = dispatchedQueueCard(prior.card, messageId)
+    const card: QueuedMessageRow = {
+      ...prior.card,
+      state: 'dispatched',
+      consumedAs: messageId,
+      holdReason: null,
+      returnedReason: null,
+      returnedRejection: null
+    }
     replaceJournalDomainQueueRow(db, target, prior, card)
     repointJournalConnectorClaim(db, target, card.messageId, messageId)
     return card

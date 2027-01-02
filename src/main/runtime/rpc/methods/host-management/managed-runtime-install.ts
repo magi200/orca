@@ -3,8 +3,7 @@
 import type { OrcaRuntimeService } from '../../../orca-runtime'
 import {
   ManagedRuntimeAgentParams,
-  ManagedRuntimeCancelParams,
-  ManagedRuntimeUnsubscribeParams
+  ManagedRuntimeCancelParams
 } from '#shared/rpc-contract/host-management/managed-runtime-install-params'
 import { ACP_LAUNCH_SPECS, acpLaunchSpecFor } from '../../../../agent-acp/acp-launch-registry'
 import type { AcpLaunchSpec, ManagedCopySettings } from '../../../../acp/launch/acp-launch-contract'
@@ -44,10 +43,7 @@ import {
 } from '../../../../managed-agent-cli/managed-agent-cli-registry'
 import { isCodexAppFallback } from '#shared/shell/command-resolution/codex-app-launcher'
 import { createRevisionClock, type RevisionClock } from '../../../events/revisioned-state'
-import {
-  managedRuntimeSubscriptionId,
-  streamManagedRuntimeInstall
-} from './managed-runtime-install-stream'
+import { streamManagedRuntimeInstall } from './managed-runtime-install-stream'
 import { noteManagedReleasesRead, provideManagedAgentDetection } from './managed-copy-detection'
 import { hasExplicitTuiLaunchCommand } from '#shared/agent-launch/startup/tui-agent-launch-command-override'
 import { agentSessionInstallCommand } from '#shared/agent-session/lifecycle/launch/agent-session-setup-commands'
@@ -341,7 +337,7 @@ export const MANAGED_RUNTIME_INSTALL_METHODS = [
   defineStreamingMethod({
     name: 'managedRuntime.subscribe',
     ...notShared('workspace'),
-    callers: { phone: 'execution-host', teammate: 'refused' },
+    callers: { phone: 'refused', teammate: 'refused' },
     params: ManagedRuntimeAgentParams,
     handler: async ({ agent }, ctx, emit) =>
       streamManagedRuntimeInstall(agent, ctx, emit, {
@@ -353,24 +349,9 @@ export const MANAGED_RUNTIME_INSTALL_METHODS = [
       })
   }),
   defineMethod({
-    name: 'managedRuntime.unsubscribe',
-    ...notShared('workspace'),
-    callers: { phone: 'execution-host', teammate: 'refused' },
-    params: ManagedRuntimeUnsubscribeParams,
-    handler: async (
-      { agent, subscriptionId },
-      ctx
-    ): Promise<RpcResultByMethod['managedRuntime.unsubscribe']> => {
-      ctx.runtime.parts.events.subscriptions.cleanup(
-        managedRuntimeSubscriptionId(ctx.connectionId, agent, subscriptionId)
-      )
-      return { unsubscribed: true }
-    }
-  }),
-  defineMethod({
     name: 'managedRuntime.install',
     ...notShared('host-admin'),
-    callers: { phone: 'execution-host', teammate: 'refused' },
+    callers: { phone: 'refused', teammate: 'refused' },
     params: ManagedRuntimeAgentParams,
     handler: async (
       { agent, program },
@@ -384,7 +365,7 @@ export const MANAGED_RUNTIME_INSTALL_METHODS = [
   defineMethod({
     name: 'managedRuntime.cancel',
     ...notShared('host-admin'),
-    callers: { phone: 'execution-host', teammate: 'refused' },
+    callers: { phone: 'refused', teammate: 'refused' },
     params: ManagedRuntimeCancelParams,
     handler: async (
       { agent, operationId },

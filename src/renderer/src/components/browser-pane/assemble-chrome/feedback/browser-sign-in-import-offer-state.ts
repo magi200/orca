@@ -1,5 +1,5 @@
+import { useCallback, useSyncExternalStore } from 'react'
 import { useAppStore } from '@/store/index'
-import { createBrowserPageNotices, useBrowserPageNotice } from './browser-page-notices'
 import type { BrowserSignInImportOffer } from '#shared/browser/cookies/browser-sign-in-import-offer'
 
 const NOTICE_EFFECT_GRACE_MS = 100
@@ -32,17 +32,30 @@ export function isBrowserSignInImportRunning(): boolean {
   return importsRunning > 0
 }
 
-const offers = createBrowserPageNotices<BrowserSignInImportOffer>()
+const offersByPageId = new Map<string, BrowserSignInImportOffer>()
+const listenersByPageId = new Map<string, Set<() => void>>()
+
+function notifyPage(browserPageId: string): void {
+  for (const listener of listenersByPageId.get(browserPageId) ?? []) {
+    listener()
+  }
+}
 
 function setOffer(browserPageId: string, offer: BrowserSignInImportOffer | null): void {
-  if ((offers.get(browserPageId)?.offerId ?? null) !== (offer?.offerId ?? null)) {
-    offers.set(browserPageId, offer)
+  if ((offersByPageId.get(browserPageId)?.offerId ?? null) === (offer?.offerId ?? null)) {
+    return
   }
+  if (offer) {
+    offersByPageId.set(browserPageId, offer)
+  } else {
+    offersByPageId.delete(browserPageId)
+  }
+  notifyPage(browserPageId)
 }
 
 /** Hides the banner now if it still shows this offer; main hears the answer separately. */
 export function clearBrowserSignInImportOffer(browserPageId: string, offerId: string): void {
-  if (offers.get(browserPageId)?.offerId === offerId) {
+  if (offersByPageId.get(browserPageId)?.offerId === offerId) {
     setOffer(browserPageId, null)
   }
 }
@@ -85,7 +98,7 @@ export function registerBrowserSignInImportOfferIpcBridge(unsubs: (() => void)[]
     replaying = false
     updatedSinceAttach.clear()
     unsubscribe()
-    for (const browserPageId of offers.pageIds()) {
+    for (const browserPageId of offersByPageId.keys()) {
       setOffer(browserPageId, null)
     }
   })
@@ -94,5 +107,23 @@ export function registerBrowserSignInImportOfferIpcBridge(unsubs: (() => void)[]
 export function useBrowserSignInImportOffer(
   browserPageId: string
 ): BrowserSignInImportOffer | null {
-  return useBrowserPageNotice(offers, browserPageId)
+  const subscribe = useCallback(
+    (onStoreChange: () => void) => {
+      let bucket = listenersByPageId.get(browserPageId)
+      if (!bucket) {
+        bucket = new Set()
+        listenersByPageId.set(browserPageId, bucket)
+      }
+      bucket.add(onStoreChange)
+      return () => {
+        bucket.delete(onStoreChange)
+        if (bucket.size === 0 && listenersByPageId.get(browserPageId) === bucket) {
+          listenersByPageId.delete(browserPageId)
+        }
+      }
+    },
+    [browserPageId]
+  )
+  const getSnapshot = useCallback(() => offersByPageId.get(browserPageId) ?? null, [browserPageId])
+  return useSyncExternalStore(subscribe, getSnapshot, getSnapshot)
 }

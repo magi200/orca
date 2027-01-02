@@ -10,7 +10,7 @@ import { repoMatchesGitLabSlug } from '@/lib/workspace/search/worktrees/worktree
 
 type AttachedWorkspace = { worktree: Worktree; attachment: WorkspaceAttachment }
 
-type GitLabWorkItemWorkspaceIndex = ReadonlyMap<string, readonly AttachedWorkspace[]>
+export type GitLabWorkItemWorkspaceIndex = ReadonlyMap<string, readonly AttachedWorkspace[]>
 
 export function buildGitLabWorkItemWorkspaceIndex(
   worktrees: readonly Worktree[]

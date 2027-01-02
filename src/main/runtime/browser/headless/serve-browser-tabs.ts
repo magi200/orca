@@ -55,7 +55,7 @@ export class ServeBrowserTabs {
   opened(page: ServeBrowserPageState & { profileId?: string; groupId?: string }): void {
     page = redactBrowserMetadata(page)
     this.write(page.worktreeId, (hostId, session) =>
-      withOpenedServeBrowserTab(hostId, session, page, this.deps.equalizeGroupSplits())
+      withOpenedServeBrowserTab(hostId, session, page)
     )
   }
 
@@ -184,13 +184,7 @@ export class ServeBrowserTabs {
       return this.closeThroughLayout(worktreeId, pageId, this.deps.applyLayout)
     }
     return this.write(worktreeId, (hostId, session) =>
-      withClosedServeBrowserTab(
-        hostId,
-        session,
-        worktreeId,
-        pageId,
-        this.deps.equalizeGroupSplits()
-      )
+      withClosedServeBrowserTab(hostId, session, worktreeId, pageId)
     )
   }
 

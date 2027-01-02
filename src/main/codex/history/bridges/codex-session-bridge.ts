@@ -29,13 +29,13 @@ import {
 // Legacy copies a background pass may read to check them against their sources.
 const LEGACY_COPY_READ_BUDGET_BYTES = 64 * 1024 * 1024
 
-type LegacyCopiedCodexSessionBridgeScanPreference = {
+export type LegacyCopiedCodexSessionBridgeScanPreference = {
   sourcePath: string
   preferManagedCopy: boolean
   sourceSkipBytes: number | null
 }
 
-type CodexSessionBridgeSummary = {
+export type CodexSessionBridgeSummary = {
   scannedFiles: number
   linkedFiles: number
 }

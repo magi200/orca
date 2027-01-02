@@ -1,10 +1,7 @@
 import { isKnownHarnessInjectedUserTurnText } from '#shared/agent-session/journal/harness-injected-user-turns'
 import { claudePromptAfterReminders } from '#shared/agent-hook-listener/providers/claude/transcripts/claude-leading-system-reminder'
 import type { AiVaultAgent } from '#shared/ai-vault/contracts/ai-vault-types'
-import {
-  isEditorContextBlock,
-  withoutOtherChats
-} from '../parsing/session-scanner-text-normalization'
+import { isEditorContextBlock } from '../parsing/session-scanner-text-normalization'
 import { getFirstUserPromptCaptureMode } from './session-scanner-first-user-prompt-capture'
 import { stripGrokUserQueryEnvelope } from '../scanners/grok/session-scanner-grok-user-text'
 // Import directly to avoid a cycle through the session-scanner-values re-export.
@@ -46,7 +43,7 @@ export function extractFullFirstUserPromptText(
 
 export function normalizeFullFirstUserPromptText(value: string): string | null {
   const unwrapped = stripGrokUserQueryEnvelope(value.replace(/^\uFEFF/, ''))
-  const trimmed = withoutOtherChats(unwrapped.trim())
+  const trimmed = unwrapped.trim()
   if (!trimmed) {
     return null
   }

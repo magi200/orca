@@ -60,8 +60,7 @@ export function resolvePickerLists(
   rawSnapshot: readonly SessionOptionDescriptor[],
   harnessSwitch: MobileStructuredHarnessSwitch | null,
   pickerData: MobileHarnessSwitchPickerData | null,
-  page: string | null,
-  agentLabel: (agent: string) => string = mobileTuiAgentLabel
+  page: string | null
 ) {
   const snapshot = rawSnapshot.filter((d) => d.id !== 'interactionMode')
   const activeAgent = harnessSwitch?.activeAgent ?? null
@@ -89,13 +88,8 @@ export function resolvePickerLists(
     pickerData?.agents && pickerData.agents.length > 0
       ? pickerData.agents
       : activeAgent
-        ? [{ agent: activeAgent, label: agentLabel(activeAgent) }]
+        ? [{ agent: activeAgent, label: mobileTuiAgentLabel(activeAgent) }]
         : []
-  const agentOption = (agent: string): MobileHarnessSwitchAgentOption =>
-    agentList.find((option) => option.agent === agent) ?? {
-      agent,
-      label: agentLabel(agent)
-    }
   return {
     activeAgent,
     pendingSwitch,
@@ -112,8 +106,7 @@ export function resolvePickerLists(
     homeRows,
     agentView,
     activeDescriptor,
-    agentList,
-    agentOption
+    agentList
   }
 }
 
@@ -136,7 +129,7 @@ export function resolvePickerPillCopy(
     liveOptions
   } = v
   if (switchingTarget && pendingSwitch) {
-    const agent = v.agentOption(pendingSwitch.agent).label
+    const agent = mobileTuiAgentLabel(pendingSwitch.agent)
     const primary =
       targetModel?.kind.type === 'select' && targetModel.kind.currentValue
         ? nativeChatModelPillLabel(targetModel, say)
@@ -165,7 +158,7 @@ export function resolvePickerPillCopy(
     ? nativeChatModelPillLabel(liveModel, say)
     : permission || liveOptions.length > 0
       ? mobileSessionOptionSummaryValue((permission ?? liveOptions[0])!, t)
-      : v.agentOption(activeAgent!).label
+      : mobileTuiAgentLabel(activeAgent!)
   const modelPermission = permissionDeferred ?? (permissionColor ? permissionReported : undefined)
   const modelValue = [
     primary,
@@ -260,16 +253,8 @@ function FooterAction(props: {
   )
 }
 
-export function AgentOptionIcon(props: {
-  option: MobileHarnessSwitchAgentOption
-  size: number
-}): React.JSX.Element {
-  const { agent, ...icon } = props.option
-  return <MobileAgentIcon agentId={agent} size={props.size} {...icon} />
-}
-
 export function MobileNativeChatAgentSummaryRow(props: {
-  option: MobileHarnessSwitchAgentOption
+  agent: string
   disabled: boolean
   onPress: () => void
 }): React.JSX.Element {
@@ -278,8 +263,8 @@ export function MobileNativeChatAgentSummaryRow(props: {
     <SessionOptionSummaryRow
       key={SESSION_OPTIONS_AGENT}
       label={t('chat.sessionOptionPickers.agent', 'Agent')}
-      value={props.option.label}
-      valueIcon={<AgentOptionIcon option={props.option} size={16} />}
+      value={mobileTuiAgentLabel(props.agent)}
+      valueIcon={<MobileAgentIcon agentId={props.agent} size={16} />}
       disabled={props.disabled}
       onPress={props.onPress}
     />
@@ -287,11 +272,9 @@ export function MobileNativeChatAgentSummaryRow(props: {
 }
 
 export function MobileNativeChatHarnessSwitchFooter({
-  harnessSwitch,
-  agentOption
+  harnessSwitch
 }: {
   harnessSwitch: MobileStructuredHarnessSwitch | null
-  agentOption: (agent: string) => MobileHarnessSwitchAgentOption
 }): React.JSX.Element | null {
   const t = useMobileTranslation()
   const pending = harnessSwitch?.pendingSwitch
@@ -299,7 +282,7 @@ export function MobileNativeChatHarnessSwitchFooter({
     const words = t(
       'chat.harnessSwitch.pendingNextTurn',
       'Switches to {{agent}} for your next message',
-      { agent: harnessSwitch.targetModelLabel ?? agentOption(pending.agent).label }
+      { agent: harnessSwitch.targetModelLabel ?? mobileTuiAgentLabel(pending.agent) }
     )
     return (
       <FooterAction
@@ -318,7 +301,7 @@ export function MobileNativeChatHarnessSwitchFooter({
     return (
       <SessionOptionCaption>
         {t('chat.harnessSwitch.queuedMessageSwitchesTo', 'Queued message switches to {{agent}}', {
-          agent: agentOption(harnessSwitch.queuedSwitchAgent).label
+          agent: mobileTuiAgentLabel(harnessSwitch.queuedSwitchAgent)
         })}
       </SessionOptionCaption>
     )
@@ -363,7 +346,7 @@ export function MobileNativeChatAgentSubPage(props: {
             <ListRow
               key={entry.agent}
               title={entry.label}
-              leading={<AgentOptionIcon option={entry} size={18} />}
+              leading={<MobileAgentIcon agentId={entry.agent} size={18} />}
               value={
                 isCurrent && switchingTarget
                   ? t('chat.harnessSwitch.currentAgent', 'Current')

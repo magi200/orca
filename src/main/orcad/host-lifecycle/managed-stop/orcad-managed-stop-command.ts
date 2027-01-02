@@ -17,7 +17,7 @@ import {
   type OrcadManagedStopCompletionOptions
 } from './orcad-managed-stop-completion'
 
-async function runOrcadManagedStopCommand(
+export async function runOrcadManagedStopCommand(
   argv: readonly string[],
   options: OrcadManagedStopCompletionOptions = {}
 ): Promise<OrcadManagedStopCompletion> {
@@ -38,7 +38,9 @@ async function runOrcadManagedStopCommand(
   return completion
 }
 
-function runOrcadManagedStopCancelCommand(argv: readonly string[]): OrcadManagedStopCancellation {
+export function runOrcadManagedStopCancelCommand(
+  argv: readonly string[]
+): OrcadManagedStopCancellation {
   const request = parseRequestArgument(argv, ORCAD_CANCEL_MANAGED_STOP_FLAG)
   const cancellation: OrcadManagedStopCancellation = {
     ...request,
@@ -65,9 +67,9 @@ function parseRequestArgument(argv: readonly string[], flag: string): OrcadManag
   return OrcadManagedStopRequestSchema.parse(JSON.parse(argv[1]))
 }
 
-const ORCAD_MANAGED_STOP_EXIT_VERDICT = 0
-const ORCAD_MANAGED_STOP_EXIT_FAILED = 1
-const ORCAD_MANAGED_STOP_EXIT_USAGE = 64
+export const ORCAD_MANAGED_STOP_EXIT_VERDICT = 0
+export const ORCAD_MANAGED_STOP_EXIT_FAILED = 1
+export const ORCAD_MANAGED_STOP_EXIT_USAGE = 64
 
 export async function runOrcadManagedStopCommandAndExit(argv: readonly string[]): Promise<void> {
   let code = ORCAD_MANAGED_STOP_EXIT_VERDICT

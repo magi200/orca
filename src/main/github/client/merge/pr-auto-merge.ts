@@ -15,16 +15,17 @@ import {
   codeHostFailure,
   type CodeHostFailure
 } from '#shared/source-control/code-host-failure-copy'
-const PR_AUTO_MERGE_IDENTITY_JSON_FIELDS = 'id,headRefOid,baseRefName'
+export const PR_AUTO_MERGE_IDENTITY_JSON_FIELDS = 'id,headRefOid,baseRefName'
 
-const GITHUB_AUTO_MERGE_METHODS: Record<GitHubPRMergeMethod, 'MERGE' | 'SQUASH' | 'REBASE'> = {
-  merge: 'MERGE',
-  squash: 'SQUASH',
-  rebase: 'REBASE'
-}
+export const GITHUB_AUTO_MERGE_METHODS: Record<GitHubPRMergeMethod, 'MERGE' | 'SQUASH' | 'REBASE'> =
+  {
+    merge: 'MERGE',
+    squash: 'SQUASH',
+    rebase: 'REBASE'
+  }
 
 // GitHub rejects auto-merge for clean/mergeable PRs; explain that state directly.
-function classifySetAutoMergeError(message: string, enabled = true): CodeHostFailure {
+export function classifySetAutoMergeError(message: string, enabled = true): CodeHostFailure {
   if (enabled && /in clean status/i.test(message)) {
     return codeHostFailure('github.autoMergeAlreadyMergeable')
   }
@@ -36,13 +37,13 @@ function classifySetAutoMergeError(message: string, enabled = true): CodeHostFai
   )
 }
 
-type PRAutoMergeIdentity = {
+export type PRAutoMergeIdentity = {
   id?: string
   headRefOid?: string
   baseRefName?: string
 }
 
-async function getPRAutoMergeIdentity(
+export async function getPRAutoMergeIdentity(
   prNumber: number,
   ownerRepo: GitHubApiRepository | null,
   ghOptions: GhExecOptions
@@ -60,7 +61,7 @@ async function getPRAutoMergeIdentity(
   }
 }
 
-async function runPRAutoMergeCommand(
+export async function runPRAutoMergeCommand(
   prNumber: number,
   method: GitHubPRMergeMethod,
   ownerRepo: GitHubApiRepository | null,
@@ -114,7 +115,7 @@ async function enqueuePullRequest(
   await ghExecFileAsync(args, ghOptions)
 }
 
-async function enablePRAutoMerge(
+export async function enablePRAutoMerge(
   prNumber: number,
   method: GitHubPRMergeMethod,
   ownerRepo: GitHubApiRepository | null,

@@ -65,7 +65,6 @@ import { AutomationListTableHeader } from './AutomationListTableHeader'
 import { AutomationListToolbar } from './AutomationListToolbar'
 import { AutomationListGroupSection } from './AutomationListGroupSection'
 import { useAutomationListGroups } from './use-automation-list-groups'
-import { useAutomationListSelection } from './use-automation-list-selection'
 import { LIST_TABLE_SCROLL_EDGE_SENTINEL_CLASS } from '@/lib/list-interaction/list-table-layout'
 import { useScrolledUnder } from '@/lib/list-interaction/use-scrolled-under'
 import { AUTOMATIONS_FLUSH_TABS_CLASS } from '../use-automations-list-chrome'
@@ -116,8 +115,6 @@ type AutomationsListPanelProps = {
   runNow: (row: AutomationListRow) => void
   openEditDialog: (row: AutomationListRow) => void
   toggleAutomation: (row: AutomationListRow) => void
-  setAutomationsEnabled: (rows: readonly AutomationListRow[], enabled: boolean) => void
-  deleteAutomations: (rows: readonly AutomationListRow[]) => void
   reviewSkippedSetup?: (row: AutomationListRow, content: SetupTrustMismatch) => void
   requestDeleteAutomation: (row: AutomationListRow) => void
   requestExternalAction: (
@@ -177,8 +174,10 @@ export function AutomationsListPanel(props: AutomationsListPanelProps): React.JS
     repoMap,
     hostLabelById
   })
-  const rowKeys = React.useMemo(() => orderedItems.map((item) => item.id), [orderedItems])
-  const selection = useAutomationListSelection(orderedItems, listRef, props.isActionEnabled)
+  const rowKeys = React.useMemo(
+    () => orderedItems.filter((item) => item.kind === 'local').map((item) => item.id),
+    [orderedItems]
+  )
   const visibleItems = React.useMemo(
     () => orderedItems.map((item) => ({ kind: item.kind, id: item.id })),
     [orderedItems]
@@ -321,13 +320,6 @@ export function AutomationsListPanel(props: AutomationsListPanelProps): React.JS
     onRunNow: props.runNow,
     onEdit: props.openEditDialog,
     onToggle: props.toggleAutomation,
-    onSetEnabled: props.setAutomationsEnabled,
-    onDeleteBatch: props.deleteAutomations,
-    stillOffered: selection.stillOffered,
-    onSelectionGesture: selection.updateSelectionForGesture,
-    onOpenMenu: selection.openMenu,
-    onMenuOpenChange: selection.onMenuOpenChange,
-    onClearSelection: selection.clearSelection,
     onDelete: props.requestDeleteAutomation,
     onReviewSetup: props.reviewSkippedSetup
   }
@@ -339,20 +331,16 @@ export function AutomationsListPanel(props: AutomationsListPanelProps): React.JS
         className={AUTOMATIONS_FLUSH_TABS_CLASS}
         endRef={toolbarRef}
         end={
-          // The search's Enter and arrows follow the opened row, so its highlight comes back.
-          <div className="contents" onFocus={() => selection.clearSelection()}>
-            <AutomationListToolbar
-              listSearchQuery={listSearchQuery}
-              isListSearchQueryTooLarge={isListSearchQueryTooLarge}
-              onListSearchQueryChange={onListSearchQueryChange}
-              onSearchArrowNavigate={handleSearchArrowNavigate}
-              onSearchEnter={handleSearchEnter}
-              listFilter={listFilter}
-              onListFilterChange={onListFilterChange}
-              hostEntries={hostFilterMenu.hosts}
-              legacyHostScopeKey={legacyScopeStableKey}
-            />
-          </div>
+          <AutomationListToolbar
+            listSearchQuery={listSearchQuery}
+            isListSearchQueryTooLarge={isListSearchQueryTooLarge}
+            onListSearchQueryChange={onListSearchQueryChange}
+            onSearchArrowNavigate={handleSearchArrowNavigate}
+            onSearchEnter={handleSearchEnter}
+            listFilter={listFilter}
+            onListFilterChange={onListFilterChange}
+            hostEntries={hostFilterMenu.hosts}
+          />
         }
       />
       <div className={RAIL_PAGE_GUTTER_X}>
@@ -363,8 +351,6 @@ export function AutomationsListPanel(props: AutomationsListPanelProps): React.JS
               <AutomationListFilterPills
                 filter={shownFilter}
                 onChange={onListFilterChange}
-                hostEntries={hostFilterMenu.hosts}
-                legacyHostScopeKey={legacyScopeStableKey}
                 hostLabel={hostFilterMenu.selectedLabel}
                 onClearHost={() => {
                   onListFilterChange({ ...listFilter, hostStableKeys: [] })
@@ -408,26 +394,14 @@ export function AutomationsListPanel(props: AutomationsListPanelProps): React.JS
                         key={item.id}
                         {...rowProps}
                         row={item.row}
-                        isSelected={
-                          selection.selectedKeys.size > 0
-                            ? selection.selectedKeys.has(item.row.key)
-                            : selectedExternalKey === null && selectedRowKey === item.row.key
-                        }
-                        inBatch={
-                          selection.selectedKeys.size > 1 &&
-                          selection.selectedKeys.has(item.row.key)
-                        }
-                        batchRows={selection.menuRowsFor(item.row)}
+                        isSelected={selectedExternalKey === null && selectedRowKey === item.row.key}
                       />
                     ) : (
                       <AutomationListExternalRow
                         key={item.id}
                         entry={item.entry}
                         showHost={showHost}
-                        isSelected={
-                          selection.selectedKeys.size === 0 &&
-                          selectedExternalKey === item.entry.key
-                        }
+                        isSelected={selectedExternalKey === item.entry.key}
                         relativeNow={relativeNow}
                         sshConnectionStates={sshConnectionStates}
                         externalActionKey={externalActionKey}

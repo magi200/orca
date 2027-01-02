@@ -251,7 +251,7 @@ export function useGitHistoryCommitActions({
               return
             }
             return openWorkspaceBrowserTab({
-              workspaceId: placementWorkspaceId ?? activeWorktreeId,
+              workspaceId: activeWorktreeId,
               url,
               intent: { kind: 'url' }
             })
@@ -286,17 +286,9 @@ export function useGitHistoryCommitActions({
       if (!activeWorktreeId) {
         return
       }
-      void explainCommitWithDefaultAgent(activeWorktreeId, item, worktreePath, placementWorkspaceId)
+      void explainCommitWithDefaultAgent(activeWorktreeId, item)
     },
-    [
-      activeRepoTarget,
-      activeWorktreeId,
-      copyCommitText,
-      placementWorkspaceId,
-      scope,
-      worktreePath,
-      ownerConnectionId
-    ]
+    [activeRepoTarget, activeWorktreeId, copyCommitText, scope, worktreePath, ownerConnectionId]
   )
 
   return { loadCommitFiles, openHistoryCommitDiff, openCommitFile, handleCommitAction }

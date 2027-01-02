@@ -1,9 +1,6 @@
 import React from 'react'
-import { getWorktreeExecutionHostId } from '#shared/execution-host/execution-host'
+import { formatAgentTypeLabel } from '#shared/agent-status/presentation/agent-type-label'
 import { lastEnteredDoneAt } from '@/components/dashboard/rows/agent-finished-timestamp'
-import { getAgentLabel } from '@/lib/agent-catalog/agent-catalog'
-import { recomputeOn } from '@/lib/recompute-on'
-import { useHostAgentCatalogRevision } from '@/runtime/native-chat/agent-catalogs/use-host-structured-agent'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { AgentMarkIcon } from '../activity/AgentMarkIcon'
 import type { WorktreeCardController } from '../controller/use-worktree-card-controller'
@@ -47,17 +44,12 @@ export function WorktreeCardLineAgent({
   status: TitleStatus
 }): React.JSX.Element | null {
   const shown = useAppStoreKey('botSidebarView', (view) => view.workerDisplay.agentIcon)
-  const executionHostId = getWorktreeExecutionHostId(card.worktree, card.repo ?? undefined)
-  const { revision, statuses } = useHostAgentCatalogRevision(executionHostId)
   if (!shown) {
     return null
   }
   const line = lineAgent(status.slotAgentSignals.lines)
   const agentType = line?.agent.agentType ?? card.worktree.createdWithAgent
-  const label = recomputeOn(
-    [revision, statuses],
-    () => agentType && getAgentLabel(agentType, executionHostId, statuses)
-  )
+  const label = agentType && formatAgentTypeLabel(agentType)
   return (
     <span
       {...(label ? { role: 'img', 'aria-label': label, title: label } : { 'aria-hidden': true })}
@@ -65,11 +57,7 @@ export function WorktreeCardLineAgent({
       className="inline-flex size-3.5 shrink-0 items-center justify-center"
     >
       {agentType ? (
-        <AgentMarkIcon
-          agentType={agentType}
-          executionHostId={executionHostId}
-          active={line !== null && urgency(line.signal) > 0}
-        />
+        <AgentMarkIcon agentType={agentType} active={line !== null && urgency(line.signal) > 0} />
       ) : null}
     </span>
   )

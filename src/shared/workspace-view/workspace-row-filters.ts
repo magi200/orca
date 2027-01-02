@@ -199,12 +199,12 @@ export function activeWorkspaceRowFilterKeys(
 /** An effective restriction without a listed project still needs a way to clear it. */
 export function summarizeActiveWorkspaceFilters(
   filters: WorkspaceRowFilters,
-  listedProjects: readonly { repoIds: readonly string[] }[],
+  knownRepoIds: readonly string[],
   isProjectHidden: (repoId: string) => boolean
 ): {
   activeFilterCount: number
   projectFilterCount: number
-  selectedProjectCount: number
+  selectedRepoCount: number
   /** The project picker can't clear it: it lists one project or less, or none of the selected ones. */
   showClearProjectFilter: boolean
 } {
@@ -214,16 +214,14 @@ export function summarizeActiveWorkspaceFilters(
       // Disabling the exemption narrows only an active sleeping sweep.
       (key !== 'alwaysShowDefaultBranchWorkspace' || filters.hideSleepingWorkspaces)
   )
-  const selectedProjectCount = listedProjects.filter(({ repoIds }) =>
-    repoIds.some((id) => filters.filterRepoIds.includes(id))
-  ).length
+  const selectedRepoCount = knownRepoIds.filter((id) => filters.filterRepoIds.includes(id)).length
   const projectFilterCount =
-    selectedProjectCount || Number(filters.filterRepoIds.some((id) => !isProjectHidden(id)))
+    selectedRepoCount || Number(filters.filterRepoIds.some((id) => !isProjectHidden(id)))
   return {
     activeFilterCount: counted.length + projectFilterCount,
     projectFilterCount,
-    selectedProjectCount,
+    selectedRepoCount,
     showClearProjectFilter:
-      projectFilterCount > 0 && (listedProjects.length <= 1 || selectedProjectCount === 0)
+      projectFilterCount > 0 && (knownRepoIds.length <= 1 || selectedRepoCount === 0)
   }
 }

@@ -10,14 +10,10 @@ import {
 } from './git-checkpoint-env'
 import {
   isWorkspaceIgnored,
+  readCaptureConfig,
   resolveLocalGitCommonDir,
   resolveLocalGitTopLevel
 } from './git-checkpoint-repo-probe'
-import {
-  probeCheckpoint,
-  type CaptureLook,
-  type CheckpointProbe
-} from './git-checkpoint-capture-look'
 import { listPopulatedSubmodules } from './git-checkpoint-restore-inspect'
 import {
   captureIndexFingerprint,
@@ -38,35 +34,41 @@ export async function copyGitCheckpointRefIfUnchanged(
   fromCheckpointRef: string,
   toCheckpointRef: string,
   includeSubmodules = true,
-  look: CaptureLook = {},
-  probe: CheckpointProbe | null = probeCheckpoint(target, fromCheckpointRef)
+  onDiffersFromHead?: () => void
 ): Promise<boolean> {
-  if (!probe) {
+  if (checkpointWslDistro(target.cwd, target.wslDistro)) {
     return false
   }
-  const [resolved, config] = await Promise.all([probe.repository, probe.config])
-  // Exit code 1 says that nothing is configured; above that Git could not read the config.
-  if (config.exitCode > 1) {
-    return false
-  }
-  look.config = config
+  const resolved = await runCheckpointGit(
+    target,
+    [
+      'rev-parse',
+      '--path-format=absolute',
+      '--git-common-dir',
+      '--show-toplevel',
+      '--show-prefix',
+      `${fromCheckpointRef}^{commit}`,
+      `${fromCheckpointRef}^{tree}`,
+      `${fromCheckpointRef}^1`
+    ],
+    { allowNonZeroExit: true }
+  )
   const lines = resolved.stdout.split(/\r?\n/)
-  if (resolved.exitCode !== 0 || lines.length !== 9 || lines[0]!.startsWith('--path-format')) {
+  if (resolved.exitCode !== 0 || lines.length !== 7 || lines[0]!.startsWith('--path-format')) {
     return false
   }
-  const [gitCommonDir, topLevel, prefix = '', indexPath, commit, tree, head, currentHead] = lines
-  if (!gitCommonDir || !topLevel || !commit || !tree || !head || !currentHead) {
+  const [gitCommonDir = '', topLevel = '', prefix = '', commit = '', tree = '', head = ''] = lines
+  if (!gitCommonDir || !topLevel || !commit || !tree || !head) {
     return false
   }
   if (await isWorkspaceIgnored(target, prefix)) {
     return false
   }
-  const known = { gitCommonDir, indexPath, topLevel, prefix, head: currentHead }
-  look.repository = { ...known, headExists: true }
   const unchanged = await isCaptureIndexUnchanged({
     target,
     location: locateCaptureIndex({ gitCommonDir, checkpointRef: toCheckpointRef, cwd: target.cwd }),
     readFingerprint: async () => {
+      const config = await readCaptureConfig(target)
       return {
         fingerprint: await captureIndexFingerprint({
           target,
@@ -84,8 +86,7 @@ export async function copyGitCheckpointRefIfUnchanged(
     tree,
     readUnopenedFolders: async () =>
       (await readCheckpointCommitMetadata(target, commit)).unopenedFolders,
-    currentHead,
-    look
+    onDiffersFromHead
   })
   if (!unchanged) {
     return false
@@ -275,8 +276,7 @@ export async function deleteGitCheckpointRefs(
     if (options.removeScopeIndexes && options.removeScopeIndexes.length > 0) {
       await removeCaptureIndexesForScopes(resolvedCommonDir, options.removeScopeIndexes)
     }
-    // Not awaited: gigabytes of old folders would hold the workspace lock past the cleanup budget.
-    void sweepStaleCheckpointScratch(resolvedCommonDir)
+    await sweepStaleCheckpointScratch(resolvedCommonDir)
   }
   if (options.includeSubmodules === false || gitDirArgs.length > 0) {
     return

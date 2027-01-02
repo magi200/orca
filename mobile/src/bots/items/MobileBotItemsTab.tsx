@@ -12,6 +12,7 @@ import {
   BOT_ITEM_GROUPS_FOLDED_BY_DEFAULT,
   filterBotItems,
   groupBotItems,
+  isBotItemUnseen,
   type BotItemFilter,
   type BotItemGroupId
 } from '#shared/bots/bot-item-groups'
@@ -65,7 +66,6 @@ export function MobileBotItemsTab({
   onClearFilter,
   staleDays,
   seenEventId,
-  isUnseen,
   now,
   online,
   hostName,
@@ -89,7 +89,6 @@ export function MobileBotItemsTab({
   staleDays: number | null
   /** The seen mark as the panel opened: rows changed since keep their dot while it stays open. */
   seenEventId: string
-  isUnseen: (item: BotItem) => boolean
   now: number
   online: boolean
   hostName: string
@@ -213,7 +212,7 @@ export function MobileBotItemsTab({
       item={item}
       stale={id === 'stale'}
       snoozed={id === 'snoozed'}
-      unseen={isUnseen(item)}
+      unseen={isBotItemUnseen(item, seenEventId)}
       checked={selecting ? selected.has(item.uid) : null}
       now={now}
       disabled={disabled}
@@ -244,7 +243,7 @@ export function MobileBotItemsTab({
         total={totalOf(id)}
         online={online}
         onMoreClosed={id === 'closed' && !filter.needsYou ? items.loadMoreClosed : null}
-        isUnseen={isUnseen}
+        isUnseen={(item) => isBotItemUnseen(item, seenEventId)}
         renderItem={(item) => row(item, id)}
         onCancelAll={
           id === 'stale' && !failed && online

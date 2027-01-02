@@ -25,14 +25,12 @@ import {
   markManagedAccountSignedOut
 } from '../providers/accounts/host-account-mutation-queue'
 import type { NetworkProxySettings } from '../../shared/network/network-proxy'
-import type { GlobalSettings } from '#shared/settings/global-settings-types'
 import type { ClaudeSelectionOutcome } from './selection/claude-account-selection-sync'
 import { createSignInTracker } from '../telemetry/account-sign-in-telemetry'
 
+// Sign-in only reads the proxy, so selection and registration never see network fields.
 type ClaudeAccountServiceStore = Omit<ClaudeAccountStore, 'getSettings'> & {
-  getSettings: () => ClaudeAccountSettings &
-    NetworkProxySettings &
-    Partial<Pick<GlobalSettings, 'agentCmdOverrides'>>
+  getSettings: () => ClaudeAccountSettings & NetworkProxySettings
 }
 
 export class ClaudeAccountService {
@@ -93,11 +91,10 @@ export class ClaudeAccountService {
     timeoutMs,
     options
   ) => {
-    const { httpProxyUrl, httpProxyBypassRules, agentCmdOverrides } = this.store.getSettings()
+    const { httpProxyUrl, httpProxyBypassRules } = this.store.getSettings()
     return this.runLoginCommand(args, config, timeoutMs, {
       ...options,
       resolveBaseEnvironment: this.resolveBaseEnvironment,
-      configuredCommand: agentCmdOverrides?.claude,
       networkProxySettings: { httpProxyUrl, httpProxyBypassRules }
     })
   }
@@ -157,22 +154,14 @@ export class ClaudeAccountService {
     channel: HostAccountSignInChannel,
     accountId?: string
   ): Promise<ClaudeRateLimitAccountsState> {
-    const attempt = this.signIn.begin()
+    this.supersedePendingLogin(true)
     const req: ClaudeSignInRequest = accountId ? { accountId } : { runtime: 'host' }
-    const queued = this.mutateAccounts(() => {
-      const done = () =>
-        this.registration.signIn(req, (f) => {
-          attempt.check()
-          return runClaudePastedCodeLogin(
-            f,
-            this.runProxiedLoginCommand,
-            channel,
-            attempt.setCancel
-          )
-        })
-      return attempt.watch('pasted_code', req, done, channel)
+    return this.mutateAccounts(() => {
+      const done = this.registration.signIn(req, (f) =>
+        runClaudePastedCodeLogin(f, this.runProxiedLoginCommand, channel, this.signIn.setCancel)
+      )
+      return this.signIn.watch('pasted_code', req, done, channel)
     })
-    return queued.finally(attempt.end)
   }
 
   waitForSignInLink(): Promise<string | null> {
@@ -337,31 +326,29 @@ export class ClaudeAccountService {
     request: ClaudeSignInRequest,
     copyLink: boolean
   ): Promise<ClaudeRateLimitAccountsState> {
-    const attempt = this.signIn.begin()
+    this.supersedePendingLogin(true)
     // Expose the link promise before queueing so the renderer can request it immediately.
     const signInLink = copyLink ? Promise.withResolvers<string | null>() : null
     this.pendingSignInLink = signInLink?.promise ?? null
-    const queued = this.mutateAccounts(() => {
-      const done = () =>
-        this.registration.signIn(request, (folder) => {
-          attempt.check()
-          return runClaudeLoginSession(
+    return this.mutateAccounts(async () => {
+      try {
+        const done = this.registration.signIn(request, (folder) =>
+          runClaudeLoginSession(
             folder,
             {
               runCommand: this.runProxiedLoginCommand,
-              setCancel: attempt.setCancel,
+              setCancel: this.signIn.setCancel,
               openWslSignInLink: this.openWslSignInLink
             },
             signInLink?.resolve
           )
-        })
-      return attempt.watch(copyLink ? 'copy_link' : 'browser', request, done)
-    })
-    return queued.finally(() => {
-      attempt.end()
-      signInLink?.resolve(null)
-      if (signInLink && this.pendingSignInLink === signInLink.promise) {
-        this.pendingSignInLink = null
+        )
+        return await this.signIn.watch(copyLink ? 'copy_link' : 'browser', request, done)
+      } finally {
+        signInLink?.resolve(null)
+        if (signInLink && this.pendingSignInLink === signInLink.promise) {
+          this.pendingSignInLink = null
+        }
       }
     })
   }

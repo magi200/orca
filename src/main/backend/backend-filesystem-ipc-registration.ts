@@ -16,7 +16,6 @@ import {
   registerFilesystemWatcherHandlersOn,
   type FilesystemIpcRegistrar
 } from '../ipc/filesystem/watchers/filesystem-watcher-ipc-registration'
-import type { IpcHandleListener } from '../ipc/lazy-ipc-group'
 import { closeAllWatchers } from '../ipc/filesystem/watchers/filesystem-watcher-shutdown'
 import { createSenderScopedRequestCancellations } from '../ipc/renderer-requests/sender-scoped-request-cancellation'
 import type { Store } from '../persistence/loading-store/store'
@@ -67,8 +66,6 @@ export function registerBackendFilesystemIpcHandlers(
       createSenderScopedRequestCancellations(),
       createSenderScopedRequestCancellations()
     ),
-    isHostWindowDocument: (event: Parameters<IpcHandleListener>[0]) =>
-      resolveBackendSenderWindow(event.sender) !== null,
     ...(runtime
       ? {
           beforeEditorSave: (path: string) => runtime.parts.workspaces.beforeEditorSave(path)

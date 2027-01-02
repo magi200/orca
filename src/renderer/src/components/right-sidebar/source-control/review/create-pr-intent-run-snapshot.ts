@@ -7,8 +7,8 @@ import {
 } from '../panel/verify-member-proof'
 import { bulkStageRuntimeGitPaths } from '@/runtime/source-control/git/runtime-git-working-tree-client'
 import { operationGitContext } from '../listing/operation-target'
-import type { GitStatusEntry } from '#shared/git/status/git-status-types'
-import { isStageableStatusEntry } from '#shared/source-control/listing/source-control-discard-all-sequence'
+import type { GitStatusEntry } from '../../../../../../shared/git/status/git-status-types'
+import { isStageableStatusEntry } from '../../../../../../shared/source-control/listing/source-control-discard-all-sequence'
 import type { MemberProof } from '../panel/task-folder-member-review'
 import {
   createPrIntentGitStatusMatchesToken,
@@ -120,9 +120,9 @@ export function createCreatePrIntentRunSnapshot({
     ) {
       throw memberReviewChangedError()
     }
-    if (mutation === 'save' || fastForward) {
+    if (mutation === 'save') {
       const listed = new Set(latestStatusEntries.flatMap(({ path, oldPath }) => [path, oldPath]))
-      // Saving or fast-forwarding `.gitignore` can expose files the user never saw.
+      // A saved `.gitignore` can expose files the user never saw in the list.
       if (refreshed.status.entries.some(({ path }) => !listed.has(path))) {
         throw memberReviewChangedError()
       }

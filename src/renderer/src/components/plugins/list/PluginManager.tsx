@@ -297,8 +297,6 @@ export function PluginManager({
       <PluginMarketplaceSourceDialog
         open={sourcesOpen}
         sources={catalog.sources}
-        loading={catalog.loading || catalog.refreshBusy}
-        loadError={catalog.error}
         onOpenChange={setSourcesOpen}
         onChanged={catalog.loadMarketplaceData}
       />

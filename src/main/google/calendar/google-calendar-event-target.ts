@@ -9,12 +9,11 @@ import {
 } from './google-calendar-read'
 import { DEFAULT_EVENT_MINUTES } from './google-event-time'
 
-/** The event a change acts on: the occurrence named, or its whole series with --series (and then
- *  the occurrence that named it, if one did). */
+/** The event a change acts on: the occurrence named, or its whole series with --series. */
 export async function targetEvent(
   api: GoogleApi,
   args: { ref: string; calendar?: string; series?: boolean }
-): Promise<{ calendar: CalendarEntry; event: CalendarEvent; occurrence?: CalendarEvent }> {
+): Promise<{ calendar: CalendarEntry; event: CalendarEvent }> {
   const { calendar, event } = await findLiveCalendarEvent(api, args)
   if (args.series) {
     if (event.recurringEventId) {
@@ -22,7 +21,7 @@ export async function targetEvent(
       if (!series) {
         throw new GoogleToolError('That repeating event is gone.')
       }
-      return { calendar, event: series, occurrence: event }
+      return { calendar, event: series }
     }
     if (!event.recurrence) {
       throw new GoogleToolError("That event doesn't repeat; drop --series.")

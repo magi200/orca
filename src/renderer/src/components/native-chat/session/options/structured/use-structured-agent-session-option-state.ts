@@ -5,7 +5,7 @@ import {
 import { useStructuredSessionSelectionReads } from './use-structured-session-selection-reads'
 import { applyRuntimePermissionReport } from '#shared/agent-session/options/permissions/structured-agent-session-permission-option'
 import { useStructuredAgentSessionPermissionStatus } from '../../status/structured-agent-session-status-hooks'
-import { useCallback, useEffect, useMemo, useRef, useSyncExternalStore } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import type { AgentType } from '#shared/agent-status/contracts/agent-status-types'
 import type { AgentSessionOptionCatalog } from '#shared/agent-session/options/catalog-providers/agent-session-option-catalog-types'
 import { usesInstalledAgentModelCatalog } from '#shared/agent-session/options/model-catalog/agent-model-catalog-ownership'
@@ -28,10 +28,8 @@ import { useHostStructuredAgentsVersion } from '@/runtime/native-chat/agent-cata
 import { callStructuredAgentSession } from '@/runtime/native-chat/requests/structured-agent-session-call'
 import { recomputeOn } from '@/lib/recompute-on'
 import { getRuntimeTargetHostId } from '@/runtime/rpc/targets/runtime-client-target'
-import { onProviderAccountOrderChanged } from '@/lib/provider-accounts/provider-account-order-window-event'
-import { structuredAgentSessionOptionStamp } from '#shared/agent-session/options/reconciliation/structured-agent-session-option-state'
+import { onProviderAccountOrderChanged } from '@/lib/provider-account-order-window-event'
 import { createStructuredAgentSessionOptionsReadOwner } from '#shared/agent-session/options/reconciliation/structured-agent-session-options-read-owner'
-import { runtimeEnvironmentLifetime } from '@/runtime/rpc/environment-revisions/runtime-environment-revision'
 
 import { firstFrameOptionState } from '@/lib/agent-session/options/structured-agent-session-option-first-frame'
 
@@ -55,17 +53,13 @@ export function useStructuredAgentSessionOptionState(args: {
   readsBeforeStart: boolean
   turnId: string | null
   unloadedTurnRevisions: number | undefined
-  onProviderObserved?: (agent: AgentType, providerSwitchedAtFence: number) => void
-  providerSwitchFence?: number | null
 }) {
   const {
     agent,
     fence,
     identity,
     newLaunch,
-    onProviderObserved,
     optionCatalog,
-    providerSwitchFence,
     seedsModel,
     providerStarting,
     providerVisible,
@@ -75,33 +69,25 @@ export function useStructuredAgentSessionOptionState(args: {
     worktree
   } = args
   const { permissionReport, launchPermissionMode, runningPermissionMode, observation } =
-    useStructuredAgentSessionPermissionStatus(sessionId, target, fence, agent, providerSwitchFence)
-  const authority = structuredSessionSelectionAuthority(target)
-  const controller = structuredSessionSelectionController(target, sessionId, agent)
-  const hostKey = structuredAgentSessionHostKey(target)
-  const lifetime =
-    target.kind === 'environment'
-      ? runtimeEnvironmentLifetime(target.environmentId).signal
-      : 'local'
-  const owner = useMemo(
-    () => [agent, sessionId, hostKey, identity, lifetime],
-    [agent, sessionId, hostKey, identity, lifetime]
-  )
-  const reader = useMemo(
-    () =>
-      recomputeOn([owner], () =>
-        createStructuredAgentSessionOptionsReadOwner(
-          firstFrameOptionState(agent, target, {
-            newLaunch,
-            seedsModel,
-            ...(worktree ? { worktree } : {})
-          })
-        )
-      ),
-    [owner, agent, target, newLaunch, seedsModel, worktree]
+    useStructuredAgentSessionPermissionStatus(sessionId, target, fence)
+  const [reader] = useState(() =>
+    createStructuredAgentSessionOptionsReadOwner(
+      firstFrameOptionState(agent, target, {
+        newLaunch,
+        seedsModel,
+        ...(worktree ? { worktree } : {})
+      })
+    )
   )
   const readerSnapshot = useSyncExternalStore(reader.subscribe, reader.getSnapshot)
   const { optionState } = readerSnapshot
+  const authority = structuredSessionSelectionAuthority(target)
+  const controller = structuredSessionSelectionController(target, sessionId, agent)
+  const hostKey = structuredAgentSessionHostKey(target)
+  const owner = useMemo(
+    () => [agent, sessionId, hostKey, identity, controller],
+    [agent, sessionId, hostKey, identity, controller]
+  )
   const acceptedSupport = recomputeOn([readerSnapshot], () => reader.supportFor(owner))
   // Projected once per accepted answer so consumers keep stable references between answers.
   const conversationSupport = useMemo(
@@ -156,7 +142,7 @@ export function useStructuredAgentSessionOptionState(args: {
     () =>
       reader.attach({
         owner,
-        reset: [contextKey, authority, controller],
+        reset: [contextKey, authority],
         sessionId,
         fence,
         seed: () =>
@@ -178,8 +164,7 @@ export function useStructuredAgentSessionOptionState(args: {
         request: () =>
           controller.request((options) =>
             callStructuredAgentSession(target, 'agentSession.options', { sessionId }, options)
-          ),
-        ...(onProviderObserved ? { onProviderObserved } : {})
+          )
       }),
     [
       reader,
@@ -202,8 +187,7 @@ export function useStructuredAgentSessionOptionState(args: {
       takesSelection,
       optionCatalog,
       coherentCatalog,
-      isCurrentContext,
-      onProviderObserved
+      isCurrentContext
     ]
   )
 
@@ -224,21 +208,11 @@ export function useStructuredAgentSessionOptionState(args: {
         : undefined,
     [watchesRemoteOrder, orderHostId, rereadOptions]
   )
-  const answered = acceptedSupport?.result
-  const answeredOptionStamp = answered
-    ? structuredAgentSessionOptionStamp({
-        ...answered.current,
-        steering: answered.steering,
-        ultracode: answered.current.ultracode?.toString(),
-        fastMode: answered.current.fastMode?.toString()
-      })
-    : ''
   useStructuredSessionSelectionReads({
     controller,
     target,
     authority,
     hostOptionStamp: args.hostOptionStamp,
-    answeredOptionStamp,
     turnId: args.turnId,
     rereadOptions
   })

@@ -11,7 +11,6 @@
  * rebinds it: a manifest taken before Sleep would carry scrollback Sleep then rewrites.
  */
 import { wslMoveErrorCode } from '#shared/wsl-move/wsl-move-error-code'
-import { wslMoveHostErrorCode } from '#shared/wsl-move/wsl-move-reset-detail'
 import type { WslMoveRequest, WslMoveResult } from '#shared/wsl-move/wsl-move-driver-types'
 import {
   wslMoveRewriteDrives,
@@ -58,7 +57,7 @@ import { saveWindowsBeforeCommit } from './execution/wsl-move-driver-window-save
 import { stopIfWslMoveChanged } from './execution/wsl-move-driver-unchanged'
 import { pauseWslMoveScope } from './execution/wsl-move-driver-pause'
 import { quiesceWslMove } from './quiescence/wsl-move-quiesce'
-import { wslMoveHostDropDetails } from './execution/wsl-move-host-drop'
+import { wslMoveHostDrop } from './execution/wsl-move-host-drop'
 import { finishWslMove as finish } from './execution/wsl-move-driver-finish'
 import { resetWslMoveToZero } from './cutover-recovery/wsl-move-reset'
 import {
@@ -178,8 +177,7 @@ async function runMove(
   if (otherDistro) {
     return otherDistro
   }
-  // Asked only while not cancelled, and a cancel during the question still counts.
-  if (signal.aborted || (await deps.mayPause?.()) === false || signal.aborted) {
+  if (signal.aborted || deps.mayPause?.() === false) {
     return refusal('wsl_move_cancelled')
   }
   deps.progress({ distro, step: 'pausing-terminals', migrationId })
@@ -293,7 +291,7 @@ async function moveQuiesced(
   })
   await sendWslMoveBlobs(host, staged, blobs)
   stopIfCancelled()
-  await saveWindowsBeforeCommit(migrationId)
+  await saveWindowsBeforeCommit(deps, prepared, migrationId)
   // Still short of `blobs-transferred`: no commit can exist yet, so a refusal here always resets.
   await proveStillExited(deps, quiesced, prepared)
   stopIfCancelled()
@@ -327,12 +325,11 @@ async function putBack(
 ): Promise<WslMoveResult> {
   const cause = failure?.error
   // Before the reset, whose own calls to the host may fail for another reason.
-  const dropped = failure && wslMoveHostDropDetails(failure.distro, cause)
+  const hostDrop = failure && wslMoveHostDrop(failure.distro, cause)
   const failed = {
     migrationId,
     errorCode: wslMoveErrorCode(cause),
-    ...wslMoveHostErrorCode(cause),
-    ...dropped
+    ...(hostDrop ? { hostDrop } : {})
   }
   unlockWslMoveWindowsWithoutCommit(migrationId)
   let reset: Awaited<ReturnType<typeof resetWslMoveToZero>>

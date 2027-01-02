@@ -33,6 +33,7 @@ export function useMobileSessionTerminalActionGroups(
     gestureQueues,
     selection,
     liveInput,
+    deferredActions,
     hostFeatures,
     feedback,
     dictationControls,
@@ -80,6 +81,7 @@ export function useMobileSessionTerminalActionGroups(
     streams,
     selection,
     liveInput,
+    deferredActions,
     feedback,
     nativeChat,
     terminalWebview,
@@ -124,6 +126,7 @@ export function useMobileSessionTerminalActionGroups(
     streams,
     selection,
     liveInput,
+    deferredActions,
     feedback,
     subscriptions,
     terminalSend

@@ -250,7 +250,6 @@ export async function moveLimitedTerminalPane(args: {
   deps: Pick<TerminalUsageLimitDeps, 'readCooldowns' | 'now'>
   deadline: number
   isCurrent?: () => boolean
-  atRest?: () => boolean
   canContinue?: () => boolean
 }): Promise<TerminalMoveOutcome> {
   const { adapter, pane, account, limit, mover, deps, deadline, isCurrent } = args
@@ -280,7 +279,6 @@ export async function moveLimitedTerminalPane(args: {
     },
     deadline,
     now: deps.now,
-    atRest: args.atRest,
     canContinue: args.canContinue,
     isCurrent: () =>
       (isCurrent?.() ?? true) &&

@@ -9,9 +9,7 @@ import { wslMoveErrorCode } from '#shared/wsl-move/wsl-move-error-code'
 import type {
   WslHostFailedStep,
   WslHostHang,
-  WslHostWslError,
-  WslHostFailureReason,
-  WslSharedServerKind
+  WslHostFailureReason
 } from '#shared/remote-runtime/wsl-hosts/wsl-host-failure-reason'
 import type {
   WslMovePreview,
@@ -124,13 +122,7 @@ export type WslMoveOrchestratorStepEnd =
   | { away: Exclude<WslMovePresence, 'away'> }
   | { unverified: true }
   | { notRunning: true }
-  | {
-      hostFailed: WslHostFailureReason
-      step?: WslHostFailedStep
-      hang?: WslHostHang
-      wslError?: WslHostWslError
-      sharedServer?: WslSharedServerKind
-    }
+  | { hostFailed: WslHostFailureReason; step?: WslHostFailedStep; hang?: WslHostHang }
   | { keptDisconnected: true }
   | { held: true }
   | undefined
@@ -319,10 +311,7 @@ export async function runWslMoveOrchestratorStep(
   }
   // Orca's own move sleeps the user's terminals: never while they are at the computer. Before the
   // host is touched or an attempt is spent; the caller checks again later.
-  const present = own ? await userPresent(ports) : undefined
-  if (changedUnder(record)) {
-    return
-  }
+  const present = own ? userPresent(ports) : undefined
   if (present) {
     if (ports.isHostReady(distro)) {
       commit(withHostSetupDisproved(record, now()))
@@ -347,11 +336,10 @@ export async function runWslMoveOrchestratorStep(
           apply(record, refusal)
         )
         commit(waits, refused)
-        const { failed, step, hang, wslError } = readiness
-        return { hostFailed: failed, step, hang, wslError }
+        return { hostFailed: readiness.failed, step: readiness.step, hang: readiness.hang }
       }
       // Back at the computer during the read, or no answer yet: either way, the re-check stays.
-      const back = own ? await userPresent(ports) : undefined
+      const back = own ? userPresent(ports) : undefined
       return back ?? hostNotReady(readiness, own, awayRecheck)
     }
   }
@@ -373,10 +361,7 @@ export async function runWslMoveOrchestratorStep(
     return
   }
   // The user came back during the preview: it changed nothing, so it is simply dropped.
-  const back = own && preview.outcome === 'ready' ? await userPresent(ports) : undefined
-  if (changedUnder(record)) {
-    return
-  }
+  const back = own && preview.outcome === 'ready' ? userPresent(ports) : undefined
   if (back) {
     commit(withoutWslMoveFailedTries(record, now(), throughOf(preview)))
     return back
@@ -409,14 +394,12 @@ export async function runWslMoveOrchestratorStep(
   // pauses anything: a kill switch that landed during the preview, the pane wait or the driver's
   // preparation still stops Orca's own move there, and so does the user's return.
   let cameBack: WslMoveOrchestratorStepEnd
-  const wanted = () =>
-    !changedUnder(started) && (initiator !== 'auto' || ports.autoMovesBridgeProjects())
-  const stillWanted = async (): Promise<boolean> => {
-    if (!wanted()) {
+  const stillWanted = (): boolean => {
+    if (changedUnder(started) || (initiator === 'auto' && !ports.autoMovesBridgeProjects())) {
       return false
     }
-    cameBack = initiator === 'auto' ? await userPresent(ports) : undefined
-    return !cameBack && wanted()
+    cameBack = initiator === 'auto' ? userPresent(ports) : undefined
+    return !cameBack
   }
   const result = await settle(() =>
     ports.start(distro, stillWanted, fromPreview, initiator, prepare)

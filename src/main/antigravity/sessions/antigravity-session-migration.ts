@@ -97,7 +97,7 @@ export async function removeStagedMigrationFiles(
   ])
 }
 
-type StagedAntigravityMigration = {
+export type StagedAntigravityMigration = {
   commit: () => Promise<void>
   discard: () => Promise<void>
 }

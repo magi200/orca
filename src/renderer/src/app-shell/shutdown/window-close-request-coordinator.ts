@@ -9,9 +9,7 @@ import {
 
 type WindowCloseRequestHandler = (data: { isQuitting: boolean }) => void
 
-/** False stops the close at once; 'stay' stops it after the other guards have saved theirs. */
-export type WindowCloseAnswer = boolean | 'stay'
-type WindowCloseGuard = () => WindowCloseAnswer | Promise<WindowCloseAnswer>
+type WindowCloseGuard = () => boolean | Promise<boolean>
 
 let activeHandler: WindowCloseRequestHandler | null = null
 // Explicit app quits may degrade durable-session checkpoints to avoid trapping the user (#15352); arbitrary unload remains strict.
@@ -86,12 +84,7 @@ export function cancelWindowClose(): void {
 
 const closeGuards = new Set<WindowCloseGuard>()
 // Ignore repeated close requests while a guard’s dialog is pending.
-let closeInFlight: symbol | null = null
-
-/** A new one for every close, so a guard can tell this close from an earlier one. */
-export function windowCloseInFlight(): symbol | null {
-  return closeInFlight
-}
+let closeInFlight = false
 
 /** Unmounting Terminal hands rich close handling back to App’s fallback. */
 export function setWindowCloseRequestHandler(handler: WindowCloseRequestHandler | null): void {
@@ -106,15 +99,12 @@ export function registerWindowCloseGuard(guard: WindowCloseGuard): () => void {
 }
 
 async function runWindowCloseGuards(): Promise<boolean> {
-  let stays = false
   for (const guard of closeGuards) {
-    const answer = await guard()
-    if (!answer) {
+    if (!(await guard())) {
       return false
     }
-    stays ||= answer === 'stay'
   }
-  return !stays
+  return true
 }
 
 /** Run pre-close guards, then the mounted rich handler; with no workbench, confirm directly because no tabs need protection (#5144). */
@@ -122,7 +112,7 @@ export async function dispatchWindowCloseRequest(data: { isQuitting: boolean }):
   if (closeInFlight) {
     return
   }
-  closeInFlight = Symbol('window close')
+  closeInFlight = true
   try {
     if (!(await runWindowCloseGuards())) {
       cancelWindowClose()
@@ -143,6 +133,6 @@ export async function dispatchWindowCloseRequest(data: { isQuitting: boolean }):
     showShutdownCheckpointFailureToast()
     cancelWindowClose()
   } finally {
-    closeInFlight = null
+    closeInFlight = false
   }
 }

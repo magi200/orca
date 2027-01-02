@@ -36,6 +36,8 @@ import { settleAttentionRemovedBy } from '../workspace-attention/attention-remov
 import { isWslMovedFolderChat } from '../../repos/wsl-moved-folder-chats'
 import { closeContentTabThroughLayoutOwner } from './content-tab-close-through-layout-owner'
 import { isEditorTabContentType } from '../editor/tabs/editor-tab-content-type'
+import type { TuiAgent } from '../../../../../shared/agent-launch/catalog/tui-agent'
+import { isTuiAgent } from '../../../../../shared/agent-launch/catalog/tui-agent-config'
 import { LOCAL_EXECUTION_HOST_ID } from '../../../../../shared/execution-host/execution-host'
 import { forgetDesktopCreatedServerTab } from '@/store/workspace-layout/frames/desktop-created-server-tabs'
 import {
@@ -122,7 +124,8 @@ export function createTabsCloseActions(
             // Main's frames draw this machine's chats, so main opens it again; not a moved folder's.
             ...(target.kind === 'local' &&
             !isWslMovedFolderChat(state.wslMovedProjects, worktreeId, tab) &&
-            tab.agentSessionAgent
+            tab.agentSessionAgent &&
+            isTuiAgent(tab.agentSessionAgent)
               ? { reopen: reopenChatTab(worktreeId, tab.entityId, tab.agentSessionAgent) }
               : {})
           })
@@ -188,8 +191,7 @@ export function createTabsCloseActions(
                 currentLayout,
                 current.activeGroupIdByWorktree[worktreeId],
                 group.id,
-                nextGroups[0]?.id ?? null,
-                current.settings?.terminalEqualizeSplits !== false
+                nextGroups[0]?.id ?? null
               )
               nextLayoutByWorktree = replaceRecordEntries(current.layoutByWorktree, [
                 [worktreeId, collapsed.layout]
@@ -293,7 +295,7 @@ export function createTabsCloseActions(
 }
 
 /** Main opens the chat where it opens any chat this host lists: a host-kept chat comes back. */
-function reopenChatTab(worktreeId: string, sessionId: string, agent: string): () => void {
+function reopenChatTab(worktreeId: string, sessionId: string, agent: TuiAgent): () => void {
   return () =>
     void import('@/lib/agent-session/launch/structured-agent-session-launch-surface').then(
       ({ openStructuredAgentSessionProvisionalTab }) =>

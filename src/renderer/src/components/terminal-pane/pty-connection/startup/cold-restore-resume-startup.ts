@@ -19,13 +19,11 @@ import {
   agentResumeOriginNamesAnotherExecutionHost,
   sleepingRecordNamesAnotherExecutionHost
 } from '@/lib/agent-session/resume/sleeping-record-execution-host-scope'
-import { readAgentLaunchPreferencesForWorktree } from '@/runtime/agent-launch-settings/use-host-agent-launch-preferences'
 import { resolveResumeLaunchRecipe } from '../../../../../../shared/agent-launch/choices/resume-launch-recipe'
-import { normalizeAgentProviderSession } from '../../../../../../shared/agent-session/lifecycle/agent-session-resume'
 import {
-  resumableAgentOf,
-  savedLaunchConfigOf
-} from '#shared/agent-session/lifecycle/resume/custom-agent-resume'
+  isResumableTuiAgent,
+  normalizeAgentProviderSession
+} from '../../../../../../shared/agent-session/lifecycle/agent-session-resume'
 import { agentProviderSessionsEqual } from '../../../../../../shared/agent-session/lifecycle/resume/agent-provider-session-equality'
 
 import type { HeldPaneReopenOutcome } from '@/store/terminals/ownership/newer-daemon-hold-state'
@@ -47,11 +45,8 @@ export function findColdRestoreResumeSource(
   const sleepingRecordEntry = session.getSleepingRecordForPane(state)
   const sleepingRecord = sleepingRecordEntry?.record
   const liveEntry = entry && entry.state !== 'done' ? entry : null
-  const agent = resumableAgentOf(
-    liveEntry ? liveEntry.agentType : sleepingRecord?.agent,
-    liveEntry?.harness
-  )
-  if (!agent) {
+  const agent = liveEntry ? liveEntry.agentType : sleepingRecord?.agent
+  if (!agent || !isResumableTuiAgent(agent)) {
     return null
   }
   const providerSession = normalizeAgentProviderSession(
@@ -105,11 +100,7 @@ export function bindBuildColdRestoreAgentResumeStartup(
         : undefined
     // A live invocation takes the decision's answer, none included; only otherwise the saved record.
     const launchConfig = entry
-      ? savedLaunchConfigOf(
-          entry.agentType,
-          state.getAgentLaunchConfigForStatusEntry(entry),
-          entry.harness
-        )
+      ? state.getAgentLaunchConfigForStatusEntry(entry)
       : matchingSleepingRecord?.launchConfig
     // Quote resume for the live pane’s effective Windows shell rather than the platform’s PowerShell default.
     // Why: a nested-SSH pane on a server runs on its SSH target; the pane's host names a worktree
@@ -153,8 +144,6 @@ export function bindBuildColdRestoreAgentResumeStartup(
         // Why null: this client's proxy and CA paths are wrong on a paired server.
         session.runtimeEnvironmentId ? null : state.settings
       ),
-      customCliAgents:
-        readAgentLaunchPreferencesForWorktree(state, session.deps.worktreeId).customCliAgents ?? [],
       platform: resumeTarget.platform,
       agentHostPlatform: resumeTarget.agentHostPlatform,
       shell: resumeTarget.shell,

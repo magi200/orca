@@ -64,9 +64,8 @@ export function BotItemQuickReplyRows({
   onCheckedChange?: (update: (previous: ReadonlySet<string>) => ReadonlySet<string>) => void
   onOther: (words: string) => boolean | void
   /** Answer in the comment box instead, which can attach files: it names this question again. The
-   *  only way for a question with no replies; Shift- or Alt-Enter in Other… otherwise. Absent where
-   *  there is no box: those keys then do nothing. */
-  onAnswerInBox?: (words: string) => void
+   *  only way for a question with no replies; Shift- or Alt-Enter in Other… otherwise. */
+  onAnswerInBox: (words: string) => void
   /** The reply picked before, on a line reopened to change it. */
   current?: string
   /** The Other… field's words, when the caller keeps them across its own changes. */
@@ -146,9 +145,6 @@ export function BotItemQuickReplyRows({
   }
 
   const sendToBox = (extra?: string): void => {
-    if (!onAnswerInBox) {
-      return
-    }
     const answer = multi ? multiAnswer(extra) : other.trim()
     clearUncontrolled()
     onAnswerInBox(answer)
@@ -159,7 +155,7 @@ export function BotItemQuickReplyRows({
       pick(reply)
     } else if (multi) {
       sendToBox(reply.label)
-    } else if (onAnswerInBox) {
+    } else {
       onPick(reply, true)
     }
   }
@@ -226,7 +222,7 @@ export function BotItemQuickReplyRows({
             QUICK_REPLY_ROW,
             'text-muted-foreground outline-none hover:bg-foreground/5 focus-visible:ring-2 focus-visible:ring-ring/50'
           )}
-          onClick={() => onAnswerInBox?.('')}
+          onClick={() => onAnswerInBox('')}
         >
           <QuickReplyKey label={String(otherKey)} />
           <span className="min-w-0 flex-1 truncate">
@@ -245,7 +241,7 @@ export function BotItemQuickReplyRows({
             multi={multi}
             sendDisabled={sendDisabled}
             onSend={sendOther}
-            onSendToBox={onAnswerInBox ? sendToBox : undefined}
+            onSendToBox={sendToBox}
           />
           {multi && multiAction !== 'none' ? (
             <BotItemQuickReplySubmitButton

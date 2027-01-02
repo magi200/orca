@@ -40,7 +40,7 @@ type SessionShutdownParts = {
   locks: DaemonPtyHistoryLocks
   scheduler: Pick<
     DaemonPtyCheckpointScheduler,
-    'forget' | 'runExclusiveCheckpoint' | 'saveBeforeSleep'
+    'checkpointSessions' | 'forget' | 'runExclusiveCheckpoint'
   >
   checkpoints: Pick<DaemonPtyCheckpointPersistence, 'probedShellCwds'>
   coldRestores: Pick<DaemonPtyColdRestores, 'forget' | 'keepForWake'>
@@ -139,15 +139,14 @@ export class DaemonPtySessionShutdown {
         elapsedMs: Date.now() - startedAt
       }
       logSleepFolderRead(id, read, sleepFolder)
-      let isSaved = false
-      const settled = await this.parts.scheduler.runExclusiveCheckpoint(
+      const committed = await this.parts.scheduler.runExclusiveCheckpoint(
         async () => {
           // Set inside: a caller past its deadline leaves this checkpoint running without it.
           if (sleepCwd) {
             this.parts.checkpoints.probedShellCwds.set(id, sleepCwd)
           }
           try {
-            isSaved = await this.parts.scheduler.saveBeforeSleep(id)
+            await this.parts.scheduler.checkpointSessions([id], { final: true, teardown: true })
           } finally {
             this.parts.checkpoints.probedShellCwds.delete(id)
           }
@@ -155,10 +154,10 @@ export class DaemonPtySessionShutdown {
         { callerDeadlineMs: opts.deadlineMs }
       )
       // Caller timeout leaves the checkpoint running; preserve the live PTY until recovery data is verified.
-      if (!settled) {
+      if (!committed) {
         throw new FinalCheckpointWaitExpiredError(id)
       }
-      if (!isSaved || this.parts.historyManager?.hasUnsavedOutput(id)) {
+      if (this.parts.historyManager?.hasUnsavedOutput(id)) {
         throw new FinalCheckpointNotWrittenError(id)
       }
       const wslDistro = this.parts.sessions.wslDistros.get(id)

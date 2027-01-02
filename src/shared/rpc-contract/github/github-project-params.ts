@@ -27,8 +27,7 @@ export const ProjectViewTable = lazyZodSchema(() =>
     viewId: OptionalString,
     viewNumber: z.number().int().positive().optional(),
     viewName: OptionalString,
-    // Empty clears the view filter; OptionalString would drop remote clears and restore the saved filter.
-    queryOverride: OptionalPlainString
+    queryOverride: OptionalString
   })
 )
 

@@ -1,6 +1,6 @@
 import type { DiffSection } from '@/components/editor/diff/sections/diff-section-types'
 
-type CachedPRFilesDiffViewState = {
+export type CachedPRFilesDiffViewState = {
   entrySignature: string
   sections: DiffSection[]
   sectionHeights: Record<number, number>

@@ -25,8 +25,7 @@ import { removeCompanionCheckout } from './companion-checkout-removal'
 import { companionMarkerInodeMatches } from './companion-marker-identity'
 import {
   assertCompanionMembersCleanForRemoval,
-  assertCompanionSubmodulesSafe,
-  assertNoWorktreeInsideCompanion
+  assertCompanionSubmodulesSafe
 } from './companion-removal-preflight'
 import { isTaskFolderMemberDeleted } from './deleted-task-folder-member'
 import { runTaskFolderGit } from './task-folder-git'
@@ -134,7 +133,7 @@ export async function cleanupStoredWorktreeCompanions(
   })
 }
 
-export async function cleanupCompanionMembersForWorktree(request: {
+export async function cleanupCompanionMembersForWorktree(args: {
   taskFolderRoot: string
   members: readonly TaskFolderMemberCheckout[]
   anchorCheckoutPath: string
@@ -148,8 +147,6 @@ export async function cleanupCompanionMembersForWorktree(request: {
   isRetry?: boolean
   onRemainingMembers?: (remaining: TaskFolderMemberCheckout[]) => void
 }): Promise<void> {
-  // As in the check before it, only kept changes may stop the delete of these repositories.
-  const args = { ...request, force: request.force || request.keepCompanionChanges }
   const rootIdentity = await assertRealTaskFolderRoot(args.taskFolderRoot)
   const normalizedAnchor = args.anchorCheckoutPath ? path.resolve(args.anchorCheckoutPath) : null
   const manifestPath = path.join(args.taskFolderRoot, '.orca-task-folder.json')
@@ -230,7 +227,6 @@ export async function cleanupCompanionMembersForWorktree(request: {
                 checkForcedChanges: true
               })
             : assertCompanionSubmodulesSafe(member, args))
-          await assertNoWorktreeInsideCompanion(member)
           await removeCompanionCheckout(member, checkedOutBranch, args)
         } else if (!args.force) {
           // A moved checkout can still depend on its original registration and index.

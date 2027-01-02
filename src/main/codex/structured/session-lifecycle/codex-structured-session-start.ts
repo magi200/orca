@@ -33,7 +33,6 @@ import { withCodexReadOnlyMcpOff } from '../prompts/codex-structured-read-only'
 import { NATIVE_CHAT_SCRATCH_DIR_ENV } from '../../../native-chat/conversation-files/native-chat-visuals-delivery'
 import * as codexSessionOptions from '../catalog/codex-structured-session-options'
 import { CodexSkillReport } from '../catalog/codex-structured-skill-report'
-import { codexChatModelId } from '#shared/agent-session/options/model-catalog/codex-provider-model'
 import { codexMessageInputOptions } from '../../../../shared/agent-session/options/codex-message-compiler'
 import { codexAcquireCatalogAccess } from '../catalog/codex-structured-acquire-catalog'
 import {
@@ -58,7 +57,6 @@ type CodexOpenContext = {
   acquisitions: sessionState.CodexAcquisitionRegistry
   attempt: sessionState.CodexAcquisitionAttempt
   connection: CodexAppServerConnection
-  sharedServer: boolean
   translator: CodexJournalTranslator | null
   dispatchEchoes: CodexDispatchEchoes
   subagentExecutions: CodexSubagentExecutions
@@ -75,7 +73,7 @@ export async function openCodexStructuredSession(
   const { input, deps, launch, sessions, acquisitions, attempt, connection, translator } = start
   const sessionId = input.identity.sessionId
   const log = { sessionId, ...(deps.logger ? { logger: deps.logger } : {}) }
-  const { acquisitionGeneration: generation, freshness } = attempt
+  const generation = attempt.acquisitionGeneration
   if (
     generation === undefined ||
     openInput.sessionId !== sessionId ||
@@ -93,6 +91,7 @@ export async function openCodexStructuredSession(
     sessionState.assertCodexConnectionOpen(connection, sessionId)
   }
   const wait = <T>(p: Promise<T>): Promise<T> => waitForPromiseWithSignal(p, openInput.signal)
+  const freshness = attempt.freshness
   current()
   const init = start.named
     ? start.named.init
@@ -190,7 +189,6 @@ export async function openCodexStructuredSession(
       : { turns: [], spawns: [] }
   current()
   const keptTurns = kept.turns
-  const model = opened.model && codexChatModelId(opened.model, opened.selectedModelProvider)
   const [serviceTier, launchedCli] = await wait(
     Promise.all([
       openedCodexServiceTier(
@@ -217,9 +215,6 @@ export async function openCodexStructuredSession(
     connection,
     ...sessionState.codexSessionLifecycle(input.fence, generation, attempt.auth ?? { epoch: 0 }),
     threadId,
-    modelProvider: opened.modelProvider,
-    selectedModelProvider: opened.selectedModelProvider,
-    modelProviderDefaultEndpoint: opened.modelProviderDefaultEndpoint,
     historyMode: opened.historyMode,
     permissions: {
       acquiredMode: input.permissionMode ?? 'ask',
@@ -237,10 +232,10 @@ export async function openCodexStructuredSession(
     abortedTurnIds: new Set(),
     prompts: attempt.window.prompts,
     options: codexSessionOptions.restoredCodexSessionOptions(input.options),
-    reportedOptions: reportedCodexThreadOptions({ ...opened, model }),
+    reportedOptions: reportedCodexThreadOptions(opened),
     nativeDefaults: serviceTier ? { serviceTier } : {},
     appliedTurnOptions: {
-      ...(model ? { model } : {}),
+      ...(opened.model ? { model: opened.model } : {}),
       ...(opened.effort ? { effort: opened.effort } : {}),
       ...(serviceTier ? { serviceTier } : {})
     },
@@ -305,10 +300,6 @@ export async function openCodexStructuredSession(
       linkId: deps.mintLinkId?.(),
       observedAt: deps.now?.() ?? Date.now()
     }),
-    reportedOptions: codexSessionOptions.reportedCodexSessionOptions(session),
-    // A compaction restores this launch's instructions, but a thread already loaded keeps older ones.
-    ...(!resumed || !(keptRunning || rebuilt || start.sharedServer)
-      ? { promptAfterCompaction: 'opening-or-launch' as const }
-      : {})
+    reportedOptions: codexSessionOptions.reportedCodexSessionOptions(session)
   }
 }

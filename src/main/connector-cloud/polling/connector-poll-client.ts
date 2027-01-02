@@ -364,13 +364,7 @@ export class ConnectorPollClient {
     if (this.helloRev !== null && saidJson === this.helloSaid && !events.needsSnapshot) {
       return null
     }
-    const sent = await sayConnectorHello(
-      machine,
-      said,
-      this.transport,
-      this.stopped.signal,
-      events.account
-    )
+    const sent = await sayConnectorHello(machine, said, this.transport, this.stopped.signal)
     if (!sent.ok) {
       // A cloud rolled back to one without pages: ask again what it takes.
       this.features = said.paged && sent.status === 404 ? null : this.features

@@ -29,7 +29,6 @@ export type AcpKeptSessionLike = Pick<
   | 'releaseOutput'
 > & {
   earlierPrompts?: (count?: number) => readonly KeptAcpAdoptedPrompt[]
-  expectsEarlierOutput?: boolean
 }
 
 export type AcpStructuredConnection = Pick<
@@ -64,7 +63,6 @@ export type AcpStructuredConnection = Pick<
   sideCommand?: AcpAgentConnection['sideCommand']
   steerSession?: AcpAgentConnection['steerSession']
   probeSteerSession?: AcpAgentConnection['probeSteerSession']
-  stderrTailAfterExit?: AcpAgentConnection['stderrTailAfterExit']
   readonly lastCloseResult?: AcpAgentConnection['lastCloseResult']
   readonly lostBeforeExit?: AcpAgentConnection['lostBeforeExit']
   readonly kept?: AcpKeptSessionLike | null

@@ -1,8 +1,7 @@
 import { GHOSTTY_BARE_TRUE_KEYS } from './mapper'
 
 export function parseGhosttyConfig(content: string): Record<string, string | string[]> {
-  // No prototype, so a key such as `toString` is only found when the file has it.
-  const result: Record<string, string | string[]> = Object.create(null)
+  const result: Record<string, string | string[]> = {}
 
   for (const rawLine of content.split('\n')) {
     const line = rawLine.trim()

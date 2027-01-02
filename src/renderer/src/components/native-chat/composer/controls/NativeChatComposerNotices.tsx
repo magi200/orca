@@ -1,23 +1,11 @@
-import { useId, useState } from 'react'
-import {
-  AlertCircle,
-  ChevronDown,
-  EyeOff,
-  MonitorUp,
-  Paperclip,
-  ServerOff,
-  Smartphone,
-  Users,
-  X
-} from 'lucide-react'
+import { AlertCircle, EyeOff, Paperclip, ServerOff, Smartphone, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
 import { NativeChatCopyButton } from '../../messages/actions/NativeChatCopyButton'
 import { NativeChatActionButton } from './NativeChatActionButton'
-import { NativeChatNoticeLine } from './NativeChatNoticeLine'
 import { NativeChatSignInRow } from '../../host-access/NativeChatSignInRow'
-import { useNativeChatNoticeAuthRecovery } from '../../antigravity-auth/NativeChatAntigravityAuthRecovery'
+import { NativeChatDetailsDisclosure } from '../../messages/diagnostics/NativeChatProviderDetails'
 import type { NativeChatComposerNotice } from './native-chat-composer-notice'
 
 /** Keep the live region mounted so screen readers announce the first notice; show errors first. */
@@ -71,55 +59,39 @@ function NoticeAction({
   ...action
 }: NonNullable<NativeChatComposerNotice['action']>): React.JSX.Element {
   return status ? (
-    <span className="flex max-w-full flex-wrap items-center gap-1.5">
+    <span className="flex shrink-0 items-center gap-1.5">
       {status}
-      <NativeChatActionButton wraps {...action} />
+      <NativeChatActionButton {...action} />
     </span>
   ) : (
-    <NativeChatActionButton wraps {...action} />
+    <NativeChatActionButton {...action} />
   )
-}
-
-/** Words from outside Orca, apart from the notice and copyable. */
-function NoticeReport({ id, text }: { id?: string; text: string }): React.JSX.Element {
-  const t = useTranslate()
-  return (
-    <div id={id} className="relative mb-2 ml-8 mr-2.5 rounded-md border border-border bg-muted">
-      <pre
-        data-native-chat-code-content
-        className="scrollbar-sleek max-h-28 select-text overflow-auto whitespace-pre-wrap break-words py-1.5 pl-2 pr-8 font-mono text-2xs text-foreground"
-      >
-        {text}
-      </pre>
-      <NativeChatCopyButton
-        text={text}
-        label={t('components.native-chat.notices.copyError', 'Copy error')}
-        className="absolute right-0.5 top-0.5"
-      />
-    </div>
-  )
-}
-
-function NoticeAuthRecovery({
-  failure
-}: {
-  failure: NonNullable<NativeChatComposerNotice['failure']>
-}): React.JSX.Element | null {
-  const recovery = useNativeChatNoticeAuthRecovery(failure)
-  return recovery ? (
-    <div className="flex flex-wrap items-center gap-1.5 pr-2.5 pb-1.5 pl-8 text-muted-foreground">
-      {recovery.offer ? <span>{recovery.offer}</span> : null}
-      {recovery.actions}
-    </div>
-  ) : null
 }
 
 function NoticeRow({ notice }: { notice: NativeChatComposerNotice }): React.JSX.Element {
   const t = useTranslate()
-  const detailsId = useId()
-  const [openDetails, setOpenDetails] = useState<string>()
-  const open = Boolean(notice.details) && openDetails === notice.details
-  const isError = notice.kind === 'error' && !notice.signIn
+  if (notice.signIn) {
+    return (
+      <li data-notice-kind={notice.kind}>
+        <NativeChatSignInRow
+          view={notice.signIn}
+          sentence={notice.text}
+          surface="composer"
+          className="px-2.5 py-1.5"
+        />
+        {notice.signInDetails ? (
+          <div className="px-2.5 pb-1.5">
+            <NativeChatDetailsDisclosure
+              summary={t('components.native-chat.notices.details', 'Details')}
+            >
+              {notice.signInDetails}
+            </NativeChatDetailsDisclosure>
+          </div>
+        ) : null}
+      </li>
+    )
+  }
+  const isError = notice.kind === 'error'
   const isHostWarning = notice.kind === 'host' && notice.tone === 'warning'
   const Icon =
     notice.kind === 'host'
@@ -130,30 +102,33 @@ function NoticeRow({ notice }: { notice: NativeChatComposerNotice }): React.JSX.
           ? EyeOff
           : isError
             ? AlertCircle
-            : notice.kind === 'move'
-              ? MonitorUp
-              : notice.kind === 'chat-share'
-                ? Users
-                : Paperclip
-  const detailsLabel = t('components.native-chat.notices.details', 'Details')
+            : Paperclip
   const dismissLabel = t('components.native-chat.notices.dismiss', 'Dismiss')
-  const controls =
-    notice.details || notice.onDismiss ? (
-      <>
-        {notice.details ? (
-          <Button
-            type="button"
-            variant="muted-field-icon"
-            size="icon-xs"
-            aria-expanded={open}
-            aria-controls={open ? detailsId : undefined}
-            aria-label={detailsLabel}
-            title={detailsLabel}
-            onClick={() => setOpenDetails(open ? undefined : notice.details)}
+  return (
+    <li data-notice-kind={notice.kind} className={cn(isError && 'bg-destructive/5')}>
+      <div className="flex items-start gap-2 px-2.5 py-1.5">
+        <Icon
+          aria-hidden
+          className={cn(
+            'mt-0.5 size-3.5 shrink-0',
+            'text-muted-foreground',
+            isError && 'text-destructive',
+            isHostWarning && 'text-destructive'
+          )}
+        />
+        <div className="flex min-w-0 flex-1 flex-wrap items-start gap-2">
+          <p
+            className={cn(
+              'min-w-0 flex-1 basis-56 select-text py-px leading-5 [overflow-wrap:anywhere]',
+              'text-muted-foreground',
+              isError && 'text-foreground',
+              isHostWarning && 'text-destructive'
+            )}
           >
-            <ChevronDown className={cn(open && 'rotate-180')} />
-          </Button>
-        ) : null}
+            {notice.content ?? notice.text}
+          </p>
+          {notice.action ? <NoticeAction {...notice.action} /> : null}
+        </div>
         {notice.onDismiss ? (
           <Button
             type="button"
@@ -166,42 +141,19 @@ function NoticeRow({ notice }: { notice: NativeChatComposerNotice }): React.JSX.
             <X />
           </Button>
         ) : null}
-      </>
-    ) : null
-  return (
-    <li data-notice-kind={notice.kind} className={cn('flow-root', isError && 'bg-destructive/5')}>
-      {notice.signIn ? (
-        <NativeChatSignInRow
-          view={notice.signIn}
-          sentence={notice.text}
-          surface="composer"
-          controls={controls}
-          className="px-2.5 py-1.5"
-        />
-      ) : (
-        <NativeChatNoticeLine
-          className="px-2.5 py-1.5"
-          icon={
-            <Icon
-              className={cn(
-                'text-muted-foreground',
-                (isError || isHostWarning) && 'text-destructive'
-              )}
-            />
-          }
-          text={notice.content ?? notice.text}
-          textClassName={cn(
-            'text-muted-foreground',
-            isError && 'text-foreground',
-            isHostWarning && 'text-destructive'
-          )}
-          action={notice.action ? <NoticeAction {...notice.action} /> : null}
-          controls={controls}
-        />
-      )}
-      {notice.failure ? <NoticeAuthRecovery failure={notice.failure} /> : null}
-      {open && notice.details ? <NoticeReport id={detailsId} text={notice.details} /> : null}
-      {notice.errorText ? <NoticeReport text={notice.errorText} /> : null}
+      </div>
+      {notice.errorText ? (
+        <div className="relative mb-2 ml-8 mr-2.5 rounded-md border border-border bg-muted">
+          <pre className="scrollbar-sleek max-h-28 select-text overflow-auto whitespace-pre-wrap break-words py-1.5 pl-2 pr-8 font-mono text-2xs text-foreground">
+            {notice.errorText}
+          </pre>
+          <NativeChatCopyButton
+            text={notice.errorText}
+            label={t('components.native-chat.notices.copyError', 'Copy error')}
+            className="absolute right-0.5 top-0.5"
+          />
+        </div>
+      ) : null}
     </li>
   )
 }

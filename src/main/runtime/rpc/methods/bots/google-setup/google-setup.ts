@@ -12,16 +12,10 @@ import {
   type GoogleSetupCard,
   type GoogleSetupRun
 } from '../../../../../../shared/google/google-setup-run'
-import {
-  googleSetupAccountAwaitingAccess,
-  googleSetupBlocker
-} from '#shared/google/google-setup-blocker'
+import { googleSetupBlocker } from '../../../../../../shared/google/google-setup-blocker'
 import { googleBotAsk } from '../../../../../../shared/google/google-bot-connect-state'
 import { botTurns } from '../../../../../bots/runs/bot-automation-sessions'
-import {
-  hostGoogleBotState,
-  savedBotGoogleAccess
-} from '../../../../../bots/connectors/bot-google-access'
+import { hostGoogleBotState } from '../../../../../bots/connectors/bot-google-access'
 import { BOT_TOKEN_ENDED, botOfToken } from '../../../../../bots/access/bot-of-caller'
 import { botOfSession } from '../../../../../bots/chats/bot-session-tabs'
 import { LOOK_AROUND_REFUSAL } from '../../../../../bots/bot-look-around-policy'
@@ -143,11 +137,9 @@ export async function withBlocker(context: RpcContext, botId: string, read?: Goo
   const chat = chatOf(context.runtime, botId)
   const current = googleSetupRuns().get(botId)
   recoverGoogleSetupCards(chat, current)
-  const access = savedBotGoogleAccess(context.runtime, botId)
   const run = reconcileGoogleSetupFinishedOutside(
     !read || current?.id === read.id ? current : read,
     google,
-    access,
     chat
   )
   const blocker = googleSetupBlocker({
@@ -159,12 +151,8 @@ export async function withBlocker(context: RpcContext, botId: string, read?: Goo
   // While client is open, so the bot sees a missed download before it marks the step done.
   const client = run?.steps.client?.status
   const open = run?.state === 'running' && (client === 'active' || client === 'needs-user')
-  const awaitsAccess =
-    run !== null &&
-    google !== null &&
-    googleSetupAccountAwaitingAccess(run, google, access) !== null
   await googleSetupRuns().load(botId)
-  return { run, blocker, keyMissing: open && keyMissing(run, google), awaitsAccess }
+  return { run, blocker, keyMissing: open && keyMissing(run, google) }
 }
 
 /** Orca's reading that the key didn't arrive: the owner's card offers recovery, and the bot hears why. */

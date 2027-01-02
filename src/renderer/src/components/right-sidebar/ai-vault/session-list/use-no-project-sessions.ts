@@ -17,8 +17,6 @@ import { isThreadWorktree } from '#shared/folder-workspaces/thread-home-worktree
 // Host IDs percent-encode it, so the first one always ends the host.
 const HOST_SEPARATOR = '|'
 const NO_ROOTS: string[] = []
-// The Claude desktop app makes one of these for each session started without a folder.
-const CLAUDE_SCRATCH_FOLDER = /[\\/]Claude[\\/]scratch-workspaces[\\/]/
 
 /** The folder that holds the threads without a project, prefixed with the computer it is on. */
 function selectThreadRoots(state: Pick<AppState, 'folderWorkspaces'>): string[] {
@@ -46,8 +44,7 @@ function threadFolderMatchersByHost(
   )
 }
 
-/** Orca threads and Claude app sessions without a project each have a folder of their own, but are
- *  one group in the list. */
+/** Threads without a project each have a folder of their own, but are one group in the list. */
 export function useNoProjectSessions(
   enabled: boolean,
   sessions: readonly AiVaultSession[],
@@ -61,7 +58,7 @@ export function useNoProjectSessions(
     NO_ROOTS
   )
   return useMemo(() => {
-    if (!enabled || !projects) {
+    if (!projects || roots.length === 0) {
       return projects
     }
     const inThreadFolderByHost = threadFolderMatchersByHost(roots)
@@ -74,13 +71,13 @@ export function useNoProjectSessions(
     for (const session of sessions) {
       const inThreadFolder = inThreadFolderByHost.get(session.executionHostId)
       if (
+        inThreadFolder &&
         projects.get(session.id)?.kind === 'folder' &&
-        (CLAUDE_SCRATCH_FOLDER.test(session.cwd ?? '') ||
-          (inThreadFolder && aiVaultSessionInScope(inThreadFolder, session)))
+        aiVaultSessionInScope(inThreadFolder, session)
       ) {
         grouped.set(session.id, noProject)
       }
     }
     return grouped
-  }, [enabled, projects, roots, sessions, t])
+  }, [projects, roots, sessions, t])
 }

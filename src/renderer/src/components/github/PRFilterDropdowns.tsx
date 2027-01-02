@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { X } from 'lucide-react'
 import { RailPageFilterButton } from '@/components/rail-page/RailPageToolbar'
 import {
@@ -125,39 +125,20 @@ export default function PRFilterDropdowns({
   const [openSection, setOpenSection] = useState<SectionKey | null>(null)
   const [popoverOpen, setPopoverOpen] = useState(false)
   const drillInRef = useRef<HTMLDivElement>(null)
-  const sectionRowRefs = useRef<Partial<Record<SectionKey, HTMLElement | null>>>({})
-  const returnFocusSectionRef = useRef<SectionKey | null>(null)
-  const registerSectionRow = useCallback((section: SectionKey, element: HTMLElement | null) => {
-    sectionRowRefs.current[section] = element
-  }, [])
   // Each author pick reloads the list, so keep the authors visible at open as candidates.
   const [authorLoginsAtOpen, setAuthorLoginsAtOpen] = useState<string[]>([])
 
   useEffect(() => {
-    if (!popoverOpen) {
-      returnFocusSectionRef.current = null
+    if (kind !== 'prs' || !popoverOpen || openSection === null) {
       return
     }
-    if (openSection !== null) {
-      returnFocusSectionRef.current = openSection
-      const frame = requestAnimationFrame(() => {
-        drillInRef.current
-          ?.querySelector<HTMLInputElement>('[cmdk-input]:not(:disabled)')
-          ?.focus({ preventScroll: true })
-      })
-      return () => cancelAnimationFrame(frame)
-    }
-    const returnSection = returnFocusSectionRef.current
-    if (returnSection === null) {
-      return
-    }
-    returnFocusSectionRef.current = null
-    // Returning from drill-in unmounts Back/input; restore focus to the section row in the menu.
     const frame = requestAnimationFrame(() => {
-      sectionRowRefs.current[returnSection]?.focus({ preventScroll: true })
+      drillInRef.current
+        ?.querySelector<HTMLInputElement>('[cmdk-input]:not(:disabled)')
+        ?.focus({ preventScroll: true })
     })
     return () => cancelAnimationFrame(frame)
-  }, [popoverOpen, openSection])
+  }, [kind, popoverOpen, openSection])
   const owner = primarySlug?.owner ?? null
   const repo = primarySlug?.repo ?? null
   const hasPrimarySlug = popoverOpen && owner !== null && repo !== null
@@ -292,7 +273,6 @@ export default function PRFilterDropdowns({
               reviewerKind={reviewerKind}
               onChange={onChange}
               onPick={handlePickSection}
-              sectionRowRef={registerSectionRow}
               onClearAll={clearAll}
               onSetDefaultPreset={onSetDefaultPreset}
             />
@@ -337,12 +317,11 @@ export default function PRFilterDropdowns({
               reviewerActive={reviewerActive}
               reviewerKind={reviewerKind}
               onPick={handlePickSection}
-              sectionRowRef={registerSectionRow}
               onClearAll={clearAll}
             />
           </>
         ) : (
-          <div ref={drillInRef}>{sectionDetail}</div>
+          sectionDetail
         )}
       </PopoverContent>
     </Popover>

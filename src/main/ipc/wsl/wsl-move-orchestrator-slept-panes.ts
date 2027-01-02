@@ -8,7 +8,7 @@ import type { WslMoveRequest } from '#shared/wsl-move/wsl-move-driver-types'
 import { WSL_MOVE_ORCHESTRATOR_SLEPT_PANES_REQUEST_CHANNEL } from '#shared/wsl-move/wsl-move-orchestrator-types'
 import type { WslMoveWindowCase } from '#shared/wsl-move/wsl-move-window-case'
 import { WslMoveWindowUnavailableError } from '../../persistence/moving-wsl-projects/orchestration/wsl-move-window-unavailable-error'
-import type { WslMoveWindows } from './wsl-move-windows'
+import { mainWindow } from '../../window/app-window-registry'
 
 // Asked twice: a busy page can miss the first time limit, and a reload loses the question.
 const SLEPT_PANES_TIMEOUTS_MS: Record<WslMoveInitiator, readonly number[]> = {
@@ -83,12 +83,9 @@ type SleptPanesAnswer = SleptPanes | Extract<WslMoveWindowCase, 'no_answer' | 'p
 const sleptPaneRequests = new Map<string, (answer: SleptPanesAnswer) => void>()
 
 /** The window's slept-pane bindings, which only it knows; a move without them misses their history. */
-export async function requestSleptPanes(
-  windows: WslMoveWindows,
-  initiator: WslMoveInitiator
-): Promise<SleptPanes> {
+export async function requestSleptPanes(initiator: WslMoveInitiator): Promise<SleptPanes> {
   for (const timeoutMs of SLEPT_PANES_TIMEOUTS_MS[initiator]) {
-    const answer = await askForSleptPanes(windows, timeoutMs)
+    const answer = await askForSleptPanes(timeoutMs)
     if (answer === 'page_error') {
       throw new WslMoveWindowUnavailableError(answer)
     }
@@ -99,11 +96,8 @@ export async function requestSleptPanes(
   throw new WslMoveWindowUnavailableError('no_answer')
 }
 
-async function askForSleptPanes(
-  windows: WslMoveWindows,
-  timeoutMs: number
-): Promise<SleptPanesAnswer> {
-  const window = windows.mainWindow()
+async function askForSleptPanes(timeoutMs: number): Promise<SleptPanesAnswer> {
+  const window = mainWindow()
   if (!window || window.isDestroyed() || window.webContents.isDestroyed()) {
     throw new WslMoveWindowUnavailableError('no_window')
   }

@@ -15,7 +15,6 @@ import { useTranslate } from '@/i18n/use-translate'
 import { useUiLanguageRevision } from '@/i18n/use-ui-language-revision'
 import { readSourceControlLaunchRecipeAgentId } from '#shared/source-control/ai/source-control-launch-agent-selection'
 import type { SourceControlLaunchActionId } from '#shared/source-control/ai/recipes/source-control-ai-actions'
-import { isForwardedCoreDisconnect } from '#shared/backend/backend-document-ipc'
 import type { FailureFix, RecoveryAgent } from './commit-area-types'
 import { SourceControlFixSplitButton } from '../panel/source-control-fix-split-button'
 
@@ -179,8 +178,6 @@ export function SourceControlRecoveryNotice({
     [worktreeKey]
   )
   const copy = useRecoveryCopy(recoveryKind)
-  // Orca's own restart is nothing an agent can fix.
-  const offerFix = agent.enabled && !isForwardedCoreDisconnect(detailText)
   const actionId = getRecoveryActionId(recoveryKind)
   const recipe = agent.getRecipe(actionId)
   const { launch } = fix
@@ -235,7 +232,7 @@ export function SourceControlRecoveryNotice({
       open={dialogOpen}
       onOpenChange={setDialogOpen}
       inlineAction={
-        offerFix ? (
+        agent.enabled ? (
           <SourceControlFixSplitButton
             {...splitButtonProps}
             label={copy.inlineFixLabel}
@@ -246,7 +243,7 @@ export function SourceControlRecoveryNotice({
         ) : null
       }
       dialogAction={
-        offerFix ? (
+        agent.enabled ? (
           <SourceControlFixSplitButton
             {...splitButtonProps}
             label={copy.dialogFixLabel}

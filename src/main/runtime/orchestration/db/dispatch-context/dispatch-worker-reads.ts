@@ -17,19 +17,29 @@ import {
   batchResolveWorkerLineages,
   type BatchedDispatchWorkerRows
 } from './batch-worker-lineage'
-import {
-  listDispatchesCreatedByAny,
-  type StreamSessionRows
-} from './dispatches-created-by-any-read'
-import type { SessionDispatches } from '../remote-owned/remote-session-workers'
+import { listDispatchesCreatedByAny } from './dispatches-created-by-any-read'
 import type { WorkerLineage } from './worker-follow-up-lineage'
 
 export type DispatchWorkerSelector =
   | { dispatchIds: readonly string[] }
   | { session: string; connectorOnly: boolean }
 
+function sessionDispatchIds(
+  connection: OrchestrationDbConnection,
+  session: string,
+  connectorOnly: boolean
+): string[] {
+  // Every open Dispatch plus the recent limit; filter connector workers after so an open one is never cut.
+  return listDispatchesCreatedByAny(
+    connection,
+    { orcaSessionIds: [session], paneKeys: [] },
+    ORCHESTRATION_SESSION_WORKERS_LIMIT
+  ).flatMap((dispatch) =>
+    !connectorOnly || dispatch.creatorTurnSource === 'connector' ? [dispatch.id] : []
+  )
+}
+
 export type DispatchWorkerListing = {
-  paired?: SessionDispatches['paired']
   rows: ReturnType<typeof listWorkerTerminalResources>
   /** Pre-projected attention facts so raw observation payloads stay off MessagePort. */
   attentionFacts: Map<string, WorkerAttentionFacts>
@@ -40,24 +50,18 @@ export type DispatchWorkerListing = {
 /** These Dispatches' worker rows, projected attention, federated rows, and chat-assignee party rows. */
 export function readDispatchWorkerListing(
   connection: OrchestrationDbConnection,
-  selector: DispatchWorkerSelector & { now: number },
-  stream?: StreamSessionRows
+  selector: DispatchWorkerSelector & { now: number }
 ): DispatchWorkerListing {
-  const { dispatchIds, paired } =
+  const dispatchIds =
     'dispatchIds' in selector
-      ? { dispatchIds: selector.dispatchIds, paired: undefined }
-      : listDispatchesCreatedByAny(
-          connection,
-          { ...selector, stream },
-          ORCHESTRATION_SESSION_WORKERS_LIMIT
-        )
+      ? selector.dispatchIds
+      : sessionDispatchIds(connection, selector.session, selector.connectorOnly)
   const rows =
     dispatchIds.length > 0
       ? listWorkerTerminalResources(connection, { dispatchIds: [...dispatchIds] })
       : []
   if (rows.length === 0) {
     return {
-      paired,
       rows: [],
       attentionFacts: new Map(),
       federatedDispatches: [],
@@ -70,7 +74,6 @@ export function readDispatchWorkerListing(
     return chat ? [chat] : []
   })
   return {
-    paired,
     rows,
     attentionFacts: projectWorkerAttentionInputs(
       readWorkerAttentionInputs(connection, rowIds),

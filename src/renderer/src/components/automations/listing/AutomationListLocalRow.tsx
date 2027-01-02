@@ -3,9 +3,6 @@ import { useBots } from '@/lib/bot-catalog'
 import { automationWebhookUrlCopy } from '@/components/bots/webhooks/automation-webhook-url'
 import { automationTargetLabel } from '../authoring/automation-bot-target-label'
 import { automationAgentLabel, runsOnChatAgent } from '../authoring/automation-bot-runs-in-chat'
-import { automationRowExecutionHostId } from './automation-list-agent-filter'
-import { recomputeOn } from '@/lib/recompute-on'
-import { useHostStructuredAgentsVersion } from '@/runtime/native-chat/agent-catalogs/use-host-structured-agent'
 import { AutomationWontFireMark } from '../details/AutomationWontFireNote'
 import {
   capturedAutomationOwner,
@@ -14,13 +11,17 @@ import {
 } from '../hosts/automation-captured-owner'
 import type { RuntimeEnvironmentSshBucket } from '../../../store/slices/ssh/runtime-environment-ssh'
 import React from 'react'
-import { Link, MessageSquare, Pause, Pencil, Play, ShieldCheck, Trash2 } from 'lucide-react'
-import { ContextMenu, ContextMenuContent, ContextMenuTrigger } from '@/components/ui/context-menu'
-import { AutomationBatchContextMenuContent } from './AutomationBatchContextMenu'
 import {
-  AutomationBatchActionsButton,
-  AutomationRowActionsButton
-} from './AutomationRowActionsButton'
+  Link,
+  MessageSquare,
+  MoreHorizontal,
+  Pause,
+  Pencil,
+  Play,
+  ShieldCheck,
+  Trash2
+} from 'lucide-react'
+import { ContextMenu, ContextMenuContent, ContextMenuTrigger } from '@/components/ui/context-menu'
 import { MenuItem, MenuRunItem, MenuSeparator } from './AutomationListRowContextMenuItems'
 import { pendingAutomationSetupReviewFromSummary } from '../authoring/automation-setup-review'
 import type { SetupTrustMismatch } from '../../../../../shared/worktree/create-types'
@@ -32,6 +33,7 @@ import {
   DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu'
 import { preloadAutomationsEditorDialog } from '../LazyAutomationsPageEditorDialog'
+import { Button } from '@/components/ui/button'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { AgentIcon } from '@/components/agent/icons/AgentIcon'
 import { cn } from '@/lib/class-names'
@@ -92,24 +94,6 @@ export type AutomationListLocalRowProps = {
   onRunNow: (row: AutomationListRow) => void
   onEdit: (row: AutomationListRow) => void
   onToggle: (row: AutomationListRow) => void
-  onSetEnabled: (rows: readonly AutomationListRow[], enabled: boolean) => void
-  onDeleteBatch: (rows: readonly AutomationListRow[]) => void
-  /** The row is one of several selected. */
-  inBatch: boolean
-  /** Set on the row whose menu acts on the whole selection. */
-  batchRows: readonly AutomationListRow[] | null
-  stillOffered: (
-    rows: readonly AutomationListRow[],
-    action: AutomationRowAction
-  ) => readonly AutomationListRow[]
-  /** True when the click only changed the selection. */
-  onSelectionGesture: (
-    event: Pick<React.MouseEvent, 'metaKey' | 'ctrlKey' | 'shiftKey'>,
-    row: AutomationListRow
-  ) => boolean
-  onOpenMenu: (row: AutomationListRow) => void
-  onMenuOpenChange: (row: AutomationListRow, open: boolean) => void
-  onClearSelection: () => void
   onDelete: (row: AutomationListRow) => void
   onReviewSetup?: (row: AutomationListRow, content: SetupTrustMismatch) => void
 }
@@ -139,15 +123,6 @@ export const AutomationListLocalRow = React.memo(function AutomationListLocalRow
   onRunNow,
   onEdit,
   onToggle,
-  onSetEnabled,
-  onDeleteBatch,
-  inBatch,
-  batchRows,
-  stillOffered,
-  onSelectionGesture,
-  onOpenMenu,
-  onMenuOpenChange,
-  onClearSelection,
   onDelete,
   onReviewSetup
 }: AutomationListLocalRowProps): React.JSX.Element {
@@ -192,12 +167,8 @@ export const AutomationListLocalRow = React.memo(function AutomationListLocalRow
     'wslMovedProjects',
     (wslMovedProjects) => wslMovedProjectForAutomation(wslMovedProjects, automation)?.distro ?? null
   )
-  const agentsVersion = useHostStructuredAgentsVersion()
-  const rowExecutionHostId = automationRowExecutionHostId(row)
   const onChatAgent = runsOnChatAgent(automation)
-  const agentLabel = recomputeOn([agentsVersion], () =>
-    automationAgentLabel(automation, rowExecutionHostId)
-  )
+  const agentLabel = automationAgentLabel(automation)
   const hostLabel = automationRowHostLabel(row, automationRepo, hostLabelById)
   const agentTooltipLabel = `${agentLabel} · ${hostLabel} · ${formatAutomationUsageSummary(row.usageSummary ?? undefined, t, intlLocale)}`
   const canRunNow = automationRunAvailability.canRunNow && allows(row, 'run')
@@ -284,7 +255,7 @@ export const AutomationListLocalRow = React.memo(function AutomationListLocalRow
   )
 
   return (
-    <ContextMenu onOpenChange={(open) => onMenuOpenChange(row, open)}>
+    <ContextMenu>
       <ContextMenuTrigger asChild>
         <div
           role="button"
@@ -297,24 +268,18 @@ export const AutomationListLocalRow = React.memo(function AutomationListLocalRow
             if (isPortaledRowMenuClick(event)) {
               return
             }
-            if (!onSelectionGesture(event, row)) {
-              onSelect(row.key)
-            }
+            onSelect(row.key)
           }}
-          onContextMenuCapture={() => onOpenMenu(row)}
           onKeyDown={(event) => {
             if (!isRowActivationKey(event)) {
               return
             }
             event.preventDefault()
-            if (!onSelectionGesture(event, row)) {
-              onSelect(row.key)
-            }
+            onSelect(row.key)
           }}
           className={cn(
             automationsTableGridClass(showHost),
             LIST_TABLE_ROW_CLASS,
-            'select-none',
             isSelected && LIST_TABLE_ROW_SELECTED_CLASS
           )}
         >
@@ -325,11 +290,7 @@ export const AutomationListLocalRow = React.memo(function AutomationListLocalRow
                   {onChatAgent ? (
                     <MessageSquare className="size-4 text-muted-foreground" aria-hidden />
                   ) : (
-                    <AgentIcon
-                      agent={automation.agentId}
-                      executionHostId={rowExecutionHostId}
-                      size={16}
-                    />
+                    <AgentIcon agent={automation.agentId} size={16} />
                   )}
                 </span>
               </TooltipTrigger>
@@ -367,74 +328,70 @@ export const AutomationListLocalRow = React.memo(function AutomationListLocalRow
             setupSkipped={Boolean(setupReview)}
           />
           <AutomationListLastRunCell snapshot={lastRunSnapshot} now={relativeNow} />
-          {inBatch ? (
-            <AutomationBatchActionsButton />
-          ) : (
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <AutomationRowActionsButton
-                  onPointerEnter={preloadAutomationsEditorDialog}
-                  onFocus={preloadAutomationsEditorDialog}
-                />
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-48">
-                {automationRunAvailability.canRunNow ? (
-                  dropdownRunItem
-                ) : (
-                  <div title={automationRunAvailability.message}>{dropdownRunItem}</div>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button
+                type="button"
+                variant="ghost-muted"
+                size="icon-toolbar"
+                className="justify-self-end"
+                aria-label={t(
+                  'auto.components.automations.AutomationListLocalRows.c92c9463c6',
+                  'Automation actions'
                 )}
-                <DropdownMenuItem disabled={!allows(row, 'edit')} onSelect={() => onEdit(row)}>
-                  <Pencil className="size-3.5" />
-                  {t('auto.components.automations.AutomationsPage.f4612e3f78', 'Edit')}
+                onPointerEnter={preloadAutomationsEditorDialog}
+                onFocus={preloadAutomationsEditorDialog}
+                onClick={(event) => event.stopPropagation()}
+              >
+                <MoreHorizontal className="size-4" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-48">
+              {automationRunAvailability.canRunNow ? (
+                dropdownRunItem
+              ) : (
+                <div title={automationRunAvailability.message}>{dropdownRunItem}</div>
+              )}
+              <DropdownMenuItem disabled={!allows(row, 'edit')} onSelect={() => onEdit(row)}>
+                <Pencil className="size-3.5" />
+                {t('auto.components.automations.AutomationsPage.f4612e3f78', 'Edit')}
+              </DropdownMenuItem>
+              {copyUrl ? (
+                <DropdownMenuItem onSelect={copyUrl}>
+                  <Link className="size-3.5" />
+                  {copyUrlLabel}
                 </DropdownMenuItem>
-                {copyUrl ? (
-                  <DropdownMenuItem onSelect={copyUrl}>
-                    <Link className="size-3.5" />
-                    {copyUrlLabel}
-                  </DropdownMenuItem>
-                ) : null}
-                <DropdownMenuItem disabled={!allows(row, 'toggle')} onSelect={() => onToggle(row)}>
-                  {automation.enabled ? (
-                    <Pause className="size-3.5" />
-                  ) : (
-                    <Play className="size-3.5" />
-                  )}
-                  {automation.enabled
-                    ? t('auto.components.automations.AutomationsPage.b457436d6a', 'Pause')
-                    : t('auto.components.automations.AutomationsPage.376631ef2b', 'Resume')}
+              ) : null}
+              <DropdownMenuItem disabled={!allows(row, 'toggle')} onSelect={() => onToggle(row)}>
+                {automation.enabled ? (
+                  <Pause className="size-3.5" />
+                ) : (
+                  <Play className="size-3.5" />
+                )}
+                {automation.enabled
+                  ? t('auto.components.automations.AutomationsPage.b457436d6a', 'Pause')
+                  : t('auto.components.automations.AutomationsPage.376631ef2b', 'Resume')}
+              </DropdownMenuItem>
+              {reviewContent ? (
+                <DropdownMenuItem onSelect={() => onReviewSetup?.(row, reviewContent)}>
+                  <ShieldCheck className="size-3.5" />
+                  {reviewSetupLabel}
                 </DropdownMenuItem>
-                {reviewContent ? (
-                  <DropdownMenuItem onSelect={() => onReviewSetup?.(row, reviewContent)}>
-                    <ShieldCheck className="size-3.5" />
-                    {reviewSetupLabel}
-                  </DropdownMenuItem>
-                ) : null}
-                <DropdownMenuSeparator />
-                <DropdownMenuItem
-                  variant="destructive"
-                  disabled={!allows(row, 'delete')}
-                  onSelect={() => onDelete(row)}
-                >
-                  <Trash2 className="size-3.5" />
-                  {t('auto.components.automations.AutomationsPage.15e0bfb13b', 'Delete')}
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-          )}
+              ) : null}
+              <DropdownMenuSeparator />
+              <DropdownMenuItem
+                variant="destructive"
+                disabled={!allows(row, 'delete')}
+                onSelect={() => onDelete(row)}
+              >
+                <Trash2 className="size-3.5" />
+                {t('auto.components.automations.AutomationsPage.15e0bfb13b', 'Delete')}
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
         </div>
       </ContextMenuTrigger>
-      {batchRows ? (
-        <AutomationBatchContextMenuContent
-          rows={batchRows}
-          allows={allows}
-          onSetEnabled={onSetEnabled}
-          onDelete={onDeleteBatch}
-          stillOffered={stillOffered}
-          onClearSelection={onClearSelection}
-        />
-      ) : (
-        <ContextMenuContent className="w-48">{actionItems}</ContextMenuContent>
-      )}
+      <ContextMenuContent className="w-48">{actionItems}</ContextMenuContent>
     </ContextMenu>
   )
 })

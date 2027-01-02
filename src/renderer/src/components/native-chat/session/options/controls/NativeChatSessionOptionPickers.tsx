@@ -32,9 +32,6 @@ import { NativeChatSessionOptionRows } from './NativeChatSessionOptionRows'
 import { NativeChatSessionOptionWriteGroup } from './NativeChatSessionOptionWriteGroup'
 import { NativeChatSessionOptionPickerTrigger } from './NativeChatSessionOptionPickerTrigger'
 import { structuredAgentLabel } from '@/lib/agent-session/launch/structured-agent-session-launch-label'
-import { recomputeOn } from '@/lib/recompute-on'
-import { useHostAgentCatalogRevision } from '@/runtime/native-chat/agent-catalogs/use-host-structured-agent'
-import { getRuntimeTargetHostId } from '@/runtime/rpc/targets/runtime-client-target'
 import { NativeChatHarnessSwitcherPopover } from './NativeChatHarnessSwitcherPopover'
 import { pendingSwitchWords } from './HarnessPendingSwitchNotice'
 import {
@@ -58,8 +55,6 @@ export type NativeChatSessionOptionPickersProps = {
   harnessSwitch?: NativeChatHarnessSwitchControl | null
   /** The chat's agent, whose logo the compact pill shows when no switch picks another. */
   agent?: string
-  /** Execution host owning the chat's custom agent catalog. */
-  executionHostId?: string
   /** Fixtures only: open the popover on initial mount. */
   defaultOpen?: boolean
 }
@@ -110,7 +105,6 @@ type SessionOptionPopoverProps = {
   focusComposer?: () => void
   harnessSwitch?: NativeChatHarnessSwitchControl | null
   agent?: string
-  executionHostId?: string
   defaultOpen?: boolean
 }
 
@@ -148,10 +142,6 @@ function SessionOptionPopover(props: SessionOptionPopoverProps): React.JSX.Eleme
   const { model, options, pendingIds, demandModelCatalog, checkCliUpdate } = props
   // Until released, the pill and picker stay as they were before switching: no agent icon or tabs.
   const harnessSwitch = isAgentSessionProviderSwitchReleased() ? props.harnessSwitch : null
-  const executionHostId =
-    props.executionHostId ??
-    (props.harnessSwitch?.target ? getRuntimeTargetHostId(props.harnessSwitch.target) : undefined)
-  const { revision, statuses } = useHostAgentCatalogRevision(executionHostId)
   const canOpen =
     Boolean(harnessSwitch) ||
     [model, ...options].some(
@@ -196,15 +186,9 @@ function SessionOptionPopover(props: SessionOptionPopoverProps): React.JSX.Eleme
   const queuedSwitch = harnessSwitch?.queuedSwitch ?? null
   const shownAgent = harnessSwitch?.selectedAgent
   const fallbackAgent = model.valueSource === 'unknown' ? (props.agent ?? null) : null
-  const shownAgentLabel = recomputeOn([revision, statuses], () =>
-    shownAgent
-      ? structuredAgentLabel(shownAgent, executionHostId, statuses)
-      : fallbackAgent
-        ? executionHostId
-          ? structuredAgentLabel(fallbackAgent, executionHostId, statuses)
-          : formatAgentTypeLabel(fallbackAgent)
-        : null
-  )
+  const shownAgentLabel = shownAgent
+    ? structuredAgentLabel(shownAgent)
+    : fallbackAgent && formatAgentTypeLabel(fallbackAgent)
   const modelLabel =
     harnessSwitch?.targetModelLabel ??
     harnessSwitch?.pickedTargetSelection?.options?.model ??
@@ -224,25 +208,17 @@ function SessionOptionPopover(props: SessionOptionPopoverProps): React.JSX.Eleme
     pendingSwitch,
     optionsLabel
   })
-  const pendingSwitchHint = recomputeOn([revision, statuses], () =>
-    harnessSwitch?.hidePendingSwitchNotice
-      ? null
-      : pendingSwitch
-        ? pendingSwitchWords(t, {
-            pendingSwitch,
-            targetModelLabel: harnessSwitch?.targetModelLabel,
-            target: harnessSwitch?.target,
-            executionHostId,
-            statuses
-          })
-        : queuedSwitch
-          ? t(
-              'components.native-chat.harnessSwitch.queuedMessageSwitchesTo',
-              'Queued message switches to {{agent}}',
-              { agent: structuredAgentLabel(queuedSwitch.agent, executionHostId, statuses) }
-            )
-          : null
-  )
+  const pendingSwitchHint = harnessSwitch?.hidePendingSwitchNotice
+    ? null
+    : pendingSwitch
+      ? pendingSwitchWords(t, { pendingSwitch, targetModelLabel: harnessSwitch?.targetModelLabel })
+      : queuedSwitch
+        ? t(
+            'components.native-chat.harnessSwitch.queuedMessageSwitchesTo',
+            'Queued message switches to {{agent}}',
+            { agent: structuredAgentLabel(queuedSwitch.agent) }
+          )
+        : null
   const { accessibleName, tooltipLabel, ariaDescription } = sessionOptionTriggerCopy(
     Boolean(harnessSwitch),
     agentOnly ? modelTitle : modelLabel,
@@ -294,7 +270,6 @@ function SessionOptionPopover(props: SessionOptionPopoverProps): React.JSX.Eleme
         effort={effortLabel}
         agentIcon={shownAgent}
         compactAgentIcon={shownAgent ?? props.agent}
-        executionHostId={executionHostId}
         modelLabel={modelLabel}
         answeringModel={
           pendingSwitch || harnessSwitch?.pickedTargetSelection || pendingIds.has(model.id)

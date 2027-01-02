@@ -24,7 +24,6 @@ export const targetEntry = (agent: string, catalog: AgentSessionModelCatalogResu
         catalog: keptSetupCatalog(agent, catalog),
         defaultSurface: 'chat' as const,
         coherentCatalog: true,
-        ownProviders: true as const,
         terminal: {}
       }
     : null

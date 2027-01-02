@@ -10,7 +10,6 @@ import { terminalImageViewerSupported } from '../../../terminal/launch/terminal-
 import { colorDeviceOf } from '../../../terminal/view/terminal-view-attribute-store'
 import { TERMINAL_WORKSPACE_STOP_METHODS } from './terminal-workspace-stop-methods'
 import { ORCA_SIDEBAR_INPUTS_IS_MAIN } from '#shared/sidebar-list/feed/sidebar-inputs-switch'
-import { waitForSetupTerminal } from '../agent-launch/agent-launch-worktree-creation'
 import { notShared, defineMethod, type RpcContext } from '../../core'
 import type { AgentTerminalTarget } from '../workspaces/agent-start-stopped-distro'
 import { defineLayoutWriteMethod } from '../../layout-write-method'
@@ -42,22 +41,6 @@ export const TERMINAL_LIFECYCLE_METHODS = [
         signal
       })
     })
-  }),
-  defineMethod({
-    name: 'terminal.waitForSetup',
-    ...notShared('workspace'),
-    callers: {
-      phone: 'execution-host',
-      teammate: { class: 'scoped', hostWindow: 'none', member: false }
-    },
-    params: TerminalHandle,
-    handler: async ({ terminal }, { runtime }) => {
-      // A finished Setup consumed its token; waiting again would last until the shell exits.
-      if (runtime.parts.workers.isSetupTerminalRunning(terminal)) {
-        await waitForSetupTerminal(runtime.parts.workspaceCreation, terminal)
-      }
-      return { settled: true as const }
-    }
   }),
   defineLayoutWriteMethod({
     name: 'terminal.create',
@@ -291,7 +274,7 @@ export const TERMINAL_LIFECYCLE_METHODS = [
     ...notShared('workspace'),
     callers: { phone: 'refused', teammate: { class: 'scoped', hostWindow: 'always' } },
     params: TerminalReveal,
-    handler: async (params, { runtime, clientKind, signal }) => {
+    handler: async (params, { runtime, clientKind }) => {
       // Local callers may move this window; paired callers need explicit host-navigation intent through focus.
       if (clientKind !== undefined) {
         throw Object.assign(
@@ -300,15 +283,12 @@ export const TERMINAL_LIFECYCLE_METHODS = [
         )
       }
       return {
-        reveal: await runtime.parts.queries.terminalFocus.revealPane(
-          {
-            worktreeId: params.worktreeId,
-            tabId: params.tabId,
-            leafId: params.leafId ?? null,
-            executionHostId: params.executionHostId ?? null
-          },
-          signal ? { signal } : undefined
-        )
+        reveal: await runtime.parts.queries.terminalFocus.revealPane({
+          worktreeId: params.worktreeId,
+          tabId: params.tabId,
+          leafId: params.leafId ?? null,
+          executionHostId: params.executionHostId ?? null
+        })
       }
     }
   }),

@@ -31,7 +31,6 @@ export function SourceControlCommitSurface({
     remoteActionError
   } = model
   const commitMessage = useStore(model.operationView, (s) => s.draft)
-  const commitMayBeDone = useStore(model.operationView, (s) => s.commitMayBeDone)
   const divergedTwinsNotice = divergedTwinsNextStep
     ? localizedDivergedTwinsNextStep(
         divergedTwinsNextStep,
@@ -111,7 +110,6 @@ export function SourceControlCommitSurface({
       divergedTwinsNotice={divergedTwinsNotice}
       notices={{
         commitError: model.commitError,
-        commitMayBeDone,
         commitFailureFix: model.commitFailureFix,
         pushRecovery,
         pushFailureFix: model.pushFailureFix,

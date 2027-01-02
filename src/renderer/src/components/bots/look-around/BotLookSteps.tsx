@@ -5,7 +5,6 @@ import { translate } from '@/i18n/i18n'
 import { cn } from '@/lib/class-names'
 import { AgentWorkingSpinner } from '@/components/agent/status/AgentWorkingSpinner'
 import { useStructuredAgentSessionRead } from '../../native-chat/session/structured/read/use-structured-agent-session-read'
-import { holdsEveryReply } from '../../native-chat/session/structured/read/streamed-reply-hold'
 import { projectStructuredAgentSessionMessages } from '@/runtime/native-chat/session-read/structured-agent-session-message-projection'
 import { nativeChatToolRowVerb } from '../../native-chat/tools/lines/native-chat-tool-line-label'
 import { NativeChatToolIcon } from '../../native-chat/tools/lines/NativeChatToolIcon'
@@ -98,8 +97,7 @@ export function BotLookSteps({
   const { state } = useStructuredAgentSessionRead({
     sessionId,
     target: botTarget(bot),
-    isViewed: false,
-    mayHoldReply: holdsEveryReply
+    isViewed: false
   })
   const steps = useMemo(
     () =>

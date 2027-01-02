@@ -5,6 +5,8 @@ import {
   normalizeExecutionHostId,
   type ExecutionHostId
 } from '../../../../shared/execution-host/execution-host'
+import type { WorkspaceSessionState } from '../../../../shared/workspace-session/workspace-session-state-types'
+import type { WorkspaceSessionWriteListener } from '../../../persistence/loading-store/workspace-sessions/workspace-session-write-listeners'
 import type {
   BrowserPage,
   BrowserWorkspace
@@ -26,23 +28,11 @@ import { noteBrowserPageGuestGone, unloadedPageIds } from './browser-extension-u
  * host partition) and names each with a synthetic tab id until its guest loads (tabs.onReplaced).
  */
 
-type SavedTab = Pick<BrowserWorkspace, 'id' | 'sessionProfileId' | 'sessionPartition'>
-type SavedPage = Pick<BrowserPage, 'id' | 'url' | 'title'> & {
-  docLocation?: BrowserPage['docLocation'] | boolean
-  remoteBrowserPageId?: BrowserPage['remoteBrowserPageId'] | boolean
-  remoteBrowserPageClientHosted?: boolean
-}
-
-type SavedWrite = WorkspaceSessionPartitionId | null | ExecutionHostId[]
-
 /** Saved-session reads the core answers for main's extension tab listing. */
 export type SavedBrowserTabsSource = {
   getWorkspaceSessionHostIds(): ExecutionHostId[]
-  getWorkspaceSession(hostId?: string | null): {
-    browserTabsByWorktree?: Record<string, SavedTab[]>
-    browserPagesByWorkspace?: Record<string, SavedPage[]>
-  }
-  onWorkspaceSessionWritten(listener: (written: SavedWrite) => void): () => void
+  getWorkspaceSession(hostId?: string | null): WorkspaceSessionState
+  onWorkspaceSessionWritten(listener: WorkspaceSessionWriteListener): () => void
 }
 
 export type DiscardedBrowserTab = {
@@ -62,7 +52,7 @@ let nextTabId = FIRST_DISCARDED_BROWSER_TAB_ID
 const assignedByPageId = new Map<string, { tabId: number; session: Electron.Session }>()
 
 /** The extension session a tab's guest would load in, as the renderer picks its partition. */
-function extensionSessionFor(tab: SavedTab): Electron.Session | null {
+function extensionSessionFor(tab: BrowserWorkspace): Electron.Session | null {
   const partition = tab.sessionPartition || resolveKnownPartition(tab.sessionProfileId)
   const profile = partition ? getBrowserExtensionProfileForPartition(partition) : null
   return profile ? getBrowserExtensionSessionForProfile(profile.id) : null
@@ -74,7 +64,7 @@ function extensionSessionFor(tab: SavedTab): Electron.Session | null {
  */
 function visitSavedPages(
   from: SavedBrowserTabsSource,
-  visit: (page: SavedPage, session: Electron.Session) => boolean | void
+  visit: (page: BrowserPage, session: Electron.Session) => boolean | void
 ): void {
   for (const hostId of from.getWorkspaceSessionHostIds()) {
     const state = from.getWorkspaceSession(hostId)
@@ -101,7 +91,7 @@ function visitSavedPages(
   }
 }
 
-function withTabId(page: SavedPage, session: Electron.Session): DiscardedBrowserTab {
+function withTabId(page: BrowserPage, session: Electron.Session): DiscardedBrowserTab {
   let assigned = assignedByPageId.get(page.id)
   if (!assigned) {
     assigned = { tabId: nextTabId++, session }
@@ -167,16 +157,21 @@ export function noteWindowSessionSaveUnchanged(hostId: string | null | undefined
   }
 }
 
-function reconcileSavedBrowserPages(next: SavedBrowserTabsSource, hostId: SavedWrite): void {
+function reconcileSavedBrowserPages(
+  next: SavedBrowserTabsSource,
+  hostId: WorkspaceSessionPartitionId | null
+): void {
   if (unloadedPageIds.size === 0 && assignedByPageId.size === 0) {
     return
   }
   const allHostIds = next.getWorkspaceSessionHostIds()
   const anywhere = savedPageIdsIn(allHostIds)
   if (unloadedPageIds.size > 0) {
-    const ids = typeof hostId === 'string' ? [hostId] : hostId
+    // Why reuse: a write to every host, or to the only one, saves exactly `anywhere`.
     const written =
-      !ids || (allHostIds.length === 1 && allHostIds[0] === ids[0]) ? anywhere : savedPageIdsIn(ids)
+      !hostId || (allHostIds.length === 1 && allHostIds[0] === hostId)
+        ? anywhere
+        : savedPageIdsIn([hostId])
     for (const pageId of unloadedPageIds) {
       if (written.has(pageId) || !anywhere.has(pageId)) {
         unloadedPageIds.delete(pageId)

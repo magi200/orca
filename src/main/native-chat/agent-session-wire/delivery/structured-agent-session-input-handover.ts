@@ -2,7 +2,6 @@ import {
   accountSwitchRefreshDue,
   createFreshInputAdmission
 } from './structured-agent-session-fresh-input-admission'
-import { effectiveHandoverExecutionOptions } from './structured-agent-session-handover-dispatch'
 import { assertRestartKeptConversation } from './structured-agent-session-lost-conversation'
 import { StructuredAgentSessionInputNotAdmitted } from './structured-agent-session-input-admission'
 import { waitForPromiseWithSignal } from '#shared/concurrency/abort-signal-reason'
@@ -17,10 +16,7 @@ import {
   structuredAgentSessionPermissionRequiresAcquisition,
   type StructuredAgentSessionDeliveryLoopDeps
 } from './structured-agent-session-delivery-loop-deps'
-import {
-  liveInputNotDelivered,
-  type HandoverRelease
-} from '../providers/structured-agent-session-dispatch-input'
+import { liveInputNotDelivered } from '../providers/structured-agent-session-dispatch-input'
 import type {
   StructuredAgentSessionHostSession,
   StructuredAgentSessionProviderChild
@@ -40,7 +36,6 @@ import {
   failedStructuredAgentSessionInputContinuation,
   type startThatFailedWhileQueued
 } from '../startup/structured-agent-session-start-failure-row'
-import { noteRefusedModels } from '../recovery/structured-agent-session-outgrown-child'
 import { structuredAgentSessionEndedChildFailure } from '../termination/structured-agent-session-ended-child-failure'
 import { sameProviderChild } from '../host/structured-agent-session-provider-child'
 import { previousExitUnverifiableRefusal } from '../termination/structured-agent-session-child-close'
@@ -55,7 +50,7 @@ export async function beginStructuredAgentSessionInputHandover(
   sessionId: string,
   session: StructuredAgentSessionHostSession,
   awaitedChild: StructuredAgentSessionProviderChild,
-  next: AgentJournalSubmission & HandoverRelease,
+  next: AgentJournalSubmission & { liveTurnId?: string },
   isDisposed: () => boolean
 ): Promise<StructuredAgentSessionPendingHandover | null> {
   let binding = awaitedChild
@@ -63,10 +58,7 @@ export async function beginStructuredAgentSessionInputHandover(
   const ownsInput = () => deps.sessions.get(sessionId) === session
   const isBound = () => deps.sessions.get(sessionId) === session && session.child === binding
   const isCurrent = () => isBound() && !binding.close
-  const toolsRefresh = () => {
-    const options = effectiveHandoverExecutionOptions(deps.record(sessionId), next)
-    return launchRefreshDue(deps, sessionId, next.clientMessageId, options)
-  }
+  const toolsRefresh = () => launchRefreshDue(deps, sessionId, next.clientMessageId)
   const toolsDue = async () => (await toolsRefresh()) === 'due'
   const accountDue = (signal?: AbortSignal) =>
     accountSwitchRefreshDue(deps, sessionId, next, signal)
@@ -433,14 +425,10 @@ export async function beginStructuredAgentSessionInputHandover(
       acquireAborts: deps.acquireAborts,
       deliveryOrder: deps.deliveryOrder,
       workChanged: () => deps.workChanged?.(sessionId),
-      handoverBegan: () => deps.handoverBegan?.(sessionId, next),
       quitting: isDisposed,
       holdClosedInput: (id, fence, cause) =>
         deps.holdClosedInput?.(sessionId, id, fence, cause) ?? Promise.resolve(),
-      settled: (id, refusedModel) => {
-        noteRefusedModels(binding, refusedModel ? [refusedModel] : undefined)
-        settleRestartSelection(session, id)
-      },
+      settled: (id) => settleRestartSelection(session, id),
       settleEndedInput: async (owner) => {
         if (session.lastEndedChild && sameProviderChild(session.lastEndedChild, binding)) {
           await deps.settleLeftovers?.(sessionId, owner)

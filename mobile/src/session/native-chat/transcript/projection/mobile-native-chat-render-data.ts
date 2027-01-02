@@ -1,7 +1,5 @@
 import { foldAutomationRunCards } from '../../../../../../src/shared/native-chat/transcript/native-chat-transcript-projection'
-import { useMobileAgentHostScope } from '../../../../agents/mobile-agent-host-context'
-import { formatMobileAgentTypeLabel } from '../../../../agents/mobile-tui-agents'
-import { useMobileRegisteredAgentLabelsVersion } from '../../../../agents/use-mobile-tui-agent-label'
+import { formatAgentTypeLabel } from '../../../../../../src/shared/agent-status/presentation/agent-type-label'
 import { describeLoadError } from '../../../../components/feedback/load-error-description'
 import type { NativeChatEmptyStateCopy } from '../../../../../../src/shared/native-chat/native-chat-empty-state'
 import { isRootAgentJournalItem } from '../../../../../../src/shared/agent-session/journal/agent-session-journal-producer'
@@ -69,11 +67,10 @@ export function mobileNativeChatEmptyState(
   error?: string,
   sessionLive = false,
   /** A sent /clear hid the old rows: a blank list until its divider lands, not new-chat copy. */
-  clearing = false,
-  hostId?: string | null
+  clearing = false
 ): MobileNativeChatEmptyState | null {
   const agentLabel = agent
-    ? formatMobileAgentTypeLabel(agent, hostId)
+    ? formatAgentTypeLabel(agent)
     : t('session.nativeChatRenderData.defaultAgentLabel', 'the agent')
   // A new chat shows who it is with.
   const newChat = () => ({
@@ -96,19 +93,6 @@ export function mobileNativeChatEmptyState(
     default:
       return null
   }
-}
-
-export function useChatEmptyState(
-  status: MobileNativeChatStatus,
-  agent: string | null | undefined,
-  t: Translate,
-  error?: string,
-  sessionLive = false,
-  clearing = false
-): MobileNativeChatEmptyState | null {
-  const hostScope = useMobileAgentHostScope()
-  useMobileRegisteredAgentLabelsVersion(hostScope)
-  return mobileNativeChatEmptyState(status, agent, t, error, sessionLive, clearing, hostScope)
 }
 
 export type MobileNativeChatPendingItem = {

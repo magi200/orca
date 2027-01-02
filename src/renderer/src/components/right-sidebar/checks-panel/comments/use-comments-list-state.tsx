@@ -145,10 +145,7 @@ export function useCommentsListState({
   const [commentFilter, setCommentFilter] = useState<PRCommentAudienceFilter>('all')
   const [displayMode, setDisplayMode] = useState<PRCommentsListDisplayMode>('triage')
   const [replyingCommentId, setReplyingCommentId] = useState<number | null>(null)
-  const reviewKey = React.useMemo(
-    () => checksPanelReviewStableKey(selectionContextKey ?? ''),
-    [selectionContextKey]
-  )
+  const reviewKey = checksPanelReviewStableKey(selectionContextKey ?? '')
   const [addingComment, setAddingComment] = useState<{ reviewKey: string } | null>(null)
   if (addingComment && addingComment.reviewKey !== reviewKey) {
     setAddingComment(null)
@@ -172,7 +169,7 @@ export function useCommentsListState({
     addGroupToSelection,
     clearSelection,
     toggleGroupSelection
-  } = usePRCommentsListSelection(comments, reviewKey, selectionClearRequest)
+  } = usePRCommentsListSelection(comments, selectionContextKey, selectionClearRequest)
   const visibleComments = React.useMemo(
     () => filterPRCommentsByAudience(comments, commentFilter, botAuthorOverrides),
     [botAuthorOverrides, commentFilter, comments]

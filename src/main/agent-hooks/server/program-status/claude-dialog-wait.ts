@@ -1,9 +1,6 @@
 import type { AgentHookEventPayload } from '#shared/agent-hook-listener/listener-event'
 import { AGENT_STATUS_TOOL_INPUT_MAX_LENGTH } from '#shared/agent-status/contracts/agent-status-field-normalization'
-import {
-  statusHarnessOf,
-  type ParsedAgentStatusPayload
-} from '#shared/agent-status/contracts/agent-status-types'
+import type { ParsedAgentStatusPayload } from '#shared/agent-status/contracts/agent-status-types'
 import { isAskUserQuestionTool } from '#shared/agent-status/lifecycle/agent-question-answered-intent'
 import type { ProgramStatusFacet } from '#shared/program-status/facet'
 import type { EnrichedAgentHookEventPayload } from '../rows/status-row-types'
@@ -59,7 +56,7 @@ export function claudeHookEndsDialog(
   { payload, opensTurn, hookEventName }: AgentHookEventPayload,
   { report }: ProgramDialog
 ): boolean {
-  if (statusHarnessOf(payload) !== 'claude') {
+  if (payload.agentType !== 'claude') {
     return false
   }
   if (payload.state === 'done' || opensTurn === true || hookEventName === 'UserPromptSubmit') {
@@ -70,7 +67,6 @@ export function claudeHookEndsDialog(
   return (
     payload.state === 'working' &&
     previous?.observation?.origin === 'hook' &&
-    previous.payload.agentType === payload.agentType &&
     previous.payload.state === 'waiting' &&
     report.observedAt <= previous.receivedAt + CLAUDE_WAIT_HOOK_GRACE_MS &&
     mayAskAbout(report, previous.payload)
@@ -86,10 +82,9 @@ export function claudeWaitKeptByHook(
   const row = previous.payload
   if (
     !dialog ||
-    statusHarnessOf(row) !== 'claude' ||
+    row.agentType !== 'claude' ||
     row.state !== 'waiting' ||
-    statusHarnessOf(payload) !== 'claude' ||
-    payload.agentType !== row.agentType
+    payload.agentType !== 'claude'
   ) {
     return undefined
   }

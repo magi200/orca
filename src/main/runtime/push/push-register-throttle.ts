@@ -4,7 +4,7 @@ const DEFAULT_WINDOW_MS = 60_000
 
 type Bucket = { tokens: number; updatedAt: number }
 
-type PushRegisterThrottleOptions = {
+export type PushRegisterThrottleOptions = {
   capacity?: number
   windowMs?: number
   now?: () => number

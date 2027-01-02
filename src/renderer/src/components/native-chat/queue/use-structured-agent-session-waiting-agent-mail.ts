@@ -5,7 +5,6 @@ import type {
   AgentSessionQueuePause
 } from '#shared/agent-session/requests/agent-session-queued-message-wire'
 import {
-  heldQueuedMessageIds,
   queuedMessagesQueuePause,
   type QueuedMessageCard
 } from '#shared/agent-session/view/structured-agent-session-queued-cards'
@@ -46,10 +45,7 @@ export function useStructuredAgentSessionWaitingAgentMail(args: {
     () => queuedMessagesQueuePause(cards, queuePause, waiting.length > 0),
     [cards, queuePause, waiting]
   )
-  const heldIds = useMemo(
-    () => heldQueuedMessageIds(allCards, queuedMessages, submissions),
-    [allCards, queuedMessages, submissions]
-  )
+  const heldIds = useMemo(() => new Set(allCards.map((card) => card.messageId)), [allCards])
   const holds = useCallback((messageId: string): boolean => heldIds.has(messageId), [heldIds])
   // One pass per queue change, so each row's check is a lookup rather than a scan of the queue.
   const editableIds = useMemo(

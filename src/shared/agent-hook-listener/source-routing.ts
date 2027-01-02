@@ -1,5 +1,4 @@
 import { isValidCustomAcpAgentId } from '../acp/custom-acp-agents'
-import type { AgentStatusHarness } from '../agent-status/contracts/agent-status-types'
 import type { AgentHookSource } from './transport/agent-hook-relay'
 
 export const HOOK_SOURCE_BY_PATHNAME: Readonly<Record<string, AgentHookSource>> = Object.freeze({
@@ -59,7 +58,6 @@ export function hookPathname(url: string | undefined): string {
 export type CustomHookRoute = {
   source: Extract<AgentHookSource, 'claude' | 'pi'>
   agentId: string
-  harness?: AgentStatusHarness
   /** True for `/hook/custom/status/<agentId>` generic status webhooks. */
   translateStatusPayload?: true
 }
@@ -80,8 +78,6 @@ export function resolveCustomHookRoute(pathname: string): CustomHookRoute | null
   if (preset === 'status') {
     return { source: 'claude', agentId, translateStatusPayload: true }
   }
-  if (preset === 'claude') {
-    return { source: 'claude', agentId, harness: 'claude' }
-  }
-  return { source: 'pi', agentId }
+  const source: CustomHookRoute['source'] = preset === 'claude' ? 'claude' : 'pi'
+  return { source, agentId }
 }

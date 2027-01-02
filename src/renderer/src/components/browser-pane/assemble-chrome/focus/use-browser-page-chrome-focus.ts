@@ -20,7 +20,6 @@ import { useBrowserHistoryShortcut } from '../../history/use-browser-history-sho
 import { useBrowserAddressBarShortcut } from '../address-bar/use-browser-address-bar-shortcut'
 import { useWebviewDragPassthroughActive } from '../../host-guest/drag/use-webview-drag-passthrough-active'
 import { appStoreActions } from '@/store/actions'
-import { isBrowserPageAsking } from '../../page-prompts/browser-page-prompt-held-state'
 
 /** Frames an address-bar grab keeps retrying before it lets the guest have focus back. */
 const ADDRESS_BAR_FOCUS_FRAMES = 6
@@ -46,8 +45,7 @@ export function useBrowserPageChromeFocus({
   /** A phone is driving the page; the desktop keyboard must not reach it. */
   inputLocked?: boolean
 }): {
-  /** For a loading page: takes the bar back, but leaves one that still has focus alone. */
-  focusAddressBarNow: () => boolean
+  focusAddressBarNow: (selection?: BrowserAddressBarSelection) => boolean
   focusGuestNow: () => boolean
   /** Retry against delayed focus theft; a supplied selection resumes an edit instead of selecting all. */
   startAddressBarFocusGrab: (selection?: BrowserAddressBarSelection) => () => void
@@ -85,12 +83,6 @@ export function useBrowserPageChromeFocus({
       return document.activeElement === input
     },
     [addressBarInputRef, guestFocus]
-  )
-
-  const reclaimAddressBarFocus = useCallback(
-    // Why: selecting a bar that kept focus would let the next key replace what was typed.
-    () => document.activeElement === addressBarInputRef.current || focusAddressBarNow(),
-    [addressBarInputRef, focusAddressBarNow]
   )
 
   const focusGuestNow = useCallback(() => {
@@ -194,8 +186,7 @@ export function useBrowserPageChromeFocus({
         if (cancelled) {
           return
         }
-        // A prompt that waited for this tab opens with it, and the guest's focus would land after the prompt's.
-        if (!stillWanted() || isBrowserPageAsking(browserTabId)) {
+        if (!stillWanted()) {
           settled = true
           return
         }
@@ -344,10 +335,5 @@ export function useBrowserPageChromeFocus({
     }
   }, [dragPassthroughActive, inputLocked, isActive, startGuestFocusRetry])
 
-  return {
-    focusAddressBarNow: reclaimAddressBarFocus,
-    focusGuestNow,
-    startAddressBarFocusGrab,
-    keepAddressBarFocusRef
-  }
+  return { focusAddressBarNow, focusGuestNow, startAddressBarFocusGrab, keepAddressBarFocusRef }
 }

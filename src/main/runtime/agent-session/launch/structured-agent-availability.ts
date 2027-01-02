@@ -1,7 +1,7 @@
 // Share/cache this host's agent health independently of readers. Probe each registration in server home; launches recheck in their workspace.
 
 import { homedir } from 'node:os'
-import { posix, resolve, win32 } from 'node:path'
+import { posix, win32 } from 'node:path'
 import type { AgentSessionAgentAvailability } from '#shared/agent-session/agent-discovery/agent-session-agent-availability'
 import type { AgentSessionExecutionLocation } from '#shared/agent-session/lifecycle/agent-session-record'
 import { LOCAL_EXECUTION_HOST_ID } from '#shared/execution-host/execution-host'
@@ -21,25 +21,17 @@ import {
   structuredAgentRuntimeMetadataList
 } from '../installation/structured-agent-runtime-metadata'
 import type { StructuredAgentRuntimeMetadata } from '../installation/structured-agent-runtime-registration-types'
-import {
-  recaptureHostShellEnvironment,
-  refreshHostAgentBaseEnvironmentAfterMiss
-} from '../environment/structured-agent-shell-environment'
+import { recaptureHostShellEnvironment } from '../environment/structured-agent-shell-environment'
 import { readWindowsDiscoveryPath } from '../../../pty/environment/windows-app-path'
 import type { RuntimeStore } from '../../construction/runtime-store-contract'
 import { structuredChatUnavailableOnPlatform } from '#shared/agent-session/capabilities/structured-chat-platform-support'
 import { chatProgramInstalled } from '#shared/agent-launch/picker/agent-launch-picker-rows'
 import { isAgentSessionPreSpawnError } from '../../../native-chat/agent-session-wire/providers/structured-agent-session-adapter-errors'
 import { normalizePathEntry } from '#shared/shell/command-resolution/node-cli-command-resolution'
-import {
-  resolveExecutableCommandAsync,
-  withCliCommandLookupPass
-} from '#shared/shell/command-resolution/node-cli-command-async-resolution'
-import { bareCommandAbsentFromSpawnPath } from '../../../native-chat/agent-launch/structured-agent-command-resolution'
+import { withCliCommandLookupPass } from '#shared/shell/command-resolution/node-cli-command-async-resolution'
 
 export type StructuredAgentAvailabilityReader = (
-  agents: readonly AgentSessionAgentAvailability[],
-  revision?: number
+  agents: readonly AgentSessionAgentAvailability[]
 ) => void
 
 // Why: these pick the profile-loading shell the check's environment is captured from.
@@ -94,20 +86,14 @@ async function observeHostAgent(
     : { agent, state: 'unknown' }
 }
 
-type ObservedChatProgram = {
-  status: NonNullable<AgentSessionAgentAvailability['chatProgram']>
-  refreshableOnMiss: boolean
-}
-
 /** Resolve chat program, spawning only where resolution asks a file what it is; bare names miss unless relative PATH entries require workspace resolution. */
-async function inspectChatProgram(
+async function observeChatProgram(
   { definition: { agent }, chatProgram, supportsLocation }: StructuredAgentRuntimeMetadata,
   host: HealthHost,
-  cachedOnly = false,
-  cwd?: string
-): Promise<ObservedChatProgram> {
+  cachedOnly = false
+): Promise<NonNullable<AgentSessionAgentAvailability['chatProgram']>> {
   if (!chatProgram) {
-    return { status: 'unknown', refreshableOnMiss: false }
+    return 'unknown'
   }
   let shellEnv: Record<string, string>
   let settings: LaunchEnvironmentSettings
@@ -123,25 +109,9 @@ async function inspectChatProgram(
         throw error
       }
     )
-    if (cwd) {
-      if (!command) {
-        return { status: 'missing', refreshableOnMiss: true }
-      }
-      if (/[\\/]/.test(command)) {
-        const found = await resolveExecutableCommandAsync(resolve(cwd, command))
-        return { status: found ? 'available' : 'missing', refreshableOnMiss: false }
-      }
-      const found = !(await bareCommandAbsentFromSpawnPath(
-        command,
-        readWindowsDiscoveryPath(env) ?? env.PATH ?? env.Path,
-        cwd
-      ))
-      return { status: found ? 'available' : 'missing', refreshableOnMiss: !found }
-    }
     const { delimiter, isAbsolute } = process.platform === 'win32' ? win32 : posix
     if (isAbsolute(command)) {
-      const found = await resolveExecutableCommandAsync(command)
-      return { status: found ? 'available' : 'missing', refreshableOnMiss: false }
+      return 'available'
     }
     const path = (readWindowsDiscoveryPath(env) ?? env.PATH ?? env.Path ?? '').split(delimiter)
     // A literal `~` entry (e.g. macOS /etc/paths.d/dotnet-cli-tools) practically never names a
@@ -153,30 +123,18 @@ async function inspectChatProgram(
         return entry && !isAbsolute(entry) && !/^~(?:[\\/]|$)/.test(entry)
       })
     ) {
-      return { status: 'unknown', refreshableOnMiss: false }
+      return 'unknown'
     }
   } catch {
-    return { status: 'unknown', refreshableOnMiss: false }
+    return 'unknown'
   }
   if (
     supportsLocation(HOST_LOCATION) &&
     (await chatProgram.hostAlternative?.(shellEnv, settings))
   ) {
-    return { status: 'available', refreshableOnMiss: false }
+    return 'available'
   }
-  return {
-    status: chatProgram.installable?.() ? 'installable' : 'missing',
-    refreshableOnMiss: true
-  }
-}
-
-async function observeChatProgram(
-  metadata: StructuredAgentRuntimeMetadata,
-  host: HealthHost,
-  cachedOnly = false,
-  cwd?: string
-): Promise<NonNullable<AgentSessionAgentAvailability['chatProgram']>> {
-  return (await inspectChatProgram(metadata, host, cachedOnly, cwd)).status
+  return chatProgram.installable?.() ? 'installable' : 'missing'
 }
 
 /** True when a chat start would fail until Orca installs the agent's chat program on this host. */
@@ -193,56 +151,36 @@ export async function structuredAgentChatProgramNeedsInstall(
 
 async function isChatProgramAvailableOnHost(
   metadata: StructuredAgentRuntimeMetadata,
-  host: HealthHost,
-  cwd?: string,
-  refreshOnMiss = false
+  host: HealthHost
 ): Promise<boolean> {
   if (!metadata.supportsLocation(HOST_LOCATION)) {
     return false
   }
-  const check = async (): Promise<{ available: boolean; refreshableOnMiss: boolean }> => {
-    if (metadata.chatProgram?.onlyHostAlternative?.()) {
-      try {
-        const settings = host.requireStore().getSettings()
-        const env = await resolveHostStructuredAgentLaunchEnvironment(
-          metadata.definition.agent,
-          settings,
-          true
-        )
-        const available = Boolean(await metadata.chatProgram.hostAlternative?.(env, settings))
-        return { available, refreshableOnMiss: !available }
-      } catch {
-        return { available: false, refreshableOnMiss: false }
-      }
-    }
-    const observed = await inspectChatProgram(metadata, host, true, cwd).catch(
-      (): ObservedChatProgram => ({ status: 'unknown', refreshableOnMiss: false })
-    )
-    return {
-      available: chatProgramInstalled(observed.status),
-      refreshableOnMiss: observed.refreshableOnMiss
+  if (metadata.chatProgram?.onlyHostAlternative?.()) {
+    try {
+      const settings = host.requireStore().getSettings()
+      const env = await resolveHostStructuredAgentLaunchEnvironment(
+        metadata.definition.agent,
+        settings,
+        true
+      )
+      return Boolean(await metadata.chatProgram.hostAlternative?.(env, settings))
+    } catch {
+      return false
     }
   }
-  const askedAt = refreshOnMiss ? Date.now() : 0
-  const first = await check()
-  if (first.available || !refreshOnMiss || !first.refreshableOnMiss) {
-    return first.available
-  }
-  await refreshHostAgentBaseEnvironmentAfterMiss(askedAt)
-  return (await check()).available
+  return chatProgramInstalled(
+    await observeChatProgram(metadata, host, true).catch(() => 'unknown' as const)
+  )
 }
 
 /** One-shot single-agent check without starting the shared availability monitor; spawns only where resolution asks a file what it is. */
 export async function structuredAgentChatProgramInstalled(
   agent: string,
-  host: HealthHost,
-  cwd?: string,
-  options?: { refreshOnMiss?: boolean }
+  host: HealthHost
 ): Promise<boolean> {
   const metadata = structuredAgentRuntimeMetadata(agent)
-  return metadata
-    ? isChatProgramAvailableOnHost(metadata, host, cwd, options?.refreshOnMiss)
-    : false
+  return metadata ? isChatProgramAvailableOnHost(metadata, host) : false
 }
 
 /** `agents`' chat programs as this host has them now, from the shell facts the snapshot last captured. */
@@ -298,9 +236,9 @@ export function installStructuredAgentAvailability(
   runtimeHost: HealthHost
 ) {
   const readers = new Set<StructuredAgentAvailabilityReader>()
-  let latest: { agents: readonly AgentSessionAgentAvailability[]; revision: number } | undefined
+  let latest: readonly AgentSessionAgentAvailability[] | undefined
   let pass = 0
-  const derive = (capture = true): number => {
+  const derive = (capture = true): void => {
     const mine = ++pass
     // Explicit Refresh already captured; first use and settings changes need fresh facts.
     void (capture ? recaptureHostShellEnvironment() : Promise.resolve())
@@ -323,11 +261,10 @@ export function installStructuredAgentAvailability(
       .then((agents) => {
         // A newer pass supersedes this one, so nothing is owed after it.
         if (mine === pass) {
-          latest = { agents, revision: mine }
-          readers.forEach((read) => read(agents, mine))
+          latest = agents
+          readers.forEach((read) => read(agents))
         }
       })
-    return mine
   }
   store?.onSettingsChanged?.((updates) => {
     if (HEALTH_SETTINGS.some((key) => key in updates)) {
@@ -335,25 +272,17 @@ export function installStructuredAgentAvailability(
     }
   })
   onAgentsRefreshedOnHost(() => derive(false))
-  onManagedRuntimeReleasesChanged(() => {
-    derive(false)
-  })
-  onCustomAcpAgentsChanged(() => {
-    derive(false)
-  })
+  onManagedRuntimeReleasesChanged(() => derive(false))
+  onCustomAcpAgentsChanged(() => derive(false))
   // A host program's new answer (e.g. agy found incompatible at a chat start) changes its chat program.
-  ACP_LAUNCH_SPECS.forEach((spec) =>
-    spec.hostBackend?.onSelectionChanged?.(() => {
-      derive(false)
-    })
-  )
+  ACP_LAUNCH_SPECS.forEach((spec) => spec.hostBackend?.onSelectionChanged?.(() => derive(false)))
   derive()
   return {
     /** Reads the latest snapshot and every later one; returns the release. */
     subscribe(read: StructuredAgentAvailabilityReader): () => void {
       readers.add(read)
       if (latest) {
-        read(latest.agents, latest.revision)
+        read(latest)
       }
       return () => readers.delete(read)
     }

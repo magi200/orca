@@ -13,7 +13,7 @@ import { Text } from 'react-native'
 import { approvalRecordTool } from '#shared/agent-session/requests/prompts/agent-session-approval-tool'
 import { workerApprovalOfferedDecisions } from '#shared/orchestration/approvals/worker-approval-payload'
 import type { BotChatTreeWorker } from '#shared/bots/chat-tree/bot-chat-tree'
-import { ReadFirst } from '../../components/bottom-drawer/ReadFirst'
+import { RisenSheetRows } from '../../components/bottom-drawer/second-tap-guard'
 import { LIST_ROW_PADDING } from '../../components/list/ListGroup'
 import { useMobileTranslation } from '../../i18n/use-mobile-translation'
 import {
@@ -216,7 +216,7 @@ export function WorkerApprovalAnswers({
   })
   return (
     // Keyed, or a menu left open, or a tap on its way, would act on the worker's next prompt.
-    <ReadFirst key={entry.approval.approvalId}>
+    <RisenSheetRows key={entry.approval.approvalId}>
       {!summaryShownInRow ? (
         <Text testID="needs-you-worker-approval-summary" style={styles.summary}>
           {summaryLine}
@@ -224,7 +224,7 @@ export function WorkerApprovalAnswers({
       ) : null}
       <NeedsYouApprovalContext consent={consent} />
       <NeedsYouDecisionButtons choices={choices} title={title} disabled={disabled} />
-    </ReadFirst>
+    </RisenSheetRows>
   )
 }
 

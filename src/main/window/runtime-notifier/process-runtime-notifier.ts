@@ -149,18 +149,14 @@ export function ensureProcessRuntimeNotifier(
       targets.sendToWorktreeTabOwner(worktreeId, tabId, 'ui:terminalSplitEqualized'),
     focusTerminal: (tabId, worktreeId, leafId) =>
       targets.sendTabEvent('ui:focusTerminal', { tabId, worktreeId, leafId }),
-    revealTerminalPane: (target, options) => {
+    revealTerminalPane: (target) => {
       const { worktreeId, tabId, executionHostId } = target
       const ownerWindow = tabId
         ? targets.resolveWindowForWorktreeTab(worktreeId, tabId, executionHostId)
         : targets.resolveWindowForWorktree(worktreeId, executionHostId)
       return ownerWindow
-        ? revealTerminalPaneInWindow(
-            ownerWindow,
-            target,
-            state.windows.replySource,
-            () => state.windows.raiseWindow(ownerWindow),
-            options
+        ? revealTerminalPaneInWindow(ownerWindow, target, state.windows.replySource, () =>
+            state.windows.raiseWindow(ownerWindow)
           )
         : Promise.resolve(false)
     },

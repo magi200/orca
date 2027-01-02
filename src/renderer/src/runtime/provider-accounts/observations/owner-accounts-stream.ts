@@ -6,7 +6,6 @@ import {
   AUTOMATIC_ACCOUNT_SWITCH_PROVIDERS,
   type AutomaticAccountSwitchProvider
 } from '#shared/agent-accounts/automatic-switch-providers'
-import { isSharedBotEnvironment } from '@/runtime/hosts/shared-bot-hosts/shared-bot-environment'
 import { hostWindowEvent } from '@/lib/host-window-event'
 import { toRuntimeExecutionHostId } from '#shared/execution-host/execution-host'
 import type { PausedAccounts } from '#shared/settings/paused-accounts'
@@ -156,11 +155,6 @@ function snapshotState(
 }
 
 function connect(environmentId: string, stream: Stream): void {
-  // A shared bot's computer keeps its accounts to its owner, so there is nothing to ask for or retry.
-  if (isSharedBotEnvironment(environmentId)) {
-    publish(environmentId, stream, { snapshot: null, failure: 'unreachable' })
-    return
-  }
   let closed = false
   let disconnected = false
   let retry: ReturnType<typeof setTimeout> | undefined

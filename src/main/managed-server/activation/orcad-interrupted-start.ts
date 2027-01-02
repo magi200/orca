@@ -5,7 +5,7 @@ import {
   parseOrcadSlotProcess,
   stopNeverReadyOrcadCommand,
   type OrcadSlotProcess
-} from '../install/launch/orcad-never-ready-process'
+} from '../install/orcad-never-ready-process'
 import {
   parseOrcadStopOutcome,
   type OrcadStopOutcome
@@ -13,9 +13,10 @@ import {
 import {
   ORCAD_READINESS_WAIT_MAX_SECONDS,
   orcadLaunchExitedDuringWait,
+  orcadReadinessWaitCommand,
   parseOrcadReadinessWaitOutput
-} from '../install/launch/orcad-remote-readiness-wait'
-import { execOrcadRemote, runOrcadReadinessWait } from '../install/orcad-remote-runtime-control'
+} from '../install/orcad-remote-readiness-wait'
+import { execOrcadRemote } from '../install/orcad-remote-runtime-control'
 import type { OrcadSlotOptions } from './orcad-recovery-slot'
 import { ORCAD_SLOT_STOP_WAIT_SECONDS } from './orcad-slot-stop'
 
@@ -68,10 +69,13 @@ export async function waitOutInterruptedStart(
   const sleep = options.sleep ?? ((ms: number) => new Promise((r) => setTimeout(r, ms)))
   for (let left = waitMs; left > 0; left = deadline - Date.now()) {
     options.signal?.throwIfAborted()
-    const output = await runOrcadReadinessWait(
+    const output = await execOrcadRemote(
       options,
-      remoteDir,
-      Math.min(ORCAD_READINESS_WAIT_MAX_SECONDS, Math.ceil(left / 1000))
+      orcadReadinessWaitCommand(
+        options.host,
+        remoteDir,
+        Math.min(ORCAD_READINESS_WAIT_MAX_SECONDS, Math.ceil(left / 1000))
+      )
     )
     if (
       parseOrcadReadinessWaitOutput(options.host, output).state !== 'pending' ||

@@ -1,6 +1,5 @@
 import { readMcpServerTomlOwnership } from '../toml/config-toml-mcp-servers'
 import { join } from 'node:path'
-import { isDeepStrictEqual } from 'node:util'
 import { observeAgentStateFile } from '../codex-path-observation'
 import {
   recoverInterruptedGuardedFileOperation,
@@ -17,7 +16,7 @@ import {
   editStoredCodexBaseline,
   observeCodexSettingsBaseline,
   readCodexSettingsBaseline,
-  recordMirroredCodexPermissions
+  recordMirroredCodexRefusals
 } from './config-settings-baseline'
 import { getCodexConfigSyncStatus, reportCodexConfigSyncOutcome } from './config-sync-stall'
 import { preserveRuntimeConflictValues } from './codex-config-settings-preservation'
@@ -33,7 +32,6 @@ import {
   resolveCodexConfigMirrorHomes
 } from './codex-config-mirror-source'
 import { mergeSystemCodexConfigIntoRuntime } from './codex-config-mirror-merge'
-import { readMirroredToolApprovals } from './codex-config-tool-approvals'
 import {
   getLegacySharedHomeOwnership,
   mergeSystemConfigIntoLegacySharedConfig
@@ -110,8 +108,7 @@ function mirrorSystemConfigIntoManagedCodexHome(homes: CodexSettingsPromotionHom
     mirroredRegistrations: true,
     mirroredMcpServers: mirrorResult.mirroredMcpServerNames,
     mirroredMcpServerRoot: mirrorResult.mirroredMcpServerRoot,
-    mirroredRefusals: mirrorResult.mirroredRefusals,
-    mirroredToolApprovals: mirrorResult.mirroredToolApprovals
+    mirroredRefusals: mirrorResult.mirroredRefusals
   })
   return { ran: true, complete }
 }
@@ -162,7 +159,7 @@ export function syncSystemConfigIntoLegacySharedCodexHome(
   const daemonGuarded = codexDaemonSocketPathExceedsLimit(homes.runtimeHomePath)
   // A missing cloud-synced source does not prove the user cleared config.
   let mirroredRuntimeConfig = runtimeConfigBeforeMirror ?? ''
-  let recordPermissions: ReturnType<typeof recordMirroredCodexPermissions> | null = null
+  let changedRefusals: ReadonlySet<string> | null = null
   if (rawSystemConfig.trim() !== '') {
     const ownership = getLegacySharedHomeOwnership(
       observeCodexSettingsBaseline(homes.runtimeHomePath)
@@ -175,17 +172,8 @@ export function syncSystemConfigIntoLegacySharedCodexHome(
       daemonGuarded
     )
     mirroredRuntimeConfig = content
-    const toolApprovals = readMirroredToolApprovals(
-      rawSystemConfig,
-      content,
-      ownership.toolApprovals
-    )
-    if (
-      ownership.recorded &&
-      (ownership.refusals.symmetricDifference(mirroredRefusals).size > 0 ||
-        !isDeepStrictEqual(ownership.toolApprovals, toolApprovals))
-    ) {
-      recordPermissions = recordMirroredCodexPermissions(mirroredRefusals, toolApprovals)
+    if (ownership.recorded && ownership.refusals.symmetricDifference(mirroredRefusals).size > 0) {
+      changedRefusals = mirroredRefusals
     }
   }
   const nextRuntimeConfig = applyMeasuredRuntimeOwnedConfig(
@@ -203,8 +191,8 @@ export function syncSystemConfigIntoLegacySharedCodexHome(
       nextRuntimeConfig,
       RUNTIME_CONFIG_WRITE
     )
-  if (published && recordPermissions) {
-    editStoredCodexBaseline(homes.runtimeHomePath, recordPermissions)
+  if (published && changedRefusals) {
+    editStoredCodexBaseline(homes.runtimeHomePath, recordMirroredCodexRefusals(changedRefusals))
   }
 }
 
@@ -218,7 +206,6 @@ type CodexConfigMirrorResult =
       mirroredMcpServerNames: ReadonlySet<string>
       mirroredMcpServerRoot: boolean
       mirroredRefusals: ReadonlySet<string>
-      mirroredToolApprovals: ReadonlySet<string> | null
     }
 
 function syncSystemConfigIntoManagedCodexHomeUnsafe(
@@ -260,8 +247,7 @@ function syncSystemConfigIntoManagedCodexHomeUnsafe(
           preservedConflictKeys: new Set(),
           mirroredMcpServerNames: new Set(),
           mirroredMcpServerRoot: false,
-          mirroredRefusals: new Set(),
-          mirroredToolApprovals: new Set()
+          mirroredRefusals: new Set()
         }
   }
 
@@ -287,8 +273,7 @@ function syncSystemConfigIntoManagedCodexHomeUnsafe(
           preservedConflictKeys: new Set(),
           mirroredMcpServerNames: ownership.names,
           mirroredMcpServerRoot: ownership.ownsRoot,
-          mirroredRefusals: fresh.mirroredRefusals,
-          mirroredToolApprovals: readMirroredToolApprovals(rawSystemConfig, fresh.content)
+          mirroredRefusals: fresh.mirroredRefusals
         }
       : { status: 'superseded' }
   }
@@ -307,8 +292,7 @@ function syncSystemConfigIntoManagedCodexHomeUnsafe(
     realHomes,
     promotionPlan.mirroredMcpServers,
     promotionPlan.mirroredMcpServerRoot,
-    promotionPlan.mirroredRefusals,
-    promotionPlan.mirroredToolApprovals
+    promotionPlan.mirroredRefusals
   )
   const preserved = preserveRuntimeConflictValues(
     merged.content,
@@ -336,12 +320,7 @@ function syncSystemConfigIntoManagedCodexHomeUnsafe(
         preservedConflictKeys: preserved.keys,
         mirroredMcpServerNames,
         mirroredMcpServerRoot,
-        mirroredRefusals: merged.mirroredRefusals,
-        mirroredToolApprovals: readMirroredToolApprovals(
-          rawSystemConfig,
-          merged.content,
-          promotionPlan.mirroredToolApprovals
-        )
+        mirroredRefusals: merged.mirroredRefusals
       }
     : { status: 'superseded' }
 }

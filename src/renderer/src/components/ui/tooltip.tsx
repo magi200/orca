@@ -26,8 +26,6 @@ function TooltipProvider({
   )
 }
 
-export const TooltipSuppressionContext = React.createContext(false)
-
 type TooltipInstanceState = {
   open: boolean
   trigger: Element | null
@@ -190,10 +188,6 @@ function TooltipContent({
   )
   const composedRef = useComposedRefs(ref, trackContent)
   const isInvertedSurface = (variant ?? 'default') === 'default'
-
-  if (React.use(TooltipSuppressionContext)) {
-    return null
-  }
 
   return (
     <PortalContainerContext value={container}>

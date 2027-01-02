@@ -170,8 +170,6 @@ type ListMemo = {
   list: AgentSessionQueuedMessage[]
   rows: QueuedMessageRow[]
   pauses: DerivedQueuePause[]
-  /** Mail the list leaves out while its check runs; 'due' once that check ended. */
-  leftOut?: 'checking' | 'due'
 }
 /** Stable identity avoids repeated serialization on token frames. */
 const listMemos = new WeakMap<AgentSessionJournal, ListMemo>()
@@ -240,47 +238,20 @@ function publishBatchBlock(
   return next
 }
 
-/** A check ended: the next list shows all. True when the last one left mail out. */
-export function showLeftOutMail(journal: AgentSessionJournal): boolean {
-  const memo = listMemos.get(journal)
-  if (memo?.leftOut === 'checking') {
-    memo.leftOut = 'due'
-  }
-  return memo?.leftOut === 'due'
-}
-
-/** `checking`: the drain may be handing new mail to the running turn now. It is left out meanwhile,
- *  so mail taken at once is drawn only where it was taken; mail already published stays. */
-async function publishedQueueRows(
-  journal: AgentSessionJournal,
-  checking: () => boolean
-): Promise<ListMemo> {
+async function publishedQueueRows(journal: AgentSessionJournal): Promise<ListMemo> {
   const picksApply = isAgentSessionProviderSwitchReleased()
   const queue = journal.queuedMessages
   const key = `${queue.revision()}:${Number(picksApply)}:${queue.releasedMailTurn ?? ''}`
   const floor = JSON.stringify(journal.reopenFloor())
   const memo = listMemos.get(journal)
-  const leavesOut = (): boolean => memo?.leftOut !== 'due' && checking()
-  if (memo && memo.key === key && memo.floor === floor && (!memo.leftOut || leavesOut())) {
+  if (memo && memo.key === key && memo.floor === floor) {
     return memo
   }
-  const leaves = leavesOut()
   // Both reads capture queue facts synchronously with the memo key.
   const [rows, pauses] = await Promise.all([queue.list(), queue.pauses()])
-  if (leaves && !leavesOut()) {
-    // The check ended meanwhile, so these rows may still hold mail it handed over.
-    return publishedQueueRows(journal, checking)
-  }
-  const published = leaves ? publications.get(journal)?.queuedMessages : undefined
-  const known = published && new Set(published.map((card) => card.messageId))
-  const listed = known
-    ? rows.filter(
-        (row) => row.state !== 'waiting' || row.body.from === undefined || known.has(row.messageId)
-      )
-    : rows
-  const list = computePublishedQueuedMessages(listed, pauses, picksApply)
+  const list = computePublishedQueuedMessages(rows, pauses, picksApply)
   if (list.length >= 2) {
-    list[0]!.batchRevision = queueBatchRevision(journal.physicalCursor().epoch, listed, pauses)
+    list[0]!.batchRevision = queueBatchRevision(journal.physicalCursor().epoch, rows, pauses)
   }
   const serialized = JSON.stringify(list)
   const next = {
@@ -289,8 +260,7 @@ async function publishedQueueRows(
     serialized,
     list: memo?.serialized === serialized ? memo.list : list,
     rows,
-    pauses,
-    ...(listed.length < rows.length ? { leftOut: 'checking' as const } : {})
+    pauses
   }
   listMemos.set(journal, next)
   return next
@@ -309,11 +279,10 @@ function sameQueuePause(
 export async function readQueuePublication(
   journal: AgentSessionJournal,
   gate: QueueSendGate,
-  inLane = false,
-  checking: () => boolean = () => false
+  inLane = false
 ): Promise<QueuePublication | null> {
   const read = async () => {
-    const memo = await publishedQueueRows(journal, checking)
+    const memo = await publishedQueueRows(journal)
     const { rows: cardRows, pauses } = memo
     const personal = { queue: { cards: new Map(cardRows.map((row) => [row.messageId, row])) } }
     const limitCut = await queuePauseUsageLimitCut(journal, pauses, cardRows)
@@ -372,11 +341,10 @@ export async function readQueuePublication(
 export async function tryReadQueuePublication(
   journal: AgentSessionJournal | undefined,
   gate: QueueSendGate,
-  inLane = false,
-  checking?: () => boolean
+  inLane = false
 ): Promise<QueuePublication | null | undefined> {
   try {
-    return journal ? await readQueuePublication(journal, gate, inLane, checking) : undefined
+    return journal ? await readQueuePublication(journal, gate, inLane) : undefined
   } catch {
     return undefined
   }

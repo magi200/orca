@@ -5,19 +5,23 @@ import { reconnectSshTargetForRendererStartup } from './ssh-startup-reconnect'
 
 const SSH_RECONNECT_TIMEOUT_MS = 15_000
 
-/** Reconnects prior live SSH targets before terminals attach. Awaits only blockingConnectionIds; passphrase hosts are left to the user, and background or timed-out connects go on in main. */
+/** Reconnect prior live SSH targets before terminal attach. Await only blockingConnectionIds; defer background/passphrase/timed-out hosts for focus reattach without stacked dialogs. Main’s connects continue and focused panes join the same in-flight request. */
 export async function restoreSshConnectionsForStartup(args: {
   connectionIds: string[]
   /** Targets whose panes mount as soon as the startup gate opens. Omitted = await all. */
   blockingConnectionIds?: readonly string[]
   /** Registered managed-orcad environment IDs; a fenced host whose environment is not registered yet may still have an interrupted initial migration to resume (#71865). */
   registeredEnvironmentIds?: ReadonlySet<string>
+  setDeferredSshReconnectTargets: (targetIds: string[]) => void
+  removeDeferredSshReconnectTarget: (targetId: string) => void
   publishSshConnectionState: (targetId: string, state: SshConnectionState) => void
 }): Promise<void> {
   const {
     connectionIds,
     blockingConnectionIds,
     registeredEnvironmentIds,
+    setDeferredSshReconnectTargets,
+    removeDeferredSshReconnectTarget,
     publishSshConnectionState
   } = args
   const allTargets = await timeRendererStartupStep('ssh-list-targets', () =>
@@ -42,7 +46,7 @@ export async function restoreSshConnectionsForStartup(args: {
     return [{ targetId, needsPassphrase: target.lastRequiredPassphrase ?? false }]
   })
 
-  const passphraseTargetCount = targets.filter((t) => t.needsPassphrase).length
+  const passphraseTargetIds = targets.filter((t) => t.needsPassphrase).map((t) => t.targetId)
   const blocking = blockingConnectionIds ? new Set(blockingConnectionIds) : null
   const eagerTargets = targets.filter(
     (t) => !t.needsPassphrase && (blocking === null || blocking.has(t.targetId))
@@ -51,19 +55,33 @@ export async function restoreSshConnectionsForStartup(args: {
     (t) => !t.needsPassphrase && blocking !== null && !blocking.has(t.targetId)
   )
 
+  const deferredTargetIds = [...passphraseTargetIds, ...backgroundTargets.map((t) => t.targetId)]
+  if (deferredTargetIds.length > 0) {
+    setDeferredSshReconnectTargets(deferredTargetIds)
+  }
+
+  // Track connected targets so timeout’s whole-list rewrite cannot redefer successful background hosts.
+  const connectedBackgroundTargetIds = new Set<string>()
   // Start background connects before awaited group so early successes restore as ordinary connected targets.
   for (const { targetId } of backgroundTargets) {
     void reconnectSshTargetForRendererStartup({
       targetId,
       connect: (id) => window.api.ssh.connect({ targetId: id, automatic: true }),
-      publishState: publishSshConnectionState,
+      publishState: (id, state) => {
+        publishSshConnectionState(id, state)
+        if (state.status === 'connected') {
+          // Clear deferral as soon as reachable or fresh panes take deferred spawn instead of normal restoration.
+          connectedBackgroundTargetIds.add(id)
+          removeDeferredSshReconnectTarget(id)
+        }
+      },
       onFailure: (id, error) => {
         console.warn(`SSH background auto-reconnect failed for ${id}:`, error)
       }
     })
   }
 
-  // Timed-out connects continue in main.
+  // Timed-out connects continue in main; defer their PTY attach until focus.
   const timedOutTargets: string[] = []
   await timeRendererStartupStep(
     'ssh-reconnect',
@@ -86,10 +104,16 @@ export async function restoreSshConnectionsForStartup(args: {
       ),
     {
       eagerTargets: eagerTargets.length,
-      deferredTargets: passphraseTargetCount,
+      deferredTargets: passphraseTargetIds.length,
       backgroundTargets: backgroundTargets.length
     }
   )
+  if (timedOutTargets.length > 0) {
+    setDeferredSshReconnectTargets([
+      ...deferredTargetIds.filter((id) => !connectedBackgroundTargetIds.has(id)),
+      ...timedOutTargets
+    ])
+  }
 
   // Older/wrapped connect providers omit state; poll main once before restore for compatibility.
   for (const { targetId } of eagerTargets) {

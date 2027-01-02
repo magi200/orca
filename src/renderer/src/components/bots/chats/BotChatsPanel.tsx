@@ -47,7 +47,6 @@ import { useBotPictureSetting } from '../../settings/bots/use-bot-picture-settin
 import { BotChatsSkeleton } from './BotChatsSkeleton'
 import { BotChatsPersonFilter } from './BotChatsPersonFilter'
 import { botPersonPickName, useBotPeoplePick } from '../access/BotPersonPickItems'
-import { seesOthersWorkspaces } from '@/runtime/teammate-view/teammate-view-owner'
 import { useBotPersonFilter } from '../items/list/use-bot-items-filter'
 import {
   botChatPickParam,
@@ -92,10 +91,7 @@ export function BotChatsTab({
   const connecting = useBotHostDown(bot.hostId) === 'connecting'
   // The people the filter offers as this viewer sees them, the viewer first; null when unshared.
   const entries = useBotPeoplePick(bot)
-  const [savedPick, setPick] = useBotPersonFilter(`chats:${botRefKey(bot)}`)
-  const picksPeople = seesOthersWorkspaces(bot)
-  const picked = picksPeople ? savedPick : null
-  const picker = picksPeople ? entries : null
+  const [picked, setPick] = useBotPersonFilter(`chats:${botRefKey(bot)}`)
   // The viewer's own chats until another pick; a person no longer shared with falls back to it.
   const pick = botPersonPick(entries, picked)
   const own = entries?.[0] !== undefined && sameBotPersonPick(pick, entries[0].pick)
@@ -236,7 +232,9 @@ export function BotChatsTab({
               aria-label={searchLabel}
               density="compact"
               inset="leadingIcon"
-              adornment={picker && query ? 'shortcutStatic' : picker || query ? 'trailing' : 'none'}
+              adornment={
+                entries && query ? 'shortcutStatic' : entries || query ? 'trailing' : 'none'
+              }
               disabled={offline}
             />
             {query ? (
@@ -249,7 +247,7 @@ export function BotChatsTab({
                     aria-label={clearLabel}
                     className={cn(
                       'absolute top-1/2 size-5.5 -translate-y-1/2',
-                      picker ? 'right-6' : 'right-0.5'
+                      entries ? 'right-6' : 'right-0.5'
                     )}
                     onClick={clearSearch}
                   >
@@ -259,9 +257,9 @@ export function BotChatsTab({
                 <TooltipContent side="bottom">{clearLabel}</TooltipContent>
               </Tooltip>
             ) : null}
-            {picker ? (
+            {entries ? (
               <BotChatsPersonFilter
-                entries={picker}
+                entries={entries}
                 pick={pick}
                 onPick={(next) => {
                   if (!sameBotPersonPick(next, pick)) {
@@ -287,11 +285,11 @@ export function BotChatsTab({
               tree.state === 'loading' || connecting ? (
                 <BotChatsSkeleton />
               ) : (
-                <ChatsReadNote hostId={bot.hostId} retry={tree.retry} />
+                <ChatsReadNote retry={tree.retry} />
               )
             ) : null}
             {!searching && chats.length > 0 && tree.refreshFailed && !offline ? (
-              <ChatsReadNote hostId={bot.hostId} retry={tree.retry} />
+              <ChatsReadNote retry={tree.retry} />
             ) : null}
             {searching && chatHits.length > 0 ? (
               <div className={HEADING}>{t('bots.chats.title', 'Chats')}</div>

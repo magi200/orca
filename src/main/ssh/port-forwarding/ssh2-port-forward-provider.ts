@@ -47,8 +47,7 @@ export class Ssh2PortForwardProvider implements SshPortForwardProvider {
               return
             }
             socket.pipe(channel).pipe(socket)
-            // destroySoon lets pending response bytes flush before the socket is torn down.
-            channel.on('close', () => socket.destroySoon())
+            channel.on('close', () => socket.destroy())
             channel.on('error', () => socket.destroy())
             socket.on('close', () => channel.close())
           }

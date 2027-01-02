@@ -105,7 +105,7 @@ export function pendingAsyncQuestionPrompt(
 }
 
 /** Single-chat open async question: in-memory summary first, else one read-only point query at rest. */
-async function readOpenAsyncQuestion(
+export async function readOpenAsyncQuestion(
   chat: ConversationChat | null,
   sessionId: string,
   signal?: AbortSignal,

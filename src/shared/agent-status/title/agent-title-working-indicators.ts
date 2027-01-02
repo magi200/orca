@@ -5,9 +5,6 @@ import {
   QUARTER_CIRCLE_SPINNER_RE
 } from './agent-title-glyphs'
 import { containsAgentName, STRONG_WORKING_KEYWORDS_RE_GLOBAL } from './agent-title-core'
-import { detectAgentStatusFromTitle } from './agent-title-status'
-import { clearCursorWorkingTitle } from './providers/cursor-terminal-title'
-import { clearMCodeWorkingTitle } from './providers/mcode-terminal-title'
 import { clearPiStateWorkingMarker } from './providers/pi-state-title-marker'
 
 /**
@@ -20,12 +17,7 @@ export function clearWorkingIndicators(title: string): string {
     return clearedPiStateMarker
   }
 
-  const sessionName = clearCursorWorkingTitle(title) ?? clearMCodeWorkingTitle(title)
-  if (sessionName !== null && detectAgentStatusFromTitle(sessionName) !== 'working') {
-    return sessionName
-  }
-
-  let cleaned = sessionName ?? title
+  let cleaned = title
 
   cleaned = cleaned.replace(GEMINI_WORKING, '')
   cleaned = cleaned.replace(GEMINI_SILENT_WORKING, '')
@@ -44,6 +36,5 @@ export function clearWorkingIndicators(title: string): string {
   }
 
   cleaned = cleaned.replace(/\s{2,}/g, ' ').trim()
-  // A session name made only of working glyphs clears to empty; the original title would read as working again.
-  return cleaned || (sessionName === null ? title : '')
+  return cleaned || title
 }

@@ -20,7 +20,6 @@ import {
   storedExtraAgentArgs
 } from '#shared/automations/launch/automation-extra-agent-args-record'
 import { settleAutomationTriggers } from '../../webhooks/webhook-rule-check'
-import { departureOf } from '#shared/bots/move/bot-move'
 import { deriveAutomationExecutionTargetForCreate } from '#shared/automations/ownership/automation-execution-target'
 import {
   assertAutomationDestination,
@@ -59,10 +58,8 @@ export type AutomationDefinitionOperations = {
   ) => void
 }
 
-/** Without those of a bot that went to another computer, which has them now. */
 export function listAutomations(state: PersistedState): Automation[] {
   return (state.automations ?? [])
-    .filter(({ bot }) => !bot || departureOf(state, bot.botId)?.state !== 'gone')
     .map((automation) => automationWithLaunchSetup(normalizeAutomationSessionReuse(automation)))
     .sort((left, right) => left.name.localeCompare(right.name))
 }

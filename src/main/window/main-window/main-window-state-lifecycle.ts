@@ -10,8 +10,6 @@ import {
   isWindowlessLaunch,
   showWindowWithoutStealingFocus
 } from '../activation/foreground-activation-policy'
-import { appWindowList } from '../window-list/app-window-list-coordinator'
-import { displayForBounds } from '../window-list/window-list-restore-plan'
 import { restoreMacFullScreen, type MacFullScreenRestore } from './mac-full-screen-restore'
 import { MIN_HEIGHT, MIN_WIDTH, syncWindowChrome } from './main-window-visual-lifecycle'
 
@@ -112,16 +110,6 @@ export function installMainWindowStateLifecycle(args: {
   let boundsTimer: ReturnType<typeof setTimeout> | null = null
   // Teardown emits near-minimum bounds; freeze writes once closing to preserve remembered size.
   let windowClosing = false
-  const saveMaximized = (): void => {
-    const saved = nativeSettings?.getUI().windowBounds
-    const bounds = appWindowList.readNormalBounds(mainWindow)
-    // On the same display the saved bounds are still right.
-    const moved = bounds && (!saved || displayForBounds(bounds)?.id !== displayForBounds(saved)?.id)
-    void nativeSettings?.requestCoreWrite({
-      kind: 'ui',
-      updates: { windowMaximized: true, ...(moved ? { windowBounds: bounds } : {}) }
-    })
-  }
   const saveBounds = (): void => {
     if (boundsTimer) {
       clearTimeout(boundsTimer)
@@ -134,7 +122,7 @@ export function installMainWindowStateLifecycle(args: {
       // Persist maximized state and bounds atomically, including near-minimum rejection.
       const isMaximized = mainWindow.isMaximized()
       if (isMaximized) {
-        saveMaximized()
+        void nativeSettings?.requestCoreWrite({ kind: 'ui', updates: { windowMaximized: true } })
         return
       }
       const bounds = mainWindow.getBounds()
@@ -163,10 +151,6 @@ export function installMainWindowStateLifecycle(args: {
     if (boundsTimer) {
       clearTimeout(boundsTimer)
       boundsTimer = null
-      // Quitting right after moving a maximized window must not lose its new display.
-      if (!mainWindow.isDestroyed() && mainWindow.isMaximized() && !mainWindow.isFullScreen()) {
-        saveMaximized()
-      }
     }
   }
   app.on('before-quit', freezeBoundsOnQuit)
@@ -175,7 +159,7 @@ export function installMainWindowStateLifecycle(args: {
     if (windowClosing) {
       return
     }
-    saveMaximized()
+    void nativeSettings?.requestCoreWrite({ kind: 'ui', updates: { windowMaximized: true } })
     mainWindow.webContents.send('window:maximize-changed', true)
   })
   mainWindow.on('unmaximize', () => {

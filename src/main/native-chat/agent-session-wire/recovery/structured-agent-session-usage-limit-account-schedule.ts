@@ -1,5 +1,4 @@
 import {
-  NATIVE_CHAT_USAGE_LIMIT_MAX_OVERDUE_MS,
   isNativeChatUsageLimitCutSchedulable,
   type NativeChatUsageLimitCut
 } from '#shared/native-chat/transcript/continuation/native-chat-usage-limit-cut'
@@ -23,13 +22,8 @@ export function isAccountHoldSchedulable(
     resetsAt: number
   }
 ): cut is NativeChatUsageLimitCut & { resetsAt: number; turnEndedAt: number } {
-  if (!isNativeChatUsageLimitCutSchedulable(cut, Number.NEGATIVE_INFINITY)) {
-    return false
-  }
-  const { resetsAt } = verdict(cut)
-  // A move's time can precede the reset the chat still waits for; overdue counts from the later.
   return (
-    isNativeChatUsageLimitCutSchedulable({ ...cut, resetsAt }, Number.NEGATIVE_INFINITY) &&
-    now - Math.max(cut.resetsAt, resetsAt) <= NATIVE_CHAT_USAGE_LIMIT_MAX_OVERDUE_MS
+    isNativeChatUsageLimitCutSchedulable(cut, Number.NEGATIVE_INFINITY) &&
+    isNativeChatUsageLimitCutSchedulable({ ...cut, ...verdict(cut) }, now)
   )
 }

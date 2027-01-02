@@ -1,14 +1,11 @@
-import { useContext } from 'react'
 import { View } from 'react-native'
 import { ChevronLeft, RefreshCw } from 'lucide-react-native'
 import { MobileSegmentedControl } from '../../components/controls/MobileSegmentedControl'
 import { NavBar } from '../../components/nav-bar/NavBar'
-import { FoldListButton } from '../../components/nav-bar/FoldListButton'
 import { NavBarButton } from '../../components/nav-bar/NavBarButton'
 import { useHostProfile } from '../../host-catalog/use-host-profile'
 import { useHostDisplay } from '../../host-descriptors/use-host-display'
 import { useMobileTranslation } from '../../i18n/use-mobile-translation'
-import { ListFoldContext } from '../../layout/list-fold'
 import { useRefreshHint } from '../../query/refresh-hint'
 import { spacing } from '../../theme/mobile-theme'
 import { themedStyleSheet, useThemedStyles } from '../../theme/themed-styles'
@@ -29,9 +26,8 @@ export function renderMobileTasksChrome(
   tabLists: TaskTabLists
 ) {
   return (
-    <View ref={model.setTaskCopyFeedbackRootRef} style={model.styles.topChrome}>
-      <MobileTasksNavBar model={model} />
-      <MobileTasksTabs model={model} tabLists={tabLists} />
+    <View ref={model.setTaskCopyFeedbackRootRef}>
+      <MobileTasksNavBar model={model} tabLists={tabLists} />
     </View>
   )
 }
@@ -67,7 +63,13 @@ function MobileTasksTabs({
   )
 }
 
-function MobileTasksNavBar({ model }: { model: ConnectionPresentationModel & BoardRefresh }) {
+function MobileTasksNavBar({
+  model,
+  tabLists
+}: {
+  model: ConnectionPresentationModel & BoardRefresh
+  tabLists: TaskTabLists
+}) {
   const {
     githubProjectLoading,
     githubProjectRefreshing,
@@ -85,7 +87,6 @@ function MobileTasksNavBar({ model }: { model: ConnectionPresentationModel & Boa
   } = model
   const t = useMobileTranslation()
   const showRefreshLine = useRefreshHint(revalidating)
-  const fold = useContext(ListFoldContext)
   const host = useHostProfile(hostId)
   const hostTitle = useHostDisplay(host).title
   return (
@@ -102,16 +103,14 @@ function MobileTasksNavBar({ model }: { model: ConnectionPresentationModel & Boa
       // The host's name alone, as Automations and MCP show it; blank until it loads, never "Host".
       subtitle={host ? hostTitle : ''}
       trailing={
-        <>
-          <NavBarButton
-            icon={RefreshCw}
-            accessibilityLabel={t('common.refresh', 'Refresh')}
-            disabled={!taskUiReady || loading || refreshing || githubProjectLoading}
-            onPress={isGithubProjectSearch ? refreshGitHubProject : refreshTasks}
-          />
-          {fold ? <FoldListButton fold={fold} /> : null}
-        </>
+        <NavBarButton
+          icon={RefreshCw}
+          accessibilityLabel={t('common.refresh', 'Refresh')}
+          disabled={!taskUiReady || loading || refreshing || githubProjectLoading}
+          onPress={isGithubProjectSearch ? refreshGitHubProject : refreshTasks}
+        />
       }
+      accessory={<MobileTasksTabs model={model} tabLists={tabLists} />}
       // A pull has its own spinner on the list it pulled.
       refreshing={
         !(isGithubProjectSearch ? pullingBoard : pullingTasks) &&
@@ -122,5 +121,5 @@ function MobileTasksNavBar({ model }: { model: ConnectionPresentationModel & Boa
 }
 
 const stylesSheet = themedStyleSheet(() => ({
-  tabs: { marginHorizontal: spacing.lg, marginTop: spacing.xs, marginBottom: spacing.xs }
+  tabs: { marginHorizontal: spacing.lg, marginTop: spacing.xs }
 }))

@@ -8,8 +8,6 @@ import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
 import type { Bot } from '../../../../../shared/bot-types'
 import { botAgentLabel } from '../core/bot-presentation'
-import { recomputeOn } from '@/lib/recompute-on'
-import { useHostAgentCatalogRevision } from '@/runtime/native-chat/agent-catalogs/use-host-structured-agent'
 import { botToolSubtitle, botToolTitle } from '../../../../../shared/bots/tools/bot-tool-labels'
 import { botToolErrorMessage, removeBotTool } from '../tools/bot-tools-client'
 import { useBotToolSignInAction } from '../tools/bot-tool-sign-in-action'
@@ -60,10 +58,6 @@ export function BotToolAppRow({
   const [busy, setBusy] = useState(false)
   const [editing, setEditing] = useState(false)
   const rowKey = useContext(BotConnectorRowKey)
-  const { revision, statuses } = useHostAgentCatalogRevision(bot.hostId)
-  const agentLabel = recomputeOn([revision, statuses], () =>
-    botAgentLabel(bot.agent, bot.hostId, statuses)
-  )
   const name = app?.name ?? botToolTitle(tool.name)
   const line = app ? botMcpAppLine(app, t) : botToolSubtitle(tool)
   const run = (action: () => Promise<unknown>): void => {
@@ -215,10 +209,10 @@ export function BotToolAppRow({
                     ? t('bots.toolApp.signInOrca', 'Works with Claude and Codex')
                     : problem?.kind === 'sign-in'
                       ? t('bots.toolApp.signInMissing', '{{agent}} isn’t signed in', {
-                          agent: agentLabel
+                          agent: botAgentLabel(bot.agent)
                         })
                       : t('bots.toolApp.signInHeld', 'Held by {{agent}}', {
-                          agent: agentLabel
+                          agent: botAgentLabel(bot.agent)
                         })
                 }
               ])

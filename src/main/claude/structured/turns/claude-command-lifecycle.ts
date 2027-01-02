@@ -48,11 +48,10 @@ export function observeClaudeCommandLifecycle(
     return
   }
   const state = message.state
-  const mayHaveStarted = waiter.commandLifecycle === 'started' || waiter.sentBeforeReopen === true
   if (state === 'started' || (state === 'queued' && waiter.commandLifecycle !== 'started')) {
     // Redelivery can emit queued again after started.
     waiter.commandLifecycle = state
-  } else if (isTerminalState(state) && mayHaveStarted) {
+  } else if (isTerminalState(state) && waiter.commandLifecycle === 'started') {
     releaseClaudeDispatchWaitersInDoubt(
       session,
       [waiter],
@@ -135,13 +134,9 @@ export function claudeHeldSends(session: ClaudeSession): ReadonlySet<string> {
   ])
 }
 
-/** Pending lifecycle-tracked or pre-reopen sends must keep the idle sweep from resting the child. */
+/** Pending lifecycle-tracked sends must keep the idle sweep from resting the child. */
 export function claudeHoldsDispatch(session: ClaudeSession | undefined): boolean {
-  return (
-    session?.dispatchWaiters.some(
-      (waiter) => waiter.commandLifecycle !== undefined || waiter.sentBeforeReopen === true
-    ) ?? false
-  )
+  return session?.dispatchWaiters.some((waiter) => waiter.commandLifecycle !== undefined) ?? false
 }
 
 /** Idle can precede reading or starting a send; release only sends Claude started, or read and passed over. */

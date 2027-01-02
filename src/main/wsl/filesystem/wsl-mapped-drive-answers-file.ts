@@ -53,7 +53,7 @@ function sharesOf(answers: readonly WslMappedDriveAnswer[]): string {
   )
 }
 
-function wslMappedDriveAnswersPath(userDataPath: string): string {
+export function wslMappedDriveAnswersPath(userDataPath: string): string {
   return join(userDataPath, FILE_NAME)
 }
 

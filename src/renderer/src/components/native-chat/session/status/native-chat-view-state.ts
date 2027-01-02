@@ -39,10 +39,10 @@ export function selectNativeChatViewState(
   return { kind: 'empty' }
 }
 
-/** Before the first read, resumes and launches restored after a restart remain reading while launch/read can deliver history; failed/unconfirmed ones are unread, new/cancelled chats known. */
+/** Before the first read, resumes remain reading while launch/read can deliver history; failed/unconfirmed resumes are unread, new/cancelled chats known. */
 export function structuredChatHistoryPhase(
   launch: {
-    launch?: { kind: 'new' | 'resume'; restored?: true }
+    launch?: { kind: 'new' | 'resume' }
     lifecycle: StructuredAgentSessionLaunchLifecycle | null
     transportEnabled: boolean
   },
@@ -53,8 +53,7 @@ export function structuredChatHistoryPhase(
   }
 ): 'reading' | 'unread' | 'known' {
   const readStatus = read.status
-  const startedHere = launch.launch?.kind === 'new' && !launch.launch.restored
-  if (startedHere || !read.readable) {
+  if (launch.launch?.kind === 'new' || !read.readable) {
     return 'known'
   }
   if (launch.transportEnabled) {

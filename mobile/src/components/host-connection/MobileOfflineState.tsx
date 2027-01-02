@@ -14,14 +14,12 @@ import { useRedial } from './use-redial'
 /** The computer is unreachable and the screen has nothing to show: say so and offer a reconnect. */
 export function MobileOfflineState({
   hostName,
-  title,
   message,
   onReconnect,
   bottomInset
 }: {
   /** By default the computer this route is on. */
   hostName?: string | null
-  title?: string
   /** Replaces the default advice, e.g. with when the stored data around this state was read. */
   message?: string
   /** By default redials this route's computer, unless only a server behind it is out; null for one the phone can't dial. */
@@ -47,10 +45,9 @@ export function MobileOfflineState({
     <MobileStateView
       icon={WifiOff}
       title={
-        title ??
-        (host
+        host
           ? t('common.offline.waitingFor', 'Waiting for {{host}}', { host })
-          : t('common.offline.waiting', 'Waiting for your computer'))
+          : t('common.offline.waiting', 'Waiting for your computer')
       }
       message={
         message ??

@@ -37,7 +37,7 @@ export type RawGiteaCombinedStatus = {
   statuses?: RawGiteaCommitStatus[] | null
 }
 
-type RawGiteaCommitStatus = {
+export type RawGiteaCommitStatus = {
   status?: string | null
   state?: string | null
 }

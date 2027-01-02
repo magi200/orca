@@ -269,18 +269,18 @@ export function selectPersistedModelId(args: {
   return picks.find((pick) => pick !== undefined && args.isAvailable(pick))
 }
 
-type ThinkingLevelArgs = {
+export function resolveThinkingLevel(args: {
   model: CommitMessageAiModelCapability
   source: SourceControlAiSettings
   legacy: CommitMessageAiSettings | null | undefined
   repoOverrides: RepoSourceControlAiOverrides | null | undefined
   operation: AiTextOperation
   agentId: TuiAgent
-}
-
-/** The effort saved for this model, when the model still offers it. */
-export function savedThinkingLevel(args: ThinkingLevelArgs): string | undefined {
+}): string | undefined {
   const { model, source, legacy, repoOverrides, operation, agentId } = args
+  if (!model.thinkingLevels?.length) {
+    return undefined
+  }
   const operationLevel =
     (isGlobalAiTextAction(operation)
       ? undefined
@@ -294,11 +294,7 @@ export function savedThinkingLevel(args: ThinkingLevelArgs): string | undefined 
       : (operationLevel ??
         source.selectedThinkingByModel[model.id] ??
         legacy?.selectedThinkingByModel?.[model.id])
-  return model.thinkingLevels?.find((level) => level.id === persisted)?.id
-}
-
-export function resolveThinkingLevel(args: ThinkingLevelArgs): string | undefined {
-  return args.model.thinkingLevels?.length
-    ? (savedThinkingLevel(args) ?? args.model.defaultThinkingLevel)
-    : undefined
+  return model.thinkingLevels.some((level) => level.id === persisted)
+    ? persisted
+    : model.defaultThinkingLevel
 }

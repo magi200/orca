@@ -2,7 +2,7 @@ import { requireStrictJiraSite } from './jira-read-failure'
 import type { JiraProjectStatusOrder, JiraTransition } from '#shared/jira/jira-types'
 import { acquire, release } from './request-queue'
 import { apiBasePath, JiraApiError, jiraRequest } from './authenticated-request'
-import { getClients, isAuthError } from './client'
+import { clearToken, getClients, isAuthError } from './client'
 import { mapCreateField, mapStatus } from './jira-issue-mapping'
 import {
   asFiniteNumber,
@@ -48,6 +48,7 @@ export async function listTransitions(
     }))
   } catch (error) {
     if (isAuthError(error)) {
+      await clearToken(entry)
       throw error
     }
     console.warn('[jira] listTransitions failed:', error)
@@ -126,6 +127,7 @@ export async function getProjectStatusOrder(
     return { statusIdsByColumn, ...(boardColumns.length ? { columns: boardColumns } : {}) }
   } catch (error) {
     if (isAuthError(error)) {
+      await clearToken(entry)
       throw error
     }
     console.warn('[jira] getProjectStatusOrder failed:', error)

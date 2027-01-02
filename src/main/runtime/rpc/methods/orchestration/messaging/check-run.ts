@@ -137,9 +137,26 @@ export async function checkRunMailbox(
     return pending.result
   }
   const acknowledged = pending.acknowledged
-  const showAll = params.all === true || (params.unread === false && params.peek !== true)
-  const readOnly = showAll || params.peek
-  const readOnlyResult = (messages: MessageRow[]) => ({
+  if (params.all || (params.unread === false && !params.peek)) {
+    const messages = db.runDeliveries.getRunMailboxHistory(run.id, 100, typeFilter)
+    const result = {
+      messages: exposeMessages(messages),
+      count: messages.length,
+      acknowledged: acknowledged ?? null
+    }
+    if (params.format || params.inject) {
+      return {
+        ...result,
+        formatted: messages
+          .map((message) => formatMessageBanner(message, { senderRecords: db }))
+          .join('\n\n'),
+        runId: run.id
+      }
+    }
+    return { ...result, runId: run.id }
+  }
+
+  const peekResult = (messages: MessageRow[]) => ({
     runId: run.id,
     messages: exposeMessages(messages),
     count: messages.length,
@@ -152,23 +169,17 @@ export async function checkRunMailbox(
         }
       : {})
   })
-  const audienceReader = showAll
-    ? undefined
-    : resolveRunMailboxAudienceReader({
-        runtime,
-        db,
-        runId: run.id,
-        consumerGeneration: generation,
-        sessionId: args.reader?.sessionId ?? currentRunCoordinatorOrcaSessionId(run) ?? undefined
-      })
-  const readMessages = () => {
-    if (showAll) {
-      return db.runDeliveries.getRunMailboxHistory(run.id, 100, typeFilter)
-    }
-    return audienceReader
+  const audienceReader = resolveRunMailboxAudienceReader({
+    runtime,
+    db,
+    runId: run.id,
+    consumerGeneration: generation,
+    sessionId: args.reader?.sessionId ?? currentRunCoordinatorOrcaSessionId(run) ?? undefined
+  })
+  const readPeek = () =>
+    audienceReader
       ? audienceReader.readPeek(100, typeFilter)
       : db.runDeliveries.getUnreadRunMailbox(run.id, 100, typeFilter)
-  }
   const result = (batch: MailboxDeliveryBatch | undefined) => {
     const receipt = deliveryReceipt({
       db,
@@ -213,10 +224,10 @@ export async function checkRunMailbox(
       record: args.recordMutationReceipt,
       wake
     })
-  if (readOnly) {
-    const messages = readMessages()
-    if (messages.length > 0 || !params.wait) {
-      return readOnlyResult(messages)
+  if (params.peek) {
+    const peeked = readPeek()
+    if (peeked.length > 0 || !params.wait) {
+      return peekResult(peeked)
     }
   } else {
     const current = await takeDelivery(params.wait ? typeFilter : undefined)
@@ -271,17 +282,12 @@ export async function checkRunMailbox(
           cancelled: waitResult === 'cancelled',
           connectionLost: waitResult === 'cancelled' && signal?.aborted === true
         }
-        return readOnly ? { ...readOnlyResult([]), ...ended } : { ...result(undefined), ...ended }
+        return params.peek ? { ...peekResult([]), ...ended } : { ...result(undefined), ...ended }
       }
-      if (readOnly) {
-        const messages = readMessages()
-        if (messages.length > 0 || !audienceReader) {
-          return {
-            ...readOnlyResult(messages),
-            timedOut: false,
-            cancelled: false,
-            connectionLost: false
-          }
+      if (params.peek) {
+        const peeked = readPeek()
+        if (peeked.length > 0 || !audienceReader) {
+          return { ...peekResult(peeked), timedOut: false, cancelled: false, connectionLost: false }
         }
         continue
       }

@@ -59,19 +59,17 @@ const MANY_PROFILES: BrowserSessionProfile[] = [
   }))
 ]
 
-const listLoaded = async (): Promise<boolean> => true
-
 function Toolbar({
   detectedBrowsers = SEEDED_BROWSERS,
   detectedBrowsersLoaded = true,
-  onFetchDetectedBrowsers = listLoaded,
+  onFetchDetectedBrowsers = noop,
   pageRoute = LOCAL_PAGE_ROUTE,
   profiles = PROFILES,
   effectiveProfileId = 'default'
 }: {
   detectedBrowsers?: DetectedImportBrowser[]
   detectedBrowsersLoaded?: boolean
-  onFetchDetectedBrowsers?: () => Promise<boolean>
+  onFetchDetectedBrowsers?: () => void
   pageRoute?: BrowserPageCookieImportRoute
   profiles?: BrowserSessionProfile[]
   effectiveProfileId?: string
@@ -172,10 +170,7 @@ function RemoteToolbarWithDelayedProbe(): React.JSX.Element {
     <Toolbar
       detectedBrowsers={loaded ? SEEDED_BROWSERS : []}
       detectedBrowsersLoaded={loaded}
-      onFetchDetectedBrowsers={async () => {
-        setRequested(true)
-        return true
-      }}
+      onFetchDetectedBrowsers={() => setRequested(true)}
       pageRoute={{
         kind: 'client-host',
         browserPageId: 'fixture-page',

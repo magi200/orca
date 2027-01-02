@@ -88,12 +88,6 @@ export function SkillInstallManagementDialogContent({
         .find((group) => group.key === selectedKey)
         ?.installs.some((install) => install.state === 'modified')
     )
-  const bundleIncomplete = bundleResult?.status === 'failed' || bundleResult?.status === 'partial'
-  const bundleSkillsInstalled = bundleResult?.skills.every((skill) =>
-    ['installed', 'updated', 'unchanged'].includes(skill.status)
-  )
-  const bundleStatus = bundleSkillsInstalled ? ('partial' as const) : ('failed' as const)
-  const statusResult = result ?? (bundleIncomplete ? { status: bundleStatus } : null)
 
   return (
     <DialogContent className="max-h-[calc(100vh-3rem)] overflow-x-hidden overflow-y-auto scrollbar-sleek sm:max-w-2xl [&>*]:min-w-0">
@@ -127,7 +121,6 @@ export function SkillInstallManagementDialogContent({
               details={selectedKey === group.key ? details : null}
               versionId={selectedKey === group.key ? versionId : ''}
               busy={busy}
-              mutating={closingDisabled}
               confirmRemove={selectedKey === group.key && confirmRemove}
               installActive={selectedKey === group.key && installActive}
               editedWarning={selectedKey === group.key && destructiveConflict}
@@ -144,7 +137,7 @@ export function SkillInstallManagementDialogContent({
         </ul>
       ) : null}
       <SkillInstallManagementStatus
-        resultLabel={statusResult ? skillInstallResultLabel(statusResult, t) : null}
+        resultLabel={result ? skillInstallResultLabel(result, t) : null}
         progressLabel={progressLabel}
         error={error}
         notice={notice}

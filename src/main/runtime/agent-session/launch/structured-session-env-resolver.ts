@@ -11,8 +11,3 @@ export type SessionEnvResolver = (
   record: AgentSessionRecord,
   launch?: SessionEnvLaunch
 ) => Promise<Record<string, string>>
-
-export type GitHubEnvResolver = (
-  record: AgentSessionRecord,
-  env: Readonly<Record<string, string>>
-) => Promise<Record<string, string>>

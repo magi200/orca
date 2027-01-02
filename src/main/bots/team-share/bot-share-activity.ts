@@ -15,7 +15,6 @@ import {
   runtimeBotActivityHost,
   type BotActivityHost
 } from '../work/bot-activity-host'
-import { chatsSharedWith } from './bot-chat-shares'
 import { botShareChatIsTheirs } from './bot-share-chats'
 import { teammateHomeListsAutomation } from './teammate-automations'
 
@@ -29,13 +28,9 @@ export async function readBotShareActivity(
     throw new Error('bot_not_found')
   }
   const owns = botShareChatIsTheirs(runtime, scope)
-  const every = await readBotChats(runtime, bot, null, false, 'sessions')
-  const shared = chatsSharedWith(
-    runtime,
-    every.map((chat) => chat.id),
-    scope.viewsOwnerList ? 'owner' : scope
+  const chats = (await readBotChats(runtime, bot, null, false, 'sessions')).filter((chat) =>
+    owns(chat.id)
   )
-  const chats = every.filter((chat) => owns(chat.id) || shared.has(chat.id))
   const store = readAgentSessionRecordStore()
   const theirs = chats.map((chat) => ({
     // A /clear moves a chat to a new session; its workers are the live one's.
@@ -43,10 +38,7 @@ export async function readBotShareActivity(
     title: chat.title ?? ''
   }))
   // Not the shared build cache: that one holds the owner's rows.
-  const hasMembers = runtime.parts.bots.records.shareRoles.hasMembers(scope.botId)
-  const made = base
-    .automations()
-    .filter((entry) => teammateHomeListsAutomation(scope, entry, hasMembers))
+  const made = base.automations().filter((entry) => teammateHomeListsAutomation(scope, entry))
   return readBotActivity(botShareActivityHost(base, bot, theirs, made), bot.id)
 }
 

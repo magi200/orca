@@ -56,7 +56,7 @@ type AuthoritativeLocalMetadataPruneArgs = {
   signal?: AbortSignal
 }
 
-type AuthoritativeLocalMetadataPruneResult = Readonly<{
+export type AuthoritativeLocalMetadataPruneResult = Readonly<{
   removedWorktreeIds: readonly string[]
   preservedMetadataCandidateIds: ReadonlySet<string>
   scanGenerationCurrent: boolean

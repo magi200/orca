@@ -224,8 +224,6 @@ export function useMobileNativeChatDrafts(args: {
     messages,
     connected,
     transcriptReady: chatActive && transcriptSettled,
-    showSend,
-    withdrawSend,
     onSendError
   })
 

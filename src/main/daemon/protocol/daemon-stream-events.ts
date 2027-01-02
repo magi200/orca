@@ -1,4 +1,3 @@
-import type { InputAck } from '#shared/terminal/input/numbered-input'
 import type { TerminalGitHubPRLink } from '../../../shared/terminal/links/terminal-github-pr-link-detector'
 import type { PtyIncarnationId } from '../../../shared/terminal/pty/lifecycle/pty-incarnation'
 import type { TerminalExitCause } from '../../../shared/terminal/pty/lifecycle/terminal-exit-cause'
@@ -102,7 +101,6 @@ export type DaemonEvent =
   | SessionBackgroundMarkerEvent
   | DataGapEvent
   | TransientFactEvent
-  | { type: 'event'; event: 'inputAck'; sessionId: string; payload: InputAck }
   | InputClosedEvent
   | RetainedForChatsEvent
   | FocusInvalidatedEvent

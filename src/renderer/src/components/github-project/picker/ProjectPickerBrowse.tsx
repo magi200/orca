@@ -13,7 +13,6 @@ import {
   githubProjectHost,
   githubProjectIdentityKey
 } from '#shared/github/projects/project-identity'
-import { filterGitHubProjectPickerProjects } from '#shared/github/projects/project-picker-filter'
 import type { ProjectPickerChoice } from './project-picker-selection'
 import {
   ProjectPickerError,
@@ -79,64 +78,39 @@ export function ProjectPickerBrowse(props: Props): React.JSX.Element {
   )
 }
 
-type SavedProjectRow = GitHubProjectSettings['pinned'][number] & {
-  key: string
-  title: string
-  summary: GitHubProjectSummary | undefined
-}
-
-function filterSavedProjects({
-  projectSettings: { pinned, recent },
-  browseProjects,
-  query
-}: Pick<Props, 'projectSettings' | 'browseProjects' | 'query'>): {
-  pinnedProjects: SavedProjectRow[]
-  recentProjects: SavedProjectRow[]
-} {
-  const withTitle = (project: GitHubProjectSettings['pinned'][number]): SavedProjectRow => {
-    const key = githubProjectIdentityKey(project)
-    const summary = browseProjects.find((candidate) => githubProjectIdentityKey(candidate) === key)
-    return { ...project, key, summary, title: summary?.title ?? `#${project.number}` }
-  }
-  return {
-    pinnedProjects: filterGitHubProjectPickerProjects({
-      projects: pinned.map(withTitle),
-      pinned: [],
-      recent: [],
-      query
-    }),
-    recentProjects: filterGitHubProjectPickerProjects({
-      projects: recent.map(withTitle),
-      pinned,
-      recent: [],
-      query
-    })
-  }
-}
-
 function ProjectBrowseRows(props: Props): React.JSX.Element {
   const t = useTranslate()
-  const { pinnedProjects, recentProjects } = filterSavedProjects(props)
+  const { projectSettings } = props
+  const recentProjects = projectSettings.recent.filter(
+    (recent) =>
+      !projectSettings.pinned.some(
+        (pinned) => githubProjectIdentityKey(pinned) === githubProjectIdentityKey(recent)
+      )
+  )
   return (
     <div className="max-h-[340px] overflow-y-auto p-1 scrollbar-sleek">
-      {pinnedProjects.length > 0 ? (
+      {projectSettings.pinned.length > 0 ? (
         <ProjectPickerSection
           label={t('auto.components.github.project.ProjectPicker.707843206c', 'Pinned')}
         >
-          {pinnedProjects.map((project) => {
-            const { key, summary } = project
+          {projectSettings.pinned.map((project) => {
+            const key = githubProjectIdentityKey(project)
+            const match = props.browseProjects.find(
+              (candidate) => githubProjectIdentityKey(candidate) === key
+            )
             return (
               <ProjectPickerRow
                 key={key}
-                title={project.title}
+                title={match?.title ?? `#${project.number}`}
                 subtitle={project.owner}
+                zombie={projectSettings.lastViewByProject[key]?.viewId == null}
                 onClick={() =>
                   props.onChooseProject({
                     owner: project.owner,
                     ownerType: project.ownerType,
                     number: project.number,
                     host: githubProjectHost(project.host),
-                    title: summary?.title
+                    title: match?.title
                   })
                 }
                 onRemovePin={() =>
@@ -188,7 +162,9 @@ function ProjectBrowseRows(props: Props): React.JSX.Element {
   )
 }
 
-function RecentProjects(props: Props & { projects: SavedProjectRow[] }): React.JSX.Element {
+function RecentProjects(
+  props: Props & { projects: GitHubProjectSettings['recent'] }
+): React.JSX.Element {
   const t = useTranslate()
   const { projectSettings, projects } = props
   return (
@@ -196,11 +172,14 @@ function RecentProjects(props: Props & { projects: SavedProjectRow[] }): React.J
       label={t('auto.components.github.project.ProjectPicker.b3044b7a25', 'Recent')}
     >
       {projects.map((project) => {
-        const { key, summary } = project
+        const key = githubProjectIdentityKey(project)
+        const match = props.browseProjects.find(
+          (candidate) => githubProjectIdentityKey(candidate) === key
+        )
         return (
           <ProjectPickerRow
             key={key}
-            title={project.title}
+            title={match?.title ?? `#${project.number}`}
             subtitle={project.owner}
             canPin={projectSettings.lastViewByProject[key]?.viewId != null}
             onPin={() =>
@@ -223,7 +202,7 @@ function RecentProjects(props: Props & { projects: SavedProjectRow[] }): React.J
                 ownerType: project.ownerType,
                 number: project.number,
                 host: githubProjectHost(project.host),
-                title: summary?.title
+                title: match?.title
               })
             }
           />

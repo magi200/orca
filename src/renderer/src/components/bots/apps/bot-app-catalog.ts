@@ -4,11 +4,6 @@
 import type { ConnectorPluginApp } from '#shared/connector-bot-plugin-contract'
 import { translate } from '@/i18n/i18n'
 import { foldSearchText } from '#shared/locale-lowercase-index'
-import {
-  type ComposedSearchQuery,
-  includesComposedSearchText,
-  toSearchWords
-} from '#shared/quick-open/quick-open-path-search'
 import type { BotConnector } from '../connectors/bot-connectors'
 import {
   BOT_APP_CATEGORIES,
@@ -142,29 +137,7 @@ export function curatedComposioApps(connected: ReadonlySet<string>): ComposioCur
   )
 }
 
-let lastAppQuery = ''
-let lastAppQueryWords: readonly ComposedSearchQuery[] = []
-
-function getAppQueryWords(trimmed: string): readonly ComposedSearchQuery[] {
-  if (trimmed === lastAppQuery) {
-    return lastAppQueryWords
-  }
-  const words = toSearchWords(trimmed)
-  lastAppQuery = trimmed
-  lastAppQueryWords = words
-  return words
-}
-
 export function matchesAppQuery(query: string, ...texts: string[]): boolean {
-  const trimmed = query.trim()
-  if (trimmed.length === 0) {
-    return true
-  }
-  const words = getAppQueryWords(trimmed)
-  if (words.length === 1) {
-    const [word] = words
-    return texts.some((text) => includesComposedSearchText(foldSearchText(text), word))
-  }
-  const foldedTexts = texts.map((text) => foldSearchText(text))
-  return words.every((word) => foldedTexts.some((text) => includesComposedSearchText(text, word)))
+  const needle = foldSearchText(query.trim())
+  return !needle || texts.some((text) => foldSearchText(text).includes(needle))
 }

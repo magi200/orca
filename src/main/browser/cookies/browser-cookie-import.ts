@@ -6,7 +6,6 @@ import type { CookieImportOptions } from './imports/cookie-import-contracts'
 import { importChromiumCookies } from './chromium/import-cookies'
 import { importCookiesFromFirefox } from './sources/browser-cookie-firefox-import'
 import { importCookiesFromSafari } from './sources/browser-cookie-safari-import'
-import type * as SignInImportMemory from './sign-in-import/browser-sign-in-import-memory'
 import { saveSessionCookiesAfterImport } from './session-restore/browser-session-cookie-save-now'
 import { isTeamBrowserCookieImportBlocked } from '../browser-team-policy'
 import { isBrowserRoutePartition } from '../routing/partitions/browser-route-identity'
@@ -18,29 +17,37 @@ export async function importCookiesFromBrowser(
   targetPartition: string,
   options: CookieImportOptions = {}
 ): Promise<BrowserCookieImportResult> {
-  const refusal = refusedCookieImport(browser, options)
-  if (refusal) {
-    return refusal
+  if (isTeamBrowserCookieImportBlocked()) {
+    return browserCookieImportFailure('blockedByTeamPolicy')
+  }
+  if (browser.privacyDenied) {
+    return browserCookieImportFailure('macFullDiskAccess', { browser: browser.label })
+  }
+  if (options.signal?.aborted) {
+    return { ok: false, reason: 'Import was canceled.' }
   }
   const hasProfileLookup = typeof browserSessionRegistry.profileIdForPartition === 'function'
   const targetProfileId = browserSessionRegistry.profileIdForPartition?.(targetPartition) ?? null
   if (hasProfileLookup && targetProfileId === null && !isBrowserRoutePartition(targetPartition)) {
     return browserCookieImportFailure('profileNotFound')
   }
-  const isTargetProfileActive = (): boolean =>
-    targetProfileId === null ||
-    browserSessionRegistry.profileIdForPartition?.(targetPartition) === targetProfileId
   try {
     await browserSessionRegistry.ensureSessionInitialized?.(targetPartition, {
       waitForCookieRestore: true
     })
   } catch (error) {
-    if (!isTargetProfileActive()) {
+    if (
+      targetProfileId !== null &&
+      browserSessionRegistry.profileIdForPartition?.(targetPartition) !== targetProfileId
+    ) {
       return browserCookieImportFailure('profileNotFound')
     }
     throw error
   }
-  if (!isTargetProfileActive()) {
+  if (
+    targetProfileId !== null &&
+    browserSessionRegistry.profileIdForPartition?.(targetPartition) !== targetProfileId
+  ) {
     return browserCookieImportFailure('profileNotFound')
   }
   if (options.signal?.aborted) {
@@ -65,18 +72,25 @@ export async function importCookiesFromBrowser(
   const generation = refreshPlan
     ? refreshPlan.generation
     : readCookieImportPartitionGeneration(targetPartition)
+  const isTargetProfileActive = (): boolean =>
+    targetProfileId === null ||
+    browserSessionRegistry.profileIdForPartition?.(targetPartition) === targetProfileId
   const baseShouldWrite = options.shouldWrite
-  const mayWrite = (): boolean => isTargetProfileActive() && (!baseShouldWrite || baseShouldWrite())
   const effectiveOptions: CookieImportOptions = refreshPlan
     ? {
         ...options,
         refresh: undefined,
         sites: refreshPlan.targets,
         shouldWrite: () =>
-          mayWrite() && readCookieImportPartitionGeneration(targetPartition) === generation
+          isTargetProfileActive() &&
+          (!baseShouldWrite || baseShouldWrite()) &&
+          readCookieImportPartitionGeneration(targetPartition) === generation
       }
     : targetProfileId !== null
-      ? { ...options, shouldWrite: mayWrite }
+      ? {
+          ...options,
+          shouldWrite: () => isTargetProfileActive() && (!baseShouldWrite || baseShouldWrite())
+        }
       : options
   const result: BrowserCookieImportResult | null =
     refreshPlan && refreshPlan.targets.length === 0
@@ -90,7 +104,20 @@ export async function importCookiesFromBrowser(
     if (options.saveSessionCookies !== false) {
       await saveSessionCookiesAfterImport(targetPartition)
     }
-    rememberSignIns(signInMemory, targetPartition, result.summary.domains, startedAt, clearEpoch)
+    const importedSites = [
+      ...new Set(
+        result.summary.domains
+          .map((domain) => cookieImportSite(domain))
+          .filter((site): site is string => site !== null)
+      )
+    ]
+    if (importedSites.length > 0 && signInMemory) {
+      try {
+        signInMemory.recordSignInCookieImport(targetPartition, importedSites, startedAt, clearEpoch)
+      } catch {
+        // Best-effort freshness memory; never fail a completed cookie import.
+      }
+    }
   }
   if (refreshPlan) {
     return finishCookieRefresh(targetPartition, refreshPlan, result)
@@ -109,42 +136,4 @@ export async function importCookiesFromBrowser(
     }
   }
   return result ?? { ok: false, reason: 'Import did not produce a result.' }
-}
-
-function refusedCookieImport(
-  browser: DetectedBrowser,
-  options: CookieImportOptions
-): BrowserCookieImportResult | null {
-  if (isTeamBrowserCookieImportBlocked()) {
-    return browserCookieImportFailure('blockedByTeamPolicy')
-  }
-  if (browser.privacyDenied) {
-    return browserCookieImportFailure('macFullDiskAccess', { browser: browser.label })
-  }
-  return options.signal?.aborted ? { ok: false, reason: 'Import was canceled.' } : null
-}
-
-/** Notes which sites' logins are fresh, so Orca does not offer to import them again. */
-function rememberSignIns(
-  memory: typeof SignInImportMemory | null,
-  targetPartition: string,
-  domains: readonly string[],
-  startedAt: number,
-  clearEpoch: number | undefined
-): void {
-  const sites = [
-    ...new Set(
-      domains
-        .map((domain) => cookieImportSite(domain))
-        .filter((site): site is string => site !== null)
-    )
-  ]
-  if (sites.length === 0 || !memory) {
-    return
-  }
-  try {
-    memory.recordSignInCookieImport(targetPartition, sites, startedAt, clearEpoch)
-  } catch {
-    // Best-effort freshness memory; never fail a completed cookie import.
-  }
 }

@@ -2,7 +2,7 @@ import { startOfLocalDay } from '#shared/automations/scheduling/automation-cron-
 import { foldSearchText } from '#shared/locale-lowercase-index'
 import {
   includesComposedSearchText,
-  toSearchWords
+  toComposedSearchQuery
 } from '#shared/quick-open/quick-open-path-search'
 import type { BrowserAddressBarSuggestion } from '../assemble-chrome/address-bar/browser-address-bar-suggestions'
 
@@ -25,7 +25,10 @@ export function filterBrowserHistoryRows(
   recents: readonly BrowserAddressBarSuggestion[],
   query: string
 ): BrowserAddressBarSuggestion[] {
-  const words = toSearchWords(query)
+  const words = foldSearchText(query)
+    .split(/\s+/)
+    .filter(Boolean)
+    .map((word) => toComposedSearchQuery(word))
   if (words.length === 0) {
     return [...recents]
   }

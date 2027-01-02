@@ -6,12 +6,10 @@ import { sentPostMark, type SentPostMark } from '../../../automations/automation
 import { agentMessagePrimarySender } from '../../../agent-session/view/messages/agent-message-presentation'
 import { agentMessageTranscriptText } from '../../../agent-session/view/messages/agent-message-display-text'
 import { agentMessagePreviewLine } from '../../../agent-session/view/messages/agent-message-preview-line'
-import { automationResultWords } from '../../../bots/automations/bot-automation-result-note'
 import { isBotItemMailSource } from '../../../bots/items/bot-item-owner'
 import { botItemQuestionLine } from '../../../bots/items/bot-item-ask'
 import { BOT_CONTEXT_NOTE_COPY, type BotContextChange } from '../../../bots/turns/bot-context-note'
 import { botItemNoteStatusItems, isAgentOwnItemStatusNote } from '../../../bots/items/bot-item-note'
-import { botItemNoteLines, botItemNoteLineText } from '../../../bots/items/bot-item-note-lines'
 import { botItemStatusName } from '../../../bots/items/bot-item-status-name'
 import {
   BOT_REQUEST_CARD_COPY,
@@ -152,10 +150,6 @@ function deriveLine(message: NativeChatMessage, t: Translate): NativeChatBotUpda
         }
       }
     }
-    const last = botItemNoteLines(message.botItemNote, t).at(-1)
-    if (last?.kind === 'line') {
-      return { sender: null, line: firstLine(botItemNoteLineText(last)), mark: 'item' }
-    }
   }
   const card = nativeChatBotMessageCardOf(message)
   if (card) {
@@ -189,7 +183,7 @@ function deriveLine(message: NativeChatMessage, t: Translate): NativeChatBotUpda
   if (notice?.automationResult) {
     return {
       sender: notice.automationResult.automationName,
-      line: firstLine(automationResultWords(notice.automationResult)),
+      line: firstLine(notice.automationResult.result),
       mark: sentPostMark(notice.automationResult) ?? 'automation'
     }
   }

@@ -5,7 +5,6 @@ import type {
 import { createCodexUserHookEntry } from '../../hooks/definitions/codex-hook-identity'
 import { moveHookTrustEntries, type CodexHookPosition } from '../toml/config-toml-trust'
 import { computeCodexTrustKey as computeTrustKey } from '../identity/codex-trust-identity'
-import { isPlainRecord } from '#shared/validation/plain-record'
 
 type HooksByEvent = Record<string, HookDefinition[]>
 
@@ -24,14 +23,10 @@ function entriesByHookObject(
       continue
     }
     definitions.forEach((definition, groupIndex) => {
-      // hooks.json is user-editable, so an entry may be null.
-      if (!isPlainRecord(definition) || !Array.isArray(definition.hooks)) {
+      if (!Array.isArray(definition.hooks)) {
         return
       }
       definition.hooks.forEach((hook, handlerIndex) => {
-        if (!isPlainRecord(hook)) {
-          return
-        }
         const entry = createCodexUserHookEntry(
           sourcePath,
           eventName,

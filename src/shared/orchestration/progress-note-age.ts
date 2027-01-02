@@ -11,11 +11,10 @@ export function progressNoteTime(updatedAt: number | string | null | undefined):
  *  with its date when no `today` is given (a rendered row has no clock to know the day). */
 export function progressNoteClock(at: number, today: number | null, locale?: string): string {
   const date = new Date(at)
-  const hour12 = locale !== undefined && new Intl.Locale(locale).hourCycle === 'h12'
   const time = date.toLocaleTimeString(locale, {
-    hour: hour12 ? 'numeric' : '2-digit',
+    hour: '2-digit',
     minute: '2-digit',
-    hour12
+    hour12: false
   })
   return today !== null && date.toDateString() === new Date(today).toDateString()
     ? time

@@ -7,18 +7,17 @@ import type { ClaudeUsageAdmissionOutcome as Out } from '../providers/claude/cla
 import { isIdenticalClaudeObservation } from './service-claude-freshness'
 import {
   noteSweepRetry,
-  rotateAfter,
+  rotateHeldBadRequests,
   type ActivePass,
   type Def,
   type InactiveClaudeCoordinatorState
 } from './service-inactive-claude-coordination'
-import { keepKnownFullReading } from './service-result-policy'
 import { INACTIVE_FETCH_DEBOUNCE_MS } from './service-types'
 
-const INACTIVE_CLAUDE_PACING_MS = 2_000
+export const INACTIVE_CLAUDE_PACING_MS = 2_000
 type CycleRef = { controller: AbortController | null; signal: AbortSignal | null }
 
-type InactiveClaudeFetchHost = {
+export type InactiveClaudeFetchHost = {
   coord: InactiveClaudeCoordinatorState
   isEnabled: (nativeChatPreview: boolean) => boolean
   isStopped: () => boolean
@@ -35,13 +34,8 @@ type InactiveClaudeFetchHost = {
   cache: Map<string, Limits>
   fetching: Set<string>
   mergeFetch: (f: Limits, b: Limits | null, c: Limits | null, at: number) => Limits
-  recordReading: (limits: Limits, accountId: string | null) => void
+  recordReading: (limits: Limits, accountId: string) => void
   pushToRenderer: () => void
-}
-
-const recordedClaudeAccountId = (applied: Limits, fallbackId: string): string | null => {
-  const readingAccount = applied.usageMetadata?.readingAccount
-  return readingAccount ? readingAccount.accountId : fallbackId
 }
 
 const sameCachedError = (p: Limits | null, f: Limits): boolean =>
@@ -161,7 +155,7 @@ async function runInactiveClaudeFetchLoop(
   }
 }
 
-async function runInactiveClaudeAccountsPass(
+export async function runInactiveClaudeAccountsPass(
   host: InactiveClaudeFetchHost,
   nativeChatPreview: boolean,
   force: boolean,
@@ -182,8 +176,7 @@ async function runInactiveClaudeAccountsPass(
   const allAccounts = host.resolveAccounts()
   const currentIds = new Set(allAccounts.map((a) => a.id))
   const pruned = pruneInactiveMaps(host, currentIds)
-  const ordered = only ? allAccounts : rotateAfter(allAccounts, host.coord.lastDeniedId)
-  const due = ordered.filter(
+  const due = allAccounts.filter(
     (a) => (!only || only.has(a.id)) && !host.isRetryAfterActive(host.cache.get(a.id) ?? null)
   )
   const held = retryOnly ? due.filter((a) => unretriedIds.has(a.id)) : []
@@ -250,7 +243,7 @@ async function runInactiveClaudeAccountsPass(
         }
         // The held answers above are in the old map; a retry needs its own reads.
         ;[retrying, batchMarked, readsByHome] = [true, false, new Map()]
-        accounts.push(...rotateAfter(held, host.coord.lastDeniedRetryId))
+        accounts.push(...rotateHeldBadRequests(host.coord, held))
       }
       const account = accounts[i]!
       currentIndex = i
@@ -291,9 +284,6 @@ async function runInactiveClaudeAccountsPass(
           held.push(account)
         }
         if (outcome === 'cached-429-hold' || outcome === 'fresh-http-denial') {
-          if (!retrying && !only) {
-            host.coord.lastDeniedId = account.id
-          }
           const isRl =
             outcome === 'cached-429-hold' || fresh.usageMetadata?.failureKind === 'rate-limited'
           void (isRl && noteSweepRetry(host.coord, retryAt ?? fresh.usageMetadata?.retryAtMs))
@@ -304,14 +294,12 @@ async function runInactiveClaudeAccountsPass(
         if (!pacedAbort && !(outcome === 'pre-dispatch-error' && hasDenial())) {
           const current = host.cache.get(account.id) ?? null
           const isHeld = outcome === 'cached-auth-or-400-hold' || outcome === 'cached-429-hold'
-          const merged =
+          const applied =
             isHeld && sameCachedError(current, fresh)
               ? current
               : host.mergeFetch(fresh, before, current, startedAt)
-          const applied = only && merged ? keepKnownFullReading(merged, current) : merged
           if (applied && !isIdenticalClaudeObservation(current, applied)) {
-            host.cache.set(account.id, applied)
-            host.recordReading(applied, recordedClaudeAccountId(applied, account.id))
+            void (host.cache.set(account.id, applied), host.recordReading(applied, account.id))
             rowChanged = true
           }
         }

@@ -1,8 +1,3 @@
-import {
-  admitStructuredAgentSessionInput,
-  StructuredAgentSessionInputNotAdmitted,
-  type StructuredAgentSessionAdmitFreshInput
-} from '../../../native-chat/agent-session-wire/delivery/structured-agent-session-input-admission'
 import { liveInputNotDelivered } from '../../../native-chat/agent-session-wire/providers/structured-agent-session-dispatch-input'
 import {
   agentSessionFailureFact,
@@ -73,10 +68,7 @@ export class PiRpcPromptDelivery {
     id: string,
     at: number,
     frame: JsonlRpcRecord,
-    before?: (() => Promise<void>) & {
-      canWrite?: () => boolean
-      admit?: StructuredAgentSessionAdmitFreshInput
-    }
+    before?: (() => Promise<void>) & { canWrite?: () => boolean }
   ): Promise<AgentSessionDispatchOutcome> {
     if (this.ended) {
       throw new Error('Pi prompt queue unavailable')
@@ -117,23 +109,15 @@ export class PiRpcPromptDelivery {
         this.remove(submission)
         return liveInputNotDelivered()
       }
-      await admitStructuredAgentSessionInput(before?.admit, () => {
-        if (this.ended || this.deps.rootExited?.() || canWrite?.() === false) {
-          throw new StructuredAgentSessionInputNotAdmitted(liveInputNotDelivered())
-        }
-        this.deps.beforeWrite?.()
-        submission.writeStarted = true
-        this.acknowledgements.push(submission)
-        this.waiting.push(submission)
-        return this.deps.send(frame)
-      })
+      this.deps.beforeWrite?.()
+      submission.writeStarted = true
+      this.acknowledgements.push(submission)
+      this.waiting.push(submission)
+      await this.deps.send(frame)
       return { state: 'admitted' }
-    } catch (error) {
+    } catch {
       this.remove(submission)
       this.deps.refused?.(submission.held)
-      if (error instanceof StructuredAgentSessionInputNotAdmitted) {
-        throw error
-      }
       return { state: 'unknown', reason: 'Pi prompt write did not settle' }
     }
   }

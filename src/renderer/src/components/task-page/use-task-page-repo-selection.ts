@@ -8,6 +8,7 @@ import {
   getInitialTaskRepoSelection,
   getTaskProjectPickerGroups
 } from '../../../../shared/work-items/task-repo-selection'
+import { areStringSetsEqual } from '@/components/task-page/task-page-string-set-equality'
 import { buildSelectedReposKey } from '@/components/task-page/task-page-work-item-pagination'
 import {
   normalizeVisibleTaskProviders,
@@ -30,7 +31,6 @@ import {
 import { toast } from 'sonner'
 import { translate } from '@/i18n/i18n'
 import { getTaskPageRepoSourceContext } from '../../lib/work-items/task-repo-source-context'
-import { setsEqual } from '#shared/collections/sets-equal'
 
 const readLocalizedOptions = () => ({
   sourceOptions: getSourceOptions(),
@@ -89,7 +89,7 @@ export function useTaskPageRepoSelection(
     }
     if (wasAll) {
       const allNow = new Set(taskPickerRepos.map((repo) => repo.id))
-      if (!setsEqual(allNow, repoSelection)) {
+      if (!areStringSetsEqual(allNow, repoSelection)) {
         setRepoSelection(allNow)
       }
       return
@@ -98,7 +98,7 @@ export function useTaskPageRepoSelection(
       return
     }
     const normalized = normalizeTaskRepoSelection(eligibleRepos, pruned)
-    if (!setsEqual(normalized, repoSelection)) {
+    if (!areStringSetsEqual(normalized, repoSelection)) {
       setRepoSelection(normalized)
     }
   }, [eligibleRepos, repoSelection, taskPickerRepos])

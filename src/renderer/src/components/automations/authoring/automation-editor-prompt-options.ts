@@ -1,5 +1,4 @@
 import type { editor } from 'monaco-editor'
-import { MONACO_BASE_OPTIONS } from '@/components/editor/monaco/monaco-base-options'
 import { monacoFindOptions } from '@/components/editor/monaco/monaco-find-options'
 import type { MonacoTypographyOptions } from '@/lib/editor/appearance/editor-typography'
 
@@ -12,7 +11,7 @@ export function buildAutomationPromptEditorOptions(args: {
     ariaLabel: args.ariaLabel,
     automaticLayout: true,
     contextmenu: true,
-    ...MONACO_BASE_OPTIONS,
+    dropIntoEditor: { enabled: false },
     folding: false,
     ...args.typography,
     find: monacoFindOptions,

@@ -1,5 +1,4 @@
 import { AGENT_STATUS_STALE_AFTER_MS } from '#shared/agent-status/contracts/agent-status-freshness'
-import { statusHarnessOf } from '#shared/agent-status/contracts/agent-status-types'
 import type { AgentPresenceChecks } from '../exits/agent-presence-checks'
 import type { HookStatusRows } from './hook-status-rows'
 import type { EnrichedAgentHookEventPayload } from './status-row-types'
@@ -106,7 +105,7 @@ export class OpenDialogRenewals {
 
   private mayRenew(row: Row): boolean {
     return (
-      statusHarnessOf(row.payload) === 'claude' &&
+      row.payload.agentType === 'claude' &&
       (row.payload.state === 'waiting' || row.payload.state === 'blocked') &&
       row.connectionId === null &&
       row.providerSessionOnly !== true &&

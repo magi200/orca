@@ -1,7 +1,7 @@
 import type { JiraProject, JiraSiteSelection } from '#shared/jira/jira-types'
 import { acquire, release } from './request-queue'
 import { apiBasePath, jiraRequest, type JiraClientForSite } from './authenticated-request'
-import { getClients, isAuthError } from './client'
+import { clearToken, getClients, isAuthError } from './client'
 import { mapProject } from './jira-issue-mapping'
 import {
   asFiniteNumber,
@@ -97,6 +97,7 @@ export async function listProjects(
       } catch (error) {
         const auth = isAuthError(error)
         if (auth) {
+          await clearToken(entry)
           if (shouldSurfaceSiteFailure(siteId, entries.length)) {
             throw error
           }

@@ -9,7 +9,7 @@ import {
 
 export type NativeChatAgentProfile = {
   skillPrefix: '$' | '/'
-  /** OpenCode 2 reads OpenCode's folders, so this can differ from the agent. */
+  /** OpenClaude reads Claude-owned roots, so this can differ from the agent. */
   skillSourceOwner: AgentType
   /** The agent reports and invokes each skill under this prefix, e.g. Pi's `skill:<name>`. */
   skillNamePrefix?: string
@@ -63,8 +63,7 @@ const NATIVE_CHAT_AGENT_PROFILES: Record<NativeChatAgent, NativeChatAgentProfile
   },
   openclaude: {
     skillPrefix: '/',
-    skillSourceOwner: 'openclaude',
-    readsSkillFoldersOf: ['claude'],
+    skillSourceOwner: 'claude',
     expandsSlashCommandsFromText: true
   },
   opencode: OPENCODE_PROFILE,
@@ -186,11 +185,10 @@ const NATIVE_CHAT_AGENT_PROFILES: Record<NativeChatAgent, NativeChatAgentProfile
     keepsScannedSkills: true,
     expandsSlashCommandsFromText: true
   },
-  // Qoder CN reports skills as commands, reads project `.qoder/skills`, and loads global skills from `~/.qoder-cn/skills`.
+  // Qoder CN reports skills as commands. Only shared `.agents/skills` roots are known; its own folder is unverified.
   'qoder-cn': {
     skillPrefix: '/',
     skillSourceOwner: 'qoder-cn',
-    readsProjectSkillFoldersOf: ['qoder'],
     keepsScannedSkills: true
   },
   // ZCode expands slash commands and skills from `.zcode`, `.agents/skills`, and `.claude/skills`.

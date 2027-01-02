@@ -66,27 +66,19 @@ export function createTerminalLayoutActions(
         }
       })
     },
-    // Why: pane mount/unmount re-asserts the same booleans; false is stored as absence so unmounting a closed tab adds no key.
+    // Why: pane mount/unmount re-asserts the same booleans; bailing like setTabLayout keeps map subscribers asleep.
     setTabPaneExpanded: (tabId, expanded) => {
       set((s) =>
-        (s.expandedPaneByTabId[tabId] ?? false) === expanded
+        s.expandedPaneByTabId[tabId] === expanded
           ? s
-          : {
-              expandedPaneByTabId: replaceRecordEntries<boolean>(s.expandedPaneByTabId, [
-                [tabId, expanded || null]
-              ])
-            }
+          : { expandedPaneByTabId: { ...s.expandedPaneByTabId, [tabId]: expanded } }
       )
     },
     setTabCanExpandPane: (tabId, canExpand) => {
       set((s) =>
-        (s.canExpandPaneByTabId[tabId] ?? false) === canExpand
+        s.canExpandPaneByTabId[tabId] === canExpand
           ? s
-          : {
-              canExpandPaneByTabId: replaceRecordEntries<boolean>(s.canExpandPaneByTabId, [
-                [tabId, canExpand || null]
-              ])
-            }
+          : { canExpandPaneByTabId: { ...s.canExpandPaneByTabId, [tabId]: canExpand } }
       )
     },
     setTabLayout: (tabId, layout) => {

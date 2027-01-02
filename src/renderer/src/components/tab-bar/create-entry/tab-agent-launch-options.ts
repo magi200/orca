@@ -36,7 +36,7 @@ export type TabAgentLaunchOption = {
   botChat?: { bot: Bot; agent: BotAgent }
 }
 
-/** Ids of a bot home's chat results. */
+/** Ids of a bot home's chat results; a pinned one that drops out keeps Enter from moving on. */
 export const BOT_CHAT_OPTION_ID_PREFIX = 'bot-chat:'
 
 function normalizeAgentAlias(value: string): string {

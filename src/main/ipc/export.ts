@@ -1,6 +1,5 @@
 import { BrowserWindow, dialog, ipcMain } from 'electron'
 import type { IpcHandleRegistrar } from './lazy-ipc-handle-group'
-import { isFullTrustUIRendererMainFrame } from './ui'
 import { writeFile } from 'node:fs/promises'
 import { ExportTimeoutError, htmlToPdf } from '../lib/html-to-pdf'
 import { replaceLocalFileBytesIfUnchanged } from '../filesystem/local-file-io/local-disk-bytes-replace'
@@ -11,12 +10,12 @@ import {
   type PdfExportResult
 } from '#shared/document-preview/pdf-export-failure-copy'
 
-type ExportHtmlToPdfArgs = {
+export type ExportHtmlToPdfArgs = {
   html: string
   title: string
 }
 
-type ExportHtmlToPdfResult = PdfExportResult
+export type ExportHtmlToPdfResult = PdfExportResult
 
 export function registerExportHandlers(ipc: IpcHandleRegistrar = ipcMain): void {
   if (ipc === ipcMain) {
@@ -25,9 +24,6 @@ export function registerExportHandlers(ipc: IpcHandleRegistrar = ipcMain): void 
   ipc.handle(
     'export:html-to-pdf',
     async (event, args: ExportHtmlToPdfArgs): Promise<ExportHtmlToPdfResult> => {
-      if (!isFullTrustUIRendererMainFrame(event)) {
-        return pdfExportFailure('failed')
-      }
       const { html, title } = args
       if (!html.trim()) {
         return pdfExportFailure('noContent')

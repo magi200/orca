@@ -238,7 +238,8 @@ export function buildSettingsViewModel(
     : undefined
   const isSectionMounted = (sectionId: string): boolean =>
     navigation.neededSectionIds.has(sectionId)
-  const isFocusedShortcutsPane = model.activeSectionId === 'shortcuts'
+  const isFocusedShortcutsPane =
+    model.activeSectionId === 'shortcuts' && model.settingsSearchQuery.trim() === ''
   const isFocusedSetupGuidePane =
     model.activeSectionId === 'setup-guide' && model.settingsSearchQuery.trim() === ''
   // Why no query check: search still shows only the active section.

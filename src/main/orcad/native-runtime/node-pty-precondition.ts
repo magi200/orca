@@ -81,7 +81,7 @@ function readNodePtyProbeOutcome(
   }
 }
 
-function classifyNodePtyProbeResult(
+export function classifyNodePtyProbeResult(
   result: Pick<ProcessResult, 'code' | 'signal' | 'stdout' | 'stderr' | 'timedOut'>
 ): NodePtyProbeFailure | null {
   const outcome = readNodePtyProbeOutcome(result)
@@ -127,7 +127,7 @@ function classifyLoaderMessage(message: string): NodePtyProbeFailure {
 
 /** Dlopen before the wrapper can hide loader failures as module misses; print caught causes
  * as stdout verdicts, while uncatchable loader aborts remain child signals. */
-function buildNodePtyLoadProbeScript(nodePtyDir: string): string {
+export function buildNodePtyLoadProbeScript(nodePtyDir: string): string {
   const entry = JSON.stringify(join(nodePtyDir, 'lib', 'index.js'))
   const utils = JSON.stringify(join(nodePtyDir, 'lib', 'utils.js'))
   const root = JSON.stringify(nodePtyDir)
@@ -151,12 +151,7 @@ function buildNodePtyLoadProbeScript(nodePtyDir: string): string {
   ].join('')
 }
 
-declare const __ORCA_BUN_AOT__: boolean | undefined
-
 function resolveNodePtyDir(): string | null {
-  if (typeof __ORCA_BUN_AOT__ === 'boolean' && __ORCA_BUN_AOT__) {
-    return null
-  }
   try {
     // Resolve without loading; native execution belongs only in the child.
     return dirname(require.resolve('node-pty/package.json'))
