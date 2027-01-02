@@ -1,37 +1,38 @@
 import type { RpcSendParamsExcept } from '#shared/rpc-contract/rpc-send-params'
 import type { RpcResultByMethod } from '#shared/rpc-contract/rpc-result-by-method'
-import type { AgentJournalCursor } from '../../../../../shared/agent-session/journal/agent-session-journal-identity'
-import type { AgentJournalSubmission } from '../../../../../shared/agent-session/journal/agent-session-journal-types'
-import type { AgentSessionQueuedSendReceipt } from '../../../../../shared/agent-session/agent-session-wire'
+import type { AgentJournalCursor } from '#shared/agent-session/journal/agent-session-journal-identity'
+import type { AgentJournalSubmission } from '#shared/agent-session/journal/agent-session-journal-types'
+import type { AgentSessionQueuedSendReceipt } from '#shared/agent-session/agent-session-wire'
 import {
   AGENT_SESSION_MESSAGE_TOO_LARGE_PARTS,
   agentSessionWriteNoticeParts,
   agentSessionWriteNotDoneParts
-} from '../../../../../shared/agent-session/failures/agent-session-refusal-notice'
-import type { AgentSessionWriteNoticePart } from '../../../../../shared/agent-session/failures/agent-session-write-notice-copy'
-import { structuredAgentSessionMessageSendMutation } from '../../../../../shared/agent-session/requests/structured-agent-session-send-mutation'
-import { structuredAgentSessionBlocksTooLarge } from '../../../../../shared/rpc-contract/structured-agent-session/structured-agent-session-message-params'
-import { isStructuredAgentId } from '../../../../../shared/agent-session/lifecycle/provider-handles/agent-session-provider-handle-encoding'
-import { AGENT_SESSION_SEND_SKILLS_RUNTIME_CAPABILITY } from '../../../../../shared/agent-session/lifecycle/operations/agent-session-create-capabilities'
+} from '#shared/agent-session/failures/agent-session-refusal-notice'
+import type { AgentSessionWriteNoticePart } from '#shared/agent-session/failures/agent-session-write-notice-copy'
+import { structuredAgentSessionMessageSendMutation } from '#shared/agent-session/requests/structured-agent-session-send-mutation'
+import { structuredAgentSessionBlocksTooLarge } from '#shared/rpc-contract/structured-agent-session/structured-agent-session-message-params'
+import { isStructuredAgentId } from '#shared/agent-session/lifecycle/provider-handles/agent-session-provider-handle-encoding'
+import { AGENT_SESSION_SEND_SKILLS_RUNTIME_CAPABILITY } from '#shared/agent-session/lifecycle/operations/agent-session-create-capabilities'
 import {
   structuredAgentSessionSendEvidence,
   type StructuredAgentSessionSendAnswer,
   type StructuredAgentSessionSendEvidence
-} from '../../../../../shared/agent-session/requests/structured-agent-session-send-evidence'
+} from '#shared/agent-session/requests/structured-agent-session-send-evidence'
 import { checkStructuredMessageHost } from '@/lib/agent-session/messaging/structured-message-host'
-import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
+import type { RuntimeClientTarget } from '#shared/remote-runtime/host-catalog/runtime-client-target'
 import { RuntimeRpcCallError } from '@/runtime/rpc/calls/runtime-rpc-result'
 import { isRuntimeCompatBlockError } from '@/runtime/rpc/compatibility/runtime-protocol-compat'
 import {
   agentSessionThrownFailure,
   readAgentSessionErrorRefusal,
   type AgentSessionWriteFailure
-} from '../../../../../shared/agent-session/failures/agent-session-write-failure'
+} from '#shared/agent-session/failures/agent-session-write-failure'
 import { callStructuredAgentSession } from '@/runtime/native-chat/requests/structured-agent-session-call'
 import { structuredAgentSessionHostSupports } from '@/runtime/native-chat/host-capabilities/structured-agent-session-host-support'
 import type { StructuredAgentSessionPendingSend } from './structured-agent-session-pending-sends'
 import { answersAsTeammateDevice } from '@/runtime/hosts/teammate-views/teammate-view-environment'
-import { SHARED_BOT_HOST_ERRORS } from '../../../../../shared/bots/shared-with-me/shared-bot-hosts'
+import { SHARED_BOT_HOST_ERRORS } from '#shared/bots/shared-with-me/shared-bot-hosts'
+import { prepareSendWhenHostAnswers } from './structured-agent-session-send-contact'
 // Only agentSession.send mutates; stops during earlier local/read-only work prove the request never went out.
 
 const fences = new Map<string, number>()
@@ -124,6 +125,7 @@ export async function attemptStructuredAgentSessionSend(args: {
   entry: StructuredAgentSessionPendingSend
   target: RuntimeClientTarget
   beforeIssue: () => void
+  signal: AbortSignal
   abandoned: () => boolean
   reconcile: (uncertain: boolean) => void
 }): Promise<StructuredAgentSessionSendAttempt | null> {
@@ -135,10 +137,10 @@ export async function attemptStructuredAgentSessionSend(args: {
   // A shared agent's host takes no fence, and needs no read first while it is away.
   const shared = answersAsTeammateDevice(target)
   let fence: number | null
-  let body = entry.body
+  let body: StructuredAgentSessionPendingSend['body']
   const sendOptionsAgent =
     entry.optionsAgent && isStructuredAgentId(entry.optionsAgent) ? entry.optionsAgent : undefined
-  try {
+  const prepare = async (): Promise<{ fence: number | null; body: typeof entry.body }> => {
     // A shared host is checked by its share (and holds the message while away), not by a probe.
     if (target.kind === 'environment' && !shared) {
       await checkStructuredMessageHost(
@@ -146,17 +148,31 @@ export async function attemptStructuredAgentSessionSend(args: {
         entry.dispatchQueuedAt ?? entry.queuedAt
       )
     }
-    fence = shared ? null : await knownFence(target, entry.sessionId)
+    const fence = shared ? null : await knownFence(target, entry.sessionId)
     if (
-      body.skills?.length &&
+      entry.body.skills?.length &&
       !(await structuredAgentSessionHostSupports(
         target,
         AGENT_SESSION_SEND_SKILLS_RUNTIME_CAPABILITY
       ))
     ) {
-      const { skills: _skills, ...compatibleBody } = body
-      body = compatibleBody
+      const { skills: _skills, ...compatibleBody } = entry.body
+      return { fence, body: compatibleBody }
     }
+    return { fence, body: entry.body }
+  }
+  try {
+    const prepared =
+      target.kind === 'environment' && !shared
+        ? await prepareSendWhenHostAnswers({
+            environmentId: target.environmentId,
+            prepare,
+            signal: args.signal,
+            abandoned: args.abandoned
+          })
+        : await prepare()
+    fence = prepared.fence
+    body = prepared.body
   } catch (error) {
     return args.abandoned() ? null : { kind: 'not-sent', parts: notSentParts(error) }
   }
