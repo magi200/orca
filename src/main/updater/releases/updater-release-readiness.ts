@@ -1,7 +1,7 @@
 import { net } from 'electron'
 import { parse } from 'yaml'
-import { isPrivateRevision } from '../../../shared/app-lifecycle/identity/private-revision'
-import { APP_RELEASE_REPO } from '../../../shared/updater/app-release-repo'
+import { isPrivateRevision } from '#shared/app-lifecycle/identity/private-revision'
+import { APP_RELEASE_REPO } from '#shared/updater/app-release-repo'
 import {
   getUpdateManifestNamesForPlatform,
   MAIN_RELEASE_REPO,
