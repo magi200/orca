@@ -87,7 +87,7 @@ beforeEach(async () => {
   )
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: a removal only asks the provider for its processes.
   const provider = { listProcesses: async () => [] } as unknown as ReturnType<
-    OrcaRuntimeService['getLocalProvider']
+    OrcaRuntimeService['parts']['host']['getLocalProvider']
   >
   vi.spyOn(runtime.parts.host, 'getLocalProvider').mockReturnValue(provider)
   vi.spyOn(runtime.parts.queries, 'listTerminals').mockResolvedValue({
