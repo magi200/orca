@@ -1,5 +1,7 @@
-﻿import assert from 'node:assert/strict'
+import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
+import { brotliDecompressSync } from 'node:zlib'
+import { createHash } from 'node:crypto'
 import { join } from 'node:path'
 import { isDeepStrictEqual } from 'node:util'
 
@@ -12,7 +14,11 @@ assert.equal(chunks.length, originals.size)
 assert.equal(originals.get('vi').bots.items.ask.answeredCount, 'Đã trả lời {{count}}/{{total}}')
 let bytes = 0
 for (const asset of chunks) {
-  const source = read(asset.path)
+  const compressed = asset.brotliByteLength !== undefined
+  const stored = read(compressed ? asset.path + '.br' : asset.path)
+  if (compressed) assert.equal(stored.length, asset.brotliByteLength)
+  const source = compressed ? brotliDecompressSync(stored) : stored
+  assert.equal(createHash('sha256').update(source).digest('hex'), asset.sha256)
   assert.equal(source.length, asset.byteLength)
   assert.ok(source.includes('DecompressionStream') && source.includes('gzip'))
   bytes += source.length
