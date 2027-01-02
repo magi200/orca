@@ -15,9 +15,9 @@ import {
   type DurableDraftRowBackend
 } from '../../../../drafts/durable-draft-rows'
 import { encodeLegacySlot, readLegacySlot } from './mobile-native-chat-fallback-draft-slot'
-import {
-  type ClearedTextSnapshot,
-  type PersistedDraftTracker
+import type {
+  ClearedTextSnapshot,
+  PersistedDraftTracker
 } from './mobile-native-chat-persisted-draft-tracker'
 import {
   fitSavedDrafts,
@@ -128,19 +128,21 @@ export function mobileNativeChatDraftBackend(
   if (!store?.available()) {
     return legacyBackend(legacyKey, workspace)
   }
+  const fit = (
+    value: unknown,
+    persisted: ReadonlyMap<string, MobileNativeChatSavedDraft>,
+    clearedText: ClearedTextSnapshot
+  ) =>
+    fitSavedDrafts(value, (fitted) => fitted, fitsDeviceStore, workspace.omittedText, {
+      persisted,
+      unmigratedLegacy: workspace.unmigratedLegacy
+        ? workspace.tracker.rekey(workspace.unmigratedLegacy)
+        : undefined,
+      clearedText: workspace.tracker.clearedTabsFor(clearedText, workspace.unmigratedLegacy)
+    })
   const merge = store.compareDrafts
     ? mobileNativeChatDraftMerge(
-        (value, stored) =>
-          fitSavedDrafts(value, (fitted) => fitted, fitsDeviceStore, workspace.omittedText, {
-            persisted: stored,
-            unmigratedLegacy: workspace.unmigratedLegacy
-              ? workspace.tracker.rekey(workspace.unmigratedLegacy)
-              : undefined,
-            clearedText: workspace.tracker.clearedTabsFor(
-              workspace.tracker.snapshotClearedText(),
-              workspace.unmigratedLegacy
-            )
-          }).encoded
+        (value, stored) => fit(value, stored, workspace.tracker.snapshotClearedText()).encoded
       )
     : null
   const row = deviceStoreDraftBackend(
@@ -205,22 +207,15 @@ export function mobileNativeChatDraftBackend(
         workspace.tracker.reconcile(readAtSeq, parseSavedDrafts(live.value))
       }
       const seq = workspace.tracker.beginWrite()
-      const unmigratedLegacy = workspace.unmigratedLegacy
-        ? workspace.tracker.rekey(workspace.unmigratedLegacy)
-        : undefined
-      const fittedRow = merge
-        ? null
-        : fitSavedDrafts(value, (fitted) => fitted, fitsDeviceStore, workspace.omittedText, {
-            persisted: workspace.tracker.current(),
-            unmigratedLegacy,
-            clearedText: workspace.tracker.clearedTabsFor(clearedText, workspace.unmigratedLegacy)
-          })
-      const ok = await row.write(merge ? merge.compose(value) : fittedRow!.encoded, signal)
+      const save = merge
+        ? { encoded: merge.compose(value), landed: merge.landed }
+        : fit(value, workspace.tracker.current(), clearedText)
+      const ok = await row.write(save.encoded, signal)
       if (merge) {
         unsavedDraftRows.mark(workspace.row.key, !ok)
       }
       if (ok) {
-        const kept = merge ? merge.landed() : fittedRow!.kept
+        const kept = 'landed' in save ? save.landed() : save.kept
         if (workspace.tracker.commit(seq, kept, clearedText.seq, workspace.unmigratedLegacy)) {
           await pruneUnmigratedLegacy(workspace, legacyKey, seq, value, kept, clearedText)
         }
