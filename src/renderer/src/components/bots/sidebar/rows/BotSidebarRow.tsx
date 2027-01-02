@@ -1,4 +1,3 @@
-import { BOT_CURRENT_ROW_CLASS_NAME } from './bot-current-row'
 import React, { useId, useState } from 'react'
 import { ContextMenu, ContextMenuTrigger } from '@/components/ui/context-menu'
 import { HoverCardContent } from '@/components/ui/hover-card'
@@ -7,13 +6,13 @@ import { WORKTREE_CARD_SURFACE_CLASS_NAME } from '@/components/sidebar/workspace
 import { WINDOW_MARKER_ROW_SURFACE_CLASS_NAME } from '@/components/window-ownership/WindowMarkerBadge'
 import { WorktreeCardNotificationsMutedBadge } from '@/components/sidebar/workspace-card/identity/WorktreeCardNotificationsMutedBadge'
 import { WorktreeTitleInlineRename } from '@/components/sidebar/workspace-card/identity/WorktreeTitleInlineRename'
-import { botStatusNeedsAttention } from '#shared/bots/sidebar/bot-collapsed-preview'
-import type { WorktreeStatus } from '#shared/worktree/row-display/worktree-status-rollup'
+import { botStatusNeedsAttention } from '../../../../../../shared/bots/sidebar/bot-collapsed-preview'
+import type { WorktreeStatus } from '../../../../../../shared/worktree/row-display/worktree-status-rollup'
 import { useOpenThroughExit } from '@/hooks/use-open-through-exit'
 import { cn } from '@/lib/class-names'
 import { useAppStoreFields } from '@/store/use-app-store-keys'
 import { selectDrawsWorktreeCardV2 } from '@/store/appearance/worktree-card-style'
-import type { ExecutionHostId } from '#shared/execution-host/execution-host'
+import type { ExecutionHostId } from '../../../../../../shared/execution-host/execution-host'
 import {
   BotAvatarStatusBadge,
   botAvatarBadgeCutout,
@@ -27,7 +26,7 @@ import type {
   BotSidebarSelectionEntry
 } from '../ordering/use-bot-sidebar-selection'
 import type { UsageLimitStopBadgeTip } from '../../core/BotUsageLimitMark'
-import { BOT_NAME_MAX_LENGTH } from '#shared/bot-types'
+import { BOT_NAME_MAX_LENGTH } from '../../../../../../shared/bot-types'
 
 export type { BotSidebarRowSelection }
 
@@ -186,7 +185,6 @@ export function BotSidebarRow({
         <div
           data-worktree-card-surface="true"
           data-worktree-card-active={isActive ? 'primary' : undefined}
-          data-bot-current-row={isActive ? '' : undefined}
           data-worktree-card-v2-active-paint={v2ActivePaint ? '' : undefined}
           data-worktree-card-selected={(isMultiSelected && !isActive) || undefined}
           data-bot-window-marker={windowMarkerKey ?? undefined}
@@ -196,7 +194,6 @@ export function BotSidebarRow({
           className={cn(
             BOT_SIDEBAR_ROW_CLASS_NAME,
             BOT_ROW_END_CLASS_NAME.card,
-            BOT_CURRENT_ROW_CLASS_NAME,
             // Two lines' height, so a bot with no activity yet doesn't grow on its first.
             'min-h-12',
             isWindowMarker
@@ -257,7 +254,6 @@ export function BotSidebarRow({
                 )}
                 // The name takes focus only while it can be renamed; otherwise the row still can.
                 tabIndex={actionsDisabled ? 0 : undefined}
-                aria-current={actionsDisabled && isActive ? 'true' : undefined}
                 onFocus={(event) => setKeyboardFocus(event.target.matches(':focus-visible'))}
                 onBlur={() => setKeyboardFocus(false)}
               >
@@ -283,12 +279,7 @@ export function BotSidebarRow({
                     displayName={name}
                     showUnreadEmphasis={isUnread}
                     dimReadTitle={!isWindowMarker}
-                    current={isActive}
-                    className={cn(
-                      'text-[13px] leading-5',
-                      // Full strength when open; only unread is bolder.
-                      isActive && !isUnread && 'font-medium text-foreground'
-                    )}
+                    className="text-[13px] leading-5"
                     editingClassName="flex-1"
                     editingPresentation="field"
                     inputClassName="h-5 focus-visible:ring-inset"
