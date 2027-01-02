@@ -38,6 +38,7 @@ const metas: Record<string, WorktreeMeta> = {
 const store = partialRuntimeStore({
   getRepos: () => [repo],
   getRepo: () => repo,
+  getProjects: () => [],
   getWorktreeMeta: (id) => metas[id],
   getWorktreeMetaForHost: (id) => metas[id],
   getAllWorktreeMeta: () => metas,
@@ -83,15 +84,15 @@ it("refuses to delete official Orca's workspace, from the window and from a comm
   await expect(
     executeWorktreeRemoval(context, { worktreeId: theirs, force: true }, repo, 'app', path, 'local')
   ).rejects.toThrow('left it in place')
-  expect(() =>
+  await expect(
     assertRemovalTargetNotOfficialOrca(store, { id: theirs, repoId: 'app', path }, repo, 'local')
-  ).toThrow('left it in place')
-  expect(() =>
+  ).rejects.toThrow('left it in place')
+  await expect(
     assertRemovalTargetNotOfficialOrca(
       store,
       { id: ours, repoId: 'app', path: ours.slice('app::'.length) },
       repo,
       'local'
     )
-  ).not.toThrow()
+  ).resolves.toBeUndefined()
 })
