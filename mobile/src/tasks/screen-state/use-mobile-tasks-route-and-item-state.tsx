@@ -81,7 +81,7 @@ export function useMobileTasksRouteAndItemState() {
   const { hiddenSources, setHiddenSources } = useHiddenTaskSources()
   // GitHub's paged list backs Issues and Pull requests; a board names its own source.
   const [provider, setProvider] = useState<TaskProvider>('github')
-  const [createSource, setCreateSource] = useState<TaskProvider>('github')
+  const [pickedCreateSource, setCreateSource] = useState<TaskProvider>('github')
   const [githubMissing, setGithubMissing] = useState(false)
   const [gitlabMissing, setGitlabMissing] = useState(false)
   const [visibleProviders, setVisibleProviders] = useState<TaskProvider[]>(() =>
@@ -260,7 +260,7 @@ export function useMobileTasksRouteAndItemState() {
     setTaskState,
     hiddenSources,
     setHiddenSources,
-    createSource,
+    createSource: createDraft.createDraftSource ?? pickedCreateSource,
     setCreateSource,
     githubMissing,
     setGithubMissing,

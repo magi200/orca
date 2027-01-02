@@ -1,4 +1,4 @@
-import * as z from 'zod'
+import { z } from 'zod'
 import { lazyZodSchema } from '../schema/lazy-zod-schema'
 import { hostUnionArms } from '../validation/zod-salvage'
 import {

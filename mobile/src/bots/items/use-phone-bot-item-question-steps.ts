@@ -14,14 +14,13 @@ import {
 } from '#shared/bots/items/use-bot-item-question-steps'
 import { readDurableDraftFields, useDurableDraftField } from '../../drafts/durable-draft-fields'
 import { durableDraftRowKey } from '../../drafts/durable-draft-rows'
-
-import { itemDraftHostId } from './bot-item-ask-card-drafts'
+import { pairedHostIdOfBotsKey } from '../core/host-bots-read'
 
 // The item is named first, by the key of its host.
 const SCOPE_PREFIX = botItemHeldAnswersScope('', '').slice(0, -1)
 const heldRow = (scopeKey: string): string =>
   durableDraftRowKey(
-    itemDraftHostId(scopeKey.slice(SCOPE_PREFIX.length)),
+    pairedHostIdOfBotsKey(scopeKey.slice(SCOPE_PREFIX.length)) ?? '',
     'itemAnswers',
     '',
     scopeKey

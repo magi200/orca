@@ -26,7 +26,6 @@ export type RpcDispatchStreamingOptions = Pick<
   | 'pairingDirectEndpoints'
   | 'pairingAdmin'
   | 'deviceSelf'
-  | 'manualUpdateOnly'
   | 'renewPhonePass'
   | 'mobileRelayHosts'
   | 'peerDesktops'
@@ -46,6 +45,8 @@ export type RpcDispatchStreamingOptions = Pick<
   beforeInvoke?: () => void
   /** In-process callers: sees a unary handler's own throw before it becomes an error answer. */
   onHandlerError?: (error: unknown) => void
+  /** Monotonic timestamp when the transport frame reached the server. */
+  receivedAt?: number
 }
 
 export function rpcContextFromTransport(
@@ -91,7 +92,6 @@ export function rpcContextFromTransport(
     pairingDirectEndpoints: options?.pairingDirectEndpoints,
     pairingAdmin: options?.pairingAdmin,
     deviceSelf: options?.deviceSelf,
-    manualUpdateOnly: options?.manualUpdateOnly,
     renewPhonePass: options?.renewPhonePass,
     mobileRelayHosts: options?.mobileRelayHosts,
     peerDesktops: options?.peerDesktops,
