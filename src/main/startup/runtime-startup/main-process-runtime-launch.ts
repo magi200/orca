@@ -1,6 +1,6 @@
 import { app, type BrowserWindow } from 'electron'
 import { desktopRuntimeRpcOptions } from '../../runtime/rpc/server/desktop-runtime-rpc-options'
-import { errorMessage } from '../../../shared/errors/error-message'
+import { errorMessage } from '#shared/errors/error-message'
 import {
   getCanonicalUserDataPath,
   migrateMobilePairingDataToCanonicalUserDataPath
@@ -22,6 +22,7 @@ import {
 import { installCloudSessionShutdownFlush } from '../cloud-startup/cloud-session-shutdown-flush'
 import { triggerStartupNotificationRegistration } from '../../ipc/notifications/startup-notification-registration'
 import { startDesktopPushService } from '../cloud-startup/main-process-push-startup'
+import { startWebLogin } from '../../web-login/web-login-startup'
 import {
   connectMainProcessConnectorCloud,
   installMainProcessConnectorCloud
@@ -162,6 +163,7 @@ async function launchDesktopMode(
   await state.initialProxyApplicationReady
   // Apply persisted proxy before the push gateway's first request.
   startDesktopPushService(runtimeRpc)
+  startWebLogin(runtimeRpc, state.core.runtime)
   // Request macOS notification permission after reveal or the maximized window can hide it.
   win.once('show', () => {
     // Await i18n so the one-time prompt is not stuck in the English fallback.
