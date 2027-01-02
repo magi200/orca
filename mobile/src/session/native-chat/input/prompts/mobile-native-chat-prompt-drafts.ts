@@ -12,7 +12,6 @@ import {
   useDurableDraftField
 } from '../../../../drafts/durable-draft-fields'
 import { durableDraftRowKey } from '../../../../drafts/durable-draft-rows'
-import { hostOfTranscript } from '../../transcript/persistence/mobile-native-chat-transcript-store'
 import { actionableStructuredPrompts } from './mobile-structured-actionable-prompt'
 import type { MobileNativeChatAskDrafts } from './use-mobile-native-chat-ask-answers'
 
@@ -139,10 +138,7 @@ function save(
   setBoundedScopeCacheEntry(drafts, key, next)
 }
 
-function approvalWordsRow(chat: string): string | null {
-  const hostId = hostOfTranscript(chat)
-  return hostId === null ? null : durableDraftRowKey(hostId, 'approvalWords', '', chat)
-}
+const approvalWordsRow = (chat: string): string => durableDraftRowKey('approvalWords', '', chat)
 
 export function useMobileNativeChatDeclineWords(key: string | undefined) {
   const row = key === undefined ? null : approvalWordsRow(key.slice(0, key.lastIndexOf('\0')))
@@ -331,9 +327,6 @@ export function useRetireStructuredPromptDrafts(
     retireMobileNativeChatPromptDrafts(sessionKey, openKeys)
     // Not subscribed: this hook runs in the session screen, which must not render on every key press.
     const row = approvalWordsRow(sessionKey)
-    if (row === null) {
-      return
-    }
     let current = true
     void loadDurableDraftFields(row).then(() => {
       const { words } = readDurableDraftFields(row)

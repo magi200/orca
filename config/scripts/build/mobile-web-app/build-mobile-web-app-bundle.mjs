@@ -25,11 +25,11 @@ import {
 } from '../../mobile-web-app/mobile-web-app-route-manifest.mjs'
 import { MOBILE_WEB_APP_PAGE_ROUTES, MOBILE_WEB_PAGE_ROUTES } from './mobile-web-page-routes.mjs'
 import { readMobileIosMinimum } from './mobile-web-ios-minimum.mjs'
-import { applyBrowserAppOptions, browserAppFlavor } from './browser-app-flavor.mjs'
 import { reactNativeSvgWebPlugin } from './react-native-svg-web-plugin.mjs'
 import { packageBuildPlugin } from './one-package-build-plugin.mjs'
 import {
   catalogKeyFilter,
+  englishRuntimeScopePlugin,
   localeCatalogScopePlugin,
   pageCatalogKeyEvidence,
   readLocaleCatalogs
@@ -57,12 +57,14 @@ import {
   chunksToAbsorb,
   entryStaticClosure,
   isScriptOutput,
+  routeScriptsInRunOrder,
   sharedModulesToMerge
 } from './mobile-web-app-chunk-grouping.mjs'
 
 const projectDir = fileURLToPath(new URL('../../../..', import.meta.url))
 const mobileDir = join(projectDir, 'mobile')
-const entryPoint = browserAppFlavor?.entryPoint ?? join(mobileDir, 'web-entry', 'index.tsx')
+const defaultAppDir = join(mobileDir, 'app')
+const entryPoint = join(mobileDir, 'web-entry', 'index.tsx')
 // Use packager guard’s output directory or independent constants can drift into missing packaged bundles.
 const { MOBILE_WEB_BUNDLE_DIR: defaultOutDir } = createRequire(import.meta.url)(
   '../../desktop-distribution/runtime-verification/verify-packaged-mobile-web-bundle.cjs'
@@ -143,6 +145,7 @@ const PAGE_ASYNC_STORAGE_MODULE = join(
 
 // nodePaths cannot override shared modules’ root Zod resolution. Alias mobile’s package to match tsconfig and salvage/container instances; esbuild picks its ESM module entry.
 const MOBILE_ZOD_PACKAGE = join(mobileDir, 'node_modules', 'zod')
+const MOBILE_REACT_DOM_PACKAGE = join(mobileDir, 'node_modules', 'react-dom')
 
 const ROUTE_MANIFEST_PLUGIN_NAME = 'orca-route-manifest'
 const LUCIDE_PLUGIN_NAME = 'orca-lucide-barrel-provider'
@@ -242,7 +245,7 @@ const hairlineDevicePixelPlugin = {
 
 /** Split out so a test can read the options MOBILE_WEB_APP_SHIMS claims, without a build. */
 export function mobileWebAppBuildOptions(routes, catalogKeep = null) {
-  return applyBrowserAppOptions({
+  return {
     // Fixed so no absolute path of this checkout can reach the output.
     absWorkingDir: mobileDir,
     entryPoints: [entryPoint],
@@ -270,9 +273,14 @@ export function mobileWebAppBuildOptions(routes, catalogKeep = null) {
     metafile: true,
     logLevel: 'silent',
     jsx: 'automatic',
-    // Fallback mobile nodePaths shares React but cannot override already-resolved shared imports; Zod needs its own alias.
     nodePaths: [join(mobileDir, 'node_modules')],
     alias: {
+      // Linked packages can resolve their own React before nodePaths. Hooks and the renderer must share it.
+      react: join(mobileDir, 'node_modules', 'react'),
+      // An absolute package alias bypasses esbuild's browser export conditions for these subpaths.
+      'react-dom/server': join(MOBILE_REACT_DOM_PACKAGE, 'server.browser.js'),
+      'react-dom/static': join(MOBILE_REACT_DOM_PACKAGE, 'static.browser.js'),
+      'react-dom': MOBILE_REACT_DOM_PACKAGE,
       'react-native': 'react-native-web',
       '@react-native-async-storage/async-storage': PAGE_ASYNC_STORAGE_MODULE,
       zod: MOBILE_ZOD_PACKAGE,
@@ -282,6 +290,7 @@ export function mobileWebAppBuildOptions(routes, catalogKeep = null) {
     },
     plugins: [
       ...(catalogKeep ? [localeCatalogScopePlugin(localeCatalogDir, catalogKeep)] : []),
+      englishRuntimeScopePlugin(mobileDir),
       routeManifestPlugin(renderMobileWebAppRouteManifest(routes), routes),
       lucideBarrelPlugin,
       expoTypeGlobalsPlugin,
@@ -327,7 +336,7 @@ export function mobileWebAppBuildOptions(routes, catalogKeep = null) {
       // Only a switch asked for: an off build stays byte-identical, and its switch reads off.
       ...turnedOnDarkBuildDefines()
     }
-  })
+  }
 }
 
 // appDir is a seam for the tests, which bundle a scratch route tree; production always uses mobile/app.
@@ -392,7 +401,7 @@ export function pageScriptCount(metafile) {
 }
 
 // esbuild keeps a whole namespace used as a value: `import { z }` or `z.core` ships ~200 KB of zod locale tables.
-const ZOD_LOCALE_TABLE_INPUT = /\/zod\/v4\/locales\/(?!(?:en|index)\.js$)[^/]+$/
+const ZOD_LOCALE_TABLE_INPUT = /\/zod\/v4\/locales\/(?!en\.js$)[^/]+$/
 
 function assertNoZodLocaleTables(metafile) {
   const leaked = Object.values(metafile.outputs).flatMap(({ inputs }) =>
@@ -436,8 +445,8 @@ export async function buildMobileWebAppScripts(routes) {
   return { ...result, catalogKeep }
 }
 
-export async function bundleMobileWebApp({ appDir = join(mobileDir, 'app') } = {}) {
-  const routes = await (browserAppFlavor?.collectRoutes ?? collectMobileWebAppRoutes)(appDir)
+export async function bundleMobileWebApp({ appDir = defaultAppDir } = {}) {
+  const routes = await collectMobileWebAppRoutes(appDir)
   await assertRoutesCarryNoSynchronousExports(routes)
   const result = await buildMobileWebAppScripts(routes)
   assertNoZodLocaleTables(result.metafile)
@@ -457,6 +466,11 @@ export async function bundleMobileWebApp({ appDir = join(mobileDir, 'app') } = {
   const closure = entryStaticClosure(result.metafile, entryOutputPath)
   const catalogOutputs = localeCatalogOutputs(result.metafile)
   const appOutputs = appScreenOutputs(result.metafile, routes, entryOutputPath)
+  const scriptsOf = routeScriptsInRunOrder(result.metafile, entryOutputPath)
+  const pageRoutes = routes.filter(
+    ({ key }) => key.startsWith('./h/') && routePathnameFromKey(key) !== null
+  )
+  const aheadScripts = [...new Set(pageRoutes.flatMap(({ module }) => scriptsOf.get(module)))]
   return {
     script: entry.bytes,
     sourceMaps,
@@ -474,6 +488,17 @@ export async function bundleMobileWebApp({ appDir = join(mobileDir, 'app') } = {
     chunkCount: pageScriptCount(result.metafile),
     routeKeys: routes.map((route) => route.key),
     routeChunks: routeChunkNames(result.metafile, routes, renamed),
+    // The page loads a next screen's scripts ahead one at a time, so it needs their names. Each route lists positions
+    // in `names`, because most scripts are shared and the page has a size budget.
+    routeScripts: {
+      names: aheadScripts.map((path) => renamed.get(basename(path)).name),
+      routes: Object.fromEntries(
+        pageRoutes.map(({ key, module }) => [
+          routePathnameFromKey(key),
+          scriptsOf.get(module).map((path) => aheadScripts.indexOf(path))
+        ])
+      )
+    },
     catalogKeep: result.catalogKeep
   }
 }
@@ -523,6 +548,7 @@ export async function buildMobileWebAppBundle({
       appFiles,
       routeKeys,
       catalogKeep,
+      routeScripts,
       ...scriptFacts
     },
     scrollbarStyle
@@ -536,8 +562,7 @@ export async function buildMobileWebAppBundle({
   // Names already hash final bytes, so hashedAsset must reproduce them.
   const scriptAsset = hashedAsset(script, 'js')
   const catalogChunkSet = new Set(catalogChunks)
-  // The browser serves Home and Settings itself, without a native shell.
-  const appFileSet = new Set(browserAppFlavor ? [] : appFiles)
+  const appFileSet = new Set(appFiles)
   const assetOf = (output) => ({
     ...hashedAsset(output.bytes, extname(output.name).slice(1)),
     // Shells that read catalogs from the host skip these; older shells download them as before.
@@ -554,8 +579,9 @@ export async function buildMobileWebAppBundle({
     // Empty favicon prevents repeated unmanifested /favicon.ico requests/403s; WebView needs no tab icon asset.
     '<link rel="icon" href="data:," />\n' +
     `<title>Orca</title>\n${MOBILE_WEB_APP_ROOT_RESET}\n${MOBILE_WEB_APP_NATIVE_PARITY_STYLE}\n<style id="orca-scrollbars">${scrollbarStyle}</style>\n</head>\n<body>\n<div id="root"></div>\n` +
+    `<script type="application/json" id="orca-route-scripts">${JSON.stringify(routeScripts)}</script>\n` +
     `<script type="module" src="/${scriptAsset.path}"></script>\n</body>\n</html>\n`
-  const indexBytes = Buffer.from(browserAppFlavor?.decorateHtml(html) ?? html, 'utf8')
+  const indexBytes = Buffer.from(html, 'utf8')
   const indexAsset = {
     bytes: indexBytes,
     path: MOBILE_WEB_BUNDLE_ENTRYPOINT,
