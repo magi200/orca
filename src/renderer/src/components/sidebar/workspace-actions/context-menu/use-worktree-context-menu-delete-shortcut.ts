@@ -9,7 +9,7 @@ import {
   ModifierDoubleTapDetector,
   toModifierDoubleTapEvent
 } from '../../../../../../shared/keybindings/modifier-double-tap-detector'
-import { belongsToOfficialOrca } from '../../../../../../shared/worktree/visibility/own-creation-record'
+import { belongsToOfficialOrca } from '#shared/worktree/visibility/own-creation-record'
 import type { Worktree } from '../../../../../../shared/worktree/types'
 
 function isImeCompositionEvent(event: KeyboardEvent): boolean {
