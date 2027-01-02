@@ -1,6 +1,7 @@
 import { basename, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { isAppScreenKey } from '../../mobile-web-app/mobile-web-app-route-manifest.mjs'
+import { browserAppFlavor } from './browser-app-flavor.mjs'
 
 const mobileDir = fileURLToPath(new URL('../../../../mobile', import.meta.url))
 
@@ -68,6 +69,10 @@ const MERGED_WIDELY_SHARED_UNUSED_MAX_BYTES = 4 * 1024
 // Small or widely loaded route-shared chunks whose static imports already load at boot or merge too, so merging adds only their own bytes.
 // ESM and file URLs only: a bare import runs a CommonJS module's body at route load, not where its importer first needs it.
 export function sharedModulesToMerge(metafile, entryOutputPath) {
+  const {
+    maxBytes = MERGED_SHARED_CHUNK_MAX_BYTES,
+    maxUnusedBytes = MERGED_WIDELY_SHARED_UNUSED_MAX_BYTES
+  } = browserAppFlavor?.chunkMerging ?? {}
   const { inputs, outputs } = metafile
   const boot = entryStaticClosure(metafile, entryOutputPath)
   const routeEntries = Object.entries(outputs).filter(([, output]) =>
@@ -81,9 +86,8 @@ export function sharedModulesToMerge(metafile, entryOutputPath) {
     }
   }
   const costsLittleMerged = (path, bytes) =>
-    bytes <= MERGED_SHARED_CHUNK_MAX_BYTES ||
-    (bytes * (routeEntries.length - routeReach.get(path))) / routeEntries.length <=
-      MERGED_WIDELY_SHARED_UNUSED_MAX_BYTES
+    bytes <= maxBytes ||
+    (bytes * (routeEntries.length - routeReach.get(path))) / routeEntries.length <= maxUnusedBytes
   const merged = new Set(
     Object.entries(outputs)
       .filter(
@@ -138,8 +142,9 @@ export function chunksToAbsorb(metafile, entryOutputPath, mergedModules) {
     outputs[path].entryPoint?.startsWith(`${ROUTE_ENTRY_NAMESPACE}:`)
   )
   const reach = new Map()
-  for (const route of routes) {
-    for (const path of entryStaticClosure(metafile, route)) {
+  const closures = routes.map((route) => entryStaticClosure(metafile, route))
+  for (const closure of closures) {
+    for (const path of closure) {
       reach.set(path, (reach.get(path) ?? 0) + 1)
     }
   }
@@ -171,9 +176,9 @@ export function chunksToAbsorb(metafile, entryOutputPath, mergedModules) {
       )
       .map(({ path: imported }) => imported)
     // The host must already load everything else the chunk needs, or its routes would load more chunks (or a cycle).
-    const host = needed.find((imported) => {
-      const closure = entryStaticClosure(metafile, imported)
+    const fits = (imported) => {
       const root = rootOf(imported)
+      const closure = entryStaticClosure(metafile, imported)
       const unusedBytes =
         (outputs[path].bytes * (reach.get(root) - reach.get(path))) / routes.length
       return (
@@ -181,7 +186,17 @@ export function chunksToAbsorb(metafile, entryOutputPath, mergedModules) {
         unusedBytes <= ABSORBED_UNUSED_MAX_BYTES &&
         needed.every((other) => closure.has(other))
       )
-    })
+    }
+    // A sibling already loaded by every route using this chunk can also carry it.
+    const host =
+      needed.find(fits) ??
+      shared.find(
+        (other) =>
+          !hostOf.has(other) &&
+          closures.every((route) => !route.has(path) || route.has(other)) &&
+          !entryStaticClosure(metafile, other).has(path) &&
+          fits(other)
+      )
     if (host) {
       hostOf.set(path, host)
       hosts.add(rootOf(host))

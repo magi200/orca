@@ -311,6 +311,7 @@ export function wrapMarkdownDraftBackend(
   slot.backend = draft
   return {
     followOtherPages: draft.followOtherPages,
+    readBack: draft.readBack,
     async read() {
       const result = await draft.read()
       if (result.ok && slot.markdown && documentEditDraftSchema.safeParse(result.value).success) {
