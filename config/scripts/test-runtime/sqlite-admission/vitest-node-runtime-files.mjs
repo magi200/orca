@@ -15,12 +15,6 @@ const NODE_RUNTIME_INCLUDE = [
   // Blocks the thread past a timer; Bun reads the waiting pipe before the overdue timer, Electron main does not.
   'src/main/git/command-runner/git-inherited-output.win32.test.ts',
   'src/main/runtime/rpc/server/runtime-one-link-stream-lifecycle.test.ts',
-  // Takes over Node http's 'connection' event, as Electron main does; Bun's server ignores it.
-  'src/main/web-login/web-login-listener.test.ts',
-  // Node http's own deadlines end unfinished requests, as in Electron main.
-  'src/main/web-login/web-login-service.integration.test.ts',
-  // Node http's own reading of odd request lines and headers is what a stranger meets.
-  'src/main/web-login/web-login-entry-points.integration.test.ts',
   // Forks the plugin host entry over Node's advanced-serialization IPC, as Electron main does.
   'src/main/plugins/workers/plugin-host-entry.test.ts',
   'src/main/plugins/chat-apps/chat-app-misbehaving.test.ts',
