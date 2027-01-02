@@ -46,6 +46,7 @@ type RemovalFlag =
   | 'allowUnverifiedPtyStop'
   | 'allowFailedArchiveHook'
   | 'requireMissingCheckout'
+  | 'keepCompanionChanges'
   | 'confirmedOtherApp'
 
 export function workspaceLifecycleKey(hostId: ExecutionHostId, worktreeId: string): string {
@@ -279,6 +280,7 @@ export function queueWorkspaceDelete<T>(
     allowUnverifiedPtyStop: requested.allowUnverifiedPtyStop === true,
     allowFailedArchiveHook: requested.allowFailedArchiveHook === true,
     requireMissingCheckout: requested.requireMissingCheckout === true,
+    keepCompanionChanges: requested.keepCompanionChanges === true,
     confirmedOtherApp: requested.confirmedOtherApp === true
   }
   const options: LifecycleDeleteOptions = {
