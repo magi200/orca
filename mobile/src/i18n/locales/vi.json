@@ -4018,8 +4018,8 @@
       "botPaused": "Bot này đang tạm dừng.",
       "queueTooLarge": "Có quá nhiều văn bản đang chờ trong hàng đợi.",
       "shrinkQueue": "Xóa một tin nhắn đang chờ, hoặc đợi một tin nhắn được gửi đi, rồi thử lại.",
-      "messageTooLarge": "Nó vượt quá giới hạn 256 KB cho một tin nhắn.",
-      "shortenMessage": "Rút ngắn hoặc chia nhỏ nó, rồi gửi lại.",
+      "messageTooLarge": "Tin nhắn quá dài.",
+      "shortenMessage": "Hãy rút ngắn hoặc chia nhỏ tin nhắn.",
       "optionRejected": "Agent không chấp nhận cài đặt này.",
       "pickDropsApprovals": "Agent đó không thể hỏi trước khi hành động, mà chat này yêu cầu phê duyệt, nên chat vẫn dùng agent cũ.",
       "pickUnavailable": "Máy tính đang chạy chat này không có agent đó, nên chat vẫn dùng agent cũ. Cài trên máy đó hoặc chọn agent khác.",
@@ -4793,6 +4793,11 @@
       "switchAccount": "Đổi tài khoản",
       "accounts": "Tài khoản",
       "accountUnavailable": "Chat này không chuyển sang tài khoản khác được. Bàn giao cho agent khác.",
+      "sessionHasReset": "Giới hạn phiên của {{agent}} đã được đặt lại",
+      "weeklyHasReset": "Giới hạn tuần của {{agent}} đã được đặt lại",
+      "weeklyModelHasReset": "Giới hạn model theo tuần của {{agent}} đã được đặt lại",
+      "creditsHasReset": "Giới hạn dùng thêm của {{agent}} đã được đặt lại",
+      "limitHasReset": "Giới hạn của {{agent}} đã được đặt lại",
       "title": "Giới hạn sử dụng",
       "titleSession": "Giới hạn phiên",
       "titleWeekly": "Giới hạn tuần",
@@ -5130,7 +5135,9 @@
     },
     "selectionQuote": {
       "action": "Trích dẫn",
-      "hint": "Thêm văn bản đã chọn vào tin nhắn của bạn dưới dạng trích dẫn"
+      "hint": "Thêm văn bản đã chọn vào tin nhắn của bạn dưới dạng trích dẫn",
+      "reply": "Trả lời",
+      "replyHint": "Trích dẫn đoạn đã chọn trong tin nhắn của bạn và mở bàn phím"
     },
     "botCards": {
       "request": {
@@ -10239,6 +10246,10 @@
       "discardChangesMessage": "Chỉnh sửa chưa lưu của tự động hóa này sẽ bị mất.",
       "discard": "Bỏ",
       "keepEditing": "Tiếp tục chỉnh sửa",
+      "replaceUnsavedEditsTitle": "Thay các chỉnh sửa chưa lưu?",
+      "replaceUnsavedEditsMessage": "“{{name}}” đã được tạo và còn các chỉnh sửa khác chưa lưu. Nếu mở bản nháp mới, bạn sẽ ghi đè những chỉnh sửa bị trùng.",
+      "replaceEdits": "Ghi đè",
+      "openExistingEdits": "Mở bản cũ",
       "on": "Bật",
       "repeats": "Lặp lại",
       "once": "Một lần",
