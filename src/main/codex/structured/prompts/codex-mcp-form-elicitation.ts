@@ -27,7 +27,7 @@ function withServerName(
   return { ...presentation, body: { ...body, description } }
 }
 
-/** An MCP server's own form, on the card ACP forms use; null for a tool-call approval, an install request or a form Orca can't show. */
+/** An MCP server's own form, on the card ACP forms use; null for a tool-call approval, an install request or a form OrcaVIP can't show. */
 export function codexMcpFormPresentation(params: unknown): AcpRequestPresentation | null {
   if (isCodexMcpToolApproval(params) || isCodexInstallRequest(params)) {
     return null

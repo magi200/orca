@@ -18,7 +18,7 @@ afterEach(() => {
   rmSync(home, { recursive: true, force: true })
 })
 
-/** Runs the install while the user saves `saves[n]` just before Orca's nth settings write. */
+/** Runs the install while the user saves `saves[n]` just before OrcaVIP's nth settings write. */
 async function installDuringSaves(saves: string[]) {
   const pending = [...saves]
   const status = await museHookService.installRemote(
@@ -39,7 +39,7 @@ async function installDuringSaves(saves: string[]) {
 it.each([
   ['existing settings', '{ "schema_version": 1, "model": "old" }\n'],
   ['no settings file', null]
-])('keeps settings saved while Orca installs over %s', async (_name, before) => {
+])('keeps settings saved while OrcaVIP installs over %s', async (_name, before) => {
   if (before !== null) {
     writeFileSync(settingsPath, before)
   }
@@ -49,7 +49,7 @@ it.each([
   expect(result.state).toBe('installed')
   expect(JSON.parse(result.text)).toMatchObject({
     model: 'new',
-    managed_hooks_path: `${home}/.orca/agent-hooks/muse-hooks.json`
+    managed_hooks_path: `${home}/.orcavip/orcavip-hooks/muse-hooks.json`
   })
 })
 
@@ -67,5 +67,5 @@ it('reports an error and keeps the last save when settings keep changing', async
   const result = await installDuringSaves(saves)
 
   expect(result).toMatchObject({ state: 'error', text: saves[2] })
-  expect(result.detail).toContain('kept changing while Orca updated it')
+  expect(result.detail).toContain('kept changing while OrcaVIP updated it')
 })

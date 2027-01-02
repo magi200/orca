@@ -6,7 +6,7 @@ const SESSION_ID = '55555555-5555-4555-8555-555555555555'
 
 beforeEach(() => {
   vi.stubEnv('ORCA_AGENT_SESSION_ID', SESSION_ID)
-  vi.stubEnv('ORCA_PANE_KEY', undefined)
+  vi.stubEnv('ORCAVIP_PANE_KEY', undefined)
   vi.stubEnv('ORCA_AGENT_PANE', undefined)
   vi.spyOn(console, 'log').mockImplementation(() => {})
 })

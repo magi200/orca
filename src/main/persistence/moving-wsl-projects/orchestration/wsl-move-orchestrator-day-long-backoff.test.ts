@@ -241,7 +241,7 @@ describe('a move whose preview keeps failing', () => {
     }
   })
 
-  // A drive Windows didn't answer for, or a project added meanwhile: Orca's own result names neither.
+  // A drive Windows didn't answer for, or a project added meanwhile: OrcaVIP's own result names neither.
   it('has moved only once no project is left, whatever the move itself says', async () => {
     let isLeft = true
     ports.leavesProjects = () => isLeft
@@ -255,7 +255,7 @@ describe('a move whose preview keeps failing', () => {
     expect(orchestrator.list()[0]?.failing?.passed).toBe('move')
   })
 
-  // At the computer Orca never checks further, so old failed set-ups would add up to "for good".
+  // At the computer OrcaVIP never checks further, so old failed set-ups would add up to "for good".
   it.each<[string, boolean, number]>([
     ['forgets failed set-ups', false, 0],
     // One broken move, then a set-up failed by the timer and one by the opened project.

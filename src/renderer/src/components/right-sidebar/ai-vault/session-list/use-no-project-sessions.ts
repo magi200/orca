@@ -46,7 +46,7 @@ function threadFolderMatchersByHost(
   )
 }
 
-/** Orca threads and Claude app sessions without a project each have a folder of their own, but are
+/** OrcaVIP threads and Claude app sessions without a project each have a folder of their own, but are
  *  one group in the list. */
 export function useNoProjectSessions(
   enabled: boolean,

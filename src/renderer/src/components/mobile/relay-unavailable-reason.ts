@@ -13,7 +13,7 @@ function knownReason(
     case 'network':
       return t(
         'auto.components.mobile.relayUnavailableReason.network',
-        'Orca couldn’t connect to Relay. Check your network connection or DNS, or use LAN.'
+        'OrcaVIP couldn’t connect to Relay. Check your network connection or DNS, or use LAN.'
       )
     case 'connect_timeout':
     case 'control_connect_timeout':
@@ -25,27 +25,27 @@ function knownReason(
     case 'tls_untrusted':
       return t(
         'auto.components.mobile.MobileRelayMintFailureNotice.certificateBody',
-        'Orca couldn’t verify the server’s certificate. Try another network or use LAN to pair over Tailscale or the same Wi‑Fi.'
+        'OrcaVIP couldn’t verify the server’s certificate. Try another network or use LAN to pair over Tailscale or the same Wi‑Fi.'
       )
     case 'proxy_policy_unavailable':
       return t(
         'auto.components.mobile.relayUnavailableReason.proxy',
-        'Orca couldn’t apply your proxy settings, so it didn’t connect to Relay. Check your proxy settings, or use LAN.'
+        'OrcaVIP couldn’t apply your proxy settings, so it didn’t connect to Relay. Check your proxy settings, or use LAN.'
       )
     case 'rate_limited':
       return t(
         'auto.components.mobile.MobileRelayMintFailureNotice.rateLimitedBody',
-        'Orca Relay is busy. Wait a minute and retry, or use LAN to pair over Tailscale or the same Wi‑Fi.'
+        'OrcaVIP Relay is busy. Wait a minute and retry, or use LAN to pair over Tailscale or the same Wi‑Fi.'
       )
     case 'signed_out':
       return t(
         'auto.components.mobile.MobileRelayMintFailureNotice.reconnectBody',
-        'Sign in again to use Orca Relay, or use LAN to pair over Tailscale or the same Wi‑Fi.'
+        'Sign in again to use OrcaVIP Relay, or use LAN to pair over Tailscale or the same Wi‑Fi.'
       )
     case 'not_entitled':
       return t(
         'auto.components.mobile.MobileRelayMintFailureNotice.notEntitledTitle',
-        'Orca Relay isn’t included with this Orca account.'
+        'OrcaVIP Relay isn’t included with this OrcaVIP account.'
       )
     case 'clock_skew':
       return clockOffsetMs === undefined ? null : relayClockSkewMessage(clockOffsetMs, t)
@@ -61,7 +61,7 @@ function knownReason(
   if (/^control_(closed|error)/.test(reason)) {
     return t(
       'auto.components.mobile.relayUnavailableReason.connectionClosed',
-      'Orca’s connection to the Relay service closed. Try again later, or use LAN.'
+      'OrcaVIP’s connection to the Relay service closed. Try again later, or use LAN.'
     )
   }
   return null
@@ -72,7 +72,7 @@ export function relayOfflineReason(detail: MobileRelayStatusDetail, t: Translate
     knownReason(detail.reason ?? '', detail.clockOffsetMs, t) ??
     t(
       'auto.components.mobile.relayUnavailableReason.unknown',
-      'Orca Relay isn’t connected right now. Try again later, or use LAN.'
+      'OrcaVIP Relay isn’t connected right now. Try again later, or use LAN.'
     )
   )
 }
@@ -81,7 +81,7 @@ export function relayMintFailureReason(failure: MobileRelayMintFailure, t: Trans
   if (failure.stage === 'provider_missing') {
     return t(
       'auto.components.mobile.MobileRelayMintFailureNotice.unavailableTitle',
-      'Orca Relay isn’t available on this desktop.'
+      'OrcaVIP Relay isn’t available on this desktop.'
     )
   }
   return (

@@ -48,7 +48,7 @@ export function botDepartures(
       }
       const bot = row?.state === 'gone' ? listed : undefined
       try {
-        // Its record stays beside the bots, where no list and no older Orca finds it.
+        // Its record stays beside the bots, where no list and no older OrcaVIP finds it.
         saved.parts.bots.saveBotOfferRow('botDeparture', botId, bot ? { ...row!, bot } : row)
         if (bot) {
           saved.removeBot(bot)

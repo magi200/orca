@@ -75,7 +75,7 @@ export class LarkHostService {
       stateStore: this.stateStore,
       getClient: (appId) => this.clients.get(appId) ?? null,
       listConnectedAppIds: () => [...this.clients.keys()],
-      getBotNameForApp: (appId) => localBotName(appId) ?? 'Orca',
+      getBotNameForApp: (appId) => localBotName(appId) ?? 'OrcaVIP',
       getBotIdForApp: (appId) => this.appsCache.get(appId)?.botId,
       resolveLocalBotName: localBotName,
       resolveActorName: (appId, openId) =>
@@ -222,7 +222,7 @@ export class LarkHostService {
     const bots = new Map(this.deps.getBots().map((b) => [b.id, b]))
     for (const app of apps) {
       const bot = bots.get(app.botId)
-      // An older Orca that removed the app could not delete a login it doesn't know of.
+      // An older OrcaVIP that removed the app could not delete a login it doesn't know of.
       const removed =
         larkAppOfKey(app.appId).serverAddress &&
         !(bot?.larkApps ?? []).some((link) => link.appId === app.appId)

@@ -17,7 +17,7 @@ import type { RemoteAnnouncement } from '#shared/announcements/remote-announceme
 
 const AnnouncementHost = lazy(() => import('./AnnouncementHosts'))
 const REFRESH_MS = 30 * 60_000
-/** Waits after failures in a row. Past the last, something most likely blocks the feed, so it stops until Orca restarts. */
+/** Waits after failures in a row. Past the last, something most likely blocks the feed, so it stops until OrcaVIP restarts. */
 const RETRY_MS = [5, 10, 20, 40, 80].map((minutes) => minutes * 60_000)
 
 export function AnnouncementGate({ joinedAt }: { joinedAt: number }): React.JSX.Element | null {

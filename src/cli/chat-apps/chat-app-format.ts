@@ -61,7 +61,7 @@ function fileLine(file: MessageFile): string {
     ...orNothing(file.type),
     ...(file.size === undefined ? [] : [formatFileSize(file.size)])
   ]
-  return `[Orca: file ${file.id}: ${facts.join(', ')}; --download ${file.id} saves it]`
+  return `[OrcaVIP: file ${file.id}: ${facts.join(', ')}; --download ${file.id} saves it]`
 }
 
 function formatMessage(message: NonNullable<ActionResult['messages']>[number]): string {

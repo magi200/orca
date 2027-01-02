@@ -77,14 +77,14 @@ export const ORCHESTRATION_INBOX_HANDLERS: Record<string, CommandHandler> = {
     if (id && result.result.messages.some((message) => message.id !== id)) {
       throw new RuntimeClientError(
         'incompatible_runtime',
-        'This server ignores --id. Update Orca on it.'
+        'This server ignores --id. Update OrcaVIP on it.'
       )
     }
     // Why: a server older than v1.4.257 (reachable via --environment) drops `run` and returns every Run's mail.
     if (run && result.result.messages.some((message) => message.run_id !== run)) {
       throw new RuntimeClientError(
         'incompatible_runtime',
-        'This server ignores --run. Update Orca on it, or use --terminal run:<run_id>.'
+        'This server ignores --run. Update OrcaVIP on it, or use --terminal run:<run_id>.'
       )
     }
     if (
@@ -93,7 +93,7 @@ export const ORCHESTRATION_INBOX_HANDLERS: Record<string, CommandHandler> = {
     ) {
       throw new RuntimeClientError(
         'incompatible_runtime',
-        'This server ignores --pending-questions. Update Orca on it.'
+        'This server ignores --pending-questions. Update OrcaVIP on it.'
       )
     }
     if (!full) {

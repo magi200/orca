@@ -8,12 +8,12 @@ import { isReservedPluginName } from '../installation/plugin-id-format'
 /** Compiled in by dark-build-switches.cjs; no environment turns it on later. In the CLI, build-cli.mjs does it. */
 declare const ORCA_CHAT_APP_PLUGINS: 'off' | 'main' | undefined
 
-/** Our own trial builds only. While off, `chatApps` is a key Orca does not know, as before it existed. */
+/** Our own trial builds only. While off, `chatApps` is a key OrcaVIP does not know, as before it existed. */
 export const PLUGIN_CHAT_APPS_ENABLED =
   // oxlint-disable-next-line unicorn/no-typeof-undefined -- undeclared outside those builds; a bare read throws.
   typeof ORCA_CHAT_APP_PLUGINS !== 'undefined' && ORCA_CHAT_APP_PLUGINS === 'main'
 
-/** The `orca/chat` contract this Orca implements. Each change of a trial gets a new name; the first
+/** The `orca/chat` contract this OrcaVIP implements. Each change of a trial gets a new name; the first
  *  released contract is the number 1. */
 const CHAT_API_VERSION = 'trial-2'
 export const PLUGIN_CHAT_APP_LIMIT = 8
@@ -33,9 +33,9 @@ const chatApiSchema = lazyZodSchema(() =>
     .refine((version) => version === CHAT_API_VERSION, {
       error: ({ input }) =>
         typeof input === 'string' && input.startsWith('trial-')
-          ? `was written for the trial "${input}" of chat apps, which this Orca does not run; the plugin has to be updated`
+          ? `was written for the trial "${input}" of chat apps, which this OrcaVIP does not run; the plugin has to be updated`
           : typeof input === 'number' && Number.isInteger(input) && input > 0
-            ? `targets chat app version ${input}, but this Orca supports only "${CHAT_API_VERSION}"; update Orca`
+            ? `targets chat app version ${input}, but this OrcaVIP supports only "${CHAT_API_VERSION}"; update OrcaVIP`
             : `must be "${CHAT_API_VERSION}"`
     })
     .meta({ const: CHAT_API_VERSION })
@@ -93,6 +93,6 @@ export const pluginChatAppContributionSchema = lazyZodSchema(() =>
     .meta({
       id: 'ChatAppContribution',
       description:
-        'A chat app the worker connects to Orca. Requires `main` and the `trusted-worker` execution profile.'
+        'A chat app the worker connects to OrcaVIP. Requires `main` and the `trusted-worker` execution profile.'
     })
 )

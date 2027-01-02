@@ -31,7 +31,7 @@ export function AppLogo({ slug, size = 20 }: { slug: string; size?: number }) {
   const colors = useMobileColors()
   const hostId = firstParam(useLocalSearchParams<{ hostId?: string }>().hostId)
   const { client } = useHostClient(hostId || undefined, { passive: true })
-  // Orca's own marks follow the theme; Composio's GitHub logo is black on the dark page.
+  // OrcaVIP's own marks follow the theme; Composio's GitHub logo is black on the dark page.
   const own = slug === 'github' || slug === 'linear'
   const logo = useHostQuery(
     appLogoQuery,

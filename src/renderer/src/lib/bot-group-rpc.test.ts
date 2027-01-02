@@ -10,7 +10,7 @@ afterEach(() => {
 })
 
 // Catches a message posted twice: handed back as unsent after the room had already taken it.
-it('asks for a post by its id once Orca is back when its answer was lost', async () => {
+it('asks for a post by its id once OrcaVIP is back when its answer was lost', async () => {
   vi.useFakeTimers({ now: 100_000 })
   let tellAway!: (since: number | null) => void
   const room = new Map<string, Post>()
@@ -42,7 +42,7 @@ it('asks for a post by its id once Orca is back when its answer was lost', async
     { hostId: 'local' },
     { groupId: 'g', revision: 1, messageId: 'm', text: 'Ship it' }
   )
-  // The window can hear of the lost answer before it hears that Orca is gone.
+  // The window can hear of the lost answer before it hears that OrcaVIP is gone.
   await vi.advanceTimersByTimeAsync(200)
   tellAway(Date.now())
   await vi.advanceTimersByTimeAsync(8_000)

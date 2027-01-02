@@ -38,7 +38,7 @@ export function localRefusal(response: RuntimeRpcFailure): RuntimeRpcFailureErro
           error: {
             ...response.error,
             message:
-              'The running Orca is older than this command. The command works once Orca has been restarted or updated.'
+              'The running OrcaVIP is older than this command. The command works once OrcaVIP has been restarted or updated.'
           }
         }
       : response
@@ -67,14 +67,14 @@ export function remoteRefusal(
     return new RuntimeRpcFailureError(response)
   }
   const subject = target.serverName
-    ? `The Orca server ${target.serverName}`
-    : 'The paired Orca server'
+    ? `The OrcaVIP server ${target.serverName}`
+    : 'The paired OrcaVIP server'
   const updateTarget = target.serverName ?? 'that server'
   return new RuntimeRpcFailureError({
     ...response,
     error: {
       ...response.error,
-      message: `${subject} (${serverVersion}) is older than this CLI (${clientVersion}) and does not support ${method}. Update Orca on ${updateTarget} and try again.`
+      message: `${subject} (${serverVersion}) is older than this CLI (${clientVersion}) and does not support ${method}. Update OrcaVIP on ${updateTarget} and try again.`
     }
   })
 }

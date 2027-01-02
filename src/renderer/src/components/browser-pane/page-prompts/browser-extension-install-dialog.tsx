@@ -33,7 +33,7 @@ const EXTENSION_INSTALL_PROMPTS: BrowserPromptSource<
   refusal: false
 }
 
-/** Orca's confirmation for store installs and store-page removals; main waits on the answer. */
+/** OrcaVIP's confirmation for store installs and store-page removals; main waits on the answer. */
 export function BrowserExtensionInstallDialog(): React.JSX.Element | null {
   const { activeRequest, hasOpened, respondingRequestId, failed, respond } =
     useBrowserPromptQueue(EXTENSION_INSTALL_PROMPTS)

@@ -7,7 +7,7 @@ import {
   uniquePathEntries
 } from '../command-paths/cli-install-path-format'
 import {
-  getBundledLauncherPath,
+  getRegisteredLauncherPath,
   LINUX_CLI_COMMAND_NAME
 } from '../packaged-assets/bundled-cli-launcher-path'
 import { isSameDirectoryEntry } from './cli-command-filesystem-transaction'
@@ -86,7 +86,7 @@ export class CliInstallLocation {
       if (!(await isExecutableFile(commandPath))) {
         continue
       }
-      // Orca terminals put the launcher's own dir first on PATH.
+      // OrcaVIP terminals put the launcher's own dir first on PATH.
       if (await isSameDirectoryEntry(commandPath, launcherPath)) {
         continue
       }
@@ -97,7 +97,7 @@ export class CliInstallLocation {
           // Installing in the empty default slot can shadow this command without replacing it.
           continue
         }
-        // Match shell PATH precedence, including conflicts that shadow Orca.
+        // Match shell PATH precedence, including conflicts that shadow OrcaVIP.
         return commandPath
       }
     }
@@ -125,7 +125,7 @@ export class CliInstallLocation {
       if (!isAbsolute(commandPath)) {
         return null
       }
-      // Only the first command found runs, except Orca's own terminal shim and launcher folder.
+      // Only the first command found runs, except OrcaVIP's own terminal shim and launcher folder.
       if (
         !(await isExecutableFile(commandPath)) ||
         (await isSameDirectoryEntry(commandPath, terminalShim).catch(() => false)) ||
@@ -177,7 +177,7 @@ export class CliInstallLocation {
         return join(
           this.environment.localAppDataPath,
           'Programs',
-          'Orca Dev',
+          'OrcaVIP Dev',
           'bin',
           `${DEV_COMMAND_NAME}.cmd`
         )
@@ -195,7 +195,7 @@ export class CliInstallLocation {
 
     if (this.environment.platform === 'win32') {
       // Why: NSIS /D installs can live outside LOCALAPPDATA, so use the packaged resources dir as authoritative.
-      return getBundledLauncherPath(this.environment.platform, this.environment.resourcesPath)
+      return getRegisteredLauncherPath(this.environment.platform, this.environment.resourcesPath)
     }
 
     return null

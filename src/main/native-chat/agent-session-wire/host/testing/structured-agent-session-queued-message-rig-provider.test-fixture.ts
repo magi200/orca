@@ -334,7 +334,7 @@ export type RigSendOptions = {
   personsMessage?: true
   from?: AgentMessageSource
   typedBy?: AgentJournalMessageItem['typedBy']
-  /** With internal: what Orca writes on a message it delivers, such as a connector's. */
+  /** With internal: what OrcaVIP writes on a message it delivers, such as a connector's. */
   origin?: AgentJournalMessageItem['origin']
   carried?: Readonly<Record<string, string>>
   optionsAgent?: 'claude' | 'codex'

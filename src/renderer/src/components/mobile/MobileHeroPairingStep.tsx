@@ -151,7 +151,7 @@ export function MobileHeroPairingStep({
     toast.success(t('auto.components.mobile.MobilePage.3c1f7168bb', 'Pairing code copied'), {
       description: t(
         'auto.components.mobile.MobileHero.pasteOnPhone',
-        'In Orca Mobile, tap “Paste code”.'
+        'In OrcaVIP Mobile, tap “Paste code”.'
       )
     })
   }
@@ -239,7 +239,7 @@ export function MobileHeroPairingStep({
                 i18n={i18n}
                 defaults={t(
                   'auto.components.mobile.MobileHero.openAppAndSignIn',
-                  'Open Orca Mobile and sign in as <strong>{{email}}</strong>, or scan this code.'
+                  'Open OrcaVIP Mobile and sign in as <strong>{{email}}</strong>, or scan this code.'
                 )}
                 values={{ email: signInEmail }}
                 components={{ strong: <strong className="wrap-anywhere" /> }}
@@ -247,7 +247,7 @@ export function MobileHeroPairingStep({
             ) : (
               t(
                 'auto.components.mobile.MobileHero.scanWithApp',
-                'Open Orca Mobile and scan this code.'
+                'Open OrcaVIP Mobile and scan this code.'
               )
             )}
           </p>
@@ -288,7 +288,7 @@ export function MobileHeroPairingStep({
               <span className="min-w-0">
                 {t(
                   'auto.components.mobile.MobileHero.pairingQrError',
-                  'This pairing code couldn’t be rendered as a QR code. Copy it into Orca Mobile instead.'
+                  'This pairing code couldn’t be rendered as a QR code. Copy it into OrcaVIP Mobile instead.'
                 )}
               </span>
             </p>

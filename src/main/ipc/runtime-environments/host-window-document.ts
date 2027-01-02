@@ -22,7 +22,7 @@ export function isFullTrustDocument(event: WindowInvoke): boolean {
   return isHostWindowDocument(event) && isFullTrustRendererSender(event.sender)
 }
 
-/** Any registered Orca window's own document, companions included. */
+/** Any registered OrcaVIP window's own document, companions included. */
 export function isAppWindowDocument(event: WindowInvoke): boolean {
   return isHostWindowDocument(event) && isRegisteredAppWindowSender(event.sender)
 }

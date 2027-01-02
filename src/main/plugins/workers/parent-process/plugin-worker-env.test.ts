@@ -23,8 +23,8 @@ describe('pluginWorkerEnv', () => {
     }
   })
 
-  // Else the end of Orca would also end what a plugin moved into a group of its own on purpose.
-  it('lets only a connection holder lead a process group that ends with Orca', () => {
+  // Else the end of OrcaVIP would also end what a plugin moved into a group of its own on purpose.
+  it('lets only a connection holder lead a process group that ends with OrcaVIP', () => {
     Object.defineProperty(process, 'platform', { configurable: true, value: 'linux' })
     const launch = (holdsConnection: boolean) =>
       pluginWorkerLaunchOptions({}, { electronFork: true, backend: true, holdsConnection })
@@ -42,11 +42,11 @@ describe('pluginWorkerEnv', () => {
     ['darwin', 'orca'],
     ['win32', 'orca.exe']
   ])("gives a packaged %s worker its own app's CLI, not one on the user PATH", (os, launcher) => {
-    const bin = join('/opt/Orca/resources', 'bin')
+    const bin = join('/opt/OrcaVIP/resources', 'bin')
     Object.defineProperty(process, 'platform', { configurable: true, value: os })
     Object.defineProperty(process, 'resourcesPath', {
       configurable: true,
-      value: '/opt/Orca/resources'
+      value: '/opt/OrcaVIP/resources'
     })
     setAppEnvironment({
       getPath: () => '/profile',

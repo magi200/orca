@@ -78,7 +78,7 @@ export function languageDropdownGroups({
         names.english,
         entry.locale,
         entry.publisher,
-        ...(entry.official ? [t('languages.orcaOfficial', 'Orca official')] : [])
+        ...(entry.official ? [t('languages.orcaOfficial', 'OrcaVIP official')] : [])
       ],
       detail:
         byPublisher || entry.installable ? (

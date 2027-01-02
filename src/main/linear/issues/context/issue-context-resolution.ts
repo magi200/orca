@@ -192,7 +192,7 @@ export async function withLinearRead<T>(
   } catch (error) {
     if (isAuthError(error)) {
       throw linearError('linear_auth_expired', 'Linear authentication expired.', {
-        nextSteps: ['Reconnect Linear from Orca settings.']
+        nextSteps: ['Reconnect Linear from OrcaVIP settings.']
       })
     }
     throw toLinearAccessError(error)

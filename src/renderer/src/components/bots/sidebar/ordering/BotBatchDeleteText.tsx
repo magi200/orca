@@ -90,11 +90,11 @@ function questionText(t: Translate, asked: readonly BotToDelete[]): string {
             shared
               ? t(
                   'bots.batchMenu.olderExceptShared',
-                  "Everyone's chats with them go too, except on computers with an older Orca."
+                  "Everyone's chats with them go too, except on computers with an older OrcaVIP."
                 )
               : t(
                   'bots.batchMenu.olderExcept',
-                  'Their chats go too, except on computers with an older Orca.'
+                  'Their chats go too, except on computers with an older OrcaVIP.'
                 ),
             filesText(t, asked)
           ])
@@ -134,7 +134,7 @@ export function BotBatchDeleteText({
   const singleHostId = hostIds.size === 1 ? asked[0]?.bot.hostId : undefined
   const { revision, statuses } = useHostAgentCatalogRevision(singleHostId)
   const names = asked.map(({ bot }) => bot.name)
-  // Only the text for one bot has its name, and not for one on an older Orca.
+  // Only the text for one bot has its name, and not for one on an older OrcaVIP.
   const named = asked.length === 1 && asked[0].plan !== null
   const bodyText = recomputeOn([revision, statuses], () => {
     const agentLabels = [

@@ -139,7 +139,7 @@ export async function prepareTeammateViewBrowserPlacement(
   }
   const environment = linkTeammateView(
     args.selector,
-    status.result.machineName ?? 'Orca',
+    status.result.machineName ?? 'OrcaVIP',
     host.closeHost
   )
   return prepareBrowserClientHostPlacement({

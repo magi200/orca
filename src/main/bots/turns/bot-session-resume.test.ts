@@ -11,7 +11,7 @@ import { createBotTurnNotes } from './bot-turn-notes'
 import { botRulesBlock } from './bot-preamble'
 import { TAKEN } from './bot-turn-rules.test-fixture'
 
-const FOLDER = '/home/me/.orca/bots/scout'
+const FOLDER = '/home/me/.orcavip/bots/scout'
 const HELLO: AgentJournalMessageItem = {
   kind: 'message',
   role: 'user',
@@ -158,7 +158,7 @@ it.each(['person', 'mail'] as const)(
     expect(await chat.turn()).toEqual({ soulSent: true, named: [] })
     expect(await chat.turn()).toEqual({ soulSent: false, named: [] })
 
-    // An Orca restart with persisted keys skips unchanged files.
+    // An OrcaVIP restart with persisted keys skips unchanged files.
     const { instructionsKey, botContextKeys } = chat.recorded()
     const restarted = bot(
       'Be brief. And kind.',
@@ -248,7 +248,7 @@ it('tells a compacted Codex bot its opening rules are current only when they are
     return rules()
   }
   const whole = expect.stringContaining('Your name is Juno.')
-  const current = expect.stringMatching(/^\[Orca: Your name .* are current\./)
+  const current = expect.stringMatching(/^\[OrcaVIP: Your name .* are current\./)
 
   launch(true)
   opened(true)

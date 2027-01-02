@@ -31,7 +31,7 @@ export type AgentSessionRunPlacement =
       agent: AgentSessionProcessIdentity
       /** A pooled run's own commands on its shared agent (its lease id), so a later app cleans them. */
       workload?: string
-      /** Orca proved this run's agent root exited (exit-observed, pid-absent, or identity-mismatch). */
+      /** OrcaVIP proved this run's agent root exited (exit-observed, pid-absent, or identity-mismatch). */
       rootExited?: true
       /** Relay connection dropped before exit was observed (`hostFault`/`outcomeLost`); never infer exit from deathEvidence. */
       outcomeLost?: true
@@ -204,7 +204,7 @@ export function withoutRelayedRunRuntime<R extends { lastRunPlacement?: unknown 
   return { ...record, lastRunPlacement: { ...placement, agent } }
 }
 
-/** Whether Orca already observed or proved this non-pooled relayed run's agent root exited. */
+/** Whether OrcaVIP already observed or proved this non-pooled relayed run's agent root exited. */
 export function relayedPlacementRootExited(
   record: {
     lease?: {

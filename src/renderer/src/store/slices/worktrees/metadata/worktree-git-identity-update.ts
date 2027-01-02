@@ -72,7 +72,7 @@ export function createUpdateWorktreeGitIdentity(
       : (ownerHostId ?? row.hostId ?? soleRegistrationHostId(get().repos, row.repoId))
   }
 
-  /** A switch made while Orca was closed shows only as a saved owner that is not checked out. */
+  /** A switch made while OrcaVIP was closed shows only as a saved owner that is not checked out. */
   const clearAfterUnseenSwitch = (
     worktreeId: string,
     branch: string,

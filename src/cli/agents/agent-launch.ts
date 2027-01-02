@@ -205,7 +205,7 @@ async function launchCustomAcpCli(args: {
   if (!hasCustomAcp) {
     throw new RuntimeClientError(
       'incompatible_runtime',
-      'This Orca host cannot launch custom ACP agents from the CLI. Update Orca on the execution host.'
+      'This OrcaVIP host cannot launch custom ACP agents from the CLI. Update OrcaVIP on the execution host.'
     )
   }
   const worktree = resolvedWorktree ?? (await resolveWorktree())
@@ -262,7 +262,7 @@ async function launchCustomCli(args: {
   if (!capabilities?.includes(AGENT_LAUNCH_CUSTOM_CLI_RUNTIME_CAPABILITY)) {
     throw new RuntimeClientError(
       'incompatible_runtime',
-      'This Orca host cannot launch custom CLI agents from the CLI. Update Orca on the execution host.'
+      'This OrcaVIP host cannot launch custom CLI agents from the CLI. Update OrcaVIP on the execution host.'
     )
   }
   const worktree = resolvedWorktree ?? (await resolveWorktree())
@@ -386,7 +386,7 @@ export const AGENT_LAUNCH_HANDLERS: Record<string, CommandHandler> = {
       }
       throw new RuntimeClientError(
         'incompatible_runtime',
-        'This Orca host cannot start agents from the CLI. Update Orca on the execution host.'
+        'This OrcaVIP host cannot start agents from the CLI. Update OrcaVIP on the execution host.'
       )
     }
     const result = await callAgentLaunch(

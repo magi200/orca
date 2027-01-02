@@ -31,7 +31,7 @@ vi.mock(import('../../managed-server/lifecycle/orcad-managed-remote-stop'), asyn
         pid: 1,
         startedAtMs: 2000,
         nonce: 'test-start',
-        lockPath: '/home/qa/.orca/orcad.lock'
+        lockPath: '/home/qa/.orcavip/orcad.lock'
       }
     }
   })

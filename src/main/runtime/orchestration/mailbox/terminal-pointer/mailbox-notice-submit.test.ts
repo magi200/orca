@@ -52,7 +52,7 @@ async function deliverToCodex(options: {
   vi.useFakeTimers()
   const db = createDatabase('orca-notice-submit-')
   const { runtime, write } = await createRuntime(db)
-  // Orca started this process, so its own typed notice is not a person's draft.
+  // OrcaVIP started this process, so its own typed notice is not a person's draft.
   runtime.parts.records.terminalRunFacts.recordSpawnCommit({
     id: PTY_ID,
     incarnationId: 'mailbox-incarnation'
@@ -91,7 +91,7 @@ async function deliverToCodex(options: {
     if (options.refusedWrites) {
       await vi.advanceTimersByTimeAsync(20_000)
       if (options.worksMeanwhile) {
-        // An error on the way of terminal output would end Orca.
+        // An error on the way of terminal output would end OrcaVIP.
         runtime.parts.ingestion.onPtyData(PTY_ID, '\x1b]0;Codex working\x07', sequence++)
         await driveToLiveIdle(runtime)
       }

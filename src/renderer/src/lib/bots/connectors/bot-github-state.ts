@@ -1,4 +1,4 @@
-// Each host account's GitHub link and installs as Orca Cloud reports them, read on demand and shared
+// Each host account's GitHub link and installs as OrcaVIP Cloud reports them, read on demand and shared
 // by every GitHub surface for that host (createConnectorHostState).
 import {
   BOT_GITHUB_OFF,
@@ -67,7 +67,7 @@ const github = createConnectorHostState<BotGitHubView>({
     if (!account) {
       return botsExpect(hostId, (bot) => bot.github != null) ? 'unfinished' : 'none'
     }
-    // gh changes its account outside of Orca, which shows at the next look.
+    // gh changes its account outside of OrcaVIP, which shows at the next look.
     const mayChangeOutside = gh !== 'signed-in' || view.github.worksAs?.length
     return installations.length > 0 && !ipAllowListBlocked && !mayChangeOutside
       ? 'done'

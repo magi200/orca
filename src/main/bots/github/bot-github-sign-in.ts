@@ -1,4 +1,4 @@
-// Whose GitHub sign-in a bot's git and gh use: the computer's own, and where it has none the Orca
+// Whose GitHub sign-in a bot's git and gh use: the computer's own, and where it has none the OrcaVIP
 // app's, one hour and one repository at a time. Sign-ins stay in memory and are never logged.
 import type { Bot } from '#shared/bot-types'
 import { BoundedMap } from '#shared/collections/bounded-map'
@@ -28,7 +28,7 @@ const NAME_ONE =
   'The bot signs in to GitHub for one repository at a time. Run this in its folder, or put GH_REPO=owner/name before the command.'
 
 const UNKNOWN =
-  "Orca isn't connected to its cloud, so this bot can't work on GitHub just now. Try again in a minute."
+  "OrcaVIP isn't connected to its cloud, so this bot can't work on GitHub just now. Try again in a minute."
 
 // A running chat keeps the stand-in it started with.
 const TASK_OVER =
@@ -150,7 +150,7 @@ export class BotGitHubSignIns {
     }
     this.kept.delete(key)
     const answer = await this.askOfNewBot(bot.id, repository, account)
-    // Somebody signed in to Orca as another account meanwhile: the answer may be for that one.
+    // Somebody signed in to OrcaVIP as another account meanwhile: the answer may be for that one.
     if (this.deps.account() !== account) {
       return { as: 'nobody', message: refusalText('unavailable', repository, onTeam), ...never }
     }
@@ -199,12 +199,12 @@ function refusalText(error: string, repository: string, onTeam: boolean): string
     : 'or run `gh auth login` on this computer so that the bot works as you.'
   switch (error) {
     case 'not_installed':
-      return `Orca isn't installed on ${repository}. Add it under Connectors › GitHub, ${yourself}`
+      return `OrcaVIP isn't installed on ${repository}. Add it under Connectors › GitHub, ${yourself}`
     case 'owner_cannot_write':
       return `The bot's owner can't write to ${repository} on GitHub, so the bot can't either.`
     case 'code_write_missing':
-      return `Orca may not change code in ${repository} yet. An owner of ${owner} has to allow it on GitHub, ${yourself}`
+      return `OrcaVIP may not change code in ${repository} yet. An owner of ${owner} has to allow it on GitHub, ${yourself}`
     default:
-      return `Orca couldn't get a GitHub sign-in for ${repository} just now. Try again in a minute.`
+      return `OrcaVIP couldn't get a GitHub sign-in for ${repository} just now. Try again in a minute.`
   }
 }

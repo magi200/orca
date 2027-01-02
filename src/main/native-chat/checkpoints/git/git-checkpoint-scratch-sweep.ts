@@ -18,7 +18,7 @@ export const privateObjdirsInUse = new Set<string>()
 
 const lastSweepByRoot = new Map<string, number>()
 
-/** Throttled sweep of orphaned Orca scratch `.lock` files, restore checkout folders, and private
+/** Throttled sweep of orphaned OrcaVIP scratch `.lock` files, restore checkout folders, and private
  *  `objects/tmp_objdir-orca-checkpoint-*` dirs older than ten minutes, which Git before 2.35 never expires. */
 export async function sweepStaleCheckpointScratch(gitCommonDir: string): Promise<void> {
   const now = Date.now()

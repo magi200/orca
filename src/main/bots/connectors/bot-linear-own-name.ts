@@ -1,5 +1,5 @@
-// `orca linear` for a bot no Linear account is connected for, in its chats and its workers': Orca
-// Cloud does the work as the workspace's Orca app, under the bot's own name.
+// `orca linear` for a bot no Linear account is connected for, in its chats and its workers': OrcaVIP
+// Cloud does the work as the workspace's OrcaVIP app, under the bot's own name.
 import type * as z from 'zod'
 import { botLinearWorkspaces, type Bot, type BotLinearLink } from '#shared/bot-types'
 import type { BotRequestAsker } from '#shared/bots/access/bot-acts-for'
@@ -113,7 +113,7 @@ export async function underLinearOwnName<T>(
 }
 
 /** A read that names no workspace, in a bot's chat: in the one the bot was woken in, else its only linked
- *  one, and not in whichever its owner has selected in Orca. Only where the computer is signed in to it. */
+ *  one, and not in whichever its owner has selected in OrcaVIP. Only where the computer is signed in to it. */
 export async function inBotsLinearWorkspace<T extends { workspaceId?: string }>(
   context: Context,
   params: T
@@ -141,13 +141,13 @@ export async function botOwnNameIsOnFor(context: Context): Promise<Caller | null
   if (caller.onTeam && cloud && (await missesFirstAnswer(cloud, context.signal))) {
     throw linearError(
       'linear_network_error',
-      `${caller.bot.name} can't reach Linear yet, as Orca Cloud hasn't answered. Try again in a moment.`
+      `${caller.bot.name} can't reach Linear yet, as OrcaVIP Cloud hasn't answered. Try again in a moment.`
     )
   }
   if (!isOn()) {
     return null
   }
-  // Only a chat that Orca verifies speaks for a bot; anything else is refused, not taken for the owner.
+  // Only a chat that OrcaVIP verifies speaks for a bot; anything else is refused, not taken for the owner.
   if (caller.sessionId) {
     await readActingSessionRecord(context.runtime, caller.sessionId, 'linear')
   }
@@ -215,7 +215,7 @@ function callingBot(
       }
       // Not by who asked alone: the turn that started it may have been held to somebody else too.
       const { actsFor } = now
-      // Each by themselves, as somebody Orca can't name beside the owner would pass for them.
+      // Each by themselves, as somebody OrcaVIP can't name beside the owner would pass for them.
       const isOwners = actsFor.every((one) => whomByAccess(runtime, bot.id, [one]).kind === 'owner')
       return { turnFor: isOwners && actsFor.length > 0 ? 'owner' : 'someone_else' }
     }
@@ -246,13 +246,13 @@ async function workspaceUnderOwnName(
         ? link.urlKey?.toLowerCase() === key
         : workspaceId !== 'all' && link.workspaceId === wokenIn
   )
-  // Links kept by an older Orca don't say their address, so a link may mean any of them.
+  // Links kept by an older OrcaVIP don't say their address, so a link may mean any of them.
   const unsaid = !id && key ? links.filter((link) => !link.urlKey) : []
   const possible = one ? [one] : isNamed ? unsaid : links
   if (possible.length === 0 && onTeam) {
     throw linearError(
       'linear_invalid_workspace',
-      `${bot.name} isn't connected to ${isNamed ? 'that' : 'a'} Linear workspace. Its owner connects it under Connectors › Linear in Orca.`
+      `${bot.name} isn't connected to ${isNamed ? 'that' : 'a'} Linear workspace. Its owner connects it under Connectors › Linear in OrcaVIP.`
     )
   }
   const signIns = await Promise.all(
@@ -270,7 +270,7 @@ async function workspaceUnderOwnName(
     const whose = stopped.name ? ` of ${stopped.name}` : ''
     throw linearError(
       'linear_auth_expired',
-      `The Linear sign-in${whose} stopped working. ${bot.name} does no Linear work until it is connected again, under Connectors › Linear in Orca.`
+      `The Linear sign-in${whose} stopped working. ${bot.name} does no Linear work until it is connected again, under Connectors › Linear in OrcaVIP.`
     )
   }
   if (possible.length > 1) {
@@ -304,7 +304,7 @@ async function askCloud<T extends z.ZodType>(
   if (left < (isChange(work) ? CHANGE_MS : 1)) {
     throw linearError(
       'linear_timeout',
-      'Orca Cloud took too long to answer. Nothing was changed in Linear. Try again in a moment.'
+      'OrcaVIP Cloud took too long to answer. Nothing was changed in Linear. Try again in a moment.'
     )
   }
   const ended = AbortSignal.any([AbortSignal.timeout(left), ...(signal ? [signal] : [])])
@@ -328,7 +328,7 @@ async function askCloud<T extends z.ZodType>(
     if (isChange(work)) {
       throw unconfirmed(work, workspaceId)
     }
-    throw linearError('linear_network_error', "Orca Cloud's answer about Linear was unreadable.")
+    throw linearError('linear_network_error', "OrcaVIP Cloud's answer about Linear was unreadable.")
   }
   return read.data
 }
@@ -355,19 +355,19 @@ function unanswered(
   if (mayHaveLanded || status === 429) {
     return linearError(
       'linear_network_error',
-      `Orca Cloud couldn't reach Linear for ${host.botName} (${error ?? 'no answer'}). Try again in a moment.`
+      `OrcaVIP Cloud couldn't reach Linear for ${host.botName} (${error ?? 'no answer'}). Try again in a moment.`
     )
   }
   if (error === 'invalid_request') {
     return linearError(
       'linear_permission_denied',
-      `Orca Cloud doesn't take this command for ${host.botName} yet. Nothing was changed in Linear.`
+      `OrcaVIP Cloud doesn't take this command for ${host.botName} yet. Nothing was changed in Linear.`
     )
   }
   return error === 'client_too_old'
     ? linearError(
         'linear_permission_denied',
-        `This Orca is too old to work in Linear as ${host.botName}. Update Orca, then try again.`
+        `This OrcaVIP is too old to work in Linear as ${host.botName}. Update OrcaVIP, then try again.`
       )
     : actFailure(work.op, undefined, answer, host)
 }
@@ -380,7 +380,7 @@ function unconfirmed(work: Change, workspaceId: string, message?: string): Error
       : `Retry once with the same text and options as \`orca linear ${work.op === 'create' ? 'create' : `comment add ${work.issue}`} --workspace=${workspaceId} --write-id=${work.writeId}\`: that makes no second one.`
   return linearError(
     'linear_write_unconfirmed',
-    message ?? 'Linear may have applied the write, but Orca could not confirm it.',
+    message ?? 'Linear may have applied the write, but OrcaVIP could not confirm it.',
     {
       workspaceId,
       ...('writeId' in work ? { writeId: work.writeId } : {}),

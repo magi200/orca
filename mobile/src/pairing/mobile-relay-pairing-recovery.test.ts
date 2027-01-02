@@ -16,7 +16,7 @@ describe('mobile relay pairing recovery retention cap', () => {
     const journal = createMobileRelayPairingJournal({
       offer: {
         v: 2,
-        endpoint: 'ws://192.168.1.20:6768',
+        endpoint: 'ws://192.168.1.20:6868',
         deviceToken: 'device-token',
         publicKeyB64: 'BwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc=',
         relay: { ...pairingRelay(), inviteExpiresAt: CREATED_AT + 70 * 60 * 1000 }

@@ -11,7 +11,7 @@ type OtherProjectStore = Pick<
   'getRepos' | 'getAllWorktreeMetaForHost' | 'getFolderWorkspaces'
 >
 
-/** Paths of Orca's other projects that are spelled inside the worktree. */
+/** Paths of OrcaVIP's other projects that are spelled inside the worktree. */
 export async function listOtherProjectsInsideWorktree(
   store: OtherProjectStore,
   repoId: string | undefined,
@@ -36,7 +36,7 @@ export async function listOtherProjectsInsideWorktree(
   )
 }
 
-/** Git lists one repository's worktrees, so the nested-worktree guard misses Orca's other projects. */
+/** Git lists one repository's worktrees, so the nested-worktree guard misses OrcaVIP's other projects. */
 export async function assertNoOtherProjectInsideWorktree(
   store: OtherProjectStore,
   repoId: string,

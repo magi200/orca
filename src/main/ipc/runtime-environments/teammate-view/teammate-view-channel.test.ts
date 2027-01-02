@@ -301,7 +301,7 @@ it('opens no view for a stranger, a declined share, an agent hosted elsewhere or
   }
   await expect(
     handlers.get('runtimeEnvironments:call')!(window().event, pairedCall)
-  ).rejects.toThrow('requires an Orca window')
+  ).rejects.toThrow('requires an OrcaVIP window')
 
   const open = await view.subscribe('session.tabs.subscribe', { worktree: view.worktree })
   await vi.waitFor(() => expect(open.frames[0]).toMatchObject({ ok: true }), { timeout: 10_000 })
@@ -353,7 +353,7 @@ it('keeps a view through a dropped server, and refuses it once the user disconne
   await expect(subscribe()).rejects.toThrow()
 
   await expect(invoke('disconnect', { selector: server }, space)).rejects.toThrow(
-    'requires a full Orca window'
+    'requires a full OrcaVIP window'
   )
   expect(view.invalidated).toEqual([])
   await invoke('disconnect', { selector: server })

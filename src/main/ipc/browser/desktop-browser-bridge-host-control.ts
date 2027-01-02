@@ -65,7 +65,7 @@ function stopDesktopBrowserBridgeHost(
   deps.endHostActivity(targetId)
 }
 
-/** Turns the host's setting off; hosts Orca created itself are only stopped. */
+/** Turns the host's setting off; hosts OrcaVIP created itself are only stopped. */
 function disallowDesktopBrowserBridgeHost(
   targetId: string,
   deps: DesktopBrowserBridgeHostControlDeps

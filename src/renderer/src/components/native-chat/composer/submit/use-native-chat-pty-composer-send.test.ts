@@ -154,7 +154,7 @@ it('refuses a send over a scrolled terminal draft that no clear can empty', asyn
   try {
     expect(await clearFor(13)).toBeNull()
     expect(await clearFor(10)).toHaveLength(58)
-    // Orca's own unsent launch prompt is one line here, however many rows it wraps to.
+    // OrcaVIP's own unsent launch prompt is one line here, however many rows it wraps to.
     const wrapped = Array.from({ length: 20 }, (_, index) => `line ${index + 1}`).join(' ')
     expect(await clearFor(13, wrapped)).toHaveLength(34)
     expect(await clearFor(13, wrapped, true)).toBeNull()

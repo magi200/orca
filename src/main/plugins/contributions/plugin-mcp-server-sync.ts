@@ -46,7 +46,7 @@ class UnreadablePlugins {
   private readonly seenKeys = new Set<string>()
   /** Plugins last approved from a development folder: an installed copy must not hold their entries. */
   private readonly devKeys = new Set<string>()
-  /** Development folders that were never readable since Orca started. */
+  /** Development folders that were never readable since OrcaVIP started. */
   private unnamedFolders: string[] = []
   private unnamedFolderUnloaded = false
 

@@ -324,7 +324,7 @@ function reconcileLater(reconcile: () => void): void {
     try {
       reconcile()
     } catch {
-      // Uncaught here, a full disk would end Orca; the mail stays for its handle's next delivery.
+      // Uncaught here, a full disk would end OrcaVIP; the mail stays for its handle's next delivery.
     }
   })
 }

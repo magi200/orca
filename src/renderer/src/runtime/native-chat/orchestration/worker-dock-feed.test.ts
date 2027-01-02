@@ -99,7 +99,7 @@ describe('WorkerDockFeed paired slow-startup resilience', () => {
     subscribeRuntimeRpcMock
       .mockRejectedValueOnce(
         new Error(
-          "Error invoking remote method 'runtimeEnvironments:subscribe': Error: Timed out waiting for the remote Orca runtime subscription to start."
+          "Error invoking remote method 'runtimeEnvironments:subscribe': Error: Timed out waiting for the remote OrcaVIP runtime subscription to start."
         )
       )
       .mockImplementationOnce(async (_target, _method, _params, handlers) => {

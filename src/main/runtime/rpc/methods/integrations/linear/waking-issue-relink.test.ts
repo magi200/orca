@@ -25,7 +25,7 @@ vi.mock('../../bots/access/write-turn', () => ({
 
 afterEach(() => setMainHttpClient(null))
 
-/** Comments on the current issue; `relinkTo` relinks the worktree once Orca has read that issue. */
+/** Comments on the current issue; `relinkTo` relinks the worktree once OrcaVIP has read that issue. */
 async function commentOnCurrentIssue(linked: string, relinkTo = linked) {
   let linkedLinearIssue = linked
   const commentedOn: string[] = []

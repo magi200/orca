@@ -1,5 +1,5 @@
 // Git's credential helper in a bot's chat that doesn't work with the computer's own gh. An account
-// connected to the bot is the only one it uses, and a team's bot has the Orca app's. Otherwise the
+// connected to the bot is the only one it uses, and a team's bot has the OrcaVIP app's. Otherwise the
 // person's own helpers answer first, so a git that works today goes on as it is; only then the app.
 import { runProcess } from '@orca/process-host'
 import { readFileSync } from 'node:fs'
@@ -84,7 +84,7 @@ async function storeOrForget(
   fields: ReadonlyMap<string, string>,
   ask: AskSignIn
 ): Promise<void> {
-  // Orca's is kept nowhere. A refused one may still be the person's own, under the same name.
+  // OrcaVIP's is kept nowhere. A refused one may still be the person's own, under the same name.
   const isOrcas = fields.get('username') === TOKEN_USER_NAME
   // A connected account's goes to no other helper, not even to be forgotten.
   if (!isOrcas || (!store && !neverComputers(await ask(null)))) {
@@ -92,7 +92,7 @@ async function storeOrForget(
   }
 }
 
-/** Signs in as the Orca app, saying first what it can't do in this repository. */
+/** Signs in as the OrcaVIP app, saying first what it can't do in this repository. */
 async function answerAsApp(
   signIn: Extract<BotGitHubSignIn, { as: 'app' }>,
   repository: string

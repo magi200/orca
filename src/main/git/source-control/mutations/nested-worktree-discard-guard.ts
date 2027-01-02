@@ -15,7 +15,7 @@ import { ignoreAbsence, worktreeHostPaths } from './tracked-restore-guard'
 const GUARD_CONCURRENCY = 16
 
 /**
- * Selected folders that are or contain a worktree of this repository or another Orca project. The
+ * Selected folders that are or contain a worktree of this repository or another OrcaVIP project. The
  * doubled -f that lets Git clean nested repositories would also delete those.
  */
 export async function findNestedWorktreeRefusals(
@@ -66,7 +66,7 @@ export async function findNestedWorktreeRefusals(
     if (heldWorktree !== undefined) {
       refused.push({
         path: filePath,
-        // A project removed from Orca loses this guard, so its refusal must not advise that.
+        // A project removed from OrcaVIP loses this guard, so its refusal must not advise that.
         reason: `Cannot discard "${filePath}" because a Git worktree is checked out at "${heldWorktree}".${otherProjects.includes(heldWorktree) ? '' : ' Remove that worktree first.'}`
       })
     }

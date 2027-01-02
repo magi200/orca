@@ -13,7 +13,7 @@ import {
   isCleanupRunning
 } from './ephemeral-vm-runtime-status'
 
-/** The Cloud VMs Orca still knows about, read again every second while one starts or is cleaned up. */
+/** The Cloud VMs OrcaVIP still knows about, read again every second while one starts or is cleaned up. */
 export function useEphemeralVmRuntimes() {
   const t = useTranslate()
   const [runtimes, setRuntimes] = useState<EphemeralVmRuntimeRecord[]>([])

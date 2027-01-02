@@ -43,7 +43,7 @@ export type ShellOpenExternalEditorResult =
 
 /**
  * Outcome of opening a linked local file. `open-in-editor`: main did not hand the file to the OS
- * because it is a script or launcher that is readable text; the caller shows it in Orca instead.
+ * because it is a script or launcher that is readable text; the caller shows it in OrcaVIP instead.
  * `unconfirmed`: the Linux opener did not answer in time; the file may still open.
  */
 export type ShellOpenFileResult =

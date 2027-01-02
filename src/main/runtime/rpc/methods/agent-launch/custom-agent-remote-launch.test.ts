@@ -383,7 +383,7 @@ it('enforces unresolved-host, shared-host, cycle-guard, refusal, and older-host 
   expect(mapRuntimeError('1', { runtimeId: 'host' }, olderError)).toMatchObject({
     error: {
       code: 'incompatible_runtime',
-      message: 'Update Orca on the workspace host to launch custom ACP agents from the CLI.'
+      message: 'Update OrcaVIP on the workspace host to launch custom ACP agents from the CLI.'
     }
   })
 })
@@ -459,7 +459,7 @@ it('focuses mirrored tabs on the forwarding host for focused remote custom ACP a
     customAgentId: 'remote-cli',
     customAgentName: 'Remote CLI',
     warning:
-      'Terminal term-ssh-1 is running, but no Orca window was available to focus it. Run `orca terminal switch --terminal term-ssh-1` to ask Orca to show it.\nprompt delayed'
+      'Terminal term-ssh-1 is running, but no OrcaVIP window was available to focus it. Run `orca terminal switch --terminal term-ssh-1` to ask OrcaVIP to show it.\nprompt delayed'
   }))
   const cliCtx = makeContext({
     worktree: { id: 'repo-1::/srv/app', hostId: 'ssh:box-1' },
@@ -510,7 +510,7 @@ it('focuses mirrored tabs on the forwarding host for focused remote custom ACP a
     unfocusedCliCtx.context
   )
   expect(cliUnfocused.warning).toBe(
-    'prompt delayed\nTerminal term-ssh-1 is running, but no Orca window was available to focus it. Run `orca terminal switch --environment env-ssh-1 --terminal term-ssh-1` to ask Orca to show it.'
+    'prompt delayed\nTerminal term-ssh-1 is running, but no OrcaVIP window was available to focus it. Run `orca terminal switch --environment env-ssh-1 --terminal term-ssh-1` to ask OrcaVIP to show it.'
   )
 
   const abortController = new AbortController()

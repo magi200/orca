@@ -418,7 +418,7 @@ it('holds a teammate’s Slack member lookup to the shared agent’s own Slack w
   }
 })
 
-it('refuses a teammate “Link Orca account” in Teams, which links the owner’s account, and shows them the company by its name', async () => {
+it('refuses a teammate “Link OrcaVIP account” in Teams, which links the owner’s account, and shows them the company by its name', async () => {
   const handled = vi.spyOn(runtime.parts.bots, 'getConnectorCloud').mockReturnValue(null)
   // Called straight, whatever a screen hides.
   expect(await refusalOf('bots.teams.linkMe', { pressed: 'sealed' })).toBe('refused')
@@ -669,13 +669,13 @@ it('answers a teammate’s Check again without Lark’s own words when Lark fail
   Reflect.set(runtime.parts.bots.larkHost!, 'getRestClient', () => ({ probeAccess }))
   const answer = { ok: false, error: 'connect_failed' }
   expect(await call(TEAMMATE, 'bots.lark.checkApproval', { appId: 'cli_shared' })).toEqual(answer)
-  // Orca's own code stays: the setup window stops asking on it.
+  // OrcaVIP's own code stays: the setup window stops asking on it.
   probeAccess.mockRejectedValueOnce(new Error('not_connected'))
   expect(await call(TEAMMATE, 'bots.lark.checkApproval', { appId: 'cli_shared' })).toEqual({
     ok: false,
     error: 'not_connected'
   })
-  // A code nobody at Orca gave, too.
+  // A code nobody at OrcaVIP gave, too.
   probeAccess.mockRejectedValue(new Error('secret_proxy_7'))
   expect(await call(TEAMMATE, 'bots.lark.checkApproval', { appId: 'cli_shared' })).toEqual(answer)
 })

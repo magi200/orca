@@ -20,11 +20,11 @@ export type BotWish = {
   title: string
   /** The bot's one sentence on what the person wants. */
   why: string
-  /** Who asked; null when Orca can't name them. */
+  /** Who asked; null when OrcaVIP can't name them. */
   askedBy: string | null
   createdAt: number
   /** `told`: somebody who decides wrote to the bot, whose new version is awaited. `saving`: approved, but
-   *  Orca can't tell yet whether the text was written. */
+   *  OrcaVIP can't tell yet whether the text was written. */
   status: 'open' | 'told' | 'saving' | 'approved' | 'declined'
   /** While nobody has decided. */
   fit?: BotWishFit

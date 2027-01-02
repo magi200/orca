@@ -72,7 +72,7 @@ export type QueuedMessageCard = Pick<
   from?: AgentMessageSource
   /** An automation's run, never the viewer's own message. */
   automationRun?: true
-  /** A send of Orca's own, automation runs included; `text` is only what it names. */
+  /** A send of OrcaVIP's own, automation runs included; `text` is only what it names. */
   orca?: AgentSessionQueuedMessage['body']['origin']
   /** Who typed it on a paired computer; drawn only when not the viewer (`typistOtherThanViewer`). */
   typist?: PersonTypist
@@ -132,7 +132,7 @@ export function queuedMessageSteersIn(
   )
 }
 
-/** Reads each card's agent switch in queue order. Mail, bot items and Orca's own sends offer no stop,
+/** Reads each card's agent switch in queue order. Mail, bot items and OrcaVIP's own sends offer no stop,
  *  so the first other card that switches states it again, with the wait of a held one ahead of it. */
 function queuedSwitchReader(
   chatAgent: string | undefined,
@@ -174,13 +174,13 @@ export function projectQueuedMessageCards(
   }
   const handedOff = handedOffUnlessRefused(submitted)
   const sorted = [...queuedMessages].sort((left, right) => left.position - right.position)
-  // Only the queue's next card may interrupt; cards not drawn here (mail, Orca's own sends) count.
+  // Only the queue's next card may interrupt; cards not drawn here (mail, OrcaVIP's own sends) count.
   const leading = sorted.find(
     (message) => message.state === 'waiting' && !message.paused && !handedOff.has(message.messageId)
   )?.messageId
   const ordered = sorted
     .filter((message) => !session.steersInTranscript || !queuedMessageSteersIn(message, session))
-    // Orca's own sends and automation runs are not the person's, so they wait unseen; one on hold needs the person, so it shows.
+    // OrcaVIP's own sends and automation runs are not the person's, so they wait unseen; one on hold needs the person, so it shows.
     .filter((message) => queuedMessageShowsAsCard(message, session.queuePaused === true))
   // Establish semantic membership before handoff filtering, including during catch-up.
   const readSwitch = queuedSwitchReader(
@@ -256,7 +256,7 @@ function handedOffUnlessRefused(submitted: readonly AgentJournalSubmission[]): R
   )
 }
 
-/** Every message still to be sent or settled: the cards, and waiting sends of Orca's that draw none. */
+/** Every message still to be sent or settled: the cards, and waiting sends of OrcaVIP's that draw none. */
 export function heldQueuedMessageIds(
   cards: readonly Pick<QueuedMessageCard, 'messageId'>[],
   queuedMessages: readonly Pick<AgentSessionQueuedMessage, 'messageId' | 'state'>[] | null,

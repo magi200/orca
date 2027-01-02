@@ -1,4 +1,4 @@
-// Orca's own Grok is the unified 2.x build from xAI's feed, verified by the sha256 published beside it.
+// OrcaVIP's own Grok is the unified 2.x build from xAI's feed, verified by the sha256 published beside it.
 // 2.x has its own sign-in, so a copy still on 1.x keeps following Grok's npm package (1.x only).
 
 import { createReadStream, createWriteStream } from 'node:fs'
@@ -159,7 +159,7 @@ const npmReleases = followLatestRelease(fetchNpmPin)
 const unifiedReleases = followLatestRelease(fetchUnifiedPin)
 let installedVersion: string | null | undefined
 
-/** The releases Orca's copy follows, or null before the host's own copy has been read. 2.x asks a 1.x
+/** The releases OrcaVIP's copy follows, or null before the host's own copy has been read. 2.x asks a 1.x
  *  user to sign in again, so only an explicit choice may make this answer otherwise. */
 function followedReleases(): typeof unifiedReleases | null {
   if (installedVersion === undefined) {

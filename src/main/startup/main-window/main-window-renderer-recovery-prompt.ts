@@ -10,7 +10,7 @@ import { installedBundleRestart, isQuittingOrUpdating } from '../quit/installed-
 import { describeInstallDirAclPoison } from '../windows-install-permissions/windows-install-dir-acl-recovery'
 import { quitFromUserCommand, showMessageBoxOnMainWindow } from './main-window-actions'
 
-// Field logs show git and agents exiting 5 alongside Orca's own children; reloads never recovered.
+// Field logs show git and agents exiting 5 alongside OrcaVIP's own children; reloads never recovered.
 const WINDOWS_CHILD_ENDED_EXIT_CODE = 5
 
 function restartForWindow(

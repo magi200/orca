@@ -31,7 +31,7 @@ type BotShareEntry = {
 const rowRank = (share: BotShare): number =>
   ({ member: 0, admin: 1, team: 2 })[botShareOwnLevel(share) ?? 'team']
 
-/** Somebody has two rows once an older Orca, which can't read a Member's, gave them another: one counts. */
+/** Somebody has two rows once an older OrcaVIP, which can't read a Member's, gave them another: one counts. */
 function countsForPerson(share: BotShare, shares: readonly BotShare[]): boolean {
   const theirs = shares.filter(
     (other) =>
@@ -105,7 +105,7 @@ export function withSavedShares(bot: Bot): Bot {
   return bot.shares ? { ...bot, shares: bot.shares.map(savedBotShare) as BotShare[] } : bot
 }
 
-/** Refuses to make somebody a Member where the record keeps the shares: an older Orca drops such a row
+/** Refuses to make somebody a Member where the record keeps the shares: an older OrcaVIP drops such a row
  *  there, or reads it as full access. */
 export function assertMembersKept(before: Bot | undefined, next: Bot, store: unknown): void {
   const were = new Set(
@@ -115,7 +115,7 @@ export function assertMembersKept(before: Bot | undefined, next: Bot, store: unk
     next.shares?.some(({ level, shareId }) => level === 'member' && !were.has(shareId)) &&
     !sharesLiveInStore(store, next.id)
   ) {
-    throw new Error('Orca couldn’t save that on this computer. Update Orca and try again.')
+    throw new Error('OrcaVIP couldn’t save that on this computer. Update OrcaVIP and try again.')
   }
 }
 

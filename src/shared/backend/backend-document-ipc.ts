@@ -142,7 +142,7 @@ export function isDocumentPushChannel(channel: string): boolean {
 
 const unavailableMessages = new Set([
   ...Object.values(backendRoleMessages('runtime')),
-  'Orca disconnected. Try again after it reconnects.'
+  'OrcaVIP disconnected. Try again after it reconnects.'
 ])
 
 // Electron keeps only the text of an error, so the whole sentence is what identifies it.
@@ -150,7 +150,7 @@ const IPC_INVOKE_WRAPPER = /^Error invoking remote method '[^']*': Error: /
 
 export const BACKEND_OUTCOME_UNKNOWN_CODE = 'backend_outcome_unknown'
 export const BACKEND_OUTCOME_UNKNOWN_MESSAGE =
-  'Orca restarted before it could confirm this. It may have been done.'
+  'OrcaVIP restarted before it could confirm this. It may have been done.'
 
 /** Electron keeps only an error's text, which a Git hook can print too, so a lost change answers as a value. */
 export const lostAnswerReply = {

@@ -54,7 +54,7 @@ type PairedServer = {
   /** Imports the server's queue in order, as the relay does, stopping before the first item
    *  `holdBack` names, as a page that ends there would. */
   deliver: (conversationId: string, holdBack?: (item: QueuedState) => boolean) => void
-  /** Runs once the server has answered the next start, before that answer reaches this Orca. */
+  /** Runs once the server has answered the next start, before that answer reaches this OrcaVIP. */
   beforeAnswer: (hook: (conversationId: string) => void) => void
   /** Answers the next start with this instead of starting anything on the server. */
   forgeNextAnswer: (answer: (sent: { adoptTaskId: string }) => unknown) => void
@@ -528,6 +528,6 @@ it('orders such a worker, and the workers under it, from no server too old to ke
     })
     await expect(
       gitHubOfRemoteStart(home.runtime, SERVER, 'term_coord', { orchestrationCaller: undefined })
-    ).rejects.toThrow('Update Orca on server first')
+    ).rejects.toThrow('Update OrcaVIP on server first')
   })
 })

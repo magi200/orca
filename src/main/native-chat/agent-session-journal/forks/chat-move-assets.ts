@@ -102,7 +102,7 @@ export async function appendAssets(
       }
     }
   }
-  // Swept like any folder without a chat if Orca stops here.
+  // Swept like any folder without a chat if OrcaVIP stops here.
   const visuals = nativeChatScratchFolderFor(state, id)
   try {
     for (const uploadId of refs.uploads) {
