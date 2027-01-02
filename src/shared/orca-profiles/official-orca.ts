@@ -7,6 +7,11 @@ export function isSeparateFromOfficialOrca(): boolean {
   return OWN_WORKSPACES !== `~/${OFFICIAL_NAME}/workspaces`
 }
 
+/** For texts: the rename would turn the plain name into this app's own. */
+export function getOfficialOrcaName(): string {
+  return `Official ${OFFICIAL_NAME.charAt(0).toUpperCase()}${OFFICIAL_NAME.slice(1)}`
+}
+
 /** Official Orca's default workspaces folder, on any host: its home may be written in any style. The same
  *  names elsewhere, as in `D:\orca\workspaces`, are a folder that somebody chose. */
 const OFFICIAL_WORKSPACES = new RegExp(
