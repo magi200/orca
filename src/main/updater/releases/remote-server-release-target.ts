@@ -1,4 +1,3 @@
-import { releaseTagForVersion } from '#shared/app-lifecycle/identity/private-revision'
 import { normalizeTagToVersion, publishesServerBuild } from '#shared/updater/release-channel'
 import { compareVersions, isPrereleaseVersion, isValidVersion } from './updater-fallback'
 import { isPerfPrereleaseTag } from './updater-prerelease-feed'
@@ -52,7 +51,7 @@ export async function validateRemoteServerReleaseTarget(
     return { kind: 'disabled' }
   }
   const selection = serverReleaseSelection(effectiveTeam, currentVersion, options, policyContext)
-  const tag = releaseTagForVersion(version)
+  const tag = `v${version}`
   // A perf selection drops the member delay, so like the resolver's perf filter it admits only perf builds.
   const channelAllowed = isPerfPrereleaseTag(tag)
     ? selection.isPerfCheck
