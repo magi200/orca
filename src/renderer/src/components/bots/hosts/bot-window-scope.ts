@@ -131,7 +131,6 @@ export function useBotWindowScopedLists(
     [windowScoped, windowClaims, allBots, allGroups]
   )
   const bots = scoped ? scoped.bots : allBots
-  const groups = scoped ? scoped.groups : allGroups
   const workspaces = useBotHomeWorkspaces(allBots, allGroups)
   const allEntries = useHostKeyedBotSidebarEntries(allBots, allGroups, workspaces)
   const savedEntries = useMemo(() => {
@@ -155,8 +154,8 @@ export function useBotWindowScopedLists(
   return {
     windowClaims,
     allBots,
+    allGroups,
     bots,
-    groups,
     savedEntries,
     /** Also the entries in other windows, in saved order. */
     allEntries,
