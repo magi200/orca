@@ -3,6 +3,7 @@ import { withUpdaterSpan } from '../../observability/instrumentation'
 import { runWithLaunchPath } from '../../shell-environment/hydrate-shell-path'
 import { updaterCodedMessage } from '#shared/updater/updater-failure-copy'
 import type { AppUpdateOutcome } from '#shared/telemetry/schemas/telemetry-app-event-schemas'
+import { assessAutomaticInstallChats } from '../lifecycle/automatic-install-blocking-work'
 import type { UpdateCheckRun } from '../checks/update-check-run'
 import {
   getPreCommitInstallFailure,
@@ -80,13 +81,14 @@ export class UpdateInstaller {
 
     const pendingVersion = status.pendingInstallVersion()
     this.activeTrigger = installOutcomeTrigger(trigger)
+    let chatsReady = () => true
     const canProceed = (blockers?: InstallBlockers): boolean => {
       if (isCurrentTeamRestart && !isCurrentTeamRestart()) {
         preparation.cancelAutomaticInstall(pendingVersion)
         status.notifyWindow('updater:quitAndInstallAborted')
         return false
       }
-      return preparation.canProceed(pendingVersion, trigger, blockers)
+      return preparation.canProceed(pendingVersion, trigger, chatsReady, blockers)
     }
     if (preparation.deferUnsupervisedServe('install', pendingVersion)) {
       this.recordOutcome('deferred', 'serve_unsupervised')
@@ -121,6 +123,17 @@ export class UpdateInstaller {
     }
     if (!canProceed()) {
       return
+    }
+    if (trigger === 'automatic' || trigger === 'team-policy') {
+      chatsReady = await assessAutomaticInstallChats()
+      // An explicit restart can take priority while providers answer.
+      if (
+        handoff.isRequested ||
+        status.pendingInstallVersion() !== pendingVersion ||
+        !canProceed()
+      ) {
+        return
+      }
     }
     check.stop()
     handoff.begin()

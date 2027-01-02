@@ -1,9 +1,10 @@
 import type { UpdateBlockers } from '#shared/backend/backend-desktop-core-contract'
 import { updaterCodedMessage } from '#shared/updater/updater-failure-copy'
+import { shouldWaitForQuiet } from '../../update-quiet/activity'
 import { hasAutomaticInstallBlockingWork } from '../lifecycle/automatic-install-blocking-work'
 import type { TeamUpdateRules } from '../lifecycle/team-update-rules'
 import type { UpdateStatusPublisher } from '../lifecycle/update-status-publisher'
-import type { UpdaterSettings } from '../lifecycle/updater-settings'
+import { automaticInstallEnabled, type UpdaterSettings } from '../lifecycle/updater-settings'
 import {
   PRE_QUIT_CLEANUP_TIMEOUT_MS,
   REQUIRED_PRE_QUIT_CLEANUP_TIMEOUT_MS,
@@ -75,7 +76,12 @@ export class InstallPreparation {
     return true
   }
 
-  canProceed(version: string, trigger: UpdateInstallTrigger, backend?: InstallBlockers): boolean {
+  canProceed(
+    version: string,
+    trigger: UpdateInstallTrigger,
+    chatsReady: () => boolean,
+    backend?: InstallBlockers
+  ): boolean {
     const { settings, status, teamRules, handoff, requiredRestart } = this.updater
     if (teamRules.hold(version) || (trigger === 'team-policy' && !teamRules.requires(version))) {
       handoff.reset()
@@ -83,7 +89,9 @@ export class InstallPreparation {
       return false
     }
     const automatic = trigger === 'automatic'
-    if (automatic && !settings.isAutomaticDownloadAndInstallEnabled()) {
+
+    const enabled = automatic ? automaticInstallEnabled(settings) : true
+    if (enabled === false) {
       this.cancelAutomaticInstall(version)
       return false
     }
@@ -94,7 +102,14 @@ export class InstallPreparation {
       !wslHold &&
       !chatMoveInstallHeld() &&
       !backend?.chatMove &&
-      !((automatic || afterDownload) && (backend?.runningWork || hasAutomaticInstallBlockingWork()))
+      !(afterDownload && (backend?.runningWork || hasAutomaticInstallBlockingWork())) &&
+      !(
+        (automatic || trigger === 'team-policy') &&
+        (enabled !== true ||
+          shouldWaitForQuiet(
+            () => !!backend?.runningWork || hasAutomaticInstallBlockingWork() || !chatsReady()
+          ))
+      )
     ) {
       return true
     }
@@ -102,6 +117,10 @@ export class InstallPreparation {
     handoff.reset()
     status.notifyWindow('updater:quitAndInstallAborted')
     if (!wslHold) {
+      if (trigger === 'team-policy') {
+        requiredRestart.waitForQuiet(version)
+        return false
+      }
       // Live sessions deliberately hold the restart; a clicked update then waits for Restart to Update.
       status.send(
         { state: 'downloaded', version, ...(afterDownload ? {} : { automaticInstallHeld: true }) },

@@ -1,3 +1,9 @@
+import { noteClientInput } from '../../../update-quiet/activity'
+import {
+  isIdleExemptControlMessage,
+  isIdlePassiveControlSocket,
+  isIdlePassiveSocket
+} from '../mobile/mobile-socket-idle-passive'
 import type { WebSocket } from 'ws'
 import { routeOwnerDeviceViewRequest } from '../../../bots/team-share/teammate-peer-view-request'
 import type { RuntimeBotsPart } from '../../agent-session/runtime-bots-part'
@@ -92,6 +98,7 @@ export class WebSocketRequests {
       )
       return
     }
+    noteActiveRequest(authenticatedSocket, rawMessage, request.method)
     const share = authenticatedSocket?.device.botShare
     if (authenticatedSocket && share) {
       await this.host.shareRequests.dispatch(
@@ -274,5 +281,23 @@ export class WebSocketRequests {
       },
       this.host.pairedDeviceContexts.contextFor(device, authenticatedSocket, ws)
     )
+  }
+}
+
+function noteActiveRequest(
+  authenticatedSocket: AuthenticatedMobileSocket | undefined,
+  rawMessage: string,
+  method: string
+): void {
+  if (
+    authenticatedSocket &&
+    !isIdlePassiveSocket(authenticatedSocket) &&
+    !isIdleExemptControlMessage(rawMessage, () => false) &&
+    (isIdlePassiveControlSocket(authenticatedSocket) ||
+      /\.(?:send|input|write|activate|open|focus|set|create|start|submit|answer|approve|remove|delete|move|select|interrupt|cancel|rename|upload|queuedMessageSend|readVisual)/.test(
+        method
+      ))
+  ) {
+    noteClientInput()
   }
 }
