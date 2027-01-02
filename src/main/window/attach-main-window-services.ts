@@ -20,9 +20,8 @@ import type {
   PrepareCodexSessionResume
 } from '../pty/host-env/types'
 import { registerLazyDaemonManagementHandlers } from '../ipc/pty/ipc/lazy-pty-management-ipc'
-import { registerSshHandlers } from '../ipc/ssh/ssh'
+import { registerLazyOrEagerSshHandlers } from '../ipc/ssh/lazy-ssh-handlers'
 import type { OrcaRuntimeService } from '../runtime/orca-runtime'
-import { trackUpdateWork } from '../updater/lifecycle/track-update-work'
 import { hasWorkingUpdateAgents } from '../updater/lifecycle/update-agent-activity'
 import type { RuntimeWorktreeLifecycleEvent } from '../runtime/workspaces/lifecycle/worktree-lifecycle-event'
 import type {
@@ -46,7 +45,7 @@ import {
   cleanupClosedWindowBrowserGuests,
   clearBrowserTabMutes
 } from './browser-window-close-cleanup'
-import { errorMessage } from '#shared/errors/error-message'
+import { errorMessage } from '../../shared/errors/error-message'
 import { registerAppReloadHandler } from './app-reload-ipc'
 
 export async function attachMainWindowServices(
@@ -142,7 +141,7 @@ export async function attachMainWindowServices(
   } else {
     void hydrateLocalPty()
   }
-  const sshReady = registerSshHandlers(
+  const sshReady = registerLazyOrEagerSshHandlers(
     store,
     () => mainWindow,
     runtime,
@@ -167,7 +166,6 @@ export async function attachMainWindowServices(
     return getAgentSessionAttachmentStore()
   })
   registerTccPromptNoticeHandlers(mainWindow)
-  trackUpdateWork(runtime, store)
   scheduleMainWindowAutoUpdaterSetup(mainWindow, nativeSettings, {
     ...options,
     hasWorkingAgents: () =>
