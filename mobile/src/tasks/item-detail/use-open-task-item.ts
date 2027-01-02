@@ -139,7 +139,7 @@ export function useOpenTaskItem(hostId: string | undefined, client: RpcClient | 
       )
     }
   }, [])
-  const [itemCommentDraft, setItemCommentDraft] = useTaskCommentDraft(actionItem)
+  const [itemCommentDraft, setItemCommentDraft] = useTaskCommentDraft(hostId, actionItem)
   const isOtherItemsDetail =
     loadedDetail?.provider === 'github' &&
     (actionItem?.provider !== 'github' ||
