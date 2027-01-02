@@ -38,6 +38,9 @@ const suggested = async (scope) => {
 }
 
 if (mode === 'before') {
+  // Fresh profiles show threads only. Exercise the workspace cards and their menus across the upgrade.
+  const view = await app('(await window.api.settings.get()).unifiedSidebarView')
+  await app(`(await window.api.settings.set({ unifiedSidebarView: ${JSON.stringify({ ...view, workspaces: true, showProjectsSection: true })} }), true)`)
   await app(`(await window.api.settings.set({ workspaceDir: ${JSON.stringify(OLD_FOLDER)} }), true)`)
   await app(`(await window.api.repos.update({ repoId: ${JSON.stringify(repo.id)}, updates: { externalWorktreeVisibility: 'show' } }), true)`)
   const { workspaceDir } = await app('await window.api.settings.get()')
@@ -55,6 +58,7 @@ if (mode === 'before') {
 }
 
 if (mode === 'after') {
+  check(await app('(await window.api.settings.get()).unifiedSidebarView?.workspaces === true'), 'The workspace view stays enabled after upgrading')
   const unchanged = () => existsSync(path.join(official, '.git')) && JSON.stringify(filesOf(official)) === readFileSync(notes, 'utf8')
   const { workspaceDir } = await app('await window.api.settings.get()')
   check(same(workspaceDir, path.join(homedir(), 'orcavip', 'workspaces')), `New workspaces go to its own folder (${workspaceDir})`)
@@ -121,7 +125,13 @@ if (mode === 'chosen') {
     return Boolean(entry)
   })()`), 60)
   const dialog = `[...document.querySelectorAll('[role="dialog"], [role="alertdialog"]')].find((found) => [...found.querySelectorAll('button')].some((button) => button.textContent.trim().startsWith('Delete')))`
-  const question = await until('the question', () => app(`${dialog}?.textContent || null`), 20)
+  // Confirm only after the change scan shows both files a person is about to lose.
+  const question = await until('the question with both files and an enabled Delete button', () => app(`(() => {
+    const prompt = ${dialog}
+    const text = prompt?.textContent
+    const ready = prompt && [...prompt.querySelectorAll('button')].some((button) => !button.disabled && button.textContent.trim().startsWith('Delete'))
+    return ready && text.includes('uncommitted.txt') && text.includes('secret.env') && text
+  })()`), 20)
   check(question.includes('OrcaVIP did not make this workspace. Official Orca may still be using it.'), `The question says whose it may be (${question.slice(0, 220)})`)
   check(existsSync(path.join(own, 'secret.env')), 'Nothing is deleted while it asks')
   await app(`([...${dialog}.querySelectorAll('button')].find((button) => button.textContent.trim().startsWith('Delete')).click(), true)`)
