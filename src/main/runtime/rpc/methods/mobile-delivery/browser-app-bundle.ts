@@ -1,10 +1,7 @@
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
-import {
-  getAppEnvironment,
-  hasAppEnvironment
-} from '../../../../../shared/app-lifecycle/app-environment'
-import { InstalledMobileWebBundleManifestSchema } from '../../../../../shared/mobile-web-bundle/manifest-contract'
+import { getAppEnvironment, hasAppEnvironment } from '#shared/app-lifecycle/app-environment'
+import { InstalledMobileWebBundleManifestSchema } from '#shared/mobile-web-bundle/manifest-contract'
 import type { BundledMobileWebBundle } from './bundled-mobile-web-bundle'
 
 let cached: { path: string; raw: Buffer; bundle: BundledMobileWebBundle | null } | undefined
