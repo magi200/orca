@@ -26,7 +26,8 @@ export function createWebWorktreeRemovalCalls(): Pick<
       skipArchive,
       approvedArchiveHash,
       shownCheckoutId,
-      requireMissingCheckout
+      requireMissingCheckout,
+      confirmedOtherApp
     }) => {
       invalidateRuntimeWorktreeCaches()
       return callRuntimeResult(
@@ -43,6 +44,7 @@ export function createWebWorktreeRemovalCalls(): Pick<
           ...(requireMissingCheckout === true ? { requireMissingCheckout: true } : {}),
           ...(approvedArchiveHash === undefined ? {} : { approvedArchiveHash }),
           ...(shownCheckoutId === undefined ? {} : { shownCheckoutId }),
+          ...(confirmedOtherApp === true ? { confirmedOtherApp: true } : {}),
           runHooks: skipArchive !== true
         },
         // Why: the host replies once Git has deleted the checkout, past the default 30 s budget.

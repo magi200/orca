@@ -1,3 +1,4 @@
+import { homedir } from 'node:os'
 import type { RuntimeStore } from '../../construction/runtime-store-contract'
 import {
   parseExactWorktreeIdSelector,
@@ -10,8 +11,11 @@ import {
   LOCAL_EXECUTION_HOST_ID,
   type ExecutionHostId
 } from '#shared/execution-host/execution-host'
+import type { Repo } from '#shared/repository/repo-types'
 import { isFolderRepo } from '#shared/repository/repo-kind'
 import { isRuntimePathAbsolute } from '#shared/file-access/cross-platform-path'
+import { assertMayDeleteCheckout } from '../../../workspaces/ownership/settle-own-checkouts'
+import { assertMayDeleteWithRecord } from '#shared/worktree/visibility/own-creation-record'
 import { differentCheckoutAtPathError } from '#shared/worktree/removal/removal'
 import { getLocalProjectWorktreeGitOptions } from '../../../workspaces/execution-host/project-runtime-git-options'
 import {
@@ -166,6 +170,28 @@ export async function resolveRuntimeWorktreeRemovalTarget(
     !target.registered
   )
   return guard ? { ...target, checkoutGuard: guard } : target
+}
+
+/** Whichever command, phone or cleanup asks for the removal. */
+export async function assertMayDeleteRemovalTarget(
+  store: RuntimeStore,
+  target: RuntimeWorktreeRemovalTarget,
+  repo: Repo | undefined,
+  { hostId, confirmedOtherApp }: { hostId?: ExecutionHostId; confirmedOtherApp?: boolean }
+): Promise<void> {
+  // Removing a plain folder from the list touches no files.
+  if (repo && isFolderRepo(repo)) {
+    return
+  }
+  const readRecord = () => removalTargetMeta(store, target.id, hostId)
+  if (!repo) {
+    assertMayDeleteWithRecord(target.path, readRecord(), homedir(), confirmedOtherApp)
+    return
+  }
+  // An offline workspace's files are never read.
+  assertWorktreeRemovalOnline(repo, target.path)
+  const { wslDistro } = getLocalProjectWorktreeGitOptions(store, repo)
+  await assertMayDeleteCheckout(store, repo, target, readRecord, { wslDistro, confirmedOtherApp })
 }
 
 function removalTargetMeta(store: RuntimeStore, id: string, hostId?: ExecutionHostId) {
