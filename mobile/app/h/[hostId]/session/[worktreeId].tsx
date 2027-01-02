@@ -44,7 +44,6 @@ function MobileSessionScreen() {
     setup?: string | string[]
     hostWarning?: string | string[]
     homeDraft?: string | string[]
-    homeChat?: string | string[]
     paneKey?: string | string[]
     botItem?: string | string[]
     openIntent?: string | string[]
@@ -60,7 +59,6 @@ function MobileSessionScreen() {
   const paneIntent = firstParam(params.paneIntent)
   const botItem = firstParam(params.botItem) ?? ''
   const homeDraft = firstParam(params.homeDraft) ?? ''
-  const homeChat = firstParam(params.homeChat) ?? ''
   const expectedBotRuntimeId = firstParam(params.expectedBotRuntimeId)
   const openIntent = firstParam(params.openIntent) ?? ''
   // Clear only the consumed request; a newer tap must survive.
@@ -71,7 +69,6 @@ function MobileSessionScreen() {
         paneIntent,
         botItem,
         homeDraft,
-        homeChat,
         expectedBotRuntimeId,
         openIntent
       }
@@ -102,7 +99,7 @@ function MobileSessionScreen() {
           : { [param]: '' }
       )
     },
-    [botItem, expectedBotRuntimeId, homeChat, homeDraft, openIntent, paneIntent, paneKey, router]
+    [botItem, expectedBotRuntimeId, homeDraft, openIntent, paneIntent, paneKey, router]
   )
 
   // Omit empty params: created=1 is one-shot, warning is host text, absent name derives a label, and empty paneKey marks a spent tap.
