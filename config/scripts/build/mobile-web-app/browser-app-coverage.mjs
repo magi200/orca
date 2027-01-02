@@ -89,6 +89,7 @@ export const STAND_IN_MODULES = {
 /** Files where the browser app needs the phone's own version, not the one for a page inside the phone app.
  *  A list names every place upstream has kept the file; the first one there is used. */
 export const PHONE_MODULES = [
+  'src/navigation/restore/launch-place-session',
   'src/host-catalog/host-store',
   'src/host-catalog/host-connection-history',
   'src/host-catalog/host-removal-lifecycle',
