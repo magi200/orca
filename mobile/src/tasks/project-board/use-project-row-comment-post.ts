@@ -44,7 +44,7 @@ export function useProjectRowCommentPost(model: ProjectRowEditorsModel) {
     patchOpenProjectRowDetail,
     isProjectRowOpen
   } = model
-  const [posting, setPosting] = useProjectRowCommentDraft(model.projectRowItem, `posting:${host}`)
+  const [posting, setPosting] = useProjectRowCommentDraft(model.hostId, model.projectRowItem, `posting:${host}`)
   const scope = JSON.stringify([model.hostId, host, model.projectRowItem?.id])
   const latest = useRef<{ scope: string; text: string; client: typeof client } | null>(null)
   useLayoutEffect(() => {
@@ -98,7 +98,7 @@ export function useProjectRowCommentPost(model: ProjectRowEditorsModel) {
               writeId = clientWriteId
               setPosting(`pending:${clientWriteId}`)
               // Save the id before sending when possible, without waiting on a stalled device store.
-              await withTimeout(flushProjectRowCommentDraft(row), 2_000, undefined)
+              await withTimeout(flushProjectRowCommentDraft(model.hostId, row), 2_000, undefined)
               if (!stillOpen()) {
                 throw new Error(postFailed())
               }
