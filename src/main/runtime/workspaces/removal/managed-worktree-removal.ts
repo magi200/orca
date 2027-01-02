@@ -1,14 +1,18 @@
 import type { ManagedWorktreeRemovalHost } from './managed-worktree-removal-host'
 import type { InterruptedWorktreeRemovals } from './interrupted-worktree-removals'
 import { RuntimeWorktreeRemovalInFlight } from './runtime-worktree-removal-in-flight'
+import { settleTerminalServiceStart } from './terminal-service-start'
 import { waitForPendingWorktreeRemoval } from '../../../workspaces/removal/worktree-background-removal'
-import type { RemoveWorktreeResult } from '#shared/worktree/create-types'
-import { getRepoExecutionHostId, parseExecutionHostId } from '#shared/execution-host/execution-host'
+import type { RemoveWorktreeResult } from '../../../../shared/worktree/create-types'
+import {
+  getRepoExecutionHostId,
+  parseExecutionHostId
+} from '../../../../shared/execution-host/execution-host'
 import {
   rejectRetiredBranchCleanup,
   type RuntimePreservedBranchCleanup
 } from '../../repositories/runtime-preserved-branch-cleanup'
-import { preservedBranchCleanupScopeKey } from '#shared/git/branches/preserved-branch-cleanup'
+import { preservedBranchCleanupScopeKey } from '../../../../shared/git/branches/preserved-branch-cleanup'
 import {
   getRuntimeWorktreeRemovalOptionsKey,
   localRemovalBranchPolicy,
@@ -101,10 +105,7 @@ export class ManagedWorktreeRemoval {
           )
         }
         await cleanup?.drained
-        await mods.assertMayDeleteRemovalTarget(store, removalTarget, repo, {
-          hostId: targetHostId,
-          confirmedOtherApp: options.confirmedOtherApp
-        })
+        await settleTerminalServiceStart(this.host.registrations, removed.hostId)
         mods.assertRuntimeWorktreeRemovalRepoUnchanged(store, removalTarget)
         this.host.assertNoLiveChildWorker(removalTarget.id, cleanupHostId)
         const purgeRemovedWorktree = (): Promise<void> =>
@@ -117,6 +118,7 @@ export class ManagedWorktreeRemoval {
           removalTarget,
           cleanupHostId,
           removalHostId: cleanupHostId,
+          approvedArchiveHash: options.approvedArchiveHash,
           repo,
           ...removalPolicy,
           archive: { runHooks, allowFailedArchiveHook },
@@ -148,6 +150,11 @@ export class ManagedWorktreeRemoval {
           registeredWorktrees,
           mods.resolveWorktreeRemovalHome(route),
           localWorktreeGitOptions
+        )
+        await mods.assertNoOtherProjectInsideWorktree(
+          store,
+          removalTarget.repoId,
+          removalTarget.path
         )
         if (!registeredWorktree && !mods.failedWorktreeRemovals.get(removalTarget.id)?.trashPath) {
           await mods.assertRuntimeWorktreeRemovalTargetUnchanged(store, removalTarget)
