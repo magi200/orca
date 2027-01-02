@@ -1,7 +1,6 @@
 import { app } from 'electron'
 import type { BrowserWindow } from 'electron'
 import type { ReleaseBuild, ReleaseChannel } from '../../../shared/updater/release-channel'
-import { APP_RELEASE_REPO } from '#shared/updater/app-release-repo'
 import { updaterCodedMessage } from '../../../shared/updater/updater-failure-copy'
 import type { ReleaseBuildListOptions } from '../releases/updater-release-build-cache'
 import {
@@ -84,18 +83,20 @@ export class UpdaterSetup {
     if (!settings.areBackgroundChecksEnabled()) {
       schedule.clear()
       results.cancelBackgroundCheck()
+      downloads.revealSuppressedOffer()
       return
     }
     if (this.isInitialized) {
       monitors.arm()
     }
     if (!settings.isAutomaticDownloadAndInstallEnabled()) {
+      downloads.revealSuppressedOffer()
       return
     }
     if (status.current.state === 'downloaded' && !status.current.installing) {
       downloads.publishProgress(status.current)
     } else {
-      downloads.downloadOfferAutomatically()
+      downloads.downloadOfferAutomatically({ recheckMetered: true })
     }
   }
 
@@ -115,7 +116,7 @@ export class UpdaterSetup {
   }
 
   applyTeamPolicyBeforeQuit(): void {
-    this.updater.quitTimeInstall.applyTeamPolicy()
+    this.updater.quitTimeInstall.prepareForQuit()
   }
 
   recordInstallOnQuit(): Promise<void> {
@@ -258,7 +259,7 @@ export class UpdaterSetup {
 
     // Security: never re-add a verifyUpdateCodeSignature override — a no-op disables electron-updater's built-in Authenticode check and accepts any installer.
     if (feed.source === 'release') {
-      feed.pointAt(`https://github.com/${APP_RELEASE_REPO}/releases/latest/download`)
+      feed.pointAt('https://github.com/stablyai/orca/releases/latest/download')
     }
     if (this.isInitialized) {
       return
