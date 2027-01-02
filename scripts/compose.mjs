@@ -30,7 +30,7 @@ git('remote', 'add', 'fork', `https://github.com/${fork}.git`)
 git('fetch', '-q', '--depth=1', '--no-tags', 'upstream', `${onMain ? 'refs/heads/main' : `refs/tags/${tag}`}:refs/base`)
 const base = git('rev-parse', 'refs/base^{commit}')
 
-const STACK_DEPTH = 300
+const STACK_DEPTH = 1200
 
 let releaseCommits
 /** A stack stands on a stable upstream release, or on upstream's main where second versions are prepared. */
