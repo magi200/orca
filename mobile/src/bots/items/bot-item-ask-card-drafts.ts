@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { pairedHostIdOfBotsKey } from '../core/host-bots-read'
 import * as z from 'zod'
 import {
   botItemHostWaitingAsk,
@@ -86,7 +87,13 @@ const savedCardSchema = z.object({
   sent: z.boolean().optional()
 })
 
-const cardRow = (itemKey: string): string => durableDraftRowKey('itemAnswerCard', '', itemKey)
+export function itemDraftHostId(itemKey: string): string {
+  const [hostKey = ''] = itemKey.split('\0')
+  return pairedHostIdOfBotsKey(hostKey) ?? hostKey
+}
+
+const cardRow = (itemKey: string): string =>
+  durableDraftRowKey(itemDraftHostId(itemKey), 'itemAnswerCard', '', itemKey)
 
 function saveCard(itemKey: string, card: string): void {
   updateDurableDraftField(cardRow(itemKey), 'card', card)
