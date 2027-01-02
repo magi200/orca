@@ -24,10 +24,10 @@ import {
   useDurableDraftField
 } from '../../drafts/durable-draft-fields'
 import { durableDraftRowKey } from '../../drafts/durable-draft-rows'
-import { pairedHostIdOfBotsKey } from '../core/host-bots-read'
 import {
   bumpBotItemDraftClock,
   isBotItemAskCardOnPage,
+  itemDraftHostId,
   type ListedBotItem
 } from './bot-item-ask-card-drafts'
 
@@ -35,7 +35,7 @@ import {
 const SCOPE_PREFIX = botItemHeldAnswersScope('', '').slice(0, -1)
 const heldRow = (scopeKey: string): string =>
   durableDraftRowKey(
-    pairedHostIdOfBotsKey(scopeKey.slice(SCOPE_PREFIX.length)) ?? '',
+    itemDraftHostId(scopeKey.slice(SCOPE_PREFIX.length)),
     'itemAnswers',
     '',
     scopeKey

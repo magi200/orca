@@ -146,9 +146,12 @@ function save(
 }
 
 // A chat's one saved note and one saved answer, each behind the key of the request it is for.
-const promptRow = (chat: string): string =>
-  durableDraftRowKey(chatIdentityHostId(chat), 'approvalWords', '', chat)
-const promptRowOf = (key: string): string => promptRow(key.slice(0, key.lastIndexOf('\0')))
+function approvalWordsRow(chat: string): string | null {
+  const hostId = chatIdentityHostId(chat)
+  return !hostId ? null : durableDraftRowKey(hostId, 'approvalWords', '', chat)
+}
+const promptRowOf = (key: string): string | null =>
+  approvalWordsRow(key.slice(0, key.lastIndexOf('\0')))
 
 export function useMobileNativeChatDeclineWords(key: string | undefined) {
   const row = key === undefined ? null : promptRowOf(key)
@@ -209,7 +212,11 @@ const savedAnswersSchema = z.object({
 const SAVED_ANSWER_WAIT_MS = 2_000
 
 function savedAnswer(key: string, prefix: string): PromptDraft | undefined {
-  const { answers } = readDurableDraftFields(promptRowOf(key))
+  const row = promptRowOf(key)
+  if (row === null) {
+    return undefined
+  }
+  const { answers } = readDurableDraftFields(row)
   if (drafts.has(key) || !answers?.startsWith(prefix)) {
     return undefined
   }
@@ -225,12 +232,13 @@ export function useMobileStructuredAskDrafts(
   const [settledKey, setSettledKey] = useState<string>()
   // Picks are positions, so they come back only to the very same questions.
   const prefix = `${key}\0${fingerprintString(canonicalJson(questions))}\0`
-  const settled = key === undefined || settledKey === key
+  const row = key === undefined ? null : promptRowOf(key)
+  const settled = key === undefined || row === null || settledKey === key
   // Not joining the row's queue: a write whose reply was lost would hide the chat's every question.
-  const loaded = !settled && isDurableDraftLoaded(promptRowOf(key))
+  const loaded = !settled && isDurableDraftLoaded(row)
   const restored = loaded ? savedAnswer(key, prefix) : undefined
   useEffect(() => {
-    if (key === undefined) {
+    if (key === undefined || row === null) {
       return
     }
     const restore = (): void => {
@@ -254,12 +262,12 @@ export function useMobileStructuredAskDrafts(
       }
     }
     const timer = setTimeout(settle, SAVED_ANSWER_WAIT_MS)
-    void loadDurableDraftFields(promptRowOf(key)).then(settle)
+    void loadDurableDraftFields(row).then(settle)
     return () => {
       current = false
       clearTimeout(timer)
     }
-  }, [key, prefix, loaded])
+  }, [key, prefix, loaded, row])
   const keep = (draftKey: string): void => {
     const { saved = {}, step } = drafts.get(draftKey) ?? {}
     const begun =
@@ -269,7 +277,10 @@ export function useMobileStructuredAskDrafts(
           picks.length > 0 ||
           other !== (questions[Number(question)]?.freeTextInput?.initialValue ?? '')
       )
-    updateDurableDraftField(promptRowOf(draftKey), 'answers', (kept) =>
+    if (row === null) {
+      return
+    }
+    updateDurableDraftField(row, 'answers', (kept) =>
       begun ? prefix + JSON.stringify({ saved, step }) : kept.startsWith(prefix) ? '' : kept
     )
   }
@@ -281,7 +292,10 @@ export function useMobileStructuredAskDrafts(
 }
 
 /** Clears the chat's saved note and answer whose request `isOver`. */
-function retireSavedPromptFields(row: string, isOver: (saved: string) => boolean): void {
+function retireSavedPromptFields(row: string | null, isOver: (saved: string) => boolean): void {
+  if (row === null) {
+    return
+  }
   for (const [field, saved] of Object.entries(readDurableDraftFields(row))) {
     if (isOver(saved)) {
       updateDurableDraftField(row, field, '')
@@ -433,7 +447,10 @@ export function useRetireStructuredPromptDrafts(
       ))
     retireMobileNativeChatPromptDrafts(sessionKey, openKeys)
     // Not subscribed: this hook runs in the session screen, which must not render on every key press.
-    const row = promptRow(sessionKey)
+    const row = approvalWordsRow(sessionKey)
+    if (row === null) {
+      return
+    }
     let current = true
     void loadDurableDraftFields(row).then(() => {
       if (current) {

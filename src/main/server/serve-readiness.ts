@@ -1,10 +1,10 @@
 import type {
   OrcadHealth,
   PairingOfferUnavailableReason
-} from '../../shared/remote-runtime/orcad-distribution/orcad-health-types'
+} from '#shared/remote-runtime/orcad-distribution/orcad-health-types'
 import { WSL_PROJECTS_NEED_APP_CODE } from '#shared/remote-runtime/protocol/runtime-capability-degradation'
 import type { RuntimeStatus } from '#shared/remote-runtime/session-graph/runtime-session-contracts'
-import { describePtyProcessCeiling } from '../../shared/terminal/pty/native-process/pty-process-ceiling-state'
+import { describePtyProcessCeiling } from '#shared/terminal/pty/native-process/pty-process-ceiling-state'
 
 export type ServePairingUnavailableReason = PairingOfferUnavailableReason | 'disabled_by_operator'
 
@@ -15,6 +15,8 @@ export type ServePairingReadiness =
       endpoint: string
       deviceId: string
       webClientUrl: string | null
+      // The phone page in a browser; only mobile-scoped pairings open it.
+      mobileWebUrl?: string | null
       scope: 'runtime' | 'mobile'
       qr: string | null
     }
@@ -126,6 +128,9 @@ function renderHumanReadiness(readiness: ServeReadiness): string {
   if (readiness.pairing.available) {
     if (readiness.pairing.webClientUrl) {
       lines.push(`Web client URL: ${readiness.pairing.webClientUrl}`)
+    }
+    if (readiness.pairing.mobileWebUrl) {
+      lines.push(`Mobile web URL: ${readiness.pairing.mobileWebUrl}`)
     }
     if (readiness.pairing.scope === 'mobile' && readiness.pairing.qr) {
       lines.push(`Mobile pairing QR:\n${readiness.pairing.qr}`)

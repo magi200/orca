@@ -5,6 +5,7 @@ import { Button } from '../../../ui/button'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '../../../ui/dialog'
 import { useTranslate } from '@/i18n/use-translate'
 import { isSupersededClipboardWriteError } from '@/lib/clipboard/clipboard-write-failure'
+import { MobilePairingWebAppLink } from './MobilePairingWebAppLink'
 
 type MobilePairingQrSectionProps = {
   qrDataUrl: string | null
@@ -179,6 +180,9 @@ export function MobilePairingQrSection({
             </Button>
           </div>
         )}
+        {pairingUrl && endpoint ? (
+          <MobilePairingWebAppLink key={pairingUrl} pairingUrl={pairingUrl} endpoint={endpoint} />
+        ) : null}
       </div>
 
       {qrDataUrl ? (
