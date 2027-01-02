@@ -1,5 +1,11 @@
 import { useRef, useState, type RefObject } from 'react'
-import { ActivityIndicator, Keyboard, Pressable, type TextInputInstance } from 'react-native'
+import {
+  ActivityIndicator,
+  Keyboard,
+  Platform,
+  Pressable,
+  type TextInputInstance
+} from 'react-native'
 import {
   AtSign,
   Goal,
@@ -155,6 +161,14 @@ function AddToMessageSheet({
       when.current = action
       onClose()
     }
+  // A page's picker opens over the sheet, and an interrupted closing animation would lose the tap.
+  const pickThenClose = (pick: () => void) =>
+    Platform.OS === 'web'
+      ? () => {
+          onClose()
+          pick()
+        }
+      : closeThen(pick, afterCloseRef)
   const icon = (Icon: typeof Image) => <Icon size={16} color={colors.textSecondary} />
   const planOn = planPending ?? plan?.on === true
   const setPlan = (on: boolean) => {
@@ -199,7 +213,7 @@ function AddToMessageSheet({
               key="photos"
               title={t('session.nativeChatAttachActions.photos', 'Photos')}
               leading={icon(Image)}
-              onPress={closeThen(onPhotos, afterCloseRef)}
+              onPress={pickThenClose(onPhotos)}
             />
           ) : null}
           {onFiles ? (
@@ -207,7 +221,7 @@ function AddToMessageSheet({
               key="files"
               title={t('session.nativeChatAttachActions.files', 'Files')}
               leading={icon(Paperclip)}
-              onPress={closeThen(onFiles, afterCloseRef)}
+              onPress={pickThenClose(onFiles)}
             />
           ) : null}
         </ListGroup>
