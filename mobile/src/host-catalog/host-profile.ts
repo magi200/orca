@@ -1,4 +1,4 @@
-import * as z from 'zod'
+import { z } from 'zod'
 import {
   MobileRelayEndpointSchema,
   type MobileRelayEndpoint
@@ -42,7 +42,7 @@ export type HostProfile = {
   relay?: MobileRelayEndpoint
 }
 
-export type HostDirectEndpointOrigin = 'host' | 'manual'
+type HostDirectEndpointOrigin = 'host' | 'manual'
 
 export type HostCredentialStatus = 'ready' | 'temporarily-unavailable' | 'missing'
 

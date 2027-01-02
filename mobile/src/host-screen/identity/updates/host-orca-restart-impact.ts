@@ -1,13 +1,8 @@
-import type { RemoteServerUpdateRestartImpact } from '../../../../../src/shared/remote-runtime/host-catalog/remote-server-update'
+import type { RemoteServerUpdateRestartImpact } from '#shared/remote-runtime/host-catalog/remote-server-update'
 import type { RpcClientContextValue } from '../../../transport/connection/rpc-client-context-contract'
+import type { HostOrcaRestartImpact } from './host-orca-update'
 import { updaterRestartImpactRead } from './host-orca-update-operations'
 import { connectedClient, STATUS_READ_TIMEOUT_MS } from './host-orca-update-transport'
-
-export type HostOrcaRestartImpact =
-  | { state: 'loading' }
-  | { state: 'ready'; impact: RemoteServerUpdateRestartImpact }
-  // The host didn't say; the confirm must not read as "nothing stops".
-  | { state: 'unknown' }
 
 /** What a restart of the computer would stop, as it says now; unknown when it can't say. */
 export async function readHostOrcaRestartImpact(
@@ -55,7 +50,7 @@ export function restartImpactShown(
 }
 
 /** Identity of one followed update: compared by reference, never read. */
-export type RestartImpactOwner = Record<string, never>
+type RestartImpactOwner = Record<string, never>
 
 // Restart-impact reads per followed update, the sheet's and Restart's recheck in one sequence.
 const impactReads = new WeakMap<RestartImpactOwner, number>()

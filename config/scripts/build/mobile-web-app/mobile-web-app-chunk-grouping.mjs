@@ -1,7 +1,6 @@
 import { basename, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { isAppScreenKey } from '../../mobile-web-app/mobile-web-app-route-manifest.mjs'
-import { browserAppFlavor } from './browser-app-flavor.mjs'
 
 const mobileDir = fileURLToPath(new URL('../../../../mobile', import.meta.url))
 
@@ -23,6 +22,33 @@ export function entryStaticClosure(metafile, entryOutputPath) {
   return reached
 }
 
+/** Each route module's scripts that boot does not run, in the order a browser runs them: imports first. */
+export function routeScriptsInRunOrder(metafile, entryOutputPath) {
+  const routes = new Map()
+  for (const [routePath, { entryPoint }] of Object.entries(metafile.outputs)) {
+    if (!entryPoint?.startsWith(`${ROUTE_ENTRY_NAMESPACE}:`)) {
+      continue
+    }
+    const seen = entryStaticClosure(metafile, entryOutputPath)
+    const scripts = []
+    const visit = (path) => {
+      if (seen.has(path)) {
+        return
+      }
+      seen.add(path)
+      for (const { kind, path: imported } of metafile.outputs[path]?.imports ?? []) {
+        if (kind === 'import-statement') {
+          visit(imported)
+        }
+      }
+      scripts.push(path)
+    }
+    visit(routePath)
+    routes.set(entryPoint.slice(ROUTE_ENTRY_NAMESPACE.length + 1), scripts)
+  }
+  return routes
+}
+
 // The bundler cuts a chunk per set of routes sharing a module; one this small costs more as a request than as code every route loads.
 // 18 KiB (was 16): ListGroup's shared chunk outgrew 16 and un-merged 16 chunks; owner approved.
 const MERGED_SHARED_CHUNK_MAX_BYTES = 18 * 1024
@@ -34,10 +60,6 @@ const MERGED_WIDELY_SHARED_UNUSED_MAX_BYTES = 4 * 1024
 // Small or widely loaded route-shared chunks whose static imports already load at boot or merge too, so merging adds only their own bytes.
 // ESM only: a bare import runs a CommonJS module's body at route load, not where its importer first needs it.
 export function sharedModulesToMerge(metafile, entryOutputPath) {
-  const {
-    maxBytes = MERGED_SHARED_CHUNK_MAX_BYTES,
-    maxUnusedBytes = MERGED_WIDELY_SHARED_UNUSED_MAX_BYTES
-  } = browserAppFlavor?.chunkMerging ?? {}
   const { inputs, outputs } = metafile
   const boot = entryStaticClosure(metafile, entryOutputPath)
   const routeEntries = Object.entries(outputs).filter(([, output]) =>
@@ -51,8 +73,9 @@ export function sharedModulesToMerge(metafile, entryOutputPath) {
     }
   }
   const costsLittleMerged = (path, bytes) =>
-    bytes <= maxBytes ||
-    (bytes * (routeEntries.length - routeReach.get(path))) / routeEntries.length <= maxUnusedBytes
+    bytes <= MERGED_SHARED_CHUNK_MAX_BYTES ||
+    (bytes * (routeEntries.length - routeReach.get(path))) / routeEntries.length <=
+      MERGED_WIDELY_SHARED_UNUSED_MAX_BYTES
   const merged = new Set(
     Object.entries(outputs)
       .filter(
