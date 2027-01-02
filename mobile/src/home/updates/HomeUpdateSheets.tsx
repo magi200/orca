@@ -86,7 +86,7 @@ function UpdateAllSheet(props: {
   return (
     <BottomDrawer visible={props.visible} onClose={props.onClose}>
       <SheetHeader
-        title={t('host.updates.updateOrca', 'Update Orca')}
+        title={t('host.updates.updateOrca', 'Update OrcaVIP')}
         leading={{ label: t('host.updates.hide', 'Hide'), symbol: 'close', onPress: props.onClose }}
       />
       <ListGroup>

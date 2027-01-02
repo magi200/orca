@@ -56,7 +56,7 @@ const savedStops = (saved: string | null | undefined): number[] =>
 
 /** The note on this chat's item with nothing behind it, the longest stopped not yet said: each stop is
  *  said once, one a turn. `memo` holds, per chat, the stops said, recorded only once the note is
- *  delivered. For a turn Orca started: under a person's words the line would be lost. */
+ *  delivered. For a turn OrcaVIP started: under a person's words the line would be lost. */
 export async function botIdleItemsNote(
   memo: Map<string, readonly number[]>,
   sessionId: string,
@@ -80,7 +80,7 @@ export async function botIdleItemsNote(
   }
   const now = [next.stop, ...said]
   return {
-    text: `[Orca: Item ${next.number} ${next.title} is ${next.status} with no live worker or wake-up linked.]`,
+    text: `[OrcaVIP: Item ${next.number} ${next.title} is ${next.status} with no live worker or wake-up linked.]`,
     idleKey: savedKey(now),
     given: () => remember(now),
     unsay: () => {

@@ -145,7 +145,7 @@ describe('a reload for the other views of a file', () => {
     await vi.runAllTimersAsync()
     expect(reloaded.pop()).toEqual(['tab-1', 'preview'])
 
-    // Its first edit came after a harmless event, such as the one for a file Orca just created.
+    // Its first edit came after a harmless event, such as the one for a file OrcaVIP just created.
     mocks.readRuntimeFileContent.mockResolvedValue({ content: 'saved version\n', isBinary: false })
     scheduleDebouncedEditorExternalReload(notification)
     mocks.openFiles = edited
@@ -162,7 +162,7 @@ describe('a reload for the other views of a file', () => {
     expect(reloaded.pop()).toEqual(['preview'])
     expect(mocks.markFileChangedOnDisk.mock.calls.map(([, file]) => file.id)).toEqual(['tab-1'])
 
-    // And while Orca reads the disk to tell the change from its own save.
+    // And while OrcaVIP reads the disk to tell the change from its own save.
     mocks.openFiles = saved
     mocks.markFileChangedOnDisk.mockReset()
     scheduleSelfWriteAwareEditorExternalReload(target, notification, saved[0], {

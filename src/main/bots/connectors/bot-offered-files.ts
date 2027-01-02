@@ -112,7 +112,7 @@ async function keep(
   return refused
 }
 
-/** The person answered: sends the file to Orca Cloud, which names an offer and never a path, or says that it is
+/** The person answered: sends the file to OrcaVIP Cloud, which names an offer and never a path, or says that it is
  *  gone. False where it didn't arrive. */
 export async function answerOffer(
   { offerId, url, ticket }: FileWanted,

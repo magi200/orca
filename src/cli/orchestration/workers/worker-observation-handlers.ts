@@ -38,7 +38,7 @@ export const ORCHESTRATION_WORKER_OBSERVATION_HANDLERS: Record<string, CommandHa
       if (progress) {
         lines.push(`Progress: ${progress}`)
       }
-      // With `asOf`, this Orca's record; without it, the server answered.
+      // With `asOf`, this OrcaVIP's record; without it, the server answered.
       if (value.server) {
         lines.push(
           `Server: ${value.server.name}${value.server.asOf ? ` (record as of ${value.server.asOf})` : ''}`,

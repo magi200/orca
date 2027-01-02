@@ -18,7 +18,7 @@ interface IPlaceholderCell {
   location: IPlaceholderLocation;
 }
 
-// Orca: the alternate screen must never touch the main screen's placements.
+// OrcaVIP: the alternate screen must never touch the main screen's placements.
 interface IScreenPlacements {
   // kitty image id -> storage id -> kitty placement id (0 when the client gave none)
   physical: Map<number, Map<number, number>>;
@@ -31,7 +31,7 @@ interface IScreenPlacements {
 // - tracks transmitted image payloads by kitty image id
 // - tracks kitty image id -> shared ImageStorage id mapping for displayed images
 // - tracks virtual placements that U+10EEEE cells display
-// - Orca: keeps placements per screen, as kitty does
+// - OrcaVIP: keeps placements per screen, as kitty does
 // - mirrors shared-storage evictions into kitty maps
 // - applies protocol-level undisplayed-image eviction policy
 export class KittyImageStorage implements IDisposable {
@@ -40,7 +40,7 @@ export class KittyImageStorage implements IDisposable {
 
   private _nextImageId = 1;
   private readonly _images: Map<number, IKittyImageData> = new Map();
-  // Orca: per screen; the storage id maps remember the screen, because an eviction can hit either.
+  // OrcaVIP: per screen; the storage id maps remember the screen, because an eviction can hit either.
   private readonly _screens: Record<'normal' | 'alternate', IScreenPlacements> = {
     normal: { physical: new Map(), virtual: new Map() },
     alternate: { physical: new Map(), virtual: new Map() }
@@ -48,13 +48,13 @@ export class KittyImageStorage implements IDisposable {
   private readonly _storageIdToKittyId = new Map<number, { kittyId: number, screen: IScreenPlacements }>();
   private readonly _virtualStorageIds = new Map<number, IVirtualPlacement>();
   private _offScreenKey: string | undefined;
-  /** Orca: asks for the pixels of a visible placement, because they were evicted or are too coarse by now. */
+  /** OrcaVIP: asks for the pixels of a visible placement, because they were evicted or are too coarse by now. */
   public onPlacementNeedsPixels: ((image: IKittyImageData, placement: IVirtualPlacement) => void) | undefined;
 
   private readonly _previousOnImageDeleted: ((storageId: number) => void) | undefined;
   private readonly _wrappedOnImageDeleted: (storageId: number) => void;
   private readonly _handleStorageImageDeleted = (storageId: number): void => {
-    // Orca: an evicted virtual placement stays, because its client never sends the image again.
+    // OrcaVIP: an evicted virtual placement stays, because its client never sends the image again.
     const evicted = this._virtualStorageIds.get(storageId);
     if (evicted) {
       this._virtualStorageIds.delete(storageId);
@@ -170,7 +170,7 @@ export class KittyImageStorage implements IDisposable {
           if (retainedBytes + imageData.data.size <= byteLimit) break;
           if (evictionRank(oldestId) !== rank) continue;
           retainedBytes -= image.data.size;
-          // Orca: eviction covers both screens; deleteById only the active one.
+          // OrcaVIP: eviction covers both screens; deleteById only the active one.
           for (const storageId of this._storageIdsOf(oldestId)) this._storage.deleteImage(storageId);
           for (const screen of Object.values(this._screens)) screen.virtual.delete(oldestId);
           this._forgetImage(oldestId);
@@ -213,7 +213,7 @@ export class KittyImageStorage implements IDisposable {
     this._images.delete(kittyId);
   }
 
-  /** Orca: keep a decoded image for its next placements. Older ones go once all of them exceed the storage limit. */
+  /** OrcaVIP: keep a decoded image for its next placements. Older ones go once all of them exceed the storage limit. */
   public keepBitmap(image: IKittyImageData, bitmap: ImageBitmap): void {
     image.bitmap = bitmap;
     let room = this._storage.getLimit() * 1000000 - bitmap.width * bitmap.height * 4;
@@ -255,7 +255,7 @@ export class KittyImageStorage implements IDisposable {
     this._renderer.refreshAll();
   }
 
-  /** Orca: gives a placement its pixels back. False leaves `bitmap` to the caller. */
+  /** OrcaVIP: gives a placement its pixels back. False leaves `bitmap` to the caller. */
   public reloadPlacement(kittyId: number, placement: IVirtualPlacement, bitmap: ImageBitmap, scale: number): boolean {
     if (this._screen.virtual.get(kittyId)?.get(placement.placementId) !== placement) return false;
     const storageId = this._storage.addUnplacedImage(bitmap, KittyImageStorage._virtualOpts, { replaces: placement.storageId });
@@ -476,7 +476,7 @@ export class KittyImageStorage implements IDisposable {
     return this._virtualPlacementFor(this._kittyIdOf(cell), cell.placementId);
   }
 
-  // Orca: a stored bitmap is no larger than its box was, so a zoomed-in box needs a new one.
+  // OrcaVIP: a stored bitmap is no larger than its box was, so a zoomed-in box needs a new one.
   private _requestPixels(cell: IPlaceholderCell, placement: IVirtualPlacement): void {
     if (placement.loading) return;
     if (placement.storageId !== undefined && this.virtualScale(placement) <= placement.scale * 1.05) return;
@@ -485,7 +485,7 @@ export class KittyImageStorage implements IDisposable {
     if (image) this.onPlacementNeedsPixels?.(image, placement);
   }
 
-  /** Orca: the share of the source pixels the placement's box can show, at most 1. */
+  /** OrcaVIP: the share of the source pixels the placement's box can show, at most 1. */
   public virtualScale({ cols, rows, sourceWidth, sourceHeight }: Pick<IVirtualPlacement, 'cols' | 'rows' | 'sourceWidth' | 'sourceHeight'>): number {
     const { width, height } = this._renderer.cellSize;
     if (width <= 0 || height <= 0) return 1;

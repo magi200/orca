@@ -141,7 +141,7 @@ export function createBackendCoreIpcForwarder(
       throw new Error(`Core IPC call (${channel}) must originate from the current main frame`)
     }
     if (FULL_TRUST_IPC_CHANNELS.has(channel) && !isFullTrustRendererSender(event.sender)) {
-      throw new Error(`Core IPC call (${channel}) requires a full Orca window`)
+      throw new Error(`Core IPC call (${channel}) requires a full OrcaVIP window`)
     }
     if (channel === 'telemetry:countOpen' && !isTrustedBrowserRenderer(event.sender)) {
       return

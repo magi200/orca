@@ -48,7 +48,7 @@ export function useDeleteThread(history: History, cancelReopen: () => void) {
 }
 
 function deleteDescription(historyOnly: boolean, t: ReturnType<typeof useTranslate>) {
-  // Orca in a browser keeps its own history, which reaches no other device.
+  // OrcaVIP in a browser keeps its own history, which reaches no other device.
   if (isWebClientLocation()) {
     return historyOnly
       ? t('threads.deleteClosedHere', 'Removes it from the sidebar. Saved sessions and files stay.')

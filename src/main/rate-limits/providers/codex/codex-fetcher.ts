@@ -181,7 +181,7 @@ async function readCodexRateLimits(
     return missingCodexCredentials(options)
   }
   const loginOutsideFile = authPresence === 'outside-file'
-  // Only Codex can read a keyring login, and running it could rotate one Orca has not selected.
+  // Only Codex can read a keyring login, and running it could rotate one OrcaVIP has not selected.
   if (authPresence !== 'present' && (!loginOutsideFile || options?.backendUsageOnly)) {
     return codexUnavailable(codexAuthPresenceFailureMessage(authPresence), 'error')
   }

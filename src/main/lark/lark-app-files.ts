@@ -9,7 +9,7 @@ const isOwnServer = (key: string): boolean => Boolean(larkAppOfKey(key).serverAd
 
 /**
  * Saved Feishu/Lark apps by `larkAppKey`. Those of a company's own server are in a file of their own:
- * an older Orca on the same folder reads only `apps.enc` and would send their secret to the public one.
+ * an older OrcaVIP on the same folder reads only `apps.enc` and would send their secret to the public one.
  */
 export class LarkAppFiles<T extends { appId: string }> {
   private readonly publicApps: CredentialRecordFile<T>

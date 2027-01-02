@@ -39,8 +39,8 @@ describe('issue-command atomic write', () => {
 
   beforeEach(() => {
     repoDir = mkdtempSync(join(tmpdir(), 'orca-issue-cmd-atomic-'))
-    writeFileSync(join(repoDir, '.gitignore'), '.orca\n', 'utf8')
-    mkdirSync(join(repoDir, '.orca'))
+    writeFileSync(join(repoDir, '.gitignore'), '.orcavip\n', 'utf8')
+    mkdirSync(join(repoDir, '.orcavip'))
   })
 
   afterEach(() => {
@@ -67,7 +67,7 @@ describe('issue-command atomic write', () => {
     await expect(writeIssueCommand(repoDir, 'echo new')).rejects.toThrow('no space left on device')
 
     expect(readFileSync(commandPath(), 'utf8')).toBe('echo old\n')
-    expect(readdirSync(join(repoDir, '.orca'))).toEqual(['issue-command'])
+    expect(readdirSync(join(repoDir, '.orcavip'))).toEqual(['issue-command'])
   })
 
   it('leaves the override cleared when a clear is sent while an older write is pending', async () => {
@@ -76,7 +76,7 @@ describe('issue-command atomic write', () => {
       writeIssueCommandUnlessWslStopped(repoDir, '', {})
     ])
 
-    expect(readdirSync(join(repoDir, '.orca'))).toEqual([])
+    expect(readdirSync(join(repoDir, '.orcavip'))).toEqual([])
   })
 
   it.skipIf(process.platform === 'win32')(
@@ -101,7 +101,7 @@ describe('issue-command atomic write', () => {
   )
 
   it.skipIf(process.platform === 'win32')(
-    'refuses escaping symlinks for .orca, issue-command, and dangling targets, and skips escaping .gitignore',
+    'refuses escaping symlinks for .orcavip, issue-command, and dangling targets, and skips escaping .gitignore',
     async () => {
       const outside = mkdtempSync(join(tmpdir(), 'orca-issue-cmd-outside-'))
       try {
@@ -121,17 +121,17 @@ describe('issue-command atomic write', () => {
         await expect(writeIssueCommand(repoDir, 'echo pwn')).rejects.toThrow(/outside/)
         expect(readdirSync(outside)).toEqual(['secret.txt'])
 
-        // 3. Escaping .orca directory symlink: clear refuses without deleting outside file.
-        rmSync(join(repoDir, '.orca'), { recursive: true, force: true })
+        // 3. Escaping .orcavip directory symlink: clear refuses without deleting outside file.
+        rmSync(join(repoDir, '.orcavip'), { recursive: true, force: true })
         const outsideCommand = join(outside, 'issue-command')
         writeFileSync(outsideCommand, 'KEEP\n', 'utf8')
-        symlinkSync(outside, join(repoDir, '.orca'))
+        symlinkSync(outside, join(repoDir, '.orcavip'))
         expect((await readIssueCommandUnlessWslStopped(repoDir)).localContent).toBeNull()
         await expect(writeIssueCommand(repoDir, '')).rejects.toThrow(/outside/)
         expect(readFileSync(outsideCommand, 'utf8')).toBe('KEEP\n')
 
         // 4. Escaping .gitignore symlink: save succeeds and leaves outside .gitignore untouched.
-        rmSync(join(repoDir, '.orca'), { force: true })
+        rmSync(join(repoDir, '.orcavip'), { force: true })
         rmSync(join(repoDir, '.gitignore'), { force: true })
         const outsideGitignore = join(outside, 'gitignore-target')
         writeFileSync(outsideGitignore, 'KEEP_IGNORE\n', 'utf8')

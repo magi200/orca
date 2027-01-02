@@ -116,7 +116,7 @@ const newRemoteAsk = (member: BotGroupRemoteMember): BotGroupRemoteAsk => ({
   state: 'sending'
 })
 
-/** The room since this member was last asked. Posts an older build of Orca made here, which never
+/** The room since this member was last asked. Posts an older build of OrcaVIP made here, which never
  *  asked it, are left out, and so are images and this computer's file paths. */
 function remoteRoomContext(
   member: BotGroupRemoteMember,

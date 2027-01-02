@@ -28,7 +28,7 @@ export const LARK_CONNECT_ERRORS = {
 export const LARK_APP_ID_PATTERN = /^cli_[0-9a-fA-F]{16}$/
 
 /**
- * Orca's id of an app, called `appId` all over Orca: its App ID, and the address after it on a company's
+ * OrcaVIP's id of an app, called `appId` all over OrcaVIP: its App ID, and the address after it on a company's
  * own server. One App ID on two servers is two apps, with separate logins, access lists and chats.
  */
 export const larkAppKey = (appId: string, serverAddress?: string): string =>

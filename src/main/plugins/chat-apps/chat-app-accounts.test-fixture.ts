@@ -34,7 +34,7 @@ export const emptyOutbox = {
   repliesFilled: () => undefined
 }
 export const noPresses = { pressed: async () => ({}), forget: () => undefined }
-/** For an Orca in which nobody writes. */
+/** For an OrcaVIP in which nobody writes. */
 export const noConversations = {
   bot: () => undefined,
   seam: () => null,
@@ -75,7 +75,7 @@ export class FakePlugin {
   isOff = false
   /** Its version of now still brings the app. */
   hasApp = true
-  /** Given up, or refused by Orca. */
+  /** Given up, or refused by OrcaVIP. */
   isErrored = false
   private version = 'version 1'
   private listeners = new Set<(event: { contentPacksChanged: boolean }) => void>()
@@ -197,7 +197,7 @@ export class FakePlugin {
 /** When each test begins. */
 export const NOW = 1_800_000_000_000
 
-/** Orca and one chat app plugin on a folder of their own. */
+/** OrcaVIP and one chat app plugin on a folder of their own. */
 class ChatAppTestWorld {
   folder = ''
   plugin = new FakePlugin()
@@ -235,7 +235,7 @@ class ChatAppTestWorld {
     }
   }
 
-  /** Nothing that Orca has not written by now is ever written. */
+  /** Nothing that OrcaVIP has not written by now is ever written. */
   async killOrca(): Promise<void> {
     this.killed.push(this.folder)
     this.folder = mkdtempSync(join(tmpdir(), 'orca-chat-apps-'))
@@ -254,7 +254,7 @@ class ChatAppTestWorld {
     })
   }
 
-  /** Orca starting on this folder; the saved accounts are the ones of the last run. */
+  /** OrcaVIP starting on this folder; the saved accounts are the ones of the last run. */
   async startOrca(bots = ['bot-1']) {
     await this.quitOrca()
     vi.resetModules()
@@ -294,7 +294,7 @@ class ChatAppTestWorld {
     return { keeper, store, wakeUp: publishSystemResume }
   }
 
-  /** A connect that ignores its signal: Orca ends the plugin, also for its other accounts. */
+  /** A connect that ignores its signal: OrcaVIP ends the plugin, also for its other accounts. */
   readonly hang = (): never => {
     this.plugin.crash()
     setTimeout(() => this.plugin.startAgain(), 1_000)

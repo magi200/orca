@@ -102,7 +102,7 @@ export function nativeChatVisualsSection(
   return [
     '## Visuals',
     '',
-    `Orca can show a chart, diagram, table, report or mockup in this chat as a standalone HTML page. When a visual would help, read ${file} first and follow it.`,
+    `OrcaVIP can show a chart, diagram, table, report or mockup in this chat as a standalone HTML page. When a visual would help, read ${file} first and follow it.`,
     ...(scratchFolder ? [nativeChatVisualsScratchNote(scratchFolder)] : [])
   ].join('\n')
 }

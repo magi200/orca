@@ -196,7 +196,7 @@ const SETTINGS_PAGES: readonly SettingsPageDefinition[] = [
     id: 'orca-account',
     group: 'pinned',
     titleKey: 'auto.components.settings.orcaAccount.title',
-    titleDefault: 'Orca Account',
+    titleDefault: 'OrcaVIP Account',
     members: ['orca-account']
   }
 ]

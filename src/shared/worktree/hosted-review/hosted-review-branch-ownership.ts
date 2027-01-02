@@ -65,7 +65,7 @@ export function branchHostedReviewOwner(
   }
 }
 
-/** The owner saved with the push target, for a switch made while Orca was not watching. */
+/** The owner saved with the push target, for a switch made while OrcaVIP was not watching. */
 export function savedHostedReviewOwner(
   context: HostedReviewContext
 ): HostedReviewOwner | undefined {

@@ -41,19 +41,19 @@ it('refuses older servers and reprobes the capability after an in-place upgrade'
     prRepo: { host: 'github.com', owner: 'base', repo: 'app' }
   }
   await expect(readHostedReviewProperties(repo, target)).rejects.toThrow(
-    'requires a newer Orca server'
+    'requires a newer OrcaVIP server'
   )
   expect(remoteCall).toHaveBeenLastCalledWith(
     expect.objectContaining({ method: 'status.get', background: true, wake: false })
   )
   await expect(markGitHubHostedReviewDraft(repo, target)).rejects.toThrow(
-    'requires a newer Orca server'
+    'requires a newer OrcaVIP server'
   )
   await expect(readHostedReviewLabelCandidates(repo, target)).rejects.toThrow(
-    'requires a newer Orca server'
+    'requires a newer OrcaVIP server'
   )
   await expect(readHostedReviewReviewerCandidates(repo, target)).rejects.toThrow(
-    'requires a newer Orca server'
+    'requires a newer OrcaVIP server'
   )
 
   const gitlab = gitLabApiFor({
@@ -70,7 +70,7 @@ it('refuses older servers and reprobes the capability after an in-place upgrade'
     })
   ).resolves.toMatchObject({
     ok: false,
-    error: expect.stringContaining('requires a newer Orca server')
+    error: expect.stringContaining('requires a newer OrcaVIP server')
   })
   expect(remoteCall.mock.calls.map(([request]) => request.method)).toEqual([
     'status.get',

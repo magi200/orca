@@ -48,7 +48,7 @@ export function createCodexRolloutHistoryReferences(
   const resolvedRoots = new Map<string, ResolvedRoot>()
   const linklessTopLevelNamesByRoot = new Map<string, ReadonlySet<string>>()
   const forks = createCodexRolloutForkLinks()
-  // What the import folder needs: Orca deletes nothing there, so a delete never releases it.
+  // What the import folder needs: OrcaVIP deletes nothing there, so a delete never releases it.
   const importedForks = createCodexRolloutForkLinks()
   const relists = createCodexRolloutFolderRelists(signal)
   const onReadError = () => incompleteReasons.add('readError')

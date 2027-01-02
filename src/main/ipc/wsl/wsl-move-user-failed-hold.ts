@@ -1,4 +1,4 @@
-/** A move the user started that fails keeps the bridge online: Orca may never try that distro itself. */
+/** A move the user started that fails keeps the bridge online: OrcaVIP may never try that distro itself. */
 import type { WslHostFailureReason } from '#shared/remote-runtime/wsl-hosts/wsl-host-failure-reason'
 import type { WslMovePreview, WslMoveResult } from '#shared/wsl-move/wsl-move-driver-types'
 import type { WslMoveOrchestratorRecord } from '#shared/wsl-move/wsl-move-orchestrator-types'
@@ -29,7 +29,7 @@ const NEVER_HOLDS: ReadonlySet<string> = new Set([
   'wsl_move_distro_unverified'
 ])
 
-/** Passes by itself for a set-up, but Orca may never ask again after the user's own try. */
+/** Passes by itself for a set-up, but OrcaVIP may never ask again after the user's own try. */
 const LOST_HOST: ReadonlySet<WslHostFailureReason> = new Set(['contact_lost', 'no_answer'])
 
 async function failed(distro: string, result: WslMovePreview | WslMoveResult): Promise<boolean> {
@@ -98,7 +98,7 @@ export async function notingUserMove<T extends WslMovePreview | WslMoveResult>(
 
 type Ports = Pick<WslMoveOrchestratorPorts, 'preview' | 'start'>
 
-/** Retry in the status line, as the dialog's check; Orca's own tries hold only once they keep failing. */
+/** Retry in the status line, as the dialog's check; OrcaVIP's own tries hold only once they keep failing. */
 export function notingUsersPreview(preview: Ports['preview']): Ports['preview'] {
   return (distro, userAsked, initiator, stillWanted) => {
     const run = () => preview(distro, userAsked, initiator, stillWanted)

@@ -1,4 +1,4 @@
-// Shared so Orca's CLI finds a chat's published files where its host wrote them.
+// Shared so OrcaVIP's CLI finds a chat's published files where its host wrote them.
 import { lstat, readdir, readFile, stat } from 'node:fs/promises'
 import { basename, dirname, join } from 'node:path'
 import { HERMES_PROFILE_NAME } from '../agent-launch/startup/hermes-profile'

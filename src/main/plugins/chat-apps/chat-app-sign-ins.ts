@@ -109,7 +109,7 @@ export class ChatAppSignIns {
         return await finish(signedIn, signal)
       } catch (error) {
         const code = error instanceof Error && 'code' in error ? error.code : null
-        // Orca's own words are not the plugin's.
+        // OrcaVIP's own words are not the plugin's.
         const said =
           code === 'timeout' || code === 'unavailable' ? {} : { message: errorMessage(error) }
         const reason = code === 'unavailable' ? 'plugin-stopped' : 'failed'

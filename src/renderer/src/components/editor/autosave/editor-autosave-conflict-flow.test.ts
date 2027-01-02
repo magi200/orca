@@ -178,7 +178,7 @@ describe('editor autosave changed-on-disk conflict flow', () => {
     )
     const cleanup = attachEditorAutosaveController(withLoadedBaselines(store, disk))
     try {
-      // While focused in Orca, an open uncommitted CSV cell is left alone.
+      // While focused in OrcaVIP, an open uncommitted CSV cell is left alone.
       await vi.advanceTimersByTimeAsync(2000)
       expect(disk.files.get(csvPath)).toBe('a,b\n1,2')
       expect(commit).not.toHaveBeenCalled()

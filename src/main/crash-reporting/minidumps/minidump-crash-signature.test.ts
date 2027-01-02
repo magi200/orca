@@ -403,7 +403,7 @@ describe('parseMinidumpCrashSignature', () => {
 
     const details = sanitizeCrashReportDetails({
       ...minidumpSignatureDetails(signature),
-      minidumpPath: '/Users/alice/Library/Application Support/Orca/Crashpad/completed/sample.dmp'
+      minidumpPath: '/Users/alice/Library/Application Support/OrcaVIP/Crashpad/completed/sample.dmp'
     })
     expect(details.minidumpPath).toBe('[redacted-path]')
     expect(details.minidumpCallerStack).toBe(

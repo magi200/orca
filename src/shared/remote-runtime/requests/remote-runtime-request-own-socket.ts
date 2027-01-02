@@ -143,7 +143,7 @@ export async function sendRemoteRuntimeRequestOnOwnSocket<TResult>(
       function onTimeout(): void {
         failUnanswered(
           'runtime_timeout',
-          'Timed out waiting for the remote Orca runtime to respond.'
+          'Timed out waiting for the remote OrcaVIP runtime to respond.'
         )
       }
 
@@ -227,7 +227,7 @@ export async function sendRemoteRuntimeRequestOnOwnSocket<TResult>(
               if (request === null) {
                 throw new RemoteRuntimeClientError(
                   'remote_runtime_unavailable',
-                  'Remote Orca runtime request was released before it could be sent.',
+                  'Remote OrcaVIP runtime request was released before it could be sent.',
                   { pairingStage: router.pairingStage, data: { requestSent: false } }
                 )
               }
@@ -309,7 +309,7 @@ export async function sendRemoteRuntimeRequestOnOwnSocket<TResult>(
 
       function onOpen(): void {
         stopLiveness = startRemoteRuntimeRequestSocketLiveness(ws!, network, () =>
-          failUnavailable('Remote Orca runtime stopped responding; the connection was reset.', {
+          failUnavailable('Remote OrcaVIP runtime stopped responding; the connection was reset.', {
             socketFailure: 'host_silent'
           })
         )

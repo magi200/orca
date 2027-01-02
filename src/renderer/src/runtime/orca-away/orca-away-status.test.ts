@@ -27,7 +27,7 @@ function watch(read: Promise<number | null>) {
   return { changes, tell, status }
 }
 
-it('stays silent under two seconds, never flickers between tries and leaves when Orca is back', async () => {
+it('stays silent under two seconds, never flickers between tries and leaves when OrcaVIP is back', async () => {
   const { changes, tell, status } = watch(Promise.resolve(null))
   tell(100_000)
   // Send must wait from the loss: a message sent in the silent seconds would vanish.

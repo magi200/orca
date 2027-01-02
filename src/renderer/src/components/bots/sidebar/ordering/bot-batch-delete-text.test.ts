@@ -32,6 +32,6 @@ it('names the bots it is about to delete for good, also when it asks again', () 
     '|Not deleted: Scout, Fern, Basil.||Fern, Basil|'
   )
 
-  // An older Orca on its computer sends no plan, and the text for that has no name.
+  // An older OrcaVIP on its computer sends no plan, and the text for that has no name.
   expect(questionFor([toDelete('Scout', null)])).toContain('|Scout|')
 })

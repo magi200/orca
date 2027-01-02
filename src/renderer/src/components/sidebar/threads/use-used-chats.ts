@@ -39,7 +39,7 @@ function readUnusedChats(feeds: readonly ChatFeed[], _revision: number): Readonl
   return new Set(feeds.flatMap(({ chat, feed }) => (confirmsUnused(feed, chat) ? [chat] : [])))
 }
 
-/** Which chats Orca opened are known to be used or unused. A chat in neither set is unknown. */
+/** Which chats OrcaVIP opened are known to be used or unused. A chat in neither set is unknown. */
 export function useUsedChats(rows: ReadonlyMap<string, SavedThread>): {
   used: ReadonlySet<string>
   unused: ReadonlySet<string>

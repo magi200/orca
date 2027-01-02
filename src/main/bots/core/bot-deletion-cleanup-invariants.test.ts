@@ -283,7 +283,7 @@ describe('bot deletion & group cleanup invariants', () => {
     const runtime = stub<OrcaRuntimeService>({
       parts: {
         window: { headlessServer: true },
-        // A worktree Git made without Orca is only in this listing.
+        // A worktree Git made without OrcaVIP is only in this listing.
         catalog: {
           resolvedWorktrees: {
             peek: () => ({ worktrees: [{ path: join(root, 'by-hand', 'tree') }] })

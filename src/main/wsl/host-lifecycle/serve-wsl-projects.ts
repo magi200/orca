@@ -24,7 +24,7 @@ type ProjectRows = {
   >[]
 }
 
-/** True for `orca serve` on a Windows computer the user runs the app on; not a server Orca manages. */
+/** True for `orca serve` on a Windows computer the user runs the app on; not a server OrcaVIP manages. */
 export function isUserServeOnWindows(): boolean {
   return process.platform === 'win32' && !process.env[ORCAD_MANAGED_ACTIVATION_ROOT_ENV]
 }

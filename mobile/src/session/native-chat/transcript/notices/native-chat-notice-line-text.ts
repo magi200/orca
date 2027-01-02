@@ -43,7 +43,7 @@ export function quietNoticeText(blocks: readonly NativeChatBlock[], t: Translate
     .join('\n')
 }
 
-// The phone always reads its Orca host as remote.
+// The phone always reads its OrcaVIP host as remote.
 export function noticeLineText(
   notice: NativeChatTextBlock,
   names: MobileNativeChatNoticeView,

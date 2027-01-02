@@ -6,7 +6,7 @@ import { pressedStyle, radii, spacing, type } from '../../theme/mobile-theme'
 import { themedStyleSheet, useThemedStyles } from '../../theme/themed-styles'
 import { useMobileColors } from '../../theme/use-mobile-color-scheme'
 
-/** A computer's Orca update as its Feed row shows it. */
+/** A computer's OrcaVIP update as its Feed row shows it. */
 export type HomeComputerUpdate = {
   value: string
   color: string
@@ -27,7 +27,7 @@ export function HomeComputerUpdateButton(props: { computer: string; update: Home
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={t('home.computers.updateLabel', '{{state}}, Orca on {{computer}}', {
+      accessibilityLabel={t('home.computers.updateLabel', '{{state}}, OrcaVIP on {{computer}}', {
         state: update.value,
         computer: props.computer
       })}

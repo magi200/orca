@@ -11,7 +11,7 @@ export function getAppQuickActions(): CmdJQuickAction[] {
       kind: 'action',
       title: translate(
         'auto.components.sidebar.SidebarSettingsHelpMenu.ad3d3ed7f1',
-        'Restart Orca'
+        'Restart OrcaVIP'
       ),
       description: '',
       icon: RotateCw,

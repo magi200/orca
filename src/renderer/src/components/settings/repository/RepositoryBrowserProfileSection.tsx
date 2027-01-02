@@ -98,7 +98,7 @@ export function RepositoryBrowserProfileSection({
   }, [profileHostId])
 
   const picked = repo.browserProfileId
-  // Orca-managed repo/workspace profiles go away with their owner, so they're offered only when already picked.
+  // OrcaVIP-managed repo/workspace profiles go away with their owner, so they're offered only when already picked.
   const choices = (profiles ?? []).filter((profile) => !profile.owner || profile.id === picked)
   const pickMissing = Boolean(picked) && loaded && !choices.some((p) => p.id === picked)
   const value = picked || INHERIT_VALUE
@@ -219,7 +219,7 @@ export function RepositoryBrowserProfileSection({
         <p className="text-xs text-destructive">
           {t(
             'components.RepositoryBrowserProfileSection.saveFailed',
-            "Couldn't save the browser profile. The Orca on this project's host may need an update."
+            "Couldn't save the browser profile. The OrcaVIP on this project's host may need an update."
           )}
         </p>
       ) : null}

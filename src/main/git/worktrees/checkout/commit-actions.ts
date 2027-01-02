@@ -74,7 +74,7 @@ async function commitActionDiffRefs(
 
 const NO_COMMIT_CREATED = 'Git did not create a commit. Check the checkout and try again.'
 
-// git commit's status trailer for an empty commit; Orca pins Git output to English.
+// git commit's status trailer for an empty commit; OrcaVIP pins Git output to English.
 const NOTHING_TO_COMMIT = /^(?:nothing (?:added )?to commit|no changes added to commit)\b/m
 
 async function finishEmptyCommitAction(

@@ -54,7 +54,7 @@ const ivy = (state: MineShare['state']): MineShare => ({
   held: []
 })
 
-/** Orca Cloud and the sharer, as one server's connector reaches them. */
+/** OrcaVIP Cloud and the sharer, as one server's connector reaches them. */
 function cloud(shares: Record<string, MineShare[]>, first: string | null = 'bea') {
   const world = { account: first, reachable: true, accepts: 0, shares }
   const switched = new Set<(account: string | null) => void>()

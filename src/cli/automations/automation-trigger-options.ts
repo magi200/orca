@@ -28,7 +28,7 @@ import { WEBHOOK_TRIGGER_OPTIONS } from '../webhooks/webhook-trigger-spec'
 import { GOOGLE_TRIGGER_OPTIONS } from '../google/google-event-trigger-spec'
 import { GOOGLE_EVENT_SOURCES } from '../../shared/automation-google-triggers'
 
-// Webhooks and Teams are offered only for a bot whose host's Orca Cloud takes them.
+// Webhooks and Teams are offered only for a bot whose host's OrcaVIP Cloud takes them.
 const ALL_SOURCES: readonly AutomationEventSource[] = [
   'slack',
   'github',
@@ -86,7 +86,7 @@ export function formatAutomationTriggerOptions(
       : []),
     ...(bot?.cloudSignedOut ? [signedOutTriggerOptionsNote(bot)] : []),
     ...sources,
-    "Besides these, only a time starts one: `--trigger` for a schedule, or `--once --by <ISO time>` alone for a one-time reminder (\"in 10 minutes\"; take the time from `date` with the UTC offset in effect at the target time, as daylight saving may differ from today's). Without `--by`, an `--once` wait wakes on the event or once after 7 days if nothing came (tell whoever asked). When you create or edit an automation, tell whoever asked where it runs (a new conversation, this chat, or Home Chat) and where its results go. For an event that isn't listed, tell your owner instead of polling for it on a schedule. This list grows as connectors and Orca update: run this again before saying an event can't start one.",
+    "Besides these, only a time starts one: `--trigger` for a schedule, or `--once --by <ISO time>` alone for a one-time reminder (\"in 10 minutes\"; take the time from `date` with the UTC offset in effect at the target time, as daylight saving may differ from today's). Without `--by`, an `--once` wait wakes on the event or once after 7 days if nothing came (tell whoever asked). When you create or edit an automation, tell whoever asked where it runs (a new conversation, this chat, or Home Chat) and where its results go. For an event that isn't listed, tell your owner instead of polling for it on a schedule. This list grows as connectors and OrcaVIP update: run this again before saying an event can't start one.",
     "A run gets your prompt, then the event: its source, kind and time; for Slack, the channel id and message ts (and thread ts in a thread); for Feishu / Lark and Telegram, the message's ref; then, quoted, who did it, where, a link and the text. With --results-to thread (the default when only these events start it), the run answers in the event's thread: `orca bot reply` posts there, and so does its final message. `orca skills get orca-cli --reference automations` has each source's fields."
   ].join('\n\n')
 }
@@ -104,7 +104,7 @@ function missingConnectorLine(source: ConnectorEventSource, bot: BotConnectors):
 /** One connector's events, and the filters an --on rule takes for them. */
 function connectorTriggerOptions(source: ConnectorEventSource, bot?: BotConnectors): string {
   const words: Record<string, string> = EVENT_WORDS[source]
-  // GitHub's newer events and label=, and finished workflow runs, only where this bot's Orca Cloud
+  // GitHub's newer events and label=, and finished workflow runs, only where this bot's OrcaVIP Cloud
   // sends them.
   const older = source === 'github' && bot !== undefined && bot.githubEvents2 !== true
   const workflows = source === 'github' && (bot === undefined || bot.githubWorkflows === true)
@@ -137,7 +137,7 @@ function connectorTriggerOptions(source: ConnectorEventSource, bot?: BotConnecto
     ...(workflows ? [`  ${WORKFLOW_WAIT_RECIPE}`] : []),
     ...(older
       ? [
-          `  ${bot?.name ?? 'This bot'}'s Orca Cloud doesn't send ${GITHUB2_EVENT_KINDS.map((event) => `github.${event}`).join(', ')} or label= yet: to follow a pull request, wait on github.ci_failed, pr_merged, review, review_comment and comment until it updates.`
+          `  ${bot?.name ?? 'This bot'}'s OrcaVIP Cloud doesn't send ${GITHUB2_EVENT_KINDS.map((event) => `github.${event}`).join(', ')} or label= yet: to follow a pull request, wait on github.ci_failed, pr_merged, review, review_comment and comment until it updates.`
         ]
       : [])
   ].join('\n')

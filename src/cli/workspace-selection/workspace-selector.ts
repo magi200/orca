@@ -83,7 +83,7 @@ export async function resolveCurrentWorktreeSelection(
   if (!selection) {
     throw new RuntimeClientError(
       'selector_not_found',
-      `No Orca workspace contains the current directory: ${resolvePath(cwd)}`
+      `No OrcaVIP workspace contains the current directory: ${resolvePath(cwd)}`
     )
   }
   return selection
@@ -160,7 +160,7 @@ export async function getBrowserWorktreeSelector(
   if (enclosing) {
     return enclosing.selector
   }
-  // An Orca terminal or chat knows its workspace; without this an unmanaged cwd lands in the focused one.
+  // An OrcaVIP terminal or chat knows its workspace; without this an unmanaged cwd lands in the focused one.
   const own = isLaunchedByAnotherRuntime(process.env, client.userDataPath)
     ? undefined
     : getCallerWorkspaceIds().length > 0
@@ -176,10 +176,10 @@ export async function getBrowserWorktreeSelector(
     // A project that moved to its WSL host is not listed here under its old folder.
     throw new RuntimeClientError(
       'selector_not_found',
-      `Orca can't tell which workspace ${cwd} belongs to, so nothing was done. Pass --worktree <selector>.`,
+      `OrcaVIP can't tell which workspace ${cwd} belongs to, so nothing was done. Pass --worktree <selector>.`,
       {
         nextSteps: [
-          'If the project now runs on its WSL host, run the command in a terminal of that workspace in Orca.',
+          'If the project now runs on its WSL host, run the command in a terminal of that workspace in OrcaVIP.',
           'Browser page commands also take --page <browserPageId>, and terminal commands --terminal <handle>.'
         ]
       }

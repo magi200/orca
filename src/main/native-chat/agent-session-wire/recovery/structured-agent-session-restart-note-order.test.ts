@@ -78,15 +78,15 @@ const refusal = agentSessionFailureWords(agentSessionFailureFact('providerReject
 it.each([
   [
     'accepted',
-    'Orca asked this agent to continue after a restart. Your own prompt was not re-sent.'
+    'OrcaVIP asked this agent to continue after a restart. Your own prompt was not re-sent.'
   ],
   [
     'rejected',
-    "Orca couldn't continue this chat after the restart. Send a message to continue it."
+    "OrcaVIP couldn't continue this chat after the restart. Send a message to continue it."
   ],
   [
     'unknown',
-    "Orca asked this agent to continue after the restart but couldn't confirm it did. Check its latest reply before sending another message."
+    "OrcaVIP asked this agent to continue after the restart but couldn't confirm it did. Check its latest reply before sending another message."
   ]
 ] as const)('saves one %s note above everything the agent already did', async (state, note) => {
   const { current, cut } = await interruptedChat()
@@ -110,14 +110,14 @@ it.each([
   await current.host.restartResume.continueInterrupted(SESSION, cut.turnItemId)
   await eventually(async () => {
     const texts = await rowTexts(current)
-    expect(texts.filter((text) => text.startsWith('Orca ') || text === 'first output')).toEqual([
+    expect(texts.filter((text) => text.startsWith('OrcaVIP ') || text === 'first output')).toEqual([
       note,
       'first output'
     ])
   })
 })
 
-it('never claims the agent was asked when Orca died before handing the message over', async () => {
+it('never claims the agent was asked when OrcaVIP died before handing the message over', async () => {
   const { current, cut } = await interruptedChat()
   const handingOver = Promise.withResolvers<void>()
   current.dispatch.mockImplementationOnce(() => {
@@ -128,7 +128,7 @@ it('never claims the agent was asked when Orca died before handing the message o
   await handingOver.promise
   await current.crashRestartHostFromDisk()
   await current.host.conversation(SESSION)
-  expect((await rowTexts(current)).filter((text) => text.startsWith('Orca '))).toEqual([])
+  expect((await rowTexts(current)).filter((text) => text.startsWith('OrcaVIP '))).toEqual([])
 })
 
 it('keeps no callback for a continuation whose start failed', async () => {

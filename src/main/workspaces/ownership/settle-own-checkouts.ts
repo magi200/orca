@@ -126,7 +126,7 @@ export async function settleOwnCheckouts(
 
 /** Before a delete, whoever asks for it. Only a person who was told that another app made the workspace may
  *  delete one that this app has no record of. A confirmation given for this app's own workspace does not
- *  cover what replaced it, and those in official Orca's own folder are never deleted. */
+ *  cover what replaced it, and those in official OrcaVIP's own folder are never deleted. */
 export async function assertMayDeleteCheckout(
   store: OwnershipStore,
   repo: Repo,

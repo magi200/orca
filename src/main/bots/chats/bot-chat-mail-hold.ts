@@ -19,7 +19,7 @@ export async function chatHoldsAgentMail(
   }
 }
 
-/** When Orca itself continues a chat stopped at a usage limit; undefined when it has no time to promise. */
+/** When OrcaVIP itself continues a chat stopped at a usage limit; undefined when it has no time to promise. */
 export async function heldChatContinuesAt(
   runtime: ChatHostRuntime,
   sessionId: string

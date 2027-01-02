@@ -64,7 +64,7 @@ function muteFailureText(error: unknown): string {
   if (isAnswerLost(error)) {
     return translate(
       'hostScreen.hostScreenOverlays.muteUnconfirmed',
-      'Orca couldn’t confirm that your notification change was saved.'
+      'OrcaVIP couldn’t confirm that your notification change was saved.'
     )
   }
   return error instanceof RpcRefusedError

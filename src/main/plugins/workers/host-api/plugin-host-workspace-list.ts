@@ -26,7 +26,7 @@ type WorkspaceStatus = NonNullable<WorkspaceList['workspaces'][number]['status']
 const projectListAnswer = lazyZodSchema(() =>
   z.object({
     repos: z.array(
-      // A malformed `hiddenAt` reads as shown, as Orca's sidebar reads it, not as a failed list.
+      // A malformed `hiddenAt` reads as shown, as OrcaVIP's sidebar reads it, not as a failed list.
       pluginRepoRow.extend({ path: z.string(), hiddenAt: z.number().optional().catch(undefined) })
     )
   })
@@ -122,7 +122,7 @@ function projectHostId(repo: {
 
 /**
  * `workspace.list`: Git worktrees (and folder projects), then project-group folders, then with
- * `wsl` the same of each running WSL host. With `includeStatus`, each of this Orca's own rows it
+ * `wsl` the same of each running WSL host. With `includeStatus`, each of this OrcaVIP's own rows it
  * has a status for carries it. `statusSource` keys the shared status listing (the runtime RPC the
  * call came through).
  */
@@ -160,7 +160,7 @@ export async function listPluginWorkspaces(
       own.worktreesTruncated ||
       onWsl.hosts.some(({ listing }) => listing.worktreesTruncated) ||
       workspaces.length < candidates.length,
-    // A WSL host's rows never carry a status, so only this Orca's rows count.
+    // A WSL host's rows never carry a status, so only this OrcaVIP's rows count.
     ...(statuses
       ? {
           statusTruncated:

@@ -46,7 +46,7 @@ async function readComputerName(target: RuntimeClientTarget): Promise<string> {
           useAppStore.getState(),
           executionHostIdForStructuredTarget(target)
         )
-  return saved?.trim() || 'Orca'
+  return saved?.trim() || 'OrcaVIP'
 }
 
 async function copyChat(target: RuntimeClientTarget, sessionId: string, targetSessionId: string) {

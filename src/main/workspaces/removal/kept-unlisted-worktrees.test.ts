@@ -202,7 +202,7 @@ it('keeps everything it cannot check', async () => {
   await expect(kept(DISTRO)).resolves.toEqual([id(DISTRO)])
 })
 
-it('lets go of a worktree removed with Git, by hand or in Orca', async () => {
+it('lets go of a worktree removed with Git, by hand or in OrcaVIP', async () => {
   for (const name of ['on-drive', 'in-distro']) {
     rmSync(join(repo.path, '.git', 'worktrees', name), { recursive: true })
   }
@@ -252,7 +252,7 @@ it('keeps worktrees under a missing or empty mount folder, and drops a hand-dele
   drive.present = new Set([mount])
   rmSync(join(repo.path, '.git', 'worktrees', 'in-distro'), { recursive: true })
   await expect(kept(...paths)).resolves.toEqual([id(paths[0])])
-  // Orca also runs inside WSL on Linux, where records can use Windows drive spellings or different case.
+  // OrcaVIP also runs inside WSL on Linux, where records can use Windows drive spellings or different case.
   vi.spyOn(process, 'platform', 'get').mockReturnValue('linux')
   drive.present.clear()
   record('on-drive', 'C:/tasks/W')

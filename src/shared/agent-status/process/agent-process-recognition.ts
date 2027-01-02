@@ -285,7 +285,7 @@ export function recognizeAgentProcessFromCommandLine(
   if (isQoderIdeLaunch(direct, tokens, 1)) {
     return null
   }
-  // Why: the generic Orca CLI is not an agent; only this subcommand launches its TUI mode.
+  // Why: the generic OrcaVIP CLI is not an agent; only this subcommand launches its TUI mode.
   if (direct?.agent === 'claude-agent-teams' && tokens[1]?.toLowerCase() !== 'claude-teams') {
     direct = null
   }

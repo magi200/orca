@@ -25,7 +25,7 @@ export type BotShareCallerScope = {
   kind: 'bot-share'
   botId: string
   accountId: string
-  /** Their Orca works in the agent's workspaces (`bots.share-workspaces.v1`): every method as
+  /** Their OrcaVIP works in the agent's workspaces (`bots.share-workspaces.v1`): every method as
    *  `teammateMethodClass` classifies it, each list kept to the agent's workspaces. */
   workspaceTier?: true
   /** Shared with them by their team, where they are a Member: only methods marked for Members. Read
@@ -44,7 +44,7 @@ export type BotShareCallerScope = {
 }
 
 /** Whether this person has the shared agent's settings: full access, on a connection that works in its
- *  workspaces. A Member, a phone and a chats-only Orca don't, whatever a method lets them name, nor anyone
+ *  workspaces. A Member, a phone and a chats-only OrcaVIP don't, whatever a method lets them name, nor anyone
  *  until the levels are released. */
 export function teammateMayChangeBot(
   scope: Pick<BotShareCallerScope, 'workspaceTier' | 'member' | 'paused'>

@@ -41,7 +41,7 @@ beforeAll(async () => {
 })
 afterAll(() => rmSync(entries, { recursive: true, force: true }))
 
-/** Orca with the pretend app: its real process, the real connection, and answers that wait. */
+/** OrcaVIP with the pretend app: its real process, the real connection, and answers that wait. */
 class World {
   readonly folder = mkdtempSync(join(tmpdir(), 'orca-misbehaving-'))
   readonly log = join(this.folder, 'chat-app.log')
@@ -208,7 +208,7 @@ class World {
     try {
       return readFileSync(join(this.folder, 'accounts.enc'), 'utf8')
     } catch (error) {
-      // Orca deletes the file on another thread, so asking first whether it exists can be too early.
+      // OrcaVIP deletes the file on another thread, so asking first whether it exists can be too early.
       if (error instanceof Error && 'code' in error && error.code === 'ENOENT') {
         return ''
       }
@@ -252,7 +252,7 @@ class World {
   }
 }
 
-/** Real time goes on in the other process; only the pauses of Orca are skipped. */
+/** Real time goes on in the other process; only the pauses of OrcaVIP are skipped. */
 const until = (check: () => void) =>
   expect.poll(async () => (check(), true), { timeout: 20_000 }).toBe(true)
 const passed = (ms: number) => vi.advanceTimersByTimeAsync(ms)
@@ -275,7 +275,7 @@ type Row = { does: string; orca: string; trick: string; see: (world: World) => P
 const posts = (world: World, expected: string[]) => () => expect(world.posts).toEqual(expected)
 const codes = (world: World) => world.told.map(({ code }) => code)
 
-/** Everything the pretend app does wrong, and what Orca does then. */
+/** Everything the pretend app does wrong, and what OrcaVIP does then. */
 const TABLE: Row[] = [
   {
     does: 'answers a post with a word nobody knows',
@@ -337,7 +337,7 @@ const TABLE: Row[] = [
     }
   },
   {
-    does: 'passes on 12,000 messages at once while Orca is busy',
+    does: 'passes on 12,000 messages at once while OrcaVIP is busy',
     orca: 'takes what fits, then reconnects; its process and its answers go on',
     trick: 'messages without end',
     see: async (world) => {
@@ -452,7 +452,7 @@ const TABLE: Row[] = [
     }
   },
   {
-    does: 'opens a connection that Orca gave up long ago',
+    does: 'opens a connection that OrcaVIP gave up long ago',
     orca: 'closes it, and only then opens the next one',
     trick: 'connects too late',
     see: async (world) => {
@@ -531,7 +531,7 @@ describe('a chat app that misbehaves on purpose', () => {
     vi.unstubAllGlobals()
   })
 
-  it.each(TABLE)('$does: Orca $orca', async ({ trick, see }) => {
+  it.each(TABLE)('$does: OrcaVIP $orca', async ({ trick, see }) => {
     expect(await world.connect(trick)).toMatchObject({ ok: true })
     await see(world)
     expect(world.mostOpen()).toBeLessThanOrEqual(1)
@@ -544,7 +544,7 @@ describe('a chat app that misbehaves on purpose', () => {
     ['hangs while connecting', 'connect hangs', { reason: 'failed' }],
     ['connects to nothing', 'connects to nothing', { reason: 'failed' }],
     ['has limits without sense', 'limits without sense', { reason: 'failed' }]
-  ])('%s: Orca saves no login and says so', async (_does, trick, refusal) => {
+  ])('%s: OrcaVIP saves no login and says so', async (_does, trick, refusal) => {
     const result = world.connect(trick)
     await passUntil(result)
     expect(await result).toMatchObject({ ok: false, ...refusal })

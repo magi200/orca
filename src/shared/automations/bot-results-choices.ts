@@ -332,7 +332,7 @@ function choiceProblem(
           'automations.results.threadNeeds',
           'This works only when an event starts it, in a new conversation each time.'
         )
-      : t('automations.results.threadNeedsCloud', "Orca Cloud doesn't support this yet.")
+      : t('automations.results.threadNeedsCloud', "OrcaVIP Cloud doesn't support this yet.")
   }
   return null
 }
@@ -359,7 +359,7 @@ export function botResultsView({
   verified: boolean
   /** Only connected apps' events start it, so each run has a thread to answer in. */
   hasEventThread: boolean
-  /** The host, or its Orca Cloud, binds an event's run to its thread. */
+  /** The host, or its OrcaVIP Cloud, binds an event's run to its thread. */
   threadReplies: boolean
   places: ResultPlaces
   query: string

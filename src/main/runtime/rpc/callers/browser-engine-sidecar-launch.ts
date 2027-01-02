@@ -1,4 +1,4 @@
-// An orcad's browser engine is an Orca app it starts without pairing; orcad is the caller on its socket.
+// An orcad's browser engine is an OrcaVIP app it starts without pairing; orcad is the caller on its socket.
 let sidecarAppName: string | undefined
 
 export function markBrowserEngineSidecarLaunch(appName: string): void {

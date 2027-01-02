@@ -2,7 +2,7 @@ import { CHECKPOINT_IDENTITY_ENV } from '../../native-chat/checkpoints/git/git-c
 import { requireMove, type MoveGit } from './move-git'
 import type { MoveState } from './move-snapshot'
 
-const prefix = 'refs/orca/moves/'
+const prefix = 'refs/orcavip/moves/'
 const idPattern = /^[\da-f]{8}-[\da-f]{4}-4[\da-f]{3}-[89ab][\da-f]{3}-[\da-f]{12}$/
 
 /** `id` is a random UUID naming one move on both computers. */

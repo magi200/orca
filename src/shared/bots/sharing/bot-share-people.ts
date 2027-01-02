@@ -4,7 +4,7 @@ import { isBotLevelsReleased } from './bot-levels-release'
 import { botShareOwnLevel, isTeamShareId, type BotShareLevel } from './bot-share-role'
 import { botShareUnemailed, type BotShare } from './bot-team-shares'
 
-/** An Orca account's answer to the share: not yet, Accept, or Decline. */
+/** An OrcaVIP account's answer to the share: not yet, Accept, or Decline. */
 type TeamShareAnswer = 'pending' | 'accepted' | 'declined'
 
 export type TeamSharePerson = {

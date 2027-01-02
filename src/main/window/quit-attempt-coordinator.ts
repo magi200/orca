@@ -133,7 +133,7 @@ export function createQuitRendererAckWatchdog(args: {
     },
     acknowledge(ackedRequestId) {
       if (requestId !== null && ackedRequestId === requestId) {
-        // Only this document can answer. A lost window needs no rule: another window asks itself, or Orca ends.
+        // Only this document can answer. A lost window needs no rule: another window asks itself, or OrcaVIP ends.
         stopTimer()
         if (attemptId !== null) {
           args.contents.removeListener('did-navigate', onDocumentLost)

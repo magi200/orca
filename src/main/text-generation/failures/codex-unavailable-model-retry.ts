@@ -16,7 +16,7 @@ import type { AgentGenerationFailureOutput } from './agent-failure-output'
 const UNAVAILABLE_MODEL_PHRASE =
   /\b(?:does not exist|not found|not supported|unknown model|invalid model|not a valid model)\b/i
 
-// Gateways also word an outage this way, so these count only against a model Orca chose itself.
+// Gateways also word an outage this way, so these count only against a model OrcaVIP chose itself.
 const UNROUTED_MODEL_PHRASE = /\b(?:not available|unavailable|no available)\b/i
 const NO_UPSTREAM_PHRASE = /\bno available (?:upstream|channel|model)\b/i
 
@@ -53,7 +53,7 @@ function isModelUnavailableFailure(
   return namesModel(message, model) && UNAVAILABLE_MODEL_PHRASE.test(message)
 }
 
-/** A gateway has no route for the model Orca chose; many answer 503 without naming it. */
+/** A gateway has no route for the model OrcaVIP chose; many answer 503 without naming it. */
 export function isCodexDefaultModelUnrouted(
   model: string,
   failure: AgentGenerationFailureOutput | undefined
@@ -119,7 +119,7 @@ export function codexUnavailableModelRetryPlan<T extends GenerationArgument>(
   if (!sent || !isModelUnavailableFailure(sent.model, failure)) {
     return null
   }
-  // Generated args precede recipe args, so Orca's effort is the plan's first effort override.
+  // Generated args precede recipe args, so OrcaVIP's effort is the plan's first effort override.
   const firstEffort = tokens.findIndex(
     (token, index) => token === '-c' && tokens[index + 1]?.startsWith('model_reasoning_effort=')
   )
@@ -133,7 +133,7 @@ export function codexUnavailableModelRetryPlan<T extends GenerationArgument>(
     for (let offset = 0; offset < span.consumed; offset += 1) {
       removed.add(span.index + offset)
     }
-    // Orca's effort follows its own --model and may not fit Codex's default; recipe effort is kept.
+    // OrcaVIP's effort follows its own --model and may not fit Codex's default; recipe effort is kept.
     if (orcaEffort >= 0 && span.index + span.consumed === orcaEffort) {
       removed.add(orcaEffort).add(orcaEffort + 1)
     }
