@@ -21,6 +21,7 @@ import {
   recordUpdaterOutcome,
   type UpdateInstallTrigger
 } from '../lifecycle/updater-state'
+import { prepareWindowsUpdateRelaunch } from '../lifecycle/windows-administrator-update'
 import { getLinuxPackageType } from '../linux-package/linux-update-package-type'
 import { getMacUpdateRunningInstances } from '../mac-install/macos-update-running-instances'
 import {
@@ -172,6 +173,12 @@ export class UpdateInstaller {
         }
         if (trigger === 'after-staging') {
           await preparation.renewRenderer()
+        }
+        if (!canProceed()) {
+          return
+        }
+        if (process.platform === 'win32' && feed.loadedUpdater) {
+          await prepareWindowsUpdateRelaunch(feed.loadedUpdater)
         }
         if (!canProceed()) {
           return
