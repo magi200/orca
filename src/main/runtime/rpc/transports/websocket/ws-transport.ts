@@ -4,7 +4,6 @@ import type { Socket } from 'node:net'
 import { WebSocketServer, type WebSocket } from 'ws'
 import type { RpcTransport } from '../../transport'
 import { answerWithoutWebClient, createStaticWebClientHandler } from './static-web-client-handler'
-import { withMobileWebPage } from './mobile-web-page-handler'
 import {
   attachNodeWebSocketLifecycle,
   clearNodeWebSocketPreAuthTimer,
@@ -15,8 +14,8 @@ import {
 } from './node-websocket-lifecycle'
 import { RemoteRuntimeServerHeartbeat } from './remote-runtime-server-heartbeat'
 import { assertPortNotShadowingListener } from './shadowed-port-probe'
-import { REMOTE_RUNTIME_MAX_INBOUND_FRAME_BYTES } from '#shared/remote-runtime/remote-runtime-memory-limits'
-import { errorMessage } from '#shared/errors/error-message'
+import { REMOTE_RUNTIME_MAX_INBOUND_FRAME_BYTES } from '../../../../../shared/remote-runtime/remote-runtime-memory-limits'
+import { errorMessage } from '../../../../../shared/errors/error-message'
 import {
   classifyNetworkSource,
   normalizeSourceAddress,
@@ -86,6 +85,8 @@ export class WebSocketTransport implements RpcTransport {
   // Track authenticated device ids so close can attribute disconnects.
   private wsClientIds = new Map<WebSocket, string>()
   private heartbeatConnections = new Set<WebSocket>()
+  private acceptedHello?: (ws: WebSocket) => boolean
+  private readonly extendedHandshakes = new Set<WebSocket>()
   private preAuthTimers = new WeakMap<WebSocket, ReturnType<typeof setTimeout>>()
   private readonly sourceCap = new UnauthenticatedSourceCap()
   // Captured at upgrade: a closed socket no longer reports its peer.
@@ -134,8 +135,13 @@ export class WebSocketTransport implements RpcTransport {
     this.connectionCloseHandler = handler
   }
 
+  setPreAuthProgressCheck(acceptedHello: (ws: WebSocket) => boolean): void {
+    this.acceptedHello = acceptedHello
+  }
+
   setClientId(ws: WebSocket, clientId: string): void {
     this.wsClientIds.set(ws, clientId)
+    this.extendedHandshakes.delete(ws)
     clearNodeWebSocketPreAuthTimer(ws, this.preAuthTimers)
     const peer = this.peers.get(ws)
     if (peer) {
@@ -229,9 +235,7 @@ export class WebSocketTransport implements RpcTransport {
     await assertPortNotShadowingListener(this.host, port)
     // Without an HTTP request listener, plain HTTP hangs instead of receiving 404 (#30100).
     const httpServer = createHttpServer(
-      this.staticRoot
-        ? withMobileWebPage(createStaticWebClientHandler(this.staticRoot))
-        : answerWithoutWebClient
+      this.staticRoot ? createStaticWebClientHandler(this.staticRoot) : answerWithoutWebClient
     )
 
     await new Promise<void>((resolve, reject) => {
@@ -318,6 +322,8 @@ export class WebSocketTransport implements RpcTransport {
       heartbeat: this.heartbeat,
       preAuthTimeoutMs: this.preAuthTimeoutMs,
       preAuthTimers: this.preAuthTimers,
+      extendedHandshakes: this.extendedHandshakes,
+      acceptedHello: (socket) => this.acceptedHello?.(socket) ?? false,
       clientIds: this.wsClientIds,
       heartbeatConnections: this.heartbeatConnections,
       getMessageHandler: () => this.messageHandler,

@@ -23,7 +23,7 @@ export function stampPageMountState(target: PageMountTarget, state: PageMountSta
   target.dataset[PAGE_MOUNT_STATE_KEY] = state
 }
 
-export function createPageDiagnosticReporter(): (diagnostic: BridgeRpcClientDiagnostic) => void {
+function createPageDiagnosticReporter(): (diagnostic: BridgeRpcClientDiagnostic) => void {
   const reported = new Set<BridgeRpcClientDiagnostic['kind']>()
   return (diagnostic) => {
     if (reported.has(diagnostic.kind)) {
