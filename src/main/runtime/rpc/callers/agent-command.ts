@@ -3,7 +3,7 @@ import type { RpcContext } from '../core'
 
 type TerminalCaller = { paneKey?: string | null; terminalHandle?: string | null }
 
-/** Windows only: whether an agent Orca knows sent this command. False when Orca can't tell, as
+/** Windows only: whether an agent OrcaVIP knows sent this command. False when OrcaVIP can't tell, as
  *  for a person at a terminal, who may start a stopped WSL distro. */
 export async function isAgentCommand(context: RpcContext): Promise<boolean> {
   const caller = context.orchestrationCompatibilityEvidence
@@ -22,9 +22,9 @@ export async function isAgentCommand(context: RpcContext): Promise<boolean> {
   )
 }
 
-/** Whether Orca knows an agent runs in the calling terminal: Orca launched it there, or its own
+/** Whether OrcaVIP knows an agent runs in the calling terminal: OrcaVIP launched it there, or its own
  *  hooks reported it. A title proves nothing: a shell can show the typed command, `--agent claude`
- *  included. False when Orca can't tell. */
+ *  included. False when OrcaVIP can't tell. */
 export async function isAgentTerminal(
   runtime: OrcaRuntimeService,
   caller: TerminalCaller

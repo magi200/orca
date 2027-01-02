@@ -19,7 +19,7 @@ it.skipIf(process.platform === 'win32')(
   're-probes the Linux login shell PATH only when cli:getInstallStatus requests a refresh',
   async () => {
     const root = mkdtempSync(join(tmpdir(), 'orca-cli-refresh-path-'))
-    const resourcesPath = join(root, 'opt', 'Orca', 'resources')
+    const resourcesPath = join(root, 'opt', 'OrcaVIP', 'resources')
     const launcher = join(resourcesPath, 'bin', 'orca-ide')
     const usrBin = join(root, 'usr', 'bin')
     const packageLink = join(usrBin, 'orca-ide')

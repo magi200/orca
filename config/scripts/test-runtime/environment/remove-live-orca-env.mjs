@@ -1,15 +1,15 @@
 // Import first in test and build entry points: a shell inside Orca names the running app's profile, hook server and pane.
 // Values a test or smoke sets for its own child are added later, so they survive. ORCA_BACKGROUND_LAUNCH must stay.
 const LIVE_ORCA_PREFIXES = [
-  'ORCA_AGENT_HOOK_',
+  'ORCAVIP_AGENT_HOOK_',
   'ORCA_AGENT_LAUNCH',
   'ORCA_AGENT_SESSION_',
   'ORCA_AGENT_TEAMS_',
   'ORCA_RUNTIME_SOURCE_'
 ]
 const LIVE_ORCA_VARIABLES = new Set([
-  'ORCA_USER_DATA',
-  'ORCA_USER_DATA_PATH',
+  'ORCAVIP_USER_DATA',
+  'ORCAVIP_USER_DATA_PATH',
   'ORCA_DEV_USER_DATA_PATH',
   'ORCA_APP_RESOURCES_PATH',
   'ORCA_CLI_COMMAND',
@@ -22,7 +22,7 @@ const LIVE_ORCA_VARIABLES = new Set([
   'ORCA_STRUCTURED_SESSION',
   'ORCA_TERMINAL_HANDLE',
   'ORCA_AGENT_PANE',
-  'ORCA_PANE_KEY',
+  'ORCAVIP_PANE_KEY',
   'ORCA_TAB_ID',
   'ORCA_WORKTREE_ID',
   'ORCA_WORKSPACE_ID',
@@ -47,7 +47,7 @@ const SHARED_VARIABLES = [
   'HISTFILE'
 ]
 
-const liveFolders = [process.env.ORCA_USER_DATA, process.env.ORCA_USER_DATA_PATH].filter(Boolean)
+const liveFolders = [process.env.ORCAVIP_USER_DATA, process.env.ORCAVIP_USER_DATA_PATH].filter(Boolean)
 for (const name of SHARED_VARIABLES) {
   if (liveFolders.some((folder) => process.env[name]?.includes(folder))) {
     delete process.env[name]

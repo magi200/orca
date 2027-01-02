@@ -56,7 +56,7 @@ export type WslOrcadConnectOptions = pairing.WslConnectPairingOptions & {
   triedAgainAfter?: (error: unknown) => boolean
 }
 
-/** Orca's own work: a no-boot connect, unless it is the second try of a set-up the user clicked. */
+/** OrcaVIP's own work: a no-boot connect, unless it is the second try of a set-up the user clicked. */
 function isBackgroundConnect(options: WslOrcadConnectOptions): boolean {
   return Boolean(options.requireRunning) && !options.endOnStop
 }
@@ -332,7 +332,7 @@ export class WslOrcadConnectionManager {
           distro,
           remotePort: launch.port,
           localPort: preferredLocalPort,
-          label: `Orca server in WSL: ${label}`
+          label: `OrcaVIP server in WSL: ${label}`
         },
         this.dependencies.listen
       )

@@ -7,7 +7,7 @@ import { themedStyleSheet, useThemedStyles } from '../theme/themed-styles'
 
 const DOWNLOAD_URL = 'https://orca.dev/download'
 
-/** For someone who found the app first: where Orca for the computer is; a tap copies the link to send there. */
+/** For someone who found the app first: where OrcaVIP for the computer is; a tap copies the link to send there. */
 export function GetOrcaLine() {
   const t = useMobileTranslation()
   const styles = useThemedStyles(stylesSheet)
@@ -22,7 +22,7 @@ export function GetOrcaLine() {
         <Text style={styles.text}>
           {copiedText
             ? t('session.sheets.linkCopied', 'Link copied')
-            : t('home.emptyState.getOrca', 'No Orca on your computer yet? Get it at orca.dev')}
+            : t('home.emptyState.getOrca', 'No OrcaVIP on your computer yet? Get it at orca.dev')}
         </Text>
       </Pressable>
       {copyAnnouncement}

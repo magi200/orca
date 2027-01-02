@@ -60,7 +60,7 @@ export class OutageMailRepoint {
     }
     const failedAt = lead.stateStartedAt
     const outage = this.outageAt(paneKey, failedAt)
-    // A restart brings back old failures too: work given up days ago is not for Orca to start again.
+    // A restart brings back old failures too: work given up days ago is not for OrcaVIP to start again.
     if (outage?.failedAt === failedAt || (!outage && Date.now() - failedAt > LONGEST_PAUSE_MS)) {
       return
     }
@@ -73,7 +73,7 @@ export class OutageMailRepoint {
     })
   }
 
-  /** One outage is news once: a turn Orca's own notice began, failing as the last one did, alerts
+  /** One outage is news once: a turn OrcaVIP's own notice began, failing as the last one did, alerts
    *  nobody and is read once that failure is. */
   withToldFailure<T extends AgentTurnEndRow>(row: T): T {
     const told = this.toldAlready(row)

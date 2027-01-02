@@ -8,7 +8,7 @@ const markerPath = (): string =>
 
 let lastWrite: Promise<void> = Promise.resolve()
 
-/** Whether someone let Orca read Cursor's Keychain entry here, so a background read shouldn't ask. */
+/** Whether someone let OrcaVIP read Cursor's Keychain entry here, so a background read shouldn't ask. */
 export async function isCursorKeychainAllowed(): Promise<boolean> {
   await lastWrite
   return access(markerPath()).then(
@@ -17,7 +17,7 @@ export async function isCursorKeychainAllowed(): Promise<boolean> {
   )
 }
 
-/** A failed save only means Orca waits for another click after a restart. */
+/** A failed save only means OrcaVIP waits for another click after a restart. */
 export function rememberCursorKeychainAllowed(allowed: boolean): void {
   lastWrite = lastWrite
     .then(() => (allowed ? writeFile(markerPath(), '') : rm(markerPath(), { force: true })))

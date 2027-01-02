@@ -17,7 +17,7 @@ export type PluginDevWatchShot = {
   pendingRequests?: number
 }
 
-/** What `--shot` asks of the Orca host; the handler binds it to RPC. */
+/** What `--shot` asks of the OrcaVIP host; the handler binds it to RPC. */
 export type PluginDevWatchShotHost = {
   /** `--shot-panel`, else the plugin's first sidebar panel; null when it has none. Throws on an unknown id. */
   panelOf(entry: PluginHostListEntry | null): string | null
@@ -27,7 +27,7 @@ export type PluginDevWatchShotHost = {
   take(pluginKey: string, panelId: string): Promise<PluginDevWatchShot | { notShown: string }>
 }
 
-/** Statuses whose panels Orca draws; an errored or invalid reload has nothing new to show. */
+/** Statuses whose panels OrcaVIP draws; an errored or invalid reload has nothing new to show. */
 export const PLUGIN_DEV_WATCH_SHOOTABLE = new Set(['running', 'idle', 'restarting'])
 
 /** A capture that fails now always will this session: a full page, or a host too old or without a window. */
@@ -35,7 +35,7 @@ function isLastingShotFailure(error: unknown): boolean {
   if (error instanceof RuntimeRpcFailureError) {
     const data: unknown = error.data
     return (
-      error.message.includes('only available in the Orca desktop app') ||
+      error.message.includes('only available in the OrcaVIP desktop app') ||
       (typeof data === 'object' &&
         data !== null &&
         'reason' in data &&

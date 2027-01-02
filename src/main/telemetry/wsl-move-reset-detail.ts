@@ -12,7 +12,7 @@ const DETAIL_PATTERNS: readonly [RegExp, WslMoveResetDetail][] = [
   [/orcad_migration_repository_id_conflict/u, 'project_conflict'],
   [/orcad_migration_folder_workspace_id_conflict/u, 'folder_conflict'],
   [/orcad_migration_source_not_this_host/u, 'host_not_this_distro'],
-  [/^Update Orca on the destination host/u, 'host_update_needed'],
+  [/^Update OrcaVIP on the destination host/u, 'host_update_needed'],
   [/^orcad_migration_status_failed:/u, 'host_status_failed'],
   [/^orcad_migration_[a-z]+_failed:runtime_unavailable/u, 'host_unavailable'],
   [

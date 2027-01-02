@@ -33,7 +33,7 @@ const AGENT_HOME_ENTRIES = [
   '.openclaude',
   '.openclaw',
   '.opencode',
-  '.orca',
+  '.orcavip',
   '.pi',
   '.prime',
   '.qoder',
@@ -45,13 +45,13 @@ const AGENT_HOME_ENTRIES = [
   '.config/devin',
   '.config/muse',
   '.config/opencode',
-  '.config/orca',
+  '.config/orcavip',
   '.local/share/devin',
   '.local/share/mimocode',
   '.local/share/opencode',
-  'Library/Application Support/orca',
+  'Library/Application Support/orcavip',
   'AppData/Roaming/devin',
-  'AppData/Roaming/orca',
+  'AppData/Roaming/orcavip',
   'AppData/Local/hermes',
   'AppData/Local/Kiro-Cli'
 ]
@@ -59,7 +59,7 @@ const AGENT_HOME_ENTRIES = [
 const AGENT_HOME_FILE_PREFIXES = ['.claude.json']
 // Capture live Orca/agent roots from terminal env before clearing inherited values.
 const CAPTURED_STATE_ENV = [
-  'ORCA_USER_DATA_PATH',
+  'ORCAVIP_USER_DATA_PATH',
   'CODEX_HOME',
   'ORCA_CODEX_HOME',
   'CLAUDE_CONFIG_DIR'
@@ -100,7 +100,7 @@ export const INHERITED_STATE_ENV = [
   'ORCA_PI_CODING_AGENT_DIR',
   'ORCA_PI_SOURCE_AGENT_DIR',
   'ORCA_PRIME_AGENT_SOURCE_AGENT_DIR',
-  'ORCA_USER_DATA',
+  'ORCAVIP_USER_DATA',
   'ORCA_USER_DATA_DIR',
   'PI_CODING_AGENT_DIR',
   'PI_CONFIG_DIR',
@@ -171,7 +171,7 @@ function realHomes(): string[] {
   return homes
 }
 
-/** Folder roots end in a separator so `~/.orca` never covers `~/.orca-relay`; file prefixes do not. */
+/** Folder roots end in a separator so `~/.orcavip` never covers `~/.orcavip-relay`; file prefixes do not. */
 function protectedRoots(): string[] {
   const homes = realHomes()
   const folders = homes.flatMap((home) => AGENT_HOME_ENTRIES.map((entry) => join(home, entry)))

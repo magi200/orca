@@ -334,7 +334,7 @@ export function botArrivals(
         }
         if (!row?.path) {
           if (deps().accountUserId?.() === null) {
-            // Only Orca Cloud moves the bot's connections, so nothing is sent first.
+            // Only OrcaVIP Cloud moves the bot's connections, so nothing is sent first.
             throw new Error('bot_move_signed_out')
           }
           const { firstRun: _, ...made } = newBotRecord(ArrivingBot.parse(settings), Date.now())

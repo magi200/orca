@@ -107,7 +107,7 @@ describe('backend-port-client reconnect retry', () => {
       expect(attempts).toHaveLength(1)
 
       emitConnection({ connected: true, unavailable: false })
-      attempts[0]!.reject(new Error('Orca backend disconnected.'))
+      attempts[0]!.reject(new Error('OrcaVIP backend disconnected.'))
       await vi.waitFor(() => expect(attempts).toHaveLength(2))
 
       const portA = createConnectedPort('inc-2')

@@ -69,7 +69,7 @@ export function LarkServerAddressField(p: {
             ? null
             : t(
                 'bots.lark.manual.serverNeedsUpdate',
-                'Self-hosted {{service}} needs a newer Orca. Update Orca on {{host}}.',
+                'Self-hosted {{service}} needs a newer OrcaVIP. Update OrcaVIP on {{host}}.',
                 { service: p.service, host: p.hostLabel }
               )
         }

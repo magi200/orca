@@ -66,7 +66,7 @@ export function getProjectSecretProvidersSearchEntry(t: Translate): SettingsSear
     title: t('settings.project.connectors.providersTitle', 'Secret providers'),
     description: t(
       'settings.project.connectors.providersDesc',
-      'Fetch secrets from a manager instead of saving values in Orca.'
+      'Fetch secrets from a manager instead of saving values in OrcaVIP.'
     ),
     keywords: searchKeywords(
       [

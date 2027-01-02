@@ -211,7 +211,7 @@ fn no_delay(_: &str) -> Duration { Duration::ZERO }
 fn run_jcode(port: &str, limit: &str, input: &[u8], close_stdin: bool, timeout: Duration) -> RunResult {
     let args = ["post", "jcode", limit, JCODE_ARGS[0], JCODE_ARGS[1]];
     let envs = [
-        ("ORCA_AGENT_HOOK_PORT", port), ("ORCA_AGENT_HOOK_TOKEN", "tok"), ("ORCA_PANE_KEY", "p"),
+        ("ORCAVIP_AGENT_HOOK_PORT", port), ("ORCAVIP_AGENT_HOOK_TOKEN", "tok"), ("ORCAVIP_PANE_KEY", "p"),
         ("JCODE_HOOK_PAYLOAD", r#"{"a":1}"#), ("JCODE_HOOK_EVENT", "pre_tool"),
     ];
     run_hook(hook_cmd(&args, &envs), input, close_stdin, timeout)
@@ -239,7 +239,7 @@ fn post_drains_oversized_stdin_without_breaking_pipe_and_keeps_env_payload() {
     oversized_json.push(b'{');
     oversized_json.extend_from_slice(&oversized);
     oversized_json.push(b'}');
-    let envs = [("ORCA_AGENT_HOOK_PORT", server.port.as_str()), ("ORCA_AGENT_HOOK_TOKEN", "tok")];
+    let envs = [("ORCAVIP_AGENT_HOOK_PORT", server.port.as_str()), ("ORCAVIP_AGENT_HOOK_TOKEN", "tok")];
     let run = run_hook(hook_cmd(&["post", "codex", "4000"], &envs), &oversized_json, true, Duration::from_secs(5));
     run.write.expect("oversize stdin pipe broke before EOF");
     assert_eq!(run.code, Some(17));
@@ -274,7 +274,7 @@ fn post_with_env_payload_posts_on_held_open_stdin() {
 fn post_accepts_bom_prefixed_json_on_held_open_pipe_verbatim() {
     // Harm: Cursor on Windows prepends UTF-8 BOMs on an open pipe; missing completion drops the event.
     let server = spawn_listener(Some(1), Duration::from_secs(5), no_delay);
-    let envs = [("ORCA_AGENT_HOOK_PORT", server.port.as_str()), ("ORCA_AGENT_HOOK_TOKEN", "tok")];
+    let envs = [("ORCAVIP_AGENT_HOOK_PORT", server.port.as_str()), ("ORCAVIP_AGENT_HOOK_TOKEN", "tok")];
     let run = run_hook(hook_cmd(&["post", "cursor", "6000"], &envs), b"\xEF\xBB\xBF\xEF\xBB\xBF{}", false, Duration::from_secs(5));
     run.write.unwrap();
     assert_eq!(run.code, Some(17));
@@ -290,8 +290,8 @@ fn vetoed_claude_replies_without_opening_endpoint_or_reporting() {
     let server = spawn_listener(Some(1), Duration::from_millis(400), no_delay);
     let cmd = hook_cmd(
         &["claude"],
-        &[("ORCA_PANE_KEY", "p"), ("ORCA_AGENT_HOOK_PORT", &server.port),
-          ("ORCA_AGENT_HOOK_TOKEN", "tok"), ("CLAUDE_JOB_DIR", "job")],
+        &[("ORCAVIP_PANE_KEY", "p"), ("ORCAVIP_AGENT_HOOK_PORT", &server.port),
+          ("ORCAVIP_AGENT_HOOK_TOKEN", "tok"), ("CLAUDE_JOB_DIR", "job")],
     );
     #[cfg(unix)]
     let (cmd, _fifo) = {
@@ -299,7 +299,7 @@ fn vetoed_claude_replies_without_opening_endpoint_or_reporting() {
         let path = std::env::temp_dir().join(format!("orca-veto-fifo-{}", std::process::id()));
         let _ = std::fs::remove_file(&path);
         assert!(Command::new("mkfifo").arg(&path).status().unwrap().success());
-        cmd.env("ORCA_AGENT_HOOK_ENDPOINT", &path);
+        cmd.env("ORCAVIP_AGENT_HOOK_ENDPOINT", &path);
         struct Remove(std::path::PathBuf);
         impl Drop for Remove { fn drop(&mut self) { let _ = std::fs::remove_file(&self.0); } }
         (cmd, Remove(path))
@@ -338,7 +338,7 @@ fn post_does_not_start_after_limit_during_late_report() {
     let _fifo = Remove(path.clone());
 
     let mut fifo_rw = std::fs::OpenOptions::new().read(true).write(true).open(&path).unwrap();
-    let endpoint_body = format!("set ORCA_AGENT_HOOK_PORT={}\r\nset ORCA_AGENT_HOOK_TOKEN=tok\r\n", server.port);
+    let endpoint_body = format!("set ORCAVIP_AGENT_HOOK_PORT={}\r\nset ORCAVIP_AGENT_HOOK_TOKEN=tok\r\n", server.port);
     let releaser = thread::spawn(move || {
         thread::sleep(Duration::from_millis(780));
         let _ = fifo_rw.write_all(endpoint_body.as_bytes());
@@ -349,8 +349,8 @@ fn post_does_not_start_after_limit_during_late_report() {
     let first = run_hook(
         hook_cmd(
             &args,
-            &[("ORCA_AGENT_HOOK_PORT", &stalled_port), ("ORCA_AGENT_HOOK_TOKEN", "tok"),
-              ("ORCA_AGENT_HOOK_ENDPOINT", path.to_str().unwrap()), ("ORCA_PANE_KEY", "p"),
+            &[("ORCAVIP_AGENT_HOOK_PORT", &stalled_port), ("ORCAVIP_AGENT_HOOK_TOKEN", "tok"),
+              ("ORCAVIP_AGENT_HOOK_ENDPOINT", path.to_str().unwrap()), ("ORCAVIP_PANE_KEY", "p"),
               ("JCODE_HOOK_PAYLOAD", "[1]"), ("JCODE_HOOK_EVENT", "pre_tool")],
         ),
         b"",
@@ -363,8 +363,8 @@ fn post_does_not_start_after_limit_during_late_report() {
     let second = run_hook(
         hook_cmd(
             &args,
-            &[("ORCA_AGENT_HOOK_PORT", &server.port), ("ORCA_AGENT_HOOK_TOKEN", "tok"),
-              ("ORCA_PANE_KEY", "p"), ("JCODE_HOOK_PAYLOAD", "[2]"), ("JCODE_HOOK_EVENT", "pre_tool")],
+            &[("ORCAVIP_AGENT_HOOK_PORT", &server.port), ("ORCAVIP_AGENT_HOOK_TOKEN", "tok"),
+              ("ORCAVIP_PANE_KEY", "p"), ("JCODE_HOOK_PAYLOAD", "[2]"), ("JCODE_HOOK_EVENT", "pre_tool")],
         ),
         b"",
         true,
@@ -385,7 +385,7 @@ fn late_report(source: &str, envs: &[(&str, &str)]) -> String {
     for attempt in 1..=3 {
         let server = spawn_listener(Some(1), Duration::from_secs(2), no_delay);
         let mut cmd = hook_cmd(&["post", source, "700"], envs);
-        cmd.env("ORCA_AGENT_HOOK_PORT", &server.port);
+        cmd.env("ORCAVIP_AGENT_HOOK_PORT", &server.port);
         let run = run_hook(cmd, b"{\"half\":", false, Duration::from_secs(5));
         assert_written_or_cut_off(&run);
         assert_eq!(run.code, Some(17));
@@ -400,7 +400,7 @@ fn late_report(source: &str, envs: &[(&str, &str)]) -> String {
 fn post_skips_stdin_without_token_and_reports_bounded_cutoff() {
     let server = spawn_listener(Some(1), Duration::from_millis(250), no_delay);
     let run = run_hook(
-        hook_cmd(&["post", "codex", "6000"], &[("ORCA_AGENT_HOOK_PORT", &server.port)]),
+        hook_cmd(&["post", "codex", "6000"], &[("ORCAVIP_AGENT_HOOK_PORT", &server.port)]),
         b"", false, Duration::from_secs(5),
     );
     run.write.unwrap();
@@ -408,7 +408,7 @@ fn post_skips_stdin_without_token_and_reports_bounded_cutoff() {
     assert!(run.elapsed < Duration::from_secs(3), "missing-token post stalled for {:?}", run.elapsed);
     assert!(server.join().is_empty());
 
-    let req = late_report("codex", &[("ORCA_AGENT_HOOK_TOKEN", "secret")]);
+    let req = late_report("codex", &[("ORCAVIP_AGENT_HOOK_TOKEN", "secret")]);
     assert!(req.starts_with("POST /hook-late HTTP/1.1\r\n"), "got: {req:?}");
     assert!(req.contains("X-Orca-Agent-Hook-Token: secret\r\n"), "got: {req:?}");
     assert!(req.ends_with("\r\n\r\nagent=codex&stage=input"), "got: {req:?}");
@@ -427,8 +427,8 @@ fn claude_uses_custom_hook_path_and_keeps_identity_and_late_reports_intact() {
             &[
                 ("ORCA_AGENT_PANE", "pane-alias"),
                 ("ORCA_AGENT_LAUNCH", "launch-alias"),
-                ("ORCA_AGENT_HOOK_PORT", &server.port),
-                ("ORCA_AGENT_HOOK_TOKEN", "tok"),
+                ("ORCAVIP_AGENT_HOOK_PORT", &server.port),
+                ("ORCAVIP_AGENT_HOOK_TOKEN", "tok"),
                 ("ORCA_CUSTOM_HOOK_PATH", custom),
             ],
         ),
@@ -444,7 +444,7 @@ fn claude_uses_custom_hook_path_and_keeps_identity_and_late_reports_intact() {
     assert!(reqs[0].contains("paneKey=pane-alias&") && reqs[0].contains("launchToken=launch-alias&"));
 
     // Late reports for a custom Claude agent still report canonical agent=claude to /hook-late.
-    let envs = [("ORCA_PANE_KEY", "pane-1"), ("ORCA_AGENT_HOOK_TOKEN", "tok"), ("ORCA_CUSTOM_HOOK_PATH", custom)];
+    let envs = [("ORCAVIP_PANE_KEY", "pane-1"), ("ORCAVIP_AGENT_HOOK_TOKEN", "tok"), ("ORCA_CUSTOM_HOOK_PATH", custom)];
     let req = late_report("claude", &envs);
     assert!(req.starts_with("POST /hook-late HTTP/1.1\r\n"), "got: {req:?}");
     assert!(req.ends_with("\r\n\r\nagent=claude&stage=input"), "got: {req:?}");

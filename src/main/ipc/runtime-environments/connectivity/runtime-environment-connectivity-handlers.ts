@@ -128,7 +128,7 @@ export function registerRuntimeEnvironmentConnectivityHandlers(
       args: { name: string; pairingCode: string }
     ): Promise<{ environment: PublicKnownRuntimeEnvironment }> => {
       if (!isFullTrustDocument(event)) {
-        throw new Error('Adding a paired server requires a full Orca window.')
+        throw new Error('Adding a paired server requires a full OrcaVIP window.')
       }
       // An unverified code must not replace a working pairing.
       const environment = await addEnvironmentFromPairingCode(getUserDataPath(), {
@@ -143,7 +143,7 @@ export function registerRuntimeEnvironmentConnectivityHandlers(
     'runtimeEnvironments:verifyAndAddFromPairingCode',
     async (event, args: { name: string; pairingCode: string; allowLoopback?: boolean }) => {
       if (!isFullTrustDocument(event)) {
-        throw new Error('Adding a paired server requires a full Orca window.')
+        throw new Error('Adding a paired server requires a full OrcaVIP window.')
       }
       const result = await verifyAndAddRuntimeEnvironmentFromPairingCode(getUserDataPath(), args)
       if (result.ok) {
@@ -175,7 +175,7 @@ export function registerRuntimeEnvironmentConnectivityHandlers(
       args: { selector: string }
     ): Promise<{ disconnected: PublicKnownRuntimeEnvironment }> => {
       if (!isFullTrustDocument(event)) {
-        throw new Error('Disconnecting a paired server requires a full Orca window.')
+        throw new Error('Disconnecting a paired server requires a full OrcaVIP window.')
       }
       const environment = await resolveEnvironment(getUserDataPath(), args.selector)
       const runtimeLayer = { userDataPath: getUserDataPath(), invalidateTransport }
@@ -294,7 +294,7 @@ function registerPassiveCallHandler(
         return answerTeammateViewCall(args, isHostWindowDocument(event))
       }
       if (!isAppWindowDocument(event)) {
-        throw new Error('Calling a paired server requires an Orca window.')
+        throw new Error('Calling a paired server requires an OrcaVIP window.')
       }
       const relayed = relayedWslHostCall(getUserDataPath(), args)
       if (relayed) {

@@ -23,7 +23,7 @@ const PROMOTED_CODEX_TABLE_SETTING_KEYS = {
     'status_line_use_colors',
     'terminal_title',
     'theme',
-    // Codex's /config panel, without resume_cwd (Ask deletes it) and disable_paste_burst (Orca sets it).
+    // Codex's /config panel, without resume_cwd (Ask deletes it) and disable_paste_burst (OrcaVIP sets it).
     'animations',
     'auto_recap',
     'close_command_center_on_chat_switch',
@@ -59,7 +59,7 @@ export function readPromotedSettingValuesFromContent(
   config: string
 ): Map<string, TopLevelSettingValue> {
   const result = new Map<string, TopLevelSettingValue>()
-  // Keep Orca's runtime-only daemon override out of the canonical config.
+  // Keep OrcaVIP's runtime-only daemon override out of the canonical config.
   const { text } = splitByteOrderMark(stripCodexDaemonOverride(config))
   for (const setting of scanStructuredSettingLines(text.split('\n'))) {
     if (PROMOTED_STRUCTURED_KEYS.includes(setting.structuredKey)) {

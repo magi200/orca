@@ -614,7 +614,7 @@ describe('a paste made before the shell is ready', () => {
     expect(pane.sent).toEqual([])
   })
 
-  it('does not run later once Orca said it was not sent', async () => {
+  it('does not run later once OrcaVIP said it was not sent', async () => {
     const pane = createStartingPane({ fresh: false, bound: false })
     await pane.paste('echo demo\n')
     pane.discard()

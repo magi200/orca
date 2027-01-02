@@ -1,4 +1,4 @@
-// How a chat draws item changes: item mail stays hidden, Orca's worker-link notes join their Started
+// How a chat draws item changes: item mail stays hidden, OrcaVIP's worker-link notes join their Started
 // rows (only `orca bot item link` draws one on its own), the agent's own item status notes and asks stay,
 // and owner/teammate comments and moves leave the chat.
 import type { AgentJournalItemBody } from '../../agent-session/journal/agent-session-journal-types'
@@ -15,7 +15,7 @@ import {
   type BotItemNoteView
 } from './bot-item-note'
 
-/** Item mail ids: only Orca's item code mints one, as no send, ask or reply takes a caller's message id. */
+/** Item mail ids: only OrcaVIP's item code mints one, as no send, ask or reply takes a caller's message id. */
 export const BOT_ITEM_MAIL_ID_PREFIX = 'msg_item_'
 
 /** The id of the mail `bot item add --for` hands an item over with. */
@@ -89,7 +89,7 @@ function linkedDispatches(message: NativeChatMessage): string[] | null {
   return ids
 }
 
-/** Orca's own links join their Started rows wherever those are, and never draw alone. A link command's
+/** OrcaVIP's own links join their Started rows wherever those are, and never draw alone. A link command's
  *  note always keeps its own line, whatever history is loaded around it. */
 function joinWorkerLinksToStarts(out: NativeChatMessage[]): void {
   const startById = new Map<string, number>()

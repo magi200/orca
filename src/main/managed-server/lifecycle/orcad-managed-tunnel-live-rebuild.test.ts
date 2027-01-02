@@ -32,7 +32,7 @@ const environment = {
     sshTargetId: 'box',
     sshTargetGeneration: 1,
     localPort: 41_000,
-    remotePort: 6768
+    remotePort: 6868
   }
 }
 
@@ -69,7 +69,7 @@ function setup() {
   const startServer = vi.fn(async () => {})
   const ensureServing = vi.fn(async () => ({ state: 'serving' as const }))
   const verifyIdentity = vi.fn(async (): Promise<OrcadTunnelIdentity> => ({ verdict: 'verified' }))
-  const resolveRemotePort = vi.fn(async () => 6768)
+  const resolveRemotePort = vi.fn(async () => 6868)
   const readPublishedPort = vi.fn<() => Promise<number | null>>(async () => null)
   const tunnels = new OrcadManagedTunnelManager({
     getConnectionManager: () => connections,
@@ -108,10 +108,10 @@ it('reopens the tunnel an SSH reconnect stranded, over that connection alone', a
   const { rebuild, opened, signIn, ensureServing, generation } = setup()
   await rebuild()
   await rebuild()
-  expect(opened).toEqual([6768])
+  expect(opened).toEqual([6868])
   generation.mockReturnValue(2)
   await rebuild()
-  expect(opened).toEqual([6768, 6768])
+  expect(opened).toEqual([6868, 6868])
   expect(signIn).not.toHaveBeenCalled()
   expect(ensureServing).not.toHaveBeenCalled()
 })
@@ -129,7 +129,7 @@ it('leaves a dropped connection, and system SSH, which would sign in again, alon
 
 it('does not start a stopped server whose port another process answers, unlike a request', async () => {
   const { rebuild, ensure, startServer, verifyIdentity } = setup()
-  verifyIdentity.mockResolvedValue({ verdict: 'foreign', detail: 'another Orca' })
+  verifyIdentity.mockResolvedValue({ verdict: 'foreign', detail: 'another OrcaVIP' })
   await expect(rebuild()).rejects.toThrow('orcad_identity_mismatch')
   expect(startServer).not.toHaveBeenCalled()
   await expect(ensure()).rejects.toThrow('orcad_identity_mismatch')
@@ -157,7 +157,7 @@ it('does not wait on a build whose own identity check may be waiting on the redi
   await rebuild()
   identity.resolve({ verdict: 'verified' })
   await requested
-  expect(opened).toEqual([6768])
+  expect(opened).toEqual([6868])
 })
 
 it('follows the server to the port it moved to over the same live SSH connection', async () => {
@@ -168,7 +168,7 @@ it('follows the server to the port it moved to over the same live SSH connection
   await rebuild()
   readPublishedPort.mockResolvedValue(null)
   await rebuild()
-  expect(opened).toEqual([6768, 6801])
+  expect(opened).toEqual([6868, 6801])
   expect(signIn).not.toHaveBeenCalled()
   expect(startServer).not.toHaveBeenCalled()
 })
@@ -180,14 +180,14 @@ it('reads the port for the first dial only when nothing answered as the paired s
   expect(proven.readPublishedPort).not.toHaveBeenCalled()
   proven.readPublishedPort.mockResolvedValue(6801)
   await proven.rebuild()
-  expect(proven.opened).toEqual([6768, 6801])
+  expect(proven.opened).toEqual([6868, 6801])
 
   const silent = setup()
   silent.verifyIdentity.mockResolvedValue({ verdict: 'unreachable', detail: 'no answer' })
   await silent.ensure()
   silent.readPublishedPort.mockResolvedValue(6801)
   await silent.rebuild()
-  expect(silent.opened).toEqual([6768, 6801])
+  expect(silent.opened).toEqual([6868, 6801])
 })
 
 it('reopens a tunnel that closed while the published port was being read', async () => {
@@ -195,21 +195,21 @@ it('reopens a tunnel that closed while the published port was being read', async
   await rebuild()
   readPublishedPort.mockImplementationOnce(async () => {
     closeForwards()
-    return 6768
+    return 6868
   })
   await rebuild()
-  expect(opened).toEqual([6768, 6768])
+  expect(opened).toEqual([6868, 6868])
 })
 
-it('looks again once the port is readable after another Orca answered on the guessed one (#88425)', async () => {
+it('looks again once the port is readable after another OrcaVIP answered on the guessed one (#88425)', async () => {
   const { rebuild, opened, verifyIdentity, readPublishedPort } = setup()
-  verifyIdentity.mockResolvedValueOnce({ verdict: 'foreign', detail: 'another Orca' })
+  verifyIdentity.mockResolvedValueOnce({ verdict: 'foreign', detail: 'another OrcaVIP' })
   await expect(rebuild()).rejects.toThrow('orcad_identity_mismatch')
   await rebuild()
-  expect(opened).toEqual([6768])
+  expect(opened).toEqual([6868])
   readPublishedPort.mockResolvedValue(6801)
   await rebuild()
-  expect(opened).toEqual([6768, 6801])
+  expect(opened).toEqual([6868, 6801])
 })
 
 it('keeps the tunnel when the port read never answers, for the redial and a request that joined it', async () => {
@@ -222,5 +222,5 @@ it('keeps the tunnel when the port read never answers, for the redial and a requ
   await vi.advanceTimersByTimeAsync(5_000)
   await Promise.all([redial, request])
   expect(readPublishedPort).toHaveBeenCalledTimes(1)
-  expect(opened).toEqual([6768])
+  expect(opened).toEqual([6868])
 })

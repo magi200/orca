@@ -14,7 +14,7 @@ import {
 
 type WslHosts = readonly PluginViewWslHost[] | null
 
-/** What a worker's `editor.open` and `commands.run` ask of Orca's window. */
+/** What a worker's `editor.open` and `commands.run` ask of OrcaVIP's window. */
 export type PluginHostRendererActions = {
   openFile(worktreeId: string, relativePath: string, wslHosts: WslHosts): Promise<void>
   runAction(action: PluginCommandAliasActionId): Promise<void>
@@ -43,7 +43,7 @@ export function getPluginHostRendererActions(
   async function ask(body: PluginViewRequestBody): Promise<void> {
     const pending = request?.(body, pluginKey, scope) ?? null
     if (!pending) {
-      throw new PluginHostCallError('unavailable', 'Orca has no window open to do this in')
+      throw new PluginHostCallError('unavailable', 'OrcaVIP has no window open to do this in')
     }
     const reply = await pending.catch((error: unknown) => {
       if (error instanceof PluginHostCallError || error instanceof ZodError) {

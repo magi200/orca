@@ -1,7 +1,7 @@
-/** Orca's folder for bots' git and gh: `bin/gh` (the stand-in), `gh` (gh's own), git settings files. */
+/** OrcaVIP's folder for bots' git and gh: `bin/gh` (the stand-in), `gh` (gh's own), git settings files. */
 export const BOT_GITHUB_DIR_ENV = 'ORCA_BOT_GITHUB_DIR'
 
-/** The raw commands of Orca's CLI that the stand-in and git run. */
+/** The raw commands of OrcaVIP's CLI that the stand-in and git run. */
 export const BOT_GH_COMMAND = 'bot-gh'
 export const BOT_GIT_CREDENTIAL_COMMAND = 'bot-git-credential'
 
@@ -18,9 +18,9 @@ const asParameters = (settings: readonly string[]): string =>
   settings.map((setting) => `'${setting}'`).join(' ')
 
 // As `git -c` hands settings to its children: read last, so no repository's own helper comes after
-// Orca's and is given the app's sign-in to keep. One variable whose name agents don't drop, unlike
+// OrcaVIP's and is given the app's sign-in to keep. One variable whose name agents don't drop, unlike
 // GIT_CONFIG_KEY_0 (#26594).
-/** Orca's helper asks the person's first. */
+/** OrcaVIP's helper asks the person's first. */
 export const BOT_GIT_PARAMETERS = asParameters(loginHelper('https://github.com', ORCAS_HELPER))
 
 /** An https address of GitHub stands for itself, against a rule of the person's that turns it into SSH;

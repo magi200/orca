@@ -392,7 +392,7 @@ function detectTerminalComposer(
         })
         .join('')
         .trim()
-      // Why a lone `!` counts: whatever Orca adds after it runs as a shell command.
+      // Why a lone `!` counts: whatever OrcaVIP adds after it runs as a shell command.
       const text = shell ? `!${typed}` : typed
       if (!text && !placeholder && !typedOnly && !scrolled) {
         return null

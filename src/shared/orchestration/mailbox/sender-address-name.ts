@@ -26,9 +26,9 @@ export function senderAddressName(address: string): string | null {
     return null
   }
   const { own, suffix } = pairedLabelParts(address)
-  // Item mail names its bot instead; this is Orca's other mail to a chat.
+  // Item mail names its bot instead; this is OrcaVIP's other mail to a chat.
   if (own === BOT_ITEM_MAIL_SENDER) {
-    return `Orca${suffix}`
+    return `OrcaVIP${suffix}`
   }
   const sessionId = parseOrcaSessionAddress(own)
   const name = sessionId
@@ -37,7 +37,7 @@ export function senderAddressName(address: string): string | null {
   return agentMessageSenderName(`${name}${suffix}`)
 }
 
-/** The name a sender gave itself with `--from` (a script, a CLI tool); null for an address Orca
+/** The name a sender gave itself with `--from` (a script, a CLI tool); null for an address OrcaVIP
  *  gave one of its own agents, whose id names no one to a reader. */
 export function selfNamedSenderName(address: string): string | null {
   const { own } = pairedLabelParts(address)

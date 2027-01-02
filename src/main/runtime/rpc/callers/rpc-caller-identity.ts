@@ -4,7 +4,7 @@ import { CLI_AGENT_CALLER_CLIENT_CAPABILITY } from '#shared/remote-runtime/cli-a
 
 export type RpcCallerIdentity =
   /** The `orca` CLI over the runtime socket, and the in-process bridges that relay it.
-   *  `unconfirmed`: relayed by an older Orca that does not say whether an agent or a person called. */
+   *  `unconfirmed`: relayed by an older OrcaVIP that does not say whether an agent or a person called. */
   | { kind: 'local-cli'; unconfirmed?: true }
   /** All local IPC windows share identity across reload and app restart. */
   | { kind: 'desktop' }

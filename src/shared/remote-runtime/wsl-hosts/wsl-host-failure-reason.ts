@@ -40,7 +40,7 @@ export const WSL_HOST_FAILED_STEP_VALUES = [
   'prepare',
   'host_facts',
   'recovery',
-  // The check in `recovery` that kept Orca from using a server it has no record of.
+  // The check in `recovery` that kept OrcaVIP from using a server it has no record of.
   'adopt_version',
   'adopt_no_readiness',
   'adopt_too_old',
@@ -60,7 +60,7 @@ export const WSL_HOST_FAILED_STEP_VALUES = [
 
 export type WslHostFailedStep = (typeof WSL_HOST_FAILED_STEP_VALUES)[number]
 
-/** How the saved server that is the distro's own Orca server got here. Telemetry sends these as they are. */
+/** How the saved server that is the distro's own OrcaVIP server got here. Telemetry sends these as they are. */
 export const WSL_SHARED_SERVER_KIND_VALUES = ['ssh_managed', 'paired_link', 'other'] as const
 
 export type WslSharedServerKind = (typeof WSL_SHARED_SERVER_KIND_VALUES)[number]
@@ -68,7 +68,7 @@ export type WslSharedServerKind = (typeof WSL_SHARED_SERVER_KIND_VALUES)[number]
 /** Where the command that got no answer ran: a shared shell, a wsl.exe of its own, or first one, then the other. */
 export const WSL_HOST_HANG_WHERE_VALUES = ['reused_shell', 'own_process', 'both'] as const
 
-/** How late its time limit fired. Anything but `on_time` means the PC slept or Orca was frozen. */
+/** How late its time limit fired. Anything but `on_time` means the PC slept or OrcaVIP was frozen. */
 export const WSL_HOST_HANG_TIMER_VALUES = [
   'on_time',
   '5_60s_late',

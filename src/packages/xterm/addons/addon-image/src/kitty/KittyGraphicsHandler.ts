@@ -478,7 +478,7 @@ export class KittyGraphicsHandler implements IApcHandler, IResetHandler, IDispos
       return true;
     };
     if (cmd.unicodePlaceholder === 1) return this._placeVirtual(image, cmd).then(respond);
-    // Orca: a TUI moves its images on every scroll step, so only the first move may wait for a decode.
+    // OrcaVIP: a TUI moves its images on every scroll step, so only the first move may wait for a decode.
     return image.bitmap
       ? respond(this._displayBitmap(image, image.bitmap, cmd))
       : this._decodeAndDisplay(image, cmd, true).then(respond);
@@ -721,7 +721,7 @@ export class KittyGraphicsHandler implements IApcHandler, IResetHandler, IDispos
     if (unchanged && !shared) return source;
 
     const canvas = new OffscreenCanvas(canvasW, canvasH);
-    // Orca: keep placed pixels out of GPU memory, where a GPU process restart would blank them for good.
+    // OrcaVIP: keep placed pixels out of GPU memory, where a GPU process restart would blank them for good.
     const ctx = canvas.getContext('2d', { willReadFrequently: true });
     if (!ctx) {
       throw new Error('Failed to create placement canvas context');
@@ -736,7 +736,7 @@ export class KittyGraphicsHandler implements IApcHandler, IResetHandler, IDispos
     return Math.ceil(pixels / cellSize) > cells ? pixels - 1 : pixels;
   }
 
-  // Orca: crops to the shown pixels and shrinks them to the box, which a screenshot exceeds many times over. Takes ownership of `bitmap`.
+  // OrcaVIP: crops to the shown pixels and shrinks them to the box, which a screenshot exceeds many times over. Takes ownership of `bitmap`.
   private _fitVirtual(bitmap: ImageBitmap, cmd: IKittyCommand, scale: number): ImageBitmap {
     const { x, y, width, height } = this._sourceRect(bitmap, cmd);
     const w = Math.max(1, Math.round(width * scale));
@@ -752,7 +752,7 @@ export class KittyGraphicsHandler implements IApcHandler, IResetHandler, IDispos
     return canvas.transferToImageBitmap();
   }
 
-  /** Orca: decodes a placement again once its cells show and its pixels are gone or too coarse. */
+  /** OrcaVIP: decodes a placement again once its cells show and its pixels are gone or too coarse. */
   private async _reloadVirtual(image: IKittyImageData, placement: IVirtualPlacement): Promise<void> {
     const generation = this._generation;
     let bitmap: ImageBitmap | undefined;

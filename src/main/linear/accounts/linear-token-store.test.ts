@@ -319,7 +319,7 @@ describe('a saved Linear API key', () => {
     })
   })
 
-  it('keeps the name an older Orca saved it with when a login is read', async () => {
+  it('keeps the name an older OrcaVIP saved it with when a login is read', async () => {
     const list = JSON.parse(readFileSync(getWorkspaceFilePath(), 'utf-8'))
     delete list.workspaces[0].keyName
     writeFileSync(getWorkspaceFilePath(), JSON.stringify(list))

@@ -79,7 +79,7 @@ export function readMovingItems(db: SyncDatabase, botId: string, homes: string[]
   }
 }
 
-/** False when a newer Orca wrote them. */
+/** False when a newer OrcaVIP wrote them. */
 export function takesMovedItems(db: SyncDatabase, { version, rows }: MovedItems): boolean {
   return (
     version <= BOT_ITEMS_MIGRATIONS.length &&

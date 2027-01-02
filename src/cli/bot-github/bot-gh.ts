@@ -1,5 +1,5 @@
 // `gh` in a bot's chat that doesn't work with the computer's own sign-in: the real gh, with the account
-// connected to the bot, or the Orca app's sign-in for the one repository the command is about. Orca is asked at each command, so none is ever too old.
+// connected to the bot, or the OrcaVIP app's sign-in for the one repository the command is about. OrcaVIP is asked at each command, so none is ever too old.
 import { runProcess, spawnProcess } from '@orca/process-host'
 import { fstatSync } from 'node:fs'
 import { delimiter, join } from 'node:path'

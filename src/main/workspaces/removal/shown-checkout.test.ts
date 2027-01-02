@@ -71,7 +71,7 @@ it('refuses a worktree re-added at the same path and branch, then accepts it onc
   const shown = (await listed()).checkoutId
   readd()
   const refresh = vi.fn()
-  await expect(check(shown, worktree, refresh)).rejects.toThrow('Orca left it in place')
+  await expect(check(shown, worktree, refresh)).rejects.toThrow('OrcaVIP left it in place')
   expect(refresh).toHaveBeenCalledOnce()
   await expect(check((await listed()).checkoutId)).resolves.toBeUndefined()
 })
@@ -93,7 +93,7 @@ it('refuses when a doubled record of the path appears after the list was shown',
   const shown = (await listed()).checkoutId
   const records = join(repo, '.git', 'worktrees')
   cpSync(join(records, 'wt'), join(records, 'copy'), { recursive: true })
-  await expect(check(shown)).rejects.toThrow('Orca left it in place')
+  await expect(check(shown)).rejects.toThrow('OrcaVIP left it in place')
 })
 
 it('holds one file worker while an id read hangs, and lists the ids again once it answers', async () => {

@@ -55,7 +55,7 @@ export type CodexSettingsBaseline = {
   mirroredRefusals: ReadonlySet<string>
   /** Tool approvals ~/.codex held at the last mirror; absent when unknown, as in older baselines. */
   mirroredToolApprovals?: ReadonlySet<string> | null
-  /** False for baselines from before Orca recorded which plugin tables it mirrored. */
+  /** False for baselines from before OrcaVIP recorded which plugin tables it mirrored. */
   tracksRegistrations?: boolean
   /** Read-only: kept values a one-way WSL build left; the next two-way pass promotes them and drops this. */
   guestCarryForward?: CodexGuestCarryForward

@@ -143,7 +143,7 @@ const LEA = {
   workspaceId: null,
   role: 'member'
 } as const
-/** A Member by the login they linked on GitHub, and somebody there whom Orca doesn't know. */
+/** A Member by the login they linked on GitHub, and somebody there whom OrcaVIP doesn't know. */
 const ON_GITHUB = { ...LEA, source: 'github', userId: '77', workspaceId: 'acme' } as const
 const LEA_ON_GITHUB = { ...ON_GITHUB, viaAccount: 'lea' } as const
 const DANA_ON_GITHUB = { ...ON_GITHUB, userId: 'U_DANA', name: 'Dana' } as const
@@ -164,7 +164,7 @@ const automation = (of: Partial<AutomationBotTarget>) =>
 const unplaced = { typedBy: { by: 'device', deviceId: 'd-x', own: false } }
 const goesOn = { origin: 'restart-continuation' }
 
-/** Mail as Orca keeps it, and the message that delivers it. */
+/** Mail as OrcaVIP keeps it, and the message that delivers it. */
 const mailed = (add: (id: string) => void): Body => {
   const messageId = `msg_${randomUUID()}`
   add(messageId)
@@ -184,7 +184,7 @@ const report = (...people: BotRequestAsker[]) =>
     db.messages.insertMessage({ id, from, to, subject: 'done', type: 'worker_done', payload })
     db.db.prepare('UPDATE dispatch_contexts SET status = ?').run('completed')
   })
-/** Another bot's request, as Orca records the turn there that sent it. */
+/** Another bot's request, as OrcaVIP records the turn there that sent it. */
 type Sent = Record<'askers' | 'askedBy' | 'isFor', BotRequestAsker[]>
 const requestOf = (sent: Sent) =>
   mailed((id) => {
@@ -250,7 +250,7 @@ it.each<[start: string, opens: () => Body | Promise<Body>, whose: Owns, told?: s
     'owner'
   ],
   ['a Member in Slack', () => slack('U_LEA', 'lea'), 'Lea'],
-  ['somebody in Slack without Orca', () => slack('U_DANA'), 'Dana'],
+  ['somebody in Slack without OrcaVIP', () => slack('U_DANA'), 'Dana'],
   ['a Member on GitHub', () => slack('77', 'lea', { source: 'github' }), 'Lea'],
   ['an Admin on GitHub', () => slack('78', 'ben', { source: 'github' }), 'Ben'],
   [
@@ -259,18 +259,18 @@ it.each<[start: string, opens: () => Body | Promise<Body>, whose: Owns, told?: s
     'Lea'
   ],
   [
-    'somebody on GitHub without Orca',
+    'somebody on GitHub without OrcaVIP',
     () => slack('U_DANA', undefined, { source: 'github' }),
     'Dana'
   ],
   ['a chat app’s message that names nobody', () => ({ origin: 'connector' }), 'somebody unknown'],
-  ['a computer of an account Orca can’t place', () => unplaced, 'nobody known', 'first ask who'],
+  ['a computer of an account OrcaVIP can’t place', () => unplaced, 'nobody known', 'first ask who'],
   ['an agent by command line', () => ({ typedBy: { by: 'agent' } }), 'nobody known', ''],
   ['an automation of the owner', () => automation({}), 'owner'],
   ['an automation of a Member', () => automation({ home: 'lea' }), 'Lea'],
   ['one a Member’s helper made', () => automation({ isFor: LEA }), 'Lea'],
   ['one made for a Member on GitHub', () => automation({ isFor: LEA_ON_GITHUB }), 'Lea'],
-  ['one made for somebody without Orca', () => automation({ isFor: DANA_ON_GITHUB }), 'Dana'],
+  ['one made for somebody without OrcaVIP', () => automation({ isFor: DANA_ON_GITHUB }), 'Dana'],
   [
     'one of a Member that several people asked for',
     () => automation({ home: 'lea', isFor: { kind: 'unknown', notOwner: true } }),
@@ -284,7 +284,7 @@ it.each<[start: string, opens: () => Body | Promise<Body>, whose: Owns, told?: s
   ['a report of the owner’s worker', () => report(OWNER), 'owner'],
   ['a report of a Member’s worker', () => report(LEA), 'Lea'],
   ['a report of a worker of a Member on GitHub', () => report(LEA_ON_GITHUB), 'Lea'],
-  ['a report of a worker of somebody without Orca', () => report(DANA_ON_GITHUB), 'Dana'],
+  ['a report of a worker of somebody without OrcaVIP', () => report(DANA_ON_GITHUB), 'Dana'],
   ['another bot’s request for the owner', () => request(OWNER), 'owner'],
   ['another bot’s request for a Member', () => request(LEA), 'Lea'],
   ['another bot’s request for a Member on GitHub', () => request(LEA_ON_GITHUB), 'Lea'],
@@ -331,9 +331,9 @@ it.each<[start: string, opens: () => Body | Promise<Body>, whose: Owns, told?: s
   ['mail from a Member’s computer', fromLeasComputer, 'Lea'],
   ['an answer to what was asked for the owner', () => answer(OWNER), 'owner'],
   ['an answer to what was asked for a Member', () => answer(LEA), 'Lea'],
-  ['an answer to what was asked for somebody without Orca', () => answer(DANA_ON_GITHUB), 'Dana'],
-  ['Orca going on for the owner', () => goesOn, 'owner'],
-  ['Orca going on for a Member', () => goesOn, 'Lea']
+  ['an answer to what was asked for somebody without OrcaVIP', () => answer(DANA_ON_GITHUB), 'Dana'],
+  ['OrcaVIP going on for the owner', () => goesOn, 'owner'],
+  ['OrcaVIP going on for a Member', () => goesOn, 'Lea']
 ])('knows whose turn it is: %s', async (_start, opens, whose, says) => {
   const opening = await opens()
   const goingOn = opening === goesOn
@@ -347,7 +347,7 @@ it.each<[start: string, opens: () => Body | Promise<Body>, whose: Owns, told?: s
     said?.given()
     return said?.text ?? ''
   }
-  // Somebody else wrote before, unless Orca goes on for them.
+  // Somebody else wrote before, unless OrcaVIP goes on for them.
   const before = typed((whose === 'Lea') === goingOn ? 'lea' : undefined)
   journals[RANGER_THREAD] = []
   await told(before)
@@ -372,7 +372,7 @@ it.each<[start: string, opens: () => Body | Promise<Body>, whose: Owns, told?: s
   expect(new Set((turn.wrote ?? []).map(nameOf))).toEqual(new Set([whose]))
   expect(await refused()).toBe(['Lea', 'Dana', 'somebody unknown'].includes(whose))
   expect(await savedFor()).toBe(whose === 'Lea' ? 'lea' : undefined)
-  // Their own words may change the soul at once; what Orca passes on for them waits for a yes.
+  // Their own words may change the soul at once; what OrcaVIP passes on for them waits for a yes.
   const make = vi.spyOn(runtime.parts.bots.botWishes, 'make')
   make.mockResolvedValue({ id: 'w1', again: false })
   const change = { file: 'soul', old: '', next: 'Be brief.', title: 'brief', why: 'asked' } as const
@@ -393,13 +393,13 @@ it.each<[start: string, opens: () => Body | Promise<Body>, whose: Owns, told?: s
     'somebody unknown': 'know from your team writes here',
     'nobody known': 'this message is from somebody else'
   }
-  // Told once: who Orca goes on for heard it before.
+  // Told once: who OrcaVIP goes on for heard it before.
   const heard = says ?? (goingOn ? '' : rules[whose])
   expect(rule).toEqual(heard && expect.stringContaining(heard))
 })
 
 it.each<[string, BotRequestAsker[], boolean]>([
-  ['two people without Orca', [DANA_ON_GITHUB], true],
+  ['two people without OrcaVIP', [DANA_ON_GITHUB], true],
   ['a Member and somebody else', [LEA_ON_GITHUB], true],
   ['an Admin and somebody else', [{ ...ON_GITHUB, viaAccount: 'ben' }], false],
   ['the owner and somebody else', [OWNER], false]
@@ -499,7 +499,7 @@ it('lists for a helper outside the bot’s home what whoever it works for sees',
   expect([await listed('lea'), await listed('ben')]).toEqual([[true, false], null])
 })
 
-it('holds a Member, and who Orca doesn’t know, on a bot without a team once somebody is a Member', async () => {
+it('holds a Member, and who OrcaVIP doesn’t know, on a bot without a team once somebody is a Member', async () => {
   const { records } = runtime.parts.bots
   await records.shareRoles.saveTeams(new Map(records.list().map(({ id }) => [id, null])))
   const bot = records.list().find(({ id }) => id === 'ranger')!

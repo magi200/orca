@@ -163,7 +163,7 @@ it('keeps one id per child when Hermes stores its _subagent_id after the first r
     first.observer.dispose()
 
     const second = attach(true)
-    // An agent kept from an older Orca build carries its child under the _subagent_id.
+    // An agent kept from an older OrcaVIP build carries its child under the _subagent_id.
     second.translator.subagents.translate(
       [{ id: 'sa-child', state: 'working' }],
       { thread: 'root' },

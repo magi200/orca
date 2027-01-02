@@ -1,5 +1,5 @@
 // What each person a bot is shared with may do with it, asked by everything that has to know: the level
-// saved on their share, or what their team gives them. The teams are in a file of their own: an older Orca drops
+// saved on their share, or what their team gives them. The teams are in a file of their own: an older OrcaVIP drops
 // fields it doesn't know when it saves a bot.
 import { readFileSync } from 'node:fs'
 import { isDeepStrictEqual } from 'node:util'

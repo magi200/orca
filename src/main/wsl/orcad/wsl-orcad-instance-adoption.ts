@@ -254,7 +254,7 @@ export async function adoptUnrecordedWslOrcad(
       throw new WslOrcadUnrecordedInstanceError(
         distro,
         'adopt_locked',
-        'Another Orca is changing this distro’s server, so an unrecorded orcad cannot be adopted now.'
+        'Another OrcaVIP is changing this distro’s server, so an unrecorded orcad cannot be adopted now.'
       )
     }
   )

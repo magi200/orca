@@ -43,7 +43,7 @@ beforeEach(() => {
   dir = mkdtempSync(join(tmpdir(), 'orca-codex-switch-spawn-'))
   testState.dir = join(dir, 'user-data')
   mkdirSync(testState.dir)
-  vi.stubEnv('ORCA_USER_DATA_PATH', testState.dir)
+  vi.stubEnv('ORCAVIP_USER_DATA_PATH', testState.dir)
   vi.stubEnv('HOME', join(dir, 'home'))
   vi.stubEnv('USERPROFILE', join(dir, 'home'))
   vi.stubEnv('CODEX_HOME', undefined)
@@ -153,7 +153,7 @@ it.each(['window', 'runtime'])(
     syncCustomCliProcessConfigs([profile])
     const plan = buildCustomCliStartupPlan(profile, { platform: process.platform })
     const home = from === 'window' ? `${join(dir, 'home')}/.codex-work` : profile.env.CODEX_HOME
-    // A nested launch can inherit the very same path as Orca's own override.
+    // A nested launch can inherit the very same path as OrcaVIP's own override.
     if (from === 'window') {
       plan.env.ORCA_CODEX_HOME = home
     } else {

@@ -34,7 +34,7 @@ export function FeatureTipCornerCard({
           ) : (
             <Sparkles className="size-3" aria-hidden="true" />
           )}
-          {isHabit ? t('featureTips.eyebrowTip', 'Tip') : t('appRail.intro.eyebrow', 'New in Orca')}
+          {isHabit ? t('featureTips.eyebrowTip', 'Tip') : t('appRail.intro.eyebrow', 'New in OrcaVIP')}
         </div>
         <h2 id={headingId} className="text-base leading-snug font-semibold">
           {titleStart}

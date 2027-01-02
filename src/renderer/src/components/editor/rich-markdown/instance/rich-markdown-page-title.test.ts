@@ -479,19 +479,19 @@ describe('RichMarkdownPageTitle and starter templates', () => {
   it('resolves template root for floating workspaces via getUntitledFileRoot when worktreeRoot is null', () => {
     expect(
       resolveRichMarkdownPageTemplateRoot({
-        filePath: '/home/dev/.local/share/orca/floating/untitled.md',
+        filePath: '/home/dev/.local/share/orcavip/floating/untitled.md',
         relativePath: 'untitled.md',
         worktreeRoot: null
       })
-    ).toBe('/home/dev/.local/share/orca/floating')
+    ).toBe('/home/dev/.local/share/orcavip/floating')
 
     expect(
       resolveRichMarkdownPageTemplateRoot({
-        filePath: 'C:\\Users\\dev\\AppData\\Roaming\\orca\\floating\\untitled-2.md',
+        filePath: 'C:\\Users\\dev\\AppData\\Roaming\\orcavip\\floating\\untitled-2.md',
         relativePath: 'untitled-2.md',
         worktreeRoot: null
       })
-    ).toBe('C:\\Users\\dev\\AppData\\Roaming\\orca\\floating')
+    ).toBe('C:\\Users\\dev\\AppData\\Roaming\\orcavip\\floating')
 
     expect(
       resolveRichMarkdownPageTemplateRoot({

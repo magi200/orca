@@ -1,6 +1,6 @@
 // Desktop shared agents are isolated to the signed-in account: restarting without a sign-out and
 // signing in as another account never exposes the previous account's cached shared agents, even
-// while Orca Cloud's share list fails, while same-account offline reads stay intact.
+// while OrcaVIP Cloud's share list fails, while same-account offline reads stay intact.
 import { existsSync, mkdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it, vi } from 'vitest'

@@ -54,7 +54,7 @@ export class ChatAppPresses {
       // Somebody joined meanwhile: what it changes in the post is not for them.
       return {}
     }
-    return soon ?? { note: 'This takes longer. Orca has not confirmed it yet.' }
+    return soon ?? { note: 'This takes longer. OrcaVIP has not confirmed it yet.' }
   }
 
   forget(account: string): void {

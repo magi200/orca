@@ -13,10 +13,10 @@ it('keeps the path after nested parentheses in a link destination', async () => 
 it('links an address written in angle brackets and keeps malformed ones literal', async () => {
   expect(
     await markdownToDocText(
-      'See [Orca](<https://en.wikipedia.org/wiki/Orca_(film)>), [u](<https://x.com/a)b>), and [b](<https://x.com/b> "B").'
+      'See [OrcaVIP](<https://en.wikipedia.org/wiki/Orca_(film)>), [u](<https://x.com/a)b>), and [b](<https://x.com/b> "B").'
     )
   ).toMatchObject({
-    text: 'See Orca, u, and b.',
+    text: 'See OrcaVIP, u, and b.',
     spans: [
       { start: 4, end: 8, link: 'https://en.wikipedia.org/wiki/Orca_(film)' },
       { start: 10, end: 11, link: 'https://x.com/a)b' },
@@ -113,6 +113,6 @@ it('writes file and heading links as their label, mail links with the address, a
     spans: [{ start: 90, end: 93, bold: true }]
   })
   const kept =
-    '[Orca](orca.test) [local](localhost:3000) [cdn](//cdn.test/a) [r](README.md) [call](tel:+15550100) [run](javascript:go) run[name](./event)'
+    '[OrcaVIP](orca.test) [local](localhost:3000) [cdn](//cdn.test/a) [r](README.md) [call](tel:+15550100) [run](javascript:go) run[name](./event)'
   expect(await markdownToDocText(kept)).toMatchObject({ text: kept, spans: [] })
 })

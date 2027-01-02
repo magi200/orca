@@ -64,9 +64,9 @@ const fail = (requestId: string, code: string, message: string): Failure => ({
 })
 
 const NO_WORKSPACE_MESSAGE =
-  'Orca shows plugin panels and editors beside an open workspace, and none is showing or could be selected.'
+  'OrcaVIP shows plugin panels and editors beside an open workspace, and none is showing or could be selected.'
 const NO_EDITOR_WORKSPACE_MESSAGE =
-  'No workspace shows the file, and Orca could not open its folder as a folder workspace.'
+  'No workspace shows the file, and OrcaVIP could not open its folder as a folder workspace.'
 
 /** `open` may leave Settings for the workspace behind it; a capture never changes the view. */
 function showWorkspace(requestId: string, leaveSettings: boolean): Failure | null {
@@ -115,7 +115,7 @@ async function openPanel(
       return fail(
         requestId,
         PLUGIN_VIEW_PAGE_CAPTURE_CODE,
-        'Orca cannot capture a plugin page yet.'
+        'OrcaVIP cannot capture a plugin page yet.'
       )
     }
     return (await openPluginPage(tabKey))

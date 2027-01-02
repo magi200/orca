@@ -63,7 +63,7 @@ export async function noteConnectorPost(key: ConversationKey, post: SentPost): P
   }
 }
 
-/** The same for a post Orca Cloud made in Slack; only a confirmed one has a ref with its message:
+/** The same for a post OrcaVIP Cloud made in Slack; only a confirmed one has a ref with its message:
  *  `slack:T:C:[thread]:ts`. */
 export async function noteSlackPost(ref: string, post: Omit<SentPost, 'id'>): Promise<void> {
   const [source, teamId, channelId, thread, ts] = ref.split(':')

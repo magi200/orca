@@ -16,11 +16,11 @@ export type WslUnmovableBridgeProjects = {
   distroWorktrees: number
   /** Those of `distroWorktrees` with only the place for new ones there. */
   distroLocationOnly: number
-  /** Those with a worktree there whose project runs in WSL, so Orca offers to move it to the drive. */
+  /** Those with a worktree there whose project runs in WSL, so OrcaVIP offers to move it to the drive. */
   distroWorktreesDriveMove: number
   /** With a folder of either kind on a drive letter whose target Windows never gave. */
   unknownDrive: number
-  /** With one on a letter that had no drive when Orca looked. */
+  /** With one on a letter that had no drive when OrcaVIP looked. */
   missingDrive: number
 }
 
@@ -43,7 +43,7 @@ export function isFloatingFolderInDistro(
   return isUnsure && !noWslForMappedDrives() ? null : false
 }
 
-/** From saved rows alone: a worktree deleted outside Orca counts until its row goes. */
+/** From saved rows alone: a worktree deleted outside OrcaVIP counts until its row goes. */
 export function countUnmovableBridgeProjects(store: WslUsageStore): WslUnmovableBridgeProjects {
   const worktreePaths = new Map<string, string[]>()
   for (const id of Object.keys(store.getAllWorktreeMeta())) {

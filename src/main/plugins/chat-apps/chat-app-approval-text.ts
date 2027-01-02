@@ -8,8 +8,8 @@ type Option = { label: string; description?: string }
 
 /** A longer choice is read in the list, as an app may cut a button. */
 const MOST_ON_BUTTON = 40
-/** How Orca marks where words are missing. */
-const CUT = /\n(?:… \(truncated\)|\[Orca: output truncated)/
+/** How OrcaVIP marks where words are missing. */
+const CUT = /\n(?:… \(truncated\)|\[OrcaVIP: output truncated)/
 
 /** More than `toSafeDisplayBlock` takes away: some of these join letters, but none belongs in a command. */
 const UNSEEN = /[\p{Default_Ignorable_Code_Point}\u2800]/u

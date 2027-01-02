@@ -27,10 +27,10 @@ it.skipIf(process.platform === 'win32')(
   'finds the socket owner in the outer app from both main and a nested utility',
   () => {
     const app = '/Applications/Orca.app/Contents'
-    const utility = `${app}/Frameworks/Orca Helper.app/Contents/MacOS/Orca Helper`
+    const utility = `${app}/Frameworks/OrcaVIP Helper.app/Contents/MacOS/OrcaVIP Helper`
     const expected = `${app}/MacOS/orca-socket-owner`
     expect(darwinSocketOwnerHelperPath(utility, `${app}/Resources`)).toBe(expected)
-    expect(darwinSocketOwnerHelperPath(`${app}/MacOS/Orca`, undefined)).toBe(expected)
+    expect(darwinSocketOwnerHelperPath(`${app}/MacOS/OrcaVIP`, undefined)).toBe(expected)
   }
 )
 

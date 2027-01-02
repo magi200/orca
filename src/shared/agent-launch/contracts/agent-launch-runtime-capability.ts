@@ -74,7 +74,7 @@ export const AGENT_LAUNCH_DSH_MODEL_RUNTIME_CAPABILITY = 'agent.launch.dsh-model
 export const AGENT_LAUNCH_OPENCODE2_MODEL_RUNTIME_CAPABILITY =
   'agent.launch.opencode2-model.v1' as const
 
-// Host-advertised: accepts a reserved chat ID in any Orca ID spelling; older hosts refuse one not
+// Host-advertised: accepts a reserved chat ID in any OrcaVIP ID spelling; older hosts refuse one not
 // spelled `<agent>_…`.
 export const AGENT_LAUNCH_PLAIN_SESSION_ID_RUNTIME_CAPABILITY =
   'agent.launch.plain-session-id.v1' as const
