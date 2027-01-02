@@ -3,14 +3,11 @@ import { dirname } from 'node:path'
 import { wslDistroForCommand } from '#shared/file-access/wsl-paths'
 import { quotePosixShell } from '#shared/shell/launch/shell-argument-quoting'
 import { queryWslWorktreeAdmin } from '../../../workspaces/removal/local-worktree-filesystem'
-import {
-  getRepoExecutionHostId,
-  type ExecutionHostId
-} from '../../../../shared/execution-host/execution-host'
-import { isFolderRepo } from '../../../../shared/repository/repo-kind'
-import type { Repo } from '../../../../shared/repository/repo-types'
+import { getRepoExecutionHostId, type ExecutionHostId } from '#shared/execution-host/execution-host'
+import { isFolderRepo } from '#shared/repository/repo-kind'
+import type { Repo } from '#shared/repository/repo-types'
 import type { ArchivedCheckout, WorktreeMeta } from '#shared/worktree/meta-types'
-import type { GitWorktreeInfo } from '../../../../shared/worktree/types'
+import type { GitWorktreeInfo } from '#shared/worktree/types'
 import { readCheckedOutBranchRef } from '../../../git/worktrees/catalog/worktree-list-reader'
 import { listWorktreesStrict } from '../../../git/worktrees/catalog/worktree-listing'
 import {
@@ -30,8 +27,7 @@ import {
 import { gitExecFileAsync } from '../../../git/command-runner/git-exec-file'
 import { runWorktreeChangeInvalidators } from '../../../workspaces/catalog/worktree-change-invalidators'
 import { readWorktreeMetaForHost } from '../../../persistence/host-qualified-worktree-meta'
-import { hostWorktreeTarget } from '../../../../shared/worktree/host-qualified-identity'
-import { markRestoredCheckout } from '../../../workspaces/ownership/settle-own-checkouts'
+import { hostWorktreeTarget } from '#shared/worktree/host-qualified-identity'
 import { getLocalProjectWorktreeGitOptions } from '../../../workspaces/execution-host/project-runtime-git-options'
 import { getWorktreeRemovalGitOptions } from '../../../workspaces/removal/worktree-removal-git-options'
 import { resolveWorktreeRemovalRepoOwner } from '../../../workspaces/removal/worktree-removal-repo-owner'
@@ -415,7 +411,6 @@ export async function recreateArchivedCheckout(
   } else {
     await add()
   }
-  await markRestoredCheckout(path, gitOptions.wslDistro)
   runWorktreeChangeInvalidators(repo.id)
   return materializeWorktreeContentPaths(repo, path, gitOptions, untimed)
 }

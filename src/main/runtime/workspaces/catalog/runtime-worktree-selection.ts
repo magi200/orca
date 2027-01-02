@@ -1,11 +1,11 @@
-import type { Repo } from '../../../../shared/repository/repo-types'
+import type { Repo } from '#shared/repository/repo-types'
 import {
   getRepoExecutionHostId,
   getRepoSshConnectionId,
   type ExecutionHostId
-} from '../../../../shared/execution-host/execution-host'
-import { splitWorktreeId } from '../../../../shared/worktree/id'
-import type { GitPushTarget, GitWorktreeInfo } from '../../../../shared/worktree/types'
+} from '#shared/execution-host/execution-host'
+import { splitWorktreeId } from '#shared/worktree/id'
+import type { GitPushTarget, GitWorktreeInfo } from '#shared/worktree/types'
 import type { AcceptedCheckoutGuard } from '../../../workspaces/removal/worktree-removal-gitdir-identity'
 import type { WorktreeRemovalRepoOwner } from '../../../workspaces/removal/worktree-removal-repo-owner'
 import type { VerifiedMergedBranchHead } from '../../../git/worktrees/worktree-operation-options'
@@ -55,12 +55,12 @@ export type RemoveManagedWorktreeOptions = {
   archive?: { markArchived: (worktree: GitWorktreeInfo) => Promise<void> }
   /** Only unregister a freshly verified absent prunable checkout; keep if a directory reappeared. */
   requireMissingCheckout?: boolean
-  /** A person was told that this app did not make the workspace, and confirmed deleting it. */
-  confirmedOtherApp?: boolean
   /** Verified merged review head from automatic cleanup; branch deleted only if live ref matches. */
   verifiedMergedBranch?: VerifiedMergedBranchHead
   /** Cleanup can veto before PTY teardown, pruning a missing checkout or recording a retry. */
   beforePtyStop?: () => Promise<void>
+  /** Cleanup's last veto, once every terminal and chat here has stopped and before files go. */
+  afterPtyStop?: () => Promise<void>
   /** Replies to a CLI caller inside the target before its terminal stops (replyBeforeCallerStop).
    * Runs after `beforePtyStop` on every path that stops terminals, retries included. */
   beforeCallerStop?: BeforeCallerStop
@@ -68,7 +68,7 @@ export type RemoveManagedWorktreeOptions = {
 
 export type RemovalPtyStopOptions = Pick<
   RemoveManagedWorktreeOptions,
-  'allowUnverifiedPtyStop' | 'beforePtyStop' | 'beforeCallerStop'
+  'allowUnverifiedPtyStop' | 'beforePtyStop' | 'afterPtyStop' | 'beforeCallerStop'
 >
 
 export function localRemovalBranchPolicy(options: RemoveManagedWorktreeOptions) {
@@ -91,7 +91,6 @@ export function getRuntimeWorktreeRemovalOptionsKey(
     | 'deleteBranch'
     | 'archive'
     | 'requireMissingCheckout'
-    | 'confirmedOtherApp'
     | 'verifiedMergedBranch'
     | 'beforePtyStop'
     | 'beforeCallerStop'
@@ -111,7 +110,6 @@ export function getRuntimeWorktreeRemovalOptionsKey(
   // A forced delete must not inherit a phone's refusal over another repository's changes.
   const companionKey = options.keepCompanionChanges ? ':keep-companion-changes' : ''
   const missingKey = options.requireMissingCheckout ? ':require-missing' : ''
-  const otherAppKey = options.confirmedOtherApp ? ':other-app' : ''
   const mergedKey = options.verifiedMergedBranch
     ? `:merged=${options.verifiedMergedBranch.branchName}@${options.verifiedMergedBranch.headOid}`
     : ''
@@ -119,7 +117,7 @@ export function getRuntimeWorktreeRemovalOptionsKey(
   const vetoKey = options.beforePtyStop ? ':idle-veto' : ''
   // A removal that answers its caller early must not share a reply that never does, nor the reverse.
   const callerKey = options.beforeCallerStop ? ':reply-before-caller-stop' : ''
-  const removalKey = `${options.force ? 'force' : 'normal'}:${hooksKey}:${ptyKey}:${archiveKey}:${branchKey}${missingKey}${companionKey}${otherAppKey}${mergedKey}${vetoKey}${callerKey}`
+  const removalKey = `${options.force ? 'force' : 'normal'}:${hooksKey}:${ptyKey}:${archiveKey}:${branchKey}${missingKey}${companionKey}${mergedKey}${vetoKey}${callerKey}`
   // An archive keeps the metadata a plain delete purges; they must never share one reply.
   return options.archive ? `archive:${removalKey}` : removalKey
 }

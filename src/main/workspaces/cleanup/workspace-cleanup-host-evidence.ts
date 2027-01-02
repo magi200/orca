@@ -3,25 +3,24 @@ import type { RuntimeStore } from '../../runtime/construction/runtime-store-cont
 import type { OrcaRuntimeService } from '../../runtime/orca-runtime'
 import { summaryHostId } from './workspace-cleanup-folder-membership'
 import type { CleanupSessionEvidence } from './workspace-cleanup-session-evidence'
-import type { Repo } from '../../../shared/repository/repo-types'
-import { LOCAL_EXECUTION_HOST_ID } from '../../../shared/execution-host/execution-host'
-import { maySuggestRemoval } from '#shared/worktree/visibility/own-creation-record'
-import type { RuntimeWorktreePsSummary } from '../../../shared/worktree/catalog/runtime-worktree-contracts'
-import type { AgentStatusState } from '../../../shared/agent-status/contracts/agent-status-types'
+import type { Repo } from '#shared/repository/repo-types'
+import { LOCAL_EXECUTION_HOST_ID } from '#shared/execution-host/execution-host'
+import type { RuntimeWorktreePsSummary } from '#shared/worktree/catalog/runtime-worktree-contracts'
+import type { AgentStatusState } from '#shared/agent-status/contracts/agent-status-types'
 import {
   getPersistedWorkspaceCleanupActivityAt,
   type WorkspaceCleanupBlocker
-} from '../../../shared/workspace-cleanup/workspace-cleanup'
+} from '#shared/workspace-cleanup/workspace-cleanup'
 import {
   hasEnabledWorkspaceCleanupRule,
   type ResolvedWorkspaceCleanupPolicy,
   type WorkspaceCleanupRules
-} from '../../../shared/workspace-cleanup/workspace-cleanup-policy'
+} from '#shared/workspace-cleanup/workspace-cleanup-policy'
 import {
   evaluateWorkspaceCleanup,
   type WorkspaceCleanupEvaluation,
   type WorkspaceCleanupEvaluationInput
-} from '../../../shared/workspace-cleanup/workspace-cleanup-evaluation'
+} from '#shared/workspace-cleanup/workspace-cleanup-evaluation'
 import {
   HOST_PR_BACKFILL_MAX_PER_RUN,
   eligibleHostPRBackfillTarget,
@@ -49,14 +48,12 @@ const DAY_MS = 24 * 60 * 60 * 1000
 
 export function isOwnedCleanupSummary(
   summary: RuntimeWorktreePsSummary,
-  repos: Map<string, Repo>,
-  store: RuntimeStore
+  repos: Map<string, Repo>
 ): boolean {
   return (
     repos.has(summary.repoId) &&
     summaryHostId(summary) === LOCAL_EXECUTION_HOST_ID &&
-    summary.workspaceKind !== 'folder-workspace' &&
-    maySuggestRemoval(readLocalWorktreeMeta(store, summary.worktreeId))
+    summary.workspaceKind !== 'folder-workspace'
   )
 }
 
