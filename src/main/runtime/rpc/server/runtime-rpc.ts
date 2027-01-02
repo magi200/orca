@@ -1,17 +1,17 @@
 // Why: the single security boundary for the bundled CLI — auth-token enforcement, metadata publication, transport orchestration.
-import type { BotShareProvisionPhoneParams } from '../../../../shared/bots/sharing/bot-share-phone'
-import type { DesktopPairingNotification } from '../../../../shared/remote-runtime/pairing/desktop-pairing-notification'
+import type { BotShareProvisionPhoneParams } from '#shared/bots/sharing/bot-share-phone'
+import type { DesktopPairingNotification } from '#shared/remote-runtime/pairing/desktop-pairing-notification'
 import {
   ORCAD_IDLE_STOP_CLOSE_CODE,
   ORCAD_IDLE_STOP_CLOSE_REASON,
   ORCAD_IDLE_STOP_TERMINALS_ENDED_REASON,
   ORCAD_STOPPING_CLOSE_CODE,
   ORCAD_STOPPING_CLOSE_REASON
-} from '../../../../shared/remote-runtime/orcad-lifecycle/orcad-idle-stop-signal'
+} from '#shared/remote-runtime/orcad-lifecycle/orcad-idle-stop-signal'
 import type {
   ConnectorDelivery,
   ConnectorDeliveryResult
-} from '../../../../shared/connectors/connector-cloud-contract'
+} from '#shared/connectors/connector-cloud-contract'
 import type { BotShareDevices } from '../../../bots/team-share/bot-share-access'
 import type { RemovedPhoneSignOut } from '../../../phone-account-access/signed-in-phones'
 import type {
@@ -34,6 +34,7 @@ import type {
   OrcaRuntimeRpcServerOptions
 } from './runtime-rpc-pairing-types'
 import { createRuntimeRpcParts, type RuntimeRpcParts } from './runtime-rpc-parts'
+import type { WebLoginServerAccess } from './web-login-server-access'
 
 export type RuntimeRpcClientActivity = {
   openConnections: number
@@ -140,6 +141,10 @@ export class OrcaRuntimeRpcServer implements BotShareDevices {
 
   getMobileSocketWiring(): MobileSocketWiring | null {
     return this.parts.sockets.current
+  }
+
+  get webLoginServers(): WebLoginServerAccess {
+    return this.parts.webLoginServers
   }
 
   getRelayRevokeOutbox(): RelayRevokeOutbox {
