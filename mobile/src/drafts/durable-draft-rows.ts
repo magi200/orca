@@ -1,6 +1,7 @@
 import { verifyDraftRows, type DraftRow } from './verify-draft-rows'
 import {
   readPageDeviceStore,
+  splitHostRowKey,
   type PageDeviceStore
 } from '../mobile-web-shell/bridge/page-storage/page-device-store'
 import {
@@ -81,7 +82,11 @@ export function durableDraftRowKey(
 
 export function splitDraftRowKey(key: string): { hostId: string; storeKey: string } {
   const at = key.indexOf('\0')
-  return { hostId: key.slice(0, Math.max(0, at)), storeKey: key.slice(at + 1) }
+  if (at < 0) {
+    const named = splitHostRowKey(key)
+    return { hostId: named.hostId ?? '', storeKey: named.key }
+  }
+  return { hostId: key.slice(0, at), storeKey: key.slice(at + 1) }
 }
 
 /** The host and remote runtime a worktree lives on, so two hosts' same-named worktrees never share a draft. */
