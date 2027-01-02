@@ -32,7 +32,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  MODE: ${{ inputs.mode || 'sync' }}
+  MODE: build-only
   STACK_REF: ${{ inputs.stack_ref }}
   ORCA_BACKGROUND_LAUNCH: '1'
 
@@ -122,6 +122,15 @@ jobs:
           bun-version-file: config/.bun-version
           no-cache: true
       - uses: ./.github/actions/install-mobile-dependencies
+      - name: Hold automatic restart for backend work with the administrator hook
+        shell: bash
+        run: |
+          test "$(git rev-parse HEAD:src/main/updater/install/update-installer.ts)" = 5d29760f65c73e535ddd363f941bdefaee4aa83e
+          test "$(git rev-parse HEAD:src/main/updater/install/update-installer.test.ts)" = cac903921291a0f8c1b7c53cd7cbb0f869b49888
+          test "$(git rev-parse HEAD:src/main/updater/lifecycle/windows-administrator-update.ts)" = ea8e5ca1891eeb57130217bc38fd1ef771f6f4cc
+          test "$(git rev-parse HEAD:src/main/updater/lifecycle/windows-administrator-update.test.ts)" = 9d9f2172b187df08b1dd38287c6771eed90df834
+          test "$(git rev-parse HEAD:config/scripts/build/mobile-web-app/mobile-web-locale-catalog-scope.mjs)" = 76f94193e1ab5e21b0a825b37fce3a14924d4e50
+          pnpm test src/main/updater/install/update-installer.test.ts src/main/updater/lifecycle/windows-administrator-update.test.ts --maxWorkers=2 --reporter=verbose
       - name: Upstream's own gate over everything the patches change
         run: pnpm check:changed --base=refs/upstream-base --maxWorkers=4
 
@@ -252,11 +261,17 @@ jobs:
           persist-native-cache: 'false'
       - uses: ./.github/actions/install-mobile-dependencies
       - uses: ./.github/actions/build-bun-aot-runtime-asset
+      - name: Measure Warp before its standard check
+        shell: bash
+        run: node "$RUNNER_TEMP/automation/scripts/measure-worker.mjs"
       - name: Build app
         run: pnpm build:release
         env:
           # A "dev" identity keeps official telemetry silent.
           ORCA_RELEASE_JAVASCRIPT_BUILD_IDENTITY: dev
+      - name: Compare all lazy gzip modules to the phone catalogs
+        shell: bash
+        run: node "$RUNNER_TEMP/automation/scripts/verify-packed-languages.mjs" out/mobile-web
       - name: Wait for the server part
         run: node "$env:RUNNER_TEMP/automation/scripts/wait-for-template.mjs"
         env:

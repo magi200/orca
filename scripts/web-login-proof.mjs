@@ -269,11 +269,18 @@ async function vietnamese() {
     const home = await until('Home in Vietnamese', async () => {
       await answerWelcome(BROWSER)
       const text = await words(inPage)
-      return /^Hoạt động$/m.test(text) && text
+      return /^Workspace$/m.test(text) && text
     })
-    say(/^Phiên$/m.test(home) && /^Thêm$/m.test(home) && !/^(Sessions|Activity|More)$/m.test(home), 'after opening it again, Home and its tabs are in Vietnamese')
+    say(/^Phiên$/m.test(home) && /^Thêm$/m.test(home) && !/^(Sessions|Threads|Workspaces|Activity|Usage|More)$/m.test(home), 'after opening it again, Home and its tabs are in Vietnamese')
     await new Promise((resolve) => setTimeout(resolve, 2000))
     await screenshot(BROWSER, path.join(shots, 'home-vietnamese.png'))
+    await tap(BROWSER, 'Thêm')
+    const more = await until('Activity and Usage in Vietnamese under More', async () => {
+      const text = await words(inPage)
+      return /^Hoạt động$/m.test(text) && /^Mức sử dụng$/m.test(text) && text
+    })
+    say(!/^(Sessions|Threads|Workspaces|Activity|Usage|More)$/m.test(more), 'Activity and Usage in More are in Vietnamese')
+    await screenshot(BROWSER, path.join(shots, 'more-vietnamese.png'))
   }, '/mobile-web?at=%2Fappearance-settings', 'en-US')
 }
 
