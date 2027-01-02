@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react'
-import type { MobileUiLocale } from './mobile-ui-locales'
+import type { SupportedUiLocale } from '../../../src/shared/i18n/ui-locale'
 import {
   getMobileUiLocale,
   getMobileUiRevision,
@@ -25,6 +25,6 @@ export function useMobileTranslation(): Translate {
   return translatorFor(useSyncExternalStore(subscribeMobileUiLanguage, getMobileUiRevision))
 }
 
-export function useMobileUiLocale(): MobileUiLocale {
+export function useMobileUiLocale(): SupportedUiLocale {
   return useSyncExternalStore(subscribeMobileUiLanguage, getMobileUiLocale)
 }
