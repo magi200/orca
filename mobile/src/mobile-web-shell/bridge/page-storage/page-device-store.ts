@@ -31,11 +31,7 @@ export type PageDeviceStore = {
     write: (claim: () => AbortSignal) => Promise<void>
   ) => void
   // A key the store can't hold reads as a miss.
-  read(
-    table: PageDeviceStoreTable,
-    keys: readonly string[],
-    signal?: AbortSignal
-  ): Promise<PageDeviceStoreRead>
+  read(table: PageDeviceStoreTable, keys: readonly string[]): Promise<PageDeviceStoreRead>
   // A bad key or a value over the store's cap refuses the call before anything is written. A large call
   // goes in several batches; on a refusal, batches other than the refused one may still have been written.
   write(
@@ -173,7 +169,7 @@ export function createPageDeviceStore(
     startEarlyWrite,
     // Up to 64 keys a call; keys past the shell's reply budget come back deferred and go out again.
     // A refusal or a dropped frame reads as unavailable: callers have one fallback, memory.
-    async read(table, keys, signal) {
+    async read(table, keys) {
       if (!available()) {
         return READ_UNAVAILABLE
       }
@@ -182,7 +178,7 @@ export function createPageDeviceStore(
       while (pending.length > 0) {
         const sent = pending.slice(0, BRIDGE_STORE_MAX_KEYS)
         const reply = storeReadResultSchema.safeParse(
-          await call({ action: 'read', table, keys: sent.map((at) => keys[at]!) }, signal)
+          await call({ action: 'read', table, keys: sent.map((at) => keys[at]!) })
         )
         if (
           !reply.success ||
