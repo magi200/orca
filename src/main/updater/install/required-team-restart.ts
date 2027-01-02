@@ -1,5 +1,3 @@
-import { shouldWaitForQuiet } from '../../update-quiet/activity'
-import { hasAutomaticInstallBlockingWork } from '../lifecycle/automatic-install-blocking-work'
 import { app } from 'electron'
 import type { UpdateStatus } from '#shared/updater/update-status-types'
 import type { TeamUpdateRules } from '../lifecycle/team-update-rules'
@@ -41,7 +39,6 @@ export class RequiredTeamRestart {
         teamRules.requires(version)
           ? (settings.teamPolicy()?.restartDeadlineHours ?? DEFAULT_RESTART_DEADLINE_HOURS)
           : undefined,
-      mustWait: () => shouldWaitForQuiet(hasAutomaticInstallBlockingWork),
       hasWorkingAgents: () => this.options?.hasWorkingAgents() ?? false,
       isBackendMovingChat: () => this.options?.isBackendMovingChat?.(),
       publish: (version, teamRestart) => {
@@ -63,20 +60,6 @@ export class RequiredTeamRestart {
 
   scope(): TeamUpdateRestartScope | undefined {
     return this.options?.scope()
-  }
-
-  waitForQuiet(version: string): void {
-    const { status, teamRules } = this.updater
-    status.send(
-      {
-        state: 'downloaded',
-        version,
-        ...teamRules.requiredStatusFields(),
-        automaticInstallHeld: true
-      },
-      { force: true }
-    )
-    this.restart.deferBeforeHandoff(version)
   }
 
   snooze(): Promise<void> {

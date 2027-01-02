@@ -26,7 +26,6 @@ type RestartPorts = {
   deadlineHours: (version: string) => number | undefined
   hasWorkingAgents: () => boolean | Promise<boolean>
   isBackendMovingChat?: () => Promise<boolean> | undefined
-  mustWait?: () => boolean
   publish: (version: string, state: TeamUpdateRestart) => void
   install: (isCurrent: () => boolean) => void
 }
@@ -126,24 +125,6 @@ export class TeamUpdateRestartController {
     return !automatic || this.deadline(update) !== undefined
   }
 
-  // The native installer was never invoked. Keep the original deadline and retry budget.
-  deferBeforeHandoff(version: string): void {
-    const update = this.current
-    if (
-      !update ||
-      update.record.version !== version ||
-      !this.isCurrent(update) ||
-      !this.attempted.delete(this.attemptKey(update))
-    ) {
-      return
-    }
-    update.record.installAttempts--
-    this.wakeAt(update, Date.now() + AGENT_RECHECK_MS)
-    void update.store
-      .write(update.record)
-      .catch((error) => console.warn('[updater] Team restart state:', error))
-  }
-
   exhausted(version: string): boolean {
     return (
       this.current?.record.version === version &&
@@ -219,11 +200,6 @@ export class TeamUpdateRestartController {
     if (now < countdownEndsAt) {
       this.ports.publish(record.version, { phase: 'countdown', deadlineAt, countdownEndsAt })
       this.wakeAt(update, countdownEndsAt)
-      return
-    }
-    if (this.ports.mustWait?.()) {
-      publish('waiting-for-agents')
-      this.wakeAt(update, now + AGENT_RECHECK_MS)
       return
     }
     const agentCutoff = deadlineAt + AGENT_DEFERRAL_MS

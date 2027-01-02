@@ -1,20 +1,20 @@
 import type { StructuredAgentSessionIdleSweep } from '../termination/structured-agent-session-idle-sweep'
-import { activeProviderContext } from '#shared/agent-session/conversation-context/agent-session-provider-context'
-import { optionCatalogAgent } from '#shared/agent-session/options/option-catalog-agent'
-import { agentSessionLeaseOwnerVerdict } from '#shared/agent-session/lifecycle/leases/agent-session-lease-adjudication'
+import { optionCatalogAgent } from '../../../../shared/agent-session/options/option-catalog-agent'
+import { agentSessionLeaseOwnerVerdict } from '../../../../shared/agent-session/lifecycle/leases/agent-session-lease-adjudication'
 import { holdStructuredMailSources } from '../observations/structured-agent-session-mail-sources'
 import {
   createStructuredAgentSessionCatalogReads,
   structuredAgentSessionCatalogScopeOwned
 } from '../options/structured-agent-session-catalog-reads'
 import { revealStructuredAgentSession } from './structured-agent-session-reveal'
+import { stillLastProviderChild } from './structured-agent-session-provider-child'
 import { scheduleOpenStructuredAgentSessionAtRestHistory } from './structured-agent-session-at-rest-history-refresh'
 import type { StructuredAgentSessionConversations } from './structured-agent-session-conversations'
 import { hostStructuredAgentSessionCurrentWork } from '../observations/structured-agent-session-host-current-work'
 import type { AgentSessionSubscribeInput } from '../publication/subscribers/agent-session-subscribe-input'
 import type { StructuredAgentSessionClientDelivery } from '../publication/subscribers/structured-agent-session-client-delivery'
-import type { AgentSessionExecutionLocation } from '#shared/agent-session/lifecycle/agent-session-record'
-import type { StructuredAttentionRead } from '#shared/agent-session/view/agent-session-attention'
+import type { AgentSessionExecutionLocation } from '../../../../shared/agent-session/lifecycle/agent-session-record'
+import type { StructuredAttentionRead } from '../../../../shared/agent-session/view/agent-session-attention'
 import * as providerSupport from '../providers/structured-agent-session-provider-support'
 import type {
   StructuredAgentSessionHostDeps,
@@ -35,7 +35,7 @@ import {
   quitKeepsStructuredAgent
 } from '../termination/structured-agent-session-quit-keeps-agent'
 import { agentSessionRecordShownName } from '../../../runtime/agent-session/records/agent-session-record-shown-name'
-import type { RemoteServerUpdateStoppedChat } from '#shared/remote-runtime/host-catalog/remote-server-update'
+import type { RemoteServerUpdateStoppedChat } from '../../../../shared/remote-runtime/host-catalog/remote-server-update'
 
 type ReadContext = {
   deps: StructuredAgentSessionHostDeps
@@ -123,7 +123,7 @@ export function createStructuredAgentSessionConversationReads(context: () => Rea
     /** Opened at rest; pending prompts wait only while the conversation can answer them. */
     agentReadPage: async (sessionId: string, limit: number): Promise<AgentReadJournalPage> => {
       const journal = await journalOf(sessionId)
-      const { deps, sessions, runtimeState } = context()
+      const { deps, sessions, runtimeState, clientDelivery } = context()
       const work = await hostStructuredAgentSessionCurrentWork(
         { store: deps.store, sessions },
         sessionId
@@ -133,19 +133,19 @@ export function createStructuredAgentSessionConversationReads(context: () => Rea
         journal,
         { sessionId, limit },
         (itemId) => actionable?.has(itemId) ?? true,
-        (readers) => runtimeState.currentEventSink(sessionId)?.liveText(readers) ?? []
+        (readers) => runtimeState.currentEventSink(sessionId)?.liveText(readers) ?? [],
+        clientDelivery.subscribers.activity
       )
       const record = deps.store.getRecord(sessionId)
       const session = sessions.get(sessionId)
+      const ended = session?.lastEndedChild
       // A dead owner cannot be working; a completion the snapshot proved stays proved.
       if (
         page.state === 'working' &&
-        record &&
-        (agentSessionLeaseOwnerVerdict(record.lease) === 'exited' ||
-          (!session?.child && session?.lastEndedChild?.rootGone))
+        ((record && agentSessionLeaseOwnerVerdict(record.lease) === 'exited') ||
+          (ended?.rootGone && stillLastProviderChild(session, ended)))
       ) {
-        const { state: _state, ...content } = page
-        return content
+        return { entries: page.entries, limited: page.limited }
       }
       return page
     },
@@ -235,30 +235,6 @@ export function createStructuredAgentSessionConversationReads(context: () => Rea
     /** The send its attached agent was started for; undefined when no send started it. */
     agentStartedFor: (id: string): string | undefined =>
       context().sessions.get(id)?.child?.startedFor,
-    hasUpdateWork: (): boolean => {
-      const { runtimeState, sessions, deps, clientDelivery } = context()
-      if (runtimeState.startFlights.startingSessionIds().length > 0) {
-        return true
-      }
-      for (const [id, { child }] of sessions) {
-        if (child && !quitKeepsStructuredAgent(id, child)) {
-          const record = deps.store.getRecord(id)
-          if (!record || !activeProviderContext(record).head) {
-            return true
-          }
-        }
-        if (
-          runtimeState.hasPendingIngress(id) ||
-          runtimeState.hasDeliveryWork(id) ||
-          clientDelivery.childWorkOpen(id) ||
-          child?.phase === 'starting' ||
-          (child && (deps.adapter.liveTurnId?.(id) || child.heldSends?.()?.size))
-        ) {
-          return true
-        }
-      }
-      return false
-    },
     hasRunningAgent: (agent: string): boolean => {
       const { runtimeState, sessions, deps } = context()
       const matches = (id: string) => {
