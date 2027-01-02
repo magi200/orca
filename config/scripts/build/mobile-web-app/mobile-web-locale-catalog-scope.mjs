@@ -62,34 +62,6 @@ export function scopeLocaleCatalog(catalog, keep, prefix = '') {
   return scoped
 }
 
-// Share repeated labels within each lazy chunk without changing the host's JSON catalog.
-function catalogModule(catalog) {
-  const seen = new Set()
-  const shared = new Map()
-  function collect(value) {
-    if (typeof value === 'string') {
-      if (seen.has(value) && value.length >= 8 && !shared.has(value)) {
-        shared.set(value, `label${shared.size}`)
-      }
-      seen.add(value)
-      return
-    }
-    Object.values(value).forEach(collect)
-  }
-  collect(catalog)
-  function render(value) {
-    if (typeof value === 'string') {
-      return shared.get(value) ?? JSON.stringify(value)
-    }
-    const entries = Object.entries(value).map(
-      ([key, entry]) => `${JSON.stringify(key)}:${render(entry)}`
-    )
-    return `{${entries.join(',')}}`
-  }
-  const labels = Array.from(shared, ([value, id]) => `const ${id}=${JSON.stringify(value)};`)
-  return `${labels.join('')}export default ${render(catalog)}`
-}
-
 /** Loads each non-English catalog in `catalogDir` scoped by `keep`; English is the page's inline fallback. */
 export function localeCatalogScopePlugin(catalogDir, keep) {
   return {
@@ -102,7 +74,7 @@ export function localeCatalogScopePlugin(catalogDir, keep) {
           return undefined
         }
         const catalog = JSON.parse(await readFile(path, 'utf8'))
-        return { contents: catalogModule(scopeLocaleCatalog(catalog, keep)), loader: 'js' }
+        return { contents: JSON.stringify(scopeLocaleCatalog(catalog, keep)), loader: 'json' }
       })
     }
   }
