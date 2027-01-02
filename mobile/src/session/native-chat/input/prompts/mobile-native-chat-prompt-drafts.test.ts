@@ -1,5 +1,7 @@
 import type { ReactTestRenderer } from 'react-test-renderer'
 import { expect, it, vi } from 'vitest'
+import { structuredChatTranscriptIdentity } from '../../transcript/persistence/mobile-native-chat-transcript-store'
+import { encodeNativeChatTranscriptIdentity } from '#shared/native-chat/transcript/messages/native-chat-transcript-retention'
 import type { AgentJournalQuestion } from '#shared/agent-session/journal/agent-session-journal-types'
 import {
   type TerminalAskWait,
@@ -9,8 +11,13 @@ import {
   mobileNativeChatPromptDraftKey
 } from './mobile-native-chat-prompt-drafts'
 
+const chat = structuredChatTranscriptIdentity(
+  encodeNativeChatTranscriptIdentity(['host', 'workspace']),
+  'session'
+)
+
 it('carries only the answers edited during a handoff to a confirmed repeat', () => {
-  const key = mobileNativeChatPromptDraftKey('chat', 'session', 'same questions')
+  const key = mobileNativeChatPromptDraftKey(chat, 'session', 'same questions')
   const draft = (wait: TerminalAskWait | null) => mobileNativeChatAskDrafts(key, wait)!
   const initial: TerminalAskWait = { source: 'entry', startedAt: 100, authorityId: 'first' }
   const replay: TerminalAskWait = { source: 'snapshot', startedAt: 120, authorityId: 'second' }
@@ -46,7 +53,7 @@ it('brings a half-made answer back on a new page, only to the question it was ma
       options: labels.map((label) => ({ id: label, label }))
     }
   ]
-  const key = mobileNativeChatPromptDraftKey('chat', 'item', 1)
+  const key = mobileNativeChatPromptDraftKey(chat, 'item', 1)
   const answer = { '0': { picks: [-1], other: 'Before tax, except gift cards' } }
   const device = new Map<string, string>()
   /** The card on a page of its own, which knows only what the last one saved. */
@@ -154,7 +161,7 @@ it('shows every question of a chat whose device store stopped replying', async (
       write
     })
     const mount = async (item: string) => {
-      const key = page.mobileNativeChatPromptDraftKey('chat', item, 1)
+      const key = page.mobileNativeChatPromptDraftKey(chat, item, 1)
       const shown: ReturnType<typeof page.useMobileStructuredAskDrafts>[] = []
       function Card() {
         shown.push(page.useMobileStructuredAskDrafts(key, questions))

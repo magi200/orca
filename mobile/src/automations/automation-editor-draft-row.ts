@@ -49,7 +49,7 @@ type Slot = {
 }
 const slots = new Map<string, Slot>()
 
-/** One row per authority (the paired host, or a server) and automation, `new` for a create. */
+/** One row per computer, authority (the paired host, or a server) and automation, `new` for a create. */
 export function automationEditorDraftKey(
   hostId: string,
   executionHost?: string,

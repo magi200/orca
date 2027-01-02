@@ -87,8 +87,13 @@ const savedCardSchema = z.object({
   sent: z.boolean().optional()
 })
 
+export function itemDraftHostId(itemKey: string): string {
+  const [hostKey = ''] = itemKey.split('\0')
+  return pairedHostIdOfBotsKey(hostKey) ?? hostKey
+}
+
 const cardRow = (itemKey: string): string =>
-  durableDraftRowKey(pairedHostIdOfBotsKey(itemKey) ?? '', 'itemAnswerCard', '', itemKey)
+  durableDraftRowKey(itemDraftHostId(itemKey), 'itemAnswerCard', '', itemKey)
 
 const cardOf = ({ askId, questions, sent }: Draft): string =>
   Object.keys(questions).length > 0 ? JSON.stringify({ askId, questions, sent }) : ''
