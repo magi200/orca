@@ -1,5 +1,4 @@
 import { useMemo, useState, useSyncExternalStore } from 'react'
-import { useShallow } from '@/store/shallow'
 import { toast } from 'sonner'
 import { ContextMenu, ContextMenuTrigger } from '@/components/ui/context-menu'
 import { HoverCardContent } from '@/components/ui/hover-card'
@@ -21,13 +20,9 @@ import {
 import type { Bot } from '#shared/bot-types'
 import type { FolderWorkspace } from '#shared/folder-workspaces/folder-workspace-types'
 import { getFolderWorkspaceHostIdentity } from '#shared/folder-workspaces/folder-workspace-worktree'
-import { folderWorkspaceKey } from '#shared/workspace/identity/workspace-scope'
 import { useTranslate, type Translate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
 import { extractPinnedVirtualRange } from '@/lib/list-interaction/pinned-virtual-range'
-import { structuredAgentSessionOwnerForTab } from '@/runtime/native-chat/session-ownership/structured-agent-session-owner'
-import { useAppStore } from '@/store'
-import { selectFrontTab } from '@/store/slices/tabs/active-tab-selection'
 import { BotAvatar } from '../../avatars/BotAvatar'
 import { BotHoverDetails, useBotRowDetails } from './BotHoverDetails'
 import { openBotHomePanelFromSidebar } from './BotRow'
@@ -144,7 +139,7 @@ function botPreviewFaceClassName(
       ? cn(
           ring === 'attention' ? ATTENTION_RING_CLASS_NAME : RING_GAP_CLASS_NAME,
           isCurrent
-            ? 'after:[--gap:var(--color-sidebar-foreground)]'
+            ? 'after:[--gap-width:2px] after:[--gap:var(--color-sidebar-foreground)]'
             : 'after:[--gap:var(--color-worktree-sidebar)]'
         )
       : isCurrent
@@ -159,31 +154,25 @@ const FACE_CLASS_NAME =
 
 // The gap sits inside the face so a 1.5px ring adds only 1.5px per side: neighbors 4px apart stay 1px clear.
 const RING_GAP_CLASS_NAME =
-  'ring-0 after:pointer-events-none after:absolute after:inset-0 after:rounded-full after:shadow-[inset_0_0_0_1px_var(--gap)]'
+  'ring-0 after:pointer-events-none after:absolute after:inset-0 after:rounded-full after:shadow-[inset_0_0_0_var(--gap-width,1px)_var(--gap)]'
 const ATTENTION_RING_CLASS_NAME =
-  'ring-0 after:pointer-events-none after:absolute after:inset-0 after:rounded-full after:shadow-[inset_0_0_0_1px_var(--gap),0_0_0_1.5px_var(--color-status-warning-text)]'
+  'ring-0 after:pointer-events-none after:absolute after:inset-0 after:rounded-full after:shadow-[inset_0_0_0_var(--gap-width,1px)_var(--gap),0_0_0_1.5px_var(--color-status-warning-text)]'
 
 export function BotCollapsedPreview({
   facts,
   pinned,
+  currentChatEntryId,
   onOpenBot,
   onRenameBot
 }: {
   facts: BotPreviewFact[]
   /** Pinned rows in the open list's order; group chats among them have no face. */
   pinned?: readonly { id: string }[]
+  currentChatEntryId: string | null
   onOpenBot: () => void
   onRenameBot: (entryKey: string) => void
 }) {
   const t = useTranslate()
-  const activeChat = useAppStore(
-    useShallow((state) => {
-      const tab = selectFrontTab(state)
-      return tab?.contentType === 'agent-session'
-        ? { workspaceId: tab.worktreeId, hostId: structuredAgentSessionOwnerForTab(state, tab) }
-        : null
-    })
-  )
   const [openCardKey, setOpenCardKey] = useState<string | null>(null)
   const [openMenuKey, setOpenMenuKey] = useState<string | null>(null)
   const [focusedFace, setFocusedFace] = useState<{ key: string; keyboard: boolean } | null>(null)
@@ -199,17 +188,7 @@ export function BotCollapsedPreview({
     const indexByKey = new Map(ordered.map(({ key }, index) => [key, index]))
     return { ordered, indexByKey }
   }, [facts, pinned])
-  const currentIndex = useMemo(() => {
-    if (!activeChat) {
-      return undefined
-    }
-    const index = ordered.findIndex(
-      ({ fact: { bot } }) =>
-        activeChat.workspaceId === folderWorkspaceKey(bot.folderWorkspaceId) &&
-        activeChat.hostId === bot.hostId
-    )
-    return index === -1 ? undefined : index
-  }, [activeChat, ordered])
+  const currentIndex = currentChatEntryId ? indexByKey.get(currentChatEntryId) : undefined
   const {
     previewRef,
     trackRef,
