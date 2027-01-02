@@ -5,7 +5,7 @@ import type { Repo } from '../../../shared/repository/repo-types'
 import type { WorktreeMeta } from '../../../shared/worktree/meta-types'
 import { worktreeMeta } from '../../persistence/__fixtures__/wsl-mover/wsl-mover-profile-rows'
 import { partialRuntimeStore } from '../../runtime/construction/test-context/runtime-store-partial-fixture'
-import { assertRemovalTargetNotOfficialOrca } from '../../runtime/workspaces/removal/runtime-worktree-removal-target'
+import { assertMayDeleteRemovalTarget } from '../../runtime/workspaces/removal/runtime-worktree-removal-target'
 import { executeWorktreeRemoval } from '../worktrees/removal/execute-worktree-removal'
 import type { WorktreeIpcContext } from '../worktrees/worktree-ipc-context'
 import { discoverWorkspaceCleanupRepo } from './workspace-cleanup-worktree-listing'
@@ -82,17 +82,39 @@ it("refuses to delete official Orca's workspace, from the window and from a comm
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the refusal reads only the store.
   const context = { store } as unknown as WorktreeIpcContext
   await expect(
-    executeWorktreeRemoval(context, { worktreeId: theirs, force: true }, repo, 'app', path, 'local')
+    executeWorktreeRemoval(
+      context,
+      { worktreeId: theirs, force: true, confirmedOtherApp: true },
+      repo,
+      'app',
+      path,
+      'local'
+    )
   ).rejects.toThrow('left it in place')
   await expect(
-    assertRemovalTargetNotOfficialOrca(store, { id: theirs, repoId: 'app', path }, repo, 'local')
+    assertMayDeleteRemovalTarget(store, { id: theirs, repoId: 'app', path }, repo, {
+      hostId: 'local',
+      confirmedOtherApp: true
+    })
   ).rejects.toThrow('left it in place')
   await expect(
-    assertRemovalTargetNotOfficialOrca(
+    assertMayDeleteRemovalTarget(
       store,
       { id: ours, repoId: 'app', path: ours.slice('app::'.length) },
       repo,
-      'local'
+      { hostId: 'local' }
     )
   ).resolves.toBeUndefined()
+})
+
+it("deletes another app's workspace elsewhere only after a person confirmed it", async () => {
+  const target = {
+    id: theirsElsewhere,
+    repoId: 'app',
+    path: theirsElsewhere.slice('app::'.length)
+  }
+  const mayDelete = (confirmedOtherApp?: boolean) =>
+    assertMayDeleteRemovalTarget(store, target, repo, { hostId: 'local', confirmedOtherApp })
+  await expect(mayDelete()).rejects.toThrow('Only a person can delete it')
+  await expect(mayDelete(true)).resolves.toBeUndefined()
 })
