@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { awaitingCurrentRequestsAuthority } from '../../../../../../src/shared/agent-session/requests/agent-session-current-requests'
-import type { StructuredAgentSessionState } from '../../../../../../src/shared/agent-session/view/live-read/structured-agent-session-reducer'
-import type { AgentStatusEntry } from '../../../../../../src/shared/agent-status/contracts/agent-status-types'
-import { parseAskFromStatus } from '../../../../../../src/shared/native-chat/input/native-chat-ask'
-import { nativeChatAskDismissKey } from '../../../../../../src/shared/native-chat/input/questions/native-chat-ask-dismiss-key'
-import { setBoundedScopeCacheEntry } from '../../../../../../src/shared/native-chat/input/composer/native-chat-scope-cache'
+import { awaitingCurrentRequestsAuthority } from '#shared/agent-session/requests/agent-session-current-requests'
+import type { StructuredAgentSessionState } from '#shared/agent-session/view/live-read/structured-agent-session-reducer'
+import type { AgentStatusEntry } from '#shared/agent-status/contracts/agent-status-types'
+import { parseAskFromStatus } from '#shared/native-chat/input/native-chat-ask'
+import { nativeChatAskDismissKey } from '#shared/native-chat/input/questions/native-chat-ask-dismiss-key'
+import { setBoundedScopeCacheEntry } from '#shared/native-chat/input/composer/native-chat-scope-cache'
 import {
   loadDurableDraftFields,
   readDurableDraftFields,
@@ -12,6 +12,7 @@ import {
   useDurableDraftField
 } from '../../../../drafts/durable-draft-fields'
 import { durableDraftRowKey } from '../../../../drafts/durable-draft-rows'
+import { hostOfTranscript } from '../../transcript/persistence/mobile-native-chat-transcript-store'
 import { actionableStructuredPrompts } from './mobile-structured-actionable-prompt'
 import type { MobileNativeChatAskDrafts } from './use-mobile-native-chat-ask-answers'
 
@@ -138,7 +139,10 @@ function save(
   setBoundedScopeCacheEntry(drafts, key, next)
 }
 
-const approvalWordsRow = (chat: string): string => durableDraftRowKey('approvalWords', '', chat)
+function approvalWordsRow(chat: string): string | null {
+  const hostId = hostOfTranscript(chat)
+  return hostId === null ? null : durableDraftRowKey(hostId, 'approvalWords', '', chat)
+}
 
 export function useMobileNativeChatDeclineWords(key: string | undefined) {
   const row = key === undefined ? null : approvalWordsRow(key.slice(0, key.lastIndexOf('\0')))
@@ -327,6 +331,9 @@ export function useRetireStructuredPromptDrafts(
     retireMobileNativeChatPromptDrafts(sessionKey, openKeys)
     // Not subscribed: this hook runs in the session screen, which must not render on every key press.
     const row = approvalWordsRow(sessionKey)
+    if (row === null) {
+      return
+    }
     let current = true
     void loadDurableDraftFields(row).then(() => {
       const { words } = readDurableDraftFields(row)

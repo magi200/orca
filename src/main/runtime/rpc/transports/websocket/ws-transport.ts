@@ -4,6 +4,7 @@ import type { Socket } from 'node:net'
 import { WebSocketServer, type WebSocket } from 'ws'
 import type { RpcTransport } from '../../transport'
 import { answerWithoutWebClient, createStaticWebClientHandler } from './static-web-client-handler'
+import { withMobileWebPage } from './mobile-web-page-handler'
 import {
   attachNodeWebSocketLifecycle,
   clearNodeWebSocketPreAuthTimer,
@@ -14,8 +15,8 @@ import {
 } from './node-websocket-lifecycle'
 import { RemoteRuntimeServerHeartbeat } from './remote-runtime-server-heartbeat'
 import { assertPortNotShadowingListener } from './shadowed-port-probe'
-import { REMOTE_RUNTIME_MAX_INBOUND_FRAME_BYTES } from '../../../../../shared/remote-runtime/remote-runtime-memory-limits'
-import { errorMessage } from '../../../../../shared/errors/error-message'
+import { REMOTE_RUNTIME_MAX_INBOUND_FRAME_BYTES } from '#shared/remote-runtime/remote-runtime-memory-limits'
+import { errorMessage } from '#shared/errors/error-message'
 import {
   classifyNetworkSource,
   normalizeSourceAddress,
@@ -228,7 +229,9 @@ export class WebSocketTransport implements RpcTransport {
     await assertPortNotShadowingListener(this.host, port)
     // Without an HTTP request listener, plain HTTP hangs instead of receiving 404 (#30100).
     const httpServer = createHttpServer(
-      this.staticRoot ? createStaticWebClientHandler(this.staticRoot) : answerWithoutWebClient
+      this.staticRoot
+        ? withMobileWebPage(createStaticWebClientHandler(this.staticRoot))
+        : answerWithoutWebClient
     )
 
     await new Promise<void>((resolve, reject) => {
