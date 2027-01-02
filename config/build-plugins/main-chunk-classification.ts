@@ -33,6 +33,7 @@ export type MainChunkGraphSets = {
   sessionScannerIds: Set<string>
   zodFreeWorkerIds: Set<string>
   zodLightWorkerIds: Set<string>
+  entryStaticIds: Set<string>
   zodIsolatedWorkerIds: Set<string>
   zodIsolatedStaticIds: Set<string>
   daemonIds: Set<string>
@@ -163,9 +164,13 @@ export function classifyMainBuildModule(
     return `${UNPACKED_CHUNK_PREFIX}cli-zod-light`
   }
   if (sets.zodLightWorkerIds.has(id)) {
-    return isMainStatic || sets.zodIsolatedStaticIds.has(id)
-      ? `${UNPACKED_CHUNK_PREFIX}workers-zod-light-startup`
-      : `${UNPACKED_CHUNK_PREFIX}workers-zod-light`
+    if (isMainStatic || sets.zodIsolatedStaticIds.has(id)) {
+      return `${UNPACKED_CHUNK_PREFIX}workers-zod-light-startup`
+    }
+    // Defer on-demand readers only when no other entry needs them at startup.
+    return isDesktopStatic || sets.entryStaticIds.has(id)
+      ? `${UNPACKED_CHUNK_PREFIX}workers-zod-light`
+      : `${UNPACKED_CHUNK_PREFIX}workers-zod-lazy`
   }
   if (
     sets.terminalEmulationIds.has(id) &&

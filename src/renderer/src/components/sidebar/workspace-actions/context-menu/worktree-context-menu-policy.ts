@@ -13,7 +13,7 @@ import type {
   WorkspaceStatusDefinition,
   Worktree
 } from '../../../../../../shared/worktree/types'
-import { belongsToOfficialOrca } from '../../../../../../shared/worktree/visibility/own-creation-record'
+import { belongsToOfficialOrca } from '#shared/worktree/visibility/own-creation-record'
 import { getProjectedWorktreeLineage } from '../../../../../../shared/worktree/lineage/workspace-lineage-graph'
 import { getWorkspaceStatus } from '../../../../../../shared/workspace/status/workspace-statuses'
 import { translate } from '@/i18n/i18n'
