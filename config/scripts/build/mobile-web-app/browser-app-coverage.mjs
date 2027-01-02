@@ -95,7 +95,7 @@ export const PHONE_MODULES = [
   'src/i18n/ui-language-preference',
   'src/theme/mobile-appearance',
   'src/host-credentials/host-credential-cleanup',
-  'src/home/HomeBottomNotices',
+  'src/home/use-home-sent-workspaces',
   'src/home/bots/home-shared-agents',
   'src/pairing/open-pairing-with-code',
   'src/navigation/use-app-screen-focus',

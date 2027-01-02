@@ -1,4 +1,6 @@
 import {
+  lazy,
+  Suspense,
   useCallback,
   useEffect,
   useEffectEvent,
@@ -20,6 +22,7 @@ import {
 } from '../../mobile-web-shell/browser-shell/browser-shell-geometry'
 import { LaunchPlaceRestore } from '../../navigation/restore/LaunchPlaceRestore'
 import { LAUNCH_PLACE_KEY, launchPlaceReady } from '../../navigation/restore/launch-place-session'
+import { useSentWorkspaces } from '../../new-workspace/sent/sent-workspaces'
 import { themedStyleSheet, useThemedStyles } from '../../theme/themed-styles'
 import { PageClientContext } from '../../transport/connection/page-client-context.web'
 import { publishAppNavigator, useAppNavigator } from '../app-navigation'
@@ -43,6 +46,19 @@ const kindOf = (route: { name: string }): ScreenKind => KINDS[route.name] ?? 'pu
 
 const storedLaunchPlace = Promise.resolve(browserStorage.read(LAUNCH_PLACE_KEY))
 
+const SentWorkspaceVisit = lazy(async () => ({
+  default: (await import('../../new-workspace/sent/SentWorkspaceVisit')).SentWorkspaceVisit
+}))
+
+function WorkspaceNotices() {
+  const sent = useSentWorkspaces()
+  return sent.length > 0 ? (
+    <Suspense fallback={null}>
+      <SentWorkspaceVisit />
+    </Suspense>
+  ) : null
+}
+
 export default function BrowserRootLayout() {
   const [home] = useState(openHomePage)
   useFollowDeviceUiLocale()
@@ -56,6 +72,7 @@ export default function BrowserRootLayout() {
                 <Navigator>
                   <ScreenStack depth={1} animated kindOf={kindOf} />
                 </Navigator>
+                <WorkspaceNotices />
                 <NewBuildNotice />
               </SideSafeArea>
             </SideRailProvider>
