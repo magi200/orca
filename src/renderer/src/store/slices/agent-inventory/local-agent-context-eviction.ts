@@ -12,7 +12,7 @@ type LocalAgentContextState = Pick<
   | 'pathFailureReason'
 >
 
-type LocalAgentContextEviction = {
+export type LocalAgentContextEviction = {
   removedContextKeys: ReadonlySet<string>
   detectedContextKey: string | null
   legacyDetectContextKey: string | null

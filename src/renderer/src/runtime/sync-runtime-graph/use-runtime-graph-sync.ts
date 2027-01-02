@@ -1,7 +1,7 @@
 import {
   rendererStatusBackendReady,
   startRendererStatusPublication
-} from './renderer-status-publication'
+} from '../agent-status/renderer-status-publication'
 import { useEffect } from 'react'
 import { getSystemPrefersDarkSnapshot } from '../../hooks/theme/use-system-prefers-dark'
 import { resetRuntimeGraphSyncForBackendRestart } from './graph-state'

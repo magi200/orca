@@ -9,13 +9,7 @@ import {
 import { bulkPathspecCommands, gitReportedPath } from '../git-pathspec'
 import { assertPathsWithinWorktree, bulkDiscardChanges } from './discard-changes'
 import { bulkUnstageFiles } from './staging'
-import {
-  captureDiscardWorktreeSnapshot,
-  ignoreAbsence,
-  isInRealFolders,
-  parentGitPaths,
-  worktreeHostPaths
-} from './tracked-restore-guard'
+import { ignoreAbsence, parentGitPaths, worktreeHostPaths } from './tracked-restore-guard'
 import { iterateNulDelimitedFields } from '#shared/git/commands/nul-delimited-fields'
 import { StatusPorcelainParser } from '#shared/git/status/git-status-porcelain-parser'
 import { unmergedRecordPath } from '#shared/git/status/git-status-conflict-entries'
@@ -54,7 +48,7 @@ async function readWorktreeChangedPaths(
   worktreePath: string,
   filePaths: readonly string[],
   options: GitRuntimeOptions
-) {
+): Promise<WorktreeChangedPaths> {
   const changed = new Set<string>()
   const reported = new Set<string>()
   const stagedDeletes = new Set<string>()
@@ -72,7 +66,6 @@ async function readWorktreeChangedPaths(
       }
     }
   }
-  const findChangedPaths = await captureDiscardWorktreeSnapshot(worktreePath, filePaths, options)
   for (const args of bulkPathspecCommands(STATUS_ARGS, filePaths, worktreePath, options)) {
     const { stdout } = await gitExecFileAsync(args, gitOptionsForWorktree(worktreePath, options))
     const parser = new StatusPorcelainParser()
@@ -113,12 +106,12 @@ async function readWorktreeChangedPaths(
       changed.add(deleted)
     }
   }
-  return { changed, reported, stagedDeletes, findChangedPaths }
+  return { changed, reported, stagedDeletes }
 }
 
-type OccupiedDelete = 'reported-edit' | 'unreported-file' | 'restored-as-old-name'
+type OccupiedDelete = 'reported-edit' | 'unreported-file'
 
-/** Staged deletions whose path still opens a file, which a case-insensitive disk lists under another spelling, and new spellings that restoring the old one covers. */
+/** Staged deletions whose path still opens a file, which a case-insensitive disk lists under another spelling. */
 async function findOccupiedStagedDeletes(
   worktreePath: string,
   { changed, reported, stagedDeletes }: WorktreeChangedPaths,
@@ -129,11 +122,20 @@ async function findOccupiedStagedDeletes(
   const presentBySpelling = Map.groupBy(presentPaths, foldPath)
   const { toHostPath } = worktreeHostPaths(worktreePath, options)
   const statPath = (gitPath: string) => lstatBigInt(toHostPath(gitPath)).catch(ignoreAbsence)
+  // A path under a symlinked folder opens a file elsewhere, not a case alias of this one.
+  const isInRealFolders = async (gitPath: string): Promise<boolean> => {
+    for (const parent of parentGitPaths(gitPath)) {
+      if (!(await statPath(parent))?.isDirectory()) {
+        return false
+      }
+    }
+    return true
+  }
 
   const occupied = new Map<string, OccupiedDelete>()
   await forEachWithConcurrency([...stagedDeletes], 16, async (gitPath) => {
     const target = changed.has(gitPath) ? undefined : await statPath(gitPath)
-    if (!target || target.isDirectory() || !(await isInRealFolders(gitPath, toHostPath))) {
+    if (!target || target.isDirectory() || !(await isInRealFolders(gitPath))) {
       return
     }
     for (const candidate of presentBySpelling.get(foldPath(gitPath)) ?? []) {
@@ -142,9 +144,6 @@ async function findOccupiedStagedDeletes(
         // Restoring over the renamed file loses only its unstaged edits.
         if (changed.has(candidate)) {
           occupied.set(gitPath, 'reported-edit')
-        } else {
-          // Restoring the old name rewrites this same file, so there is nothing left to clean.
-          occupied.set(candidate, 'restored-as-old-name')
         }
         return
       }
@@ -166,7 +165,7 @@ export async function discardStagedChanges(
     return { keptWorktreePaths: [] }
   }
   const status = await readWorktreeChangedPaths(worktreePath, selectedPaths, options)
-  const { changed, reported, findChangedPaths } = status
+  const { changed, reported } = status
   const occupied = await findOccupiedStagedDeletes(worktreePath, status, options)
   const reportedPath = (filePath: string): string =>
     gitReportedPath(filePath, worktreePath, options)
@@ -179,17 +178,6 @@ export async function discardStagedChanges(
     return changed.has(gitPath) || occupied.get(gitPath) === 'unreported-file'
   })
   await bulkUnstageFiles(worktreePath, selectedPaths, options)
-  const savedDuringUnstage = new Set(await findChangedPaths(discardPaths))
-  const { refused } = await bulkDiscardChanges(
-    worktreePath,
-    discardPaths.filter((filePath) => !savedDuringUnstage.has(filePath)),
-    { ...options, findChangedPaths }
-  )
-  return {
-    keptWorktreePaths: [
-      ...keptWorktreePaths,
-      ...savedDuringUnstage,
-      ...refused.map(({ path }) => path)
-    ]
-  }
+  const { refused } = await bulkDiscardChanges(worktreePath, discardPaths, options)
+  return { keptWorktreePaths: [...keptWorktreePaths, ...refused.map(({ path }) => path)] }
 }

@@ -115,7 +115,7 @@ async function endCheckSession(
     const second = await initialize(request, protocolVersion)
     await second.body?.cancel()
     const secondId = second.headers.get('mcp-session-id')
-    if (!second.ok || !secondId) {
+    if (!secondId) {
       return
     }
     sharesSessionId.set(request.url, secondId === sessionId)

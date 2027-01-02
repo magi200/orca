@@ -17,7 +17,6 @@ import {
   IKittyCommand,
   IPendingTransmission,
   IKittyImageData,
-  IVirtualPlacement,
   KittyPixelConstants,
   parseKittyCommand
 } from './KittyGraphicsTypes';
@@ -71,8 +70,6 @@ export class KittyGraphicsHandler implements IApcHandler, IResetHandler, IDispos
   // When a chunk arrives with no i=, this key is used to find the pending upload.
   private _lastPendingKey: number | undefined;
 
-  private _reloads: Promise<void> = Promise.resolve();
-
   constructor(
     private readonly _opts: IImageAddonOptions,
     private readonly _renderer: ImageRenderer,
@@ -83,11 +80,6 @@ export class KittyGraphicsHandler implements IApcHandler, IResetHandler, IDispos
     this._maxEncodedBytes = Math.ceil(this._opts.kittySizeLimit * 4 / 3);
     // ensure we preallocate more than configured limit while using 4mb initial size.
     this._initialEncodedBytes = Math.min(Constants.DECODER_INITIAL_DATA, this._maxEncodedBytes);
-    this._kittyStorage.onPlacementNeedsPixels = (image, placement) => {
-      placement.loading = true;
-      // One at a time: each decodes at full size before it shrinks.
-      this._reloads = this._reloads.then(() => this._reloadVirtual(image, placement));
-    };
   }
 
   public reset(): void {
@@ -662,10 +654,7 @@ export class KittyGraphicsHandler implements IApcHandler, IResetHandler, IDispos
       // is the correct behavior (client asked for "behind text").
       const zIndex = cmd.zIndex ?? 0;
       const layer: ImageLayer = zIndex < 0 ? 'bottom' : 'top';
-      const origin = cmd.screenRow && cmd.screenColumn
-        ? { x: Math.max(1, Math.min(cmd.screenColumn, this._coreTerminal.cols)) - 1, y: Math.max(1, Math.min(cmd.screenRow, this._coreTerminal.rows)) - 1 }
-        : undefined;
-      this._kittyStorage.addImage(image.id, placed, layer, zIndex, cmd.placementId ?? 0, origin);
+      this._kittyStorage.addImage(image.id, placed, layer, zIndex, cmd.placementId ?? 0);
 
       // Kitty cursor movement
       // Per spec: cursor placed at first column after last image column,
@@ -736,39 +725,16 @@ export class KittyGraphicsHandler implements IApcHandler, IResetHandler, IDispos
     return Math.ceil(pixels / cellSize) > cells ? pixels - 1 : pixels;
   }
 
-  // Orca: crops to the shown pixels and shrinks them to the box, which a screenshot exceeds many times over. Takes ownership of `bitmap`.
-  private _fitVirtual(bitmap: ImageBitmap, cmd: IKittyCommand, scale: number): ImageBitmap {
+  // Keep the uncropped path synchronous to preserve its parser scheduling.
+  private _cropImage(bitmap: ImageBitmap, cmd: IKittyCommand): ImageBitmap | Promise<ImageBitmap> {
     const { x, y, width, height } = this._sourceRect(bitmap, cmd);
-    const w = Math.max(1, Math.round(width * scale));
-    const h = Math.max(1, Math.round(height * scale));
-    if (w === bitmap.width && h === bitmap.height) return bitmap;
-    const canvas = new OffscreenCanvas(w, h);
-    // Out of GPU memory, as in _renderPlacement.
-    const ctx = canvas.getContext('2d', { willReadFrequently: true });
-    if (!ctx) throw new Error('Failed to create placement canvas context');
-    ctx.imageSmoothingQuality = 'high';
-    ctx.drawImage(bitmap, x, y, width, height, 0, 0, w, h);
-    bitmap.close();
-    return canvas.transferToImageBitmap();
-  }
-
-  /** Orca: decodes a placement again once its cells show and its pixels are gone or too coarse. */
-  private async _reloadVirtual(image: IKittyImageData, placement: IVirtualPlacement): Promise<void> {
-    const generation = this._generation;
-    let bitmap: ImageBitmap | undefined;
-    try {
-      if (this._kittyStorage.getImage(image.id) !== image) return;
-      bitmap = await this._createBitmap(image);
-      if (generation !== this._generation || this._kittyStorage.getImage(image.id) !== image) throw new Error('image decode canceled');
-      const scale = this._kittyStorage.virtualScale(placement);
-      bitmap = this._fitVirtual(bitmap, placement.cmd, scale);
-      if (this._kittyStorage.reloadPlacement(image.id, placement, bitmap, scale)) bitmap = undefined;
-    } catch {
-      this._kittyStorage.refusePlacement(placement);
-    } finally {
-      bitmap?.close();
-      placement.loading = false;
+    if (width !== bitmap.width || height !== bitmap.height) {
+      return createImageBitmap(bitmap, x, y, width, height).then(cropped => {
+        bitmap.close();
+        return cropped;
+      });
     }
+    return bitmap;
   }
 
   private _sourceRect(bitmap: ImageBitmap, cmd: IKittyCommand): { x: number; y: number; width: number; height: number } {
@@ -810,18 +776,19 @@ export class KittyGraphicsHandler implements IApcHandler, IResetHandler, IDispos
     try {
       bitmap = await this._createBitmap(image);
       if (!isCurrent()) throw new Error('image decode canceled');
+      const cropped = this._cropImage(bitmap, cmd);
+      bitmap = cropped instanceof Promise ? await cropped : cropped;
+
       const cw = this._renderer.dimensions?.css.cell.width || CELL_SIZE_DEFAULT.width;
       const ch = this._renderer.dimensions?.css.cell.height || CELL_SIZE_DEFAULT.height;
-      const { width: sourceWidth, height: sourceHeight } = this._sourceRect(bitmap, cmd);
-      const box = { ...this._placementGrid({ width: sourceWidth, height: sourceHeight }, cmd, cw, ch), sourceWidth, sourceHeight };
-      const scale = this._kittyStorage.virtualScale(box);
-      bitmap = this._fitVirtual(bitmap, cmd, scale);
+      const { cols, rows } = this._placementGrid(bitmap, cmd, cw, ch);
 
       if (bitmap.width * bitmap.height > this._opts.pixelLimit) {
         throw new Error('image exceeds pixel limit');
       }
 
-      this._kittyStorage.addVirtualPlacement(image.id, bitmap, { ...box, placementId: cmd.placementId ?? 0, storageId: undefined, cmd, scale });
+      if (!isCurrent()) throw new Error('image decode canceled');
+      this._kittyStorage.addVirtualPlacement(image.id, cmd.placementId ?? 0, bitmap, cols, rows);
       bitmap = undefined;  // ownership transferred to storage
       if (replaces) this._kittyStorage.discardVirtualPlacements(image.id, cmd.placementId ?? 0);
       return true;

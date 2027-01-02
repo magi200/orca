@@ -23,11 +23,7 @@ import {
   readJournalDomainSubmissionBody,
   type JournalDomainSubmissionTarget
 } from '../submissions/journal-domain-submission-records'
-import {
-  cameBackQueuePosition,
-  insertJournalDomainQueueRow,
-  journalDomainQueueRow
-} from '../journal-domain-queue-rows'
+import { insertJournalDomainQueueRow, journalDomainQueueRow } from '../journal-domain-queue-rows'
 import {
   journalDomainInputCommit,
   appendJournalDomainInputCommit,
@@ -171,10 +167,7 @@ function holdUnsent(
   const batch = selected
     .filter(({ submission, attemptSequence }) =>
       unrun
-        ? (isUnansweredHandedOverSubmission(submission) ||
-            (unrun !== true &&
-              unrun.only !== undefined &&
-              isQueuedAgentJournalSubmission(submission))) &&
+        ? isUnansweredHandedOverSubmission(submission) &&
           (unrun === true || journalSubmissionSelected(unrun, () => result.cursor)(submission))
         : isQueuedAgentJournalSubmission(submission) &&
           (hold.cause === 'hostRestarted'
@@ -187,6 +180,12 @@ function holdUnsent(
   if (batch.length === 0) {
     return result
   }
+  const first = db
+    .prepare(
+      'SELECT MIN(position) AS position FROM journal_queue_cards WHERE session_id=? AND epoch=?'
+    )
+    .get(target.sessionId, target.epoch)
+  let position = Math.min(0, Number(first?.position ?? 0)) - batch.length
   const returned = hold.cause === 'chatClosed' ? hold.returned : undefined
   const held =
     returned ??
@@ -248,18 +247,17 @@ function holdUnsent(
         const hasTargetOpts = Object.keys(submission.targetSelection?.options ?? {}).length > 0
         const h = attempt.admission.providerHandle
         const optsAgent = h ? (h.kind === 'opaque' ? h.agent : h.kind) : undefined
-        const queuedSequence = submission.submittedSequence ?? 0
         const card = {
           messageId: submission.clientMessageId,
           body,
-          position: cameBackQueuePosition(db, target, queuedSequence),
+          position: position++,
           fingerprint: agentSessionSendBodyFingerprint(target.sessionId, body),
           state: returned ? ('returned' as const) : ('waiting' as const),
           holdReason: null,
           returnedReason: returned ? returned.reason : null,
           returnedRejection: returned ? returned.rejection : null,
           consumedAs: null,
-          queuedAt: { epoch: target.epoch, sequence: queuedSequence },
+          queuedAt: { epoch: target.epoch, sequence: submission.submittedSequence ?? 0 },
           deliveryMode: 'queue' as const,
           unattended: !attempt.admittedPersonal,
           ...(!hasTargetOpts && attempt.admission.options

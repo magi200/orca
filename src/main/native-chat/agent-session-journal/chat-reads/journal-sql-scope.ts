@@ -3,8 +3,8 @@ import type { SqliteRow } from '../../../sqlite/sqlite-statement'
 import type { AgentJournalRenderItem } from '#shared/agent-session/journal/agent-session-journal-types'
 import { hydrateJournalStoredItem } from '../items/journal-stored-output-rows'
 
-type JournalSqlReadWork = { rows: number; decodedBytes: number; windowSequences?: number }
-type JournalSqlIndexValues = {
+export type JournalSqlReadWork = { rows: number; decodedBytes: number; windowSequences?: number }
+export type JournalSqlIndexValues = {
   encode: (value: unknown, collection: string, key: string) => string
   decode: <T>(json: string) => T
   forget: (collection: string, key?: string) => void

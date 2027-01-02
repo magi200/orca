@@ -6,7 +6,6 @@ import { downloadedMegabytesCaption } from '../../mobile-web-shell/presentation/
 import { spacing, type } from '../../theme/mobile-theme'
 import { themedStyleSheet, useThemedStyles } from '../../theme/themed-styles'
 import { useMobileColors } from '../../theme/use-mobile-color-scheme'
-import { ReadFirst } from '../../components/bottom-drawer/ReadFirst'
 import { fileExplorerStylesSheet } from './mobile-file-explorer-styles'
 import {
   dismissUpload,
@@ -70,7 +69,7 @@ export function MobileFileExplorerUploadRow({
 
   const problem = failed || unconfirmed
   return (
-    <ReadFirst alike style={[styles.row, own.row, { paddingLeft }]}>
+    <View style={[styles.row, own.row, { paddingLeft }]}>
       <Pressable
         style={({ pressed }) => [own.main, pressed && actionable && styles.rowPressed]}
         disabled={!actionable}
@@ -131,7 +130,7 @@ export function MobileFileExplorerUploadRow({
           <X size={16} color={colors.textMuted} />
         </Pressable>
       ) : null}
-    </ReadFirst>
+    </View>
   )
 }
 

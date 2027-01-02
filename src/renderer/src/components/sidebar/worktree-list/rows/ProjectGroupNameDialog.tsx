@@ -8,7 +8,6 @@ import {
   DialogHeader,
   DialogTitle
 } from '@/components/ui/dialog'
-import { useCancelledDialogFocus } from '@/components/dismiss/use-cancelled-dialog-focus'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -41,12 +40,6 @@ export function ProjectGroupNameDialog({
   const [submitting, setSubmitting] = useState(false)
   const [previousOpenState, setPreviousOpenState] = useState({ open, initialName })
   const mountedRef = useRef(true)
-  const { markCancelled, focusProps } = useCancelledDialogFocus()
-  // After a save, too, nothing else takes the keyboard.
-  const close = useCallback((): void => {
-    markCancelled()
-    onOpenChange(false)
-  }, [markCancelled, onOpenChange])
   const trimmedName = name.trim()
 
   const handleDialogContentRef = useCallback((node: HTMLDivElement | null): void => {
@@ -81,7 +74,7 @@ export function ProjectGroupNameDialog({
       try {
         await onSubmit(trimmedName)
         if (mountedRef.current) {
-          close()
+          onOpenChange(false)
         }
       } catch (error) {
         console.error('Failed to save project group name:', error)
@@ -90,18 +83,16 @@ export function ProjectGroupNameDialog({
         }
       }
     },
-    [close, onSubmit, submitting, trimmedName, setAttempted]
+    [onOpenChange, onSubmit, submitting, trimmedName, setAttempted]
   )
 
   return (
-    <Dialog open={open} onOpenChange={(next) => (next ? onOpenChange(true) : close())}>
+    <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
         ref={handleDialogContentRef}
         className="max-w-sm sm:max-w-sm"
         onInteractOutside={preventOutsideDismissWhenDirty(() => name !== initialName)}
-        onCloseAutoFocus={focusProps.onCloseAutoFocus}
         onOpenAutoFocus={(event) => {
-          focusProps.onOpenAutoFocus()
           event.preventDefault()
           inputRef.current?.focus()
           inputRef.current?.select()
@@ -127,7 +118,7 @@ export function ProjectGroupNameDialog({
             {nameError.hint}
           </div>
           <DialogFooter>
-            <Button type="button" variant="outline" size="sm" onClick={close}>
+            <Button type="button" variant="outline" size="sm" onClick={() => onOpenChange(false)}>
               {t('auto.components.sidebar.ProjectGroupNameDialog.d99a034073', 'Cancel')}
             </Button>
             <Button type="submit" size="sm" disabled={submitting}>

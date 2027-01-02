@@ -35,13 +35,10 @@ function buildPosixBranch(
   return `if ${paneGuard}${homeGuard}[ -f ${posixScript} ] && [ -r ${posixScript} ] && [ -x ${posixScript} ]; then ${parentCapture}/bin/sh ${posixScript}; else ${missingScriptFallback}; fi`
 }
 
-// Claude echoes this command after /compact, so keep it short; exit before the drain, as stdin may stay open outside Orca.
+// Claude echoes this command after /compact and the event is rare, so it stays short and unguarded.
 export function wrapRuntimeHomePosixHookCommand(scriptBaseName: string): string {
   assertManagedScriptBaseName(scriptBaseName)
-  const branch = buildPosixBranch(scriptBaseName, POSIX_HOOK_STDIN_DRAIN_COMMAND, {
-    requireHome: true
-  })
-  return `${POSIX_ORCA_PANE_GUARD} || exit 0; ${branch}`
+  return buildPosixBranch(scriptBaseName, POSIX_HOOK_STDIN_DRAIN_COMMAND, { requireHome: true })
 }
 
 export function usesPosixExecHookDrain(scriptBaseName: string): boolean {

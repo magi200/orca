@@ -5,24 +5,19 @@ import { runMcpCommandBridge, type McpCommandLaunchInput } from './mcp-command-l
 const MCP_STDIO_TARGET_ENV = 'ORCA_MCP_STDIO_TARGET'
 const MAX_TARGET_CHUNKS = 128
 
-/** The server to start, as Orca wrote it: in one variable, or in numbered ones where it was too long. */
-function readEnvTargetText(): string {
-  const whole = process.env[MCP_STDIO_TARGET_ENV] ?? ''
-  if (whole) {
-    return whole
-  }
-  const parts: string[] = []
-  for (let i = 0; i < MAX_TARGET_CHUNKS; i += 1) {
-    const chunk = process.env[`${MCP_STDIO_TARGET_ENV}_${i}`]
-    if (chunk === undefined) {
-      break
+function readEnvTarget(): McpCommandLaunchInput | null {
+  let raw = process.env[MCP_STDIO_TARGET_ENV] ?? ''
+  if (!raw) {
+    const parts: string[] = []
+    for (let i = 0; i < MAX_TARGET_CHUNKS; i += 1) {
+      const chunk = process.env[`${MCP_STDIO_TARGET_ENV}_${i}`]
+      if (chunk === undefined) {
+        break
+      }
+      parts.push(chunk)
     }
-    parts.push(chunk)
+    raw = parts.join('')
   }
-  return parts.join('')
-}
-
-function parseTarget(raw: string): McpCommandLaunchInput | null {
   if (!raw) {
     return null
   }
@@ -58,7 +53,7 @@ function parseTarget(raw: string): McpCommandLaunchInput | null {
 
 /** Runs `orca mcp stdio-bridge` from `ORCA_MCP_STDIO_TARGET` env or `[--] <command> [args...]`. */
 export async function runMcpStdioBridge(argv: readonly string[], cwd: string): Promise<void> {
-  let target = parseTarget(readEnvTargetText())
+  let target = readEnvTarget()
   if (!target) {
     const [command, ...args] = argv[0] === '--' ? argv.slice(1) : argv
     if (!command) {

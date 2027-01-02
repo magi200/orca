@@ -4,8 +4,6 @@ import { applySidebarIntroUpdate } from '#shared/settings/sidebar-sections-intro
 import { useAppStore } from '@/store/index'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { defineFixture } from '../../../component-fixtures/component-fixture'
-import { useCornerCards } from '@/lib/notifications/corner-card-turns'
-import { NotificationCardStack } from '../../notifications/NotificationCardStack'
 import { SidebarSectionsIntroHost } from '../sections-intro/SidebarSectionsIntroHost'
 import { useLauncherIntro } from './launcher-intro'
 import SidebarWorkspaceOptionsMenu from '../worktree-list/controls/SidebarWorkspaceOptionsMenu'
@@ -33,21 +31,13 @@ function HostShot(): React.JSX.Element {
         </div>
       ) : null}
       <SidebarSectionsIntroHost />
-      <NotificationCardStack>
-        <UnifiedSidebarIntroHost />
-      </NotificationCardStack>
+      <UnifiedSidebarIntroHost />
     </div>
   )
 }
 
 function saveSettingsInMemory(failOnce: boolean): void {
   useLauncherIntro.setState(useLauncherIntro.getInitialState())
-  // Skips the break a promotion waits for.
-  useCornerCards.setState({
-    current: 'unified-sidebar-intro',
-    waiting: new Set(['unified-sidebar-intro']),
-    orcaUpdateShowing: false
-  })
   window.api.settings.set = async (patch) => {
     if (failOnce && patch.unifiedSidebarView?.workspaces === false) {
       failOnce = false
@@ -63,7 +53,12 @@ function saveSettingsInMemory(failOnce: boolean): void {
 
 const settle = (): Promise<void> => new Promise((resolve) => setTimeout(resolve, 350))
 
-const host = (saved: Partial<GlobalSettings>, presses: string[] = [], failOnce = false) =>
+const host = (
+  saved: Partial<GlobalSettings>,
+  presses: string[] = [],
+  failOnce = false,
+  after?: Partial<GlobalSettings>
+) =>
   defineFixture({
     width: 420,
     store: {
@@ -82,6 +77,10 @@ const host = (saved: Partial<GlobalSettings>, presses: string[] = [], failOnce =
           ?.click()
         await settle()
       }
+      if (after) {
+        await window.api.settings.set(after)
+        await settle()
+      }
     }
   })
 
@@ -93,6 +92,9 @@ export const seenSections = host(SEEN)
 export const newProfile = host({ sidebarSectionsIntro: 'new' })
 export const turnedOffBefore = host({ ...NEVER_SEEN, experimentalUnifiedSidebar: false })
 export const notNow = host(NEVER_SEEN, ['Not now'])
+export const turnedOnAfterNotNow = host(NEVER_SEEN, ['Not now'], false, {
+  experimentalUnifiedSidebar: true
+})
 export const triedIt = host(NEVER_SEEN, ['Try it'])
 export const showedThreads = host({ ...NEVER_SEEN, showProjectsSection: false }, [
   'Try it',

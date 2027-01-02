@@ -7,7 +7,7 @@ import type { RpcFailure } from '../../transport/rpc/rpc-wire-types'
 import { isMarkdownPath } from '../explorer/file-tree'
 import { isTerminalArtifactGrantError } from '../terminal-artifacts/terminal-artifact-grant-error'
 
-type MobileFilePreviewTextKind = 'html' | 'markdown' | 'svg' | 'text'
+export type MobileFilePreviewTextKind = 'html' | 'markdown' | 'svg' | 'text'
 
 export type MobileFilePreviewResult =
   | { status: 'ready'; kind: 'media'; media: MobileFileMedia }
@@ -72,7 +72,7 @@ export function terminalArtifactPreviewChangedError(): MobileFilePreviewResult {
     status: 'error',
     message: translate(
       'files.filePreviewResponse.fileChanged',
-      'File changed on your computer. Reload preview before saving'
+      'File changed on desktop. Reload preview before saving'
     ),
     reconnect: false
   }
@@ -122,7 +122,7 @@ export function previewError(message: string): MobileFilePreviewResult {
       status: 'error',
       message: translate(
         'files.filePreviewResponse.filesystemUnreachable',
-        "Unable to reach your computer's files"
+        'Unable to reach the desktop filesystem'
       ),
       reconnect: true
     }
@@ -243,7 +243,7 @@ function normalizeTextPreviewResult(
   }
 }
 
-export function textKindForPreviewPath(relativePath: string): MobileFilePreviewTextKind {
+function textKindForPreviewPath(relativePath: string): MobileFilePreviewTextKind {
   const artifactKind = classifyMobileArtifact(relativePath)
   if (artifactKind === 'html') {
     return 'html'

@@ -31,15 +31,14 @@ export function journalDomainInputEligibility(
     const displayed = work.isCurrentItem(item.itemId) ? context.displayed(item.itemId) : null
     return displayed ? [displayed] : []
   })
-  const handover = context.enteredSubmissions(work.handingOver).filter(work.scope.owesSend)
   return {
     blocked: journalDomainInputRecordBlocked(record),
     record,
     context,
     work,
     prompts,
-    pending: context.firstQueuedInput(handover),
-    handover,
+    pending: context.firstQueuedInput(),
+    handover: [...context.enteredSubmissions()].filter((send) => work.owesSend(send)),
     activeTurnId: activeTurn?.turnId,
     activeTurnItemId: activeTurn?.item.itemId
   }
@@ -77,7 +76,7 @@ export function journalDomainResolvedInputEligibility(
     record,
     context,
     prompts: work.actionablePrompts,
-    pending: context.firstQueuedInput(work.owedEnteredSubmissions),
+    pending: context.firstQueuedInput(),
     handover: work.owedEnteredSubmissions,
     activeTurnId: work.activeTurn?.turnId,
     activeTurnItemId: work.activeTurn?.item.itemId

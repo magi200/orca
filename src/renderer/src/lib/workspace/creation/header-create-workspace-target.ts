@@ -58,23 +58,14 @@ export function getHeaderCreateWorkspaceTarget(
 /** A project header's Create: the composer seeded with its repo, pinned to its host when its rows all sit there. */
 export function openHeaderCreateComposer(
   repo: Repo,
-  {
-    pinHost,
-    hostLocalized,
-    startsChat
-  }: {
-    pinHost: boolean
-    hostLocalized?: boolean
-    /** Opens where new chats start instead of always asking for a new workspace. */
-    startsChat?: boolean
-  }
+  { pinHost, hostLocalized }: { pinHost: boolean; hostLocalized?: boolean }
 ): void {
   const { repos, projectHostSetups, settings, openModal } = useAppStore.getState()
   const hasDefaultWorktreeHost =
     normalizeDefaultWorktreeHostId(settings?.defaultWorktreeHostId) !== null
   openModal('new-workspace-composer', {
     initialRepoId: repo.id,
-    ...(startsChat ? {} : { startsWorkspace: true }),
+    startsWorkspace: true,
     ...(pinHost
       ? getHeaderCreateWorkspaceTarget(repo, repos, projectHostSetups, {
           hostLocalized,

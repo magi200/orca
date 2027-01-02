@@ -8,7 +8,7 @@ export type EditorModelRegistryBridge = {
   register(registry: EditorModelRegistry): () => void
 }
 
-function createEditorModelRegistry(): EditorModelRegistryBridge {
+export function createEditorModelRegistry(): EditorModelRegistryBridge {
   let registration: { registry: EditorModelRegistry } | null = null
   const listeners = new Set<() => void>()
   const notify = (): void => {

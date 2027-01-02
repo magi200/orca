@@ -153,20 +153,10 @@ export function releaseRendererPtyVisibilityClaim(owner: RendererPtyVisibilityCl
   }
 }
 
-/** Re-send still-held delivery interest, hidden, and visible claims after main clears per-window state on port replacement or watchdog heal; `only` limits it to one terminal. */
-export function resyncRendererPtyVisibilityClaims(only?: string): void {
+/** Re-send still-held delivery interest, hidden, and visible claims after main clears per-window state on port replacement or watchdog heal. */
+export function resyncRendererPtyVisibilityClaims(): void {
   // Interest and hidden claims first so a visible resync cannot reveal a hidden window or starve sidecar watchers.
-  resyncPtyDeliveryInterest(only)
-  if (only !== undefined) {
-    const claims = hiddenClaims.get(only)
-    if (claims) {
-      sendHiddenState(only, true, claims.graphics > 0, claims.mounted > 0)
-    }
-    if (visibleClaimCounts.has(only)) {
-      sendVisibility(only, true)
-    }
-    return
-  }
+  resyncPtyDeliveryInterest()
   for (const [ptyId, claims] of hiddenClaims) {
     sendHiddenState(ptyId, true, claims.graphics > 0, claims.mounted > 0)
   }

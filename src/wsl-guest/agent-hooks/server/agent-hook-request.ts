@@ -142,12 +142,7 @@ export async function handleRelayHookRequest(
         options.providerNormalization.normalize(options.state, source, hookBody, options.env, {
           deferCompactOwnershipToClient: true,
           deferRowRestatementToClient: true,
-          ...(customRoute
-            ? {
-                agentTypeOverride: customRoute.agentId,
-                ...(customRoute.harness ? { harness: customRoute.harness } : {})
-              }
-            : {}),
+          ...(customRoute ? { agentTypeOverride: customRoute.agentId } : {}),
           admitOpenCodeTui: (identity) => {
             const admission = admitRelayOpenCodeTui(options, identity)
             admittedOpenCodeTuiOwner = admission === true

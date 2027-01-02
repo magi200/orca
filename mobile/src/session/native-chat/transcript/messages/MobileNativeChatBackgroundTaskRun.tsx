@@ -1,17 +1,9 @@
-import { useRef, useState } from 'react'
-import {
-  Pressable,
-  ScrollView,
-  type ScrollViewInstance,
-  StyleSheet,
-  Text,
-  View
-} from 'react-native'
+import { useState } from 'react'
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
 import type { NativeChatBackgroundTaskBlock } from '#shared/native-chat/native-chat-types'
 import { nativeChatBackgroundTaskRun } from '#shared/native-chat/transcript/turns/native-chat-background-task-run'
 import { ChevronRight, CircleAlert } from 'lucide-react-native'
 import { BottomDrawer } from '../../../../components/bottom-drawer/BottomDrawer'
-import { SheetTopFade } from '../../../../components/bottom-drawer/sheet-top-fade'
 import { SheetHeader } from '../../../../components/nav-bar/SheetHeader'
 import { INLINE_TEXT_SELECTION } from '../../../../platform/text-selection/inline-text-selection'
 import { pressedStyle, radii, spacing, type, typography } from '../../../../theme/mobile-theme'
@@ -46,7 +38,6 @@ export function MobileNativeChatBackgroundTaskRun({
   const styles = useThemedStyles(stylesSheet)
   const t = useMobileTranslation()
   const [sheet, setSheet] = useState<'closed' | 'open' | 'closing'>('closed')
-  const list = useRef<ScrollViewInstance>(null)
   const row = nativeChatBackgroundTaskRun(block, mobileBackgroundTaskSay(t))
   const meta = chatMetaType(fontScale)
   const working = row.dotState === 'working'
@@ -129,12 +120,7 @@ export function MobileNativeChatBackgroundTaskRun({
           onAfterClose={() => setSheet((current) => (current === 'closing' ? 'closed' : current))}
         >
           <SheetHeader title={label} subtitle={sheetSubtitle} onClose={() => setSheet('closing')} />
-          <SheetTopFade list={list} />
-          <ScrollView
-            ref={list}
-            style={styles.sheetScroll}
-            contentContainerStyle={styles.sheetBody}
-          >
+          <ScrollView style={styles.sheetScroll} contentContainerStyle={styles.sheetBody}>
             {fullCommand ? (
               <>
                 <Text style={[styles.sheetSection, chatRowType(fontScale)]}>

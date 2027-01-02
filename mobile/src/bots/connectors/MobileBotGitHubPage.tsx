@@ -11,7 +11,6 @@ import {
   ghSignedOut,
   gitHubLinkedAccounts,
   gitHubUserFor,
-  gitHubWorksAsOf,
   type ConnectorGitHubInstallation,
   type ConnectorGitHubState
 } from '#shared/connector-bot-github-contract'
@@ -31,7 +30,7 @@ import type { PhoneBot } from '../core/host-bots-operations'
 import type { TeammateConnection } from './use-teammate-connection'
 import type { BotAccessRequests } from '../access/use-bot-access-requests'
 import { gitHubSetDefaultBot, gitHubUnlink } from './bot-connector-account-operations'
-import { HOST_OFFLINE, slackCall } from './bot-slack-operations'
+import { slackCall } from './bot-slack-operations'
 import {
   ConnectorDefaultBotPage,
   useConnectorPeople,
@@ -39,8 +38,7 @@ import {
 } from './MobileConnectorAccountParts'
 import { connectorAccountErrorMessage } from './mobile-connector-account-copy'
 import type { PhoneGitHubView } from './use-phone-connector-account'
-import { MobileGitHubSignInLine } from './MobileGitHubSignInLine'
-import { useMobileGitHubOwnAccount } from './use-mobile-github-own-account'
+import { MobileGhSignedOutLine } from './MobileGhSignedOutLine'
 import { GitHubAccountSection, GitHubRepositoriesSection } from './MobileBotGitHubSections'
 import { failToast } from '../../components/feedback/fail-toast'
 
@@ -160,7 +158,6 @@ export function MobileBotGitHubPage(props: {
   const followOn = following !== null && installs === following
   useFollowHost(followOn, github.refresh)
   const accounts = state ? gitHubLinkedAccounts(state) : []
-  const worksAs = gitHubWorksAsOf(state, bot.id)
   const account = state ? gitHubUserFor(state, installation?.installationId) : null
   // A teammate sees the one this org answers as; the rest are the owner's.
   const listed = teammate ? (account ? [account] : []) : accounts
@@ -181,7 +178,7 @@ export function MobileBotGitHubPage(props: {
     removeMember: props.removeMember
   })
   useBackClaim(() => {
-    if (!own.dismiss() && !people.dismiss() && !confirmRemove && !picking) {
+    if (!people.dismiss() && !confirmRemove && !picking) {
       props.onBack()
     }
     setConfirmRemove(false)
@@ -199,15 +196,6 @@ export function MobileBotGitHubPage(props: {
     }
     return github.refresh()
   }
-  const own = useMobileGitHubOwnAccount({
-    client: props.client,
-    bot,
-    state,
-    online: props.online,
-    banner: props.banner,
-    refresh: github.refresh,
-    onUnreachable: () => void report({ ok: false, error: HOST_OFFLINE })
-  })
   const addRepositories = () => {
     if (state && installs) {
       setFollowing(installs)
@@ -256,10 +244,6 @@ export function MobileBotGitHubPage(props: {
     )
   }
 
-  if (own.page) {
-    return own.page
-  }
-
   const ready = account !== null && (state?.installations.length ?? 0) > 0
   const unlink = (userId: string) => {
     const client = props.client
@@ -274,7 +258,6 @@ export function MobileBotGitHubPage(props: {
   // A cloud that links several logins lists them, and signs in again to add or refresh them.
   const signsIn = ready && state?.accounts !== undefined
   const menu = [
-    ...own.menu,
     // The org's page has its own Add row.
     ...(state && ready && !installation
       ? [
@@ -351,15 +334,12 @@ export function MobileBotGitHubPage(props: {
           { mention: GITHUB_BOT_MENTION, handle: bot.folder }
         )}
       </SettingsNote>
-      {(worksAs ? ready || own.isConnected : ghSignedOut(state)) ? (
-        <MobileGitHubSignInLine worksAs={worksAs} host={hostName} bot={bot.name} />
-      ) : null}
+      {ghSignedOut(state) ? <MobileGhSignedOutLine host={hostName} /> : null}
       {github.view.status === 'failed' ? (
         <SettingsNote error>
           {connectorAccountErrorMessage('github', github.view.error, hostName, t)}
         </SettingsNote>
       ) : null}
-      {own.connectAgain}
       {state && !ready && !teammate ? (
         <SettingsSection>
           <ListRow

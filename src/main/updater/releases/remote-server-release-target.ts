@@ -1,4 +1,7 @@
-import { normalizeTagToVersion, publishesServerBuild } from '#shared/updater/release-channel'
+import {
+  normalizeTagToVersion,
+  publishesServerBuild
+} from '../../../shared/updater/release-channel'
 import { compareVersions, isPrereleaseVersion, isValidVersion } from './updater-fallback'
 import { isPerfPrereleaseTag } from './updater-prerelease-feed'
 import { isTagOldEnoughForDelay, validatePinnedInstallPolicy } from './updater-pinned-remote-target'
@@ -14,7 +17,7 @@ import {
   type ServerCheckOptions
 } from './remote-server-release-policy'
 
-type RemoteServerTargetValidation =
+export type RemoteServerTargetValidation =
   | RemoteServerReleaseResolution
   | {
       kind: 'refused'
@@ -73,7 +76,6 @@ export async function validateRemoteServerReleaseTarget(
       minimumVersion: selection.minimumVersion,
       hostPlatform: target.hostPlatform,
       installMode: target.installMode,
-      distribution: target.distribution,
       fetchReleaseTags: deps.fetchReleaseTags,
       now: deps.now,
       signal: deps.signal

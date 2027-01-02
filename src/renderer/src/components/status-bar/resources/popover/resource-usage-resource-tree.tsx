@@ -12,8 +12,6 @@ import { resourceProjectGroupLabel } from './resource-project-group-label'
 import { cn } from '@/lib/class-names'
 import { RuntimePaneTitlesProvider, WorktreeRow } from './resource-usage-session-rows'
 import { sortProjectGroups, sortWorktrees, type SortOption } from './resource-row-sort'
-import { recomputeOn } from '@/lib/recompute-on'
-import { useHostStructuredAgentsVersion } from '@/runtime/native-chat/agent-catalogs/use-host-structured-agent'
 
 export type { SortOption } from './resource-row-sort'
 
@@ -94,29 +92,24 @@ export function ResourceTree({
 }): React.JSX.Element {
   const t = useTranslate()
   const worktreeById = useWorktreeMap()
-  const agentsVersion = useHostStructuredAgentsVersion()
-  const nameSortAgentsVersion = sortOption === 'name' ? agentsVersion : 0
 
   // The merge keeps an unchanged group's object, so its sorted copy is reused.
   const [sortedGroups] = useState(
     () =>
-      new WeakMap<
-        UnifiedProjectGroup,
-        { sortOption: SortOption; agentsVersion: number; sorted: UnifiedProjectGroup }
-      >()
+      new WeakMap<UnifiedProjectGroup, { sortOption: SortOption; sorted: UnifiedProjectGroup }>()
   )
   const sortedRepos = useMemo(
     () =>
       sortProjectGroups(repos, sortOption, t).map((repo) => {
         const cached = sortedGroups.get(repo)
-        if (cached?.sortOption === sortOption && cached.agentsVersion === nameSortAgentsVersion) {
+        if (cached?.sortOption === sortOption) {
           return cached.sorted
         }
         const sorted = { ...repo, worktrees: sortWorktrees(repo.worktrees, sortOption) }
-        sortedGroups.set(repo, { sortOption, agentsVersion: nameSortAgentsVersion, sorted })
+        sortedGroups.set(repo, { sortOption, sorted })
         return sorted
       }),
-    [repos, sortOption, nameSortAgentsVersion, sortedGroups, t]
+    [repos, sortOption, sortedGroups, t]
   )
 
   const rowProps: ProjectRowsProps = {
@@ -218,12 +211,7 @@ export function TeammateSection({
   onOpenChat: (worktreeId: string, agentSessionId: string, runtimeHostId?: string) => void
 }): React.JSX.Element {
   const t = useTranslate()
-  const agentsVersion = useHostStructuredAgentsVersion()
-  const nameSortAgentsVersion = sortOption === 'name' ? agentsVersion : 0
-  const sorted = useMemo(
-    () => recomputeOn([nameSortAgentsVersion], () => sortWorktrees(teammates, sortOption)),
-    [teammates, sortOption, nameSortAgentsVersion]
-  )
+  const sorted = useMemo(() => sortWorktrees(teammates, sortOption), [teammates, sortOption])
   return (
     <div className="border-t border-border">
       <div className="flex items-center gap-1.5 px-3 pt-2.5 pb-1 text-xs text-muted-foreground">

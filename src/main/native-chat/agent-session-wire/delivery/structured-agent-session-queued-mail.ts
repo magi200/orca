@@ -3,10 +3,7 @@ import { BotFailureError } from '#shared/bots/core/bot-failure-copy'
 import type { SqlJournalQueuedMessages } from '../../agent-session-journal/store/journal-sql-queued-messages'
 import type { AgentJournalMessageItem } from '../../../../shared/agent-session/journal/agent-session-journal-types'
 import { isOrchestrationMessage } from '../../../../shared/agent-session/journal/agent-session-message-source'
-import {
-  QueuedMessageNotOwedError,
-  type QueuedMessageOwed
-} from '../../agent-session-journal/queued-messages/queued-message-consume-error'
+import type { QueuedMessageOwed } from '../../agent-session-journal/queued-messages/queued-message-consume-error'
 import type { StructuredAgentSessionHostDeps } from '../host/structured-agent-session-host-types'
 
 type OwedDeps = Pick<StructuredAgentSessionHostDeps, 'queuedAgentMessageOwed'>
@@ -36,21 +33,17 @@ export function admitQueuedMessage(
 ): (() => QueuedMessageOwed) | undefined {
   const owed = queuedMessageOwed(deps, sessionId, body)
   if (!owed || owed() !== 'stale') {
-    deps.assertQueuedMessageAllowed?.(sessionId, messageId, body.typedBy)
+    deps.assertQueuedMessageAllowed?.(sessionId, messageId)
   }
   return owed
 }
 
-/** A card whose turn ended for good returns as stopped, and one whose author lost the chat is taken back;
- *  any other refusal is held as a failed send. */
+/** A card whose turn ended for good returns as stopped; any other refusal is held as a failed send. */
 export function settleRefusedQueuedCard(
-  queuedMessages: Pick<SqlJournalQueuedMessages, 'hold' | 'returnStopped' | 'withdraw'>,
+  queuedMessages: Pick<SqlJournalQueuedMessages, 'hold' | 'returnStopped'>,
   messageId: string,
   error: unknown
 ): Promise<unknown> {
-  if (error instanceof QueuedMessageNotOwedError && error.owed === 'stale') {
-    return queuedMessages.withdraw([messageId], undefined, true)
-  }
   return error instanceof BotFailureError && error.data.botFailure.code === 'groupTurnInactive'
     ? queuedMessages.returnStopped([messageId])
     : queuedMessages.hold({ messageIds: [messageId], reason: QUEUED_MESSAGE_PAUSED_SEND_FAILED })

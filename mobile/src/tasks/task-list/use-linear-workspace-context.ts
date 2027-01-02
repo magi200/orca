@@ -1,6 +1,5 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { useCallback, useLayoutEffect, useRef } from 'react'
-import { failedWithConnection } from '../../transport/rpc/lost-reply'
 import { reconcileTeamSelection } from '../item-detail/mobile-tasks-reviewer-linear'
 import {
   resolveLinearStatusWorkspaceId,
@@ -137,7 +136,7 @@ export function useLinearWorkspaceContext({
         linearNeedsReconnect
       })
     } catch (err) {
-      if (!(await failedWithConnection(client)) && isCurrent()) {
+      if (isCurrent()) {
         throw err
       }
     }

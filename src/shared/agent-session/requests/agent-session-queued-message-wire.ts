@@ -112,12 +112,8 @@ export type AgentSessionQueuedMessage = {
 export type AgentSessionQueuedMessageDeleteResult =
   | { deleted: true; messageId: string }
   /** `dispatched` means it already became a submission; `missing` covers a
-   *  pruned tombstone; `changed` means another edit superseded expectedBodyFingerprint. */
-  | {
-      deleted: false
-      messageId: string
-      disposition: 'dispatched' | 'withdrawn' | 'missing' | 'changed'
-    }
+   *  pruned tombstone. Replays answer from tombstone receipts. */
+  | { deleted: false; messageId: string; disposition: 'dispatched' | 'withdrawn' | 'missing' }
 
 /** queuedMessageUpdate: unchanged also acknowledges a lost-reply Save retry; changed means a competing edit won without being overwritten. */
 export type AgentSessionQueuedMessageUpdateResult =

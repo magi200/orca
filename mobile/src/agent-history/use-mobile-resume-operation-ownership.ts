@@ -19,9 +19,10 @@ export function useMobileResumeOperationOwnership(
   client: RpcClient | null,
   connection: ConnectionState
 ): () => MobileResumeOperationOwnership {
+  const generation = client?.getGeneration?.()
   const owner = useMemo(
-    () => ({ hostId, worktreeId, client, connection }),
-    [hostId, worktreeId, client, connection]
+    () => ({ hostId, worktreeId, client, connection, generation }),
+    [hostId, worktreeId, client, connection, generation]
   )
   const currentOwner = useRef<typeof owner | null>(owner)
   useLayoutEffect(() => {
@@ -35,17 +36,15 @@ export function useMobileResumeOperationOwnership(
   useLayoutEffect(() => {
     latestTopRoute.current = topRoute
   }, [topRoute])
-  return useCallback(() => {
-    // Read per claim: React Compiler keeps a render's read for as long as the client lives.
-    const generation = owner.client?.getGeneration?.()
-    return {
+  return useCallback(
+    () => ({
       assertCurrentOwner: () => {
         if (
           currentOwner.current !== owner ||
           owner.connection !== 'connected' ||
           !owner.client ||
           owner.client.getState() !== 'connected' ||
-          owner.client.getGeneration?.() !== generation
+          owner.client.getGeneration?.() !== owner.generation
         ) {
           throw new Error(
             translate(
@@ -59,6 +58,7 @@ export function useMobileResumeOperationOwnership(
         currentOwner.current?.hostId === owner.hostId &&
         currentOwner.current.worktreeId === owner.worktreeId,
       isTopRoute: () => latestTopRoute.current
-    }
-  }, [owner])
+    }),
+    [owner]
+  )
 }

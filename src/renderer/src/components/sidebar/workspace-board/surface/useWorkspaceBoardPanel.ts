@@ -135,8 +135,7 @@ export function useWorkspaceBoardPanel(): WorkspaceBoardPanelState {
     }
 
     const handleKeyDown = (event: KeyboardEvent): void => {
-      // A held Escape that just closed a nested overlay must not also close the board.
-      if (event.key !== 'Escape' || event.repeat || isImeOwnedKeyboardEvent(event)) {
+      if (event.key !== 'Escape' || isImeOwnedKeyboardEvent(event)) {
         return
       }
       if (workspaceBoardMenuOpen) {

@@ -6,10 +6,9 @@ import { findVisibleBrowserLinkTarget } from './visible-browser-link-target'
 import { isLiveLinkOpenGroup, liveLinkOpenGroupIds } from '../../links/placement/link-open-intent'
 import type { LinkOpenIntent } from '../../links/placement/link-open-intent'
 import { runtimeEnvironmentIdOrLocalUnlessTwin } from '../../workspace/ownership/worktree-runtime-owner'
-import { isFrameDrawnServerWorkspace } from '@/runtime/web-session-tabs-sync/frame-drawn/frame-drawn-server-workspace-set'
 import { resolveLinkOpenSidePlacement } from '../../links/placement/adjacent-link-open-group'
 import { opensLinksAsTab } from '#shared/browser/navigation/browser-link-opening-settings'
-import type { Tab, TabGroup } from '#shared/workspace-layout/tab-groups/tab-types'
+import type { Tab } from '#shared/workspace-layout/tab-groups/tab-types'
 import type { AppState } from '@/store/types'
 import type {
   BrowserPage,
@@ -93,14 +92,6 @@ function createBrowserLinkPageMatcher(
         ? inferredRuntimeId
         : page.browserRuntimeEnvironmentId)
     if (runtimeId !== destination.browserRuntimeEnvironmentId) {
-      return false
-    }
-    // Frames never refresh a hidden streamed page's address, so it can have moved on.
-    if (
-      runtimeId &&
-      handle?.placement?.kind !== 'client' &&
-      isFrameDrawnServerWorkspace(runtimeId, destination.worktreeId)
-    ) {
       return false
     }
     // Mirrored workspace metadata cannot prove which login the host's page actually uses.
@@ -196,112 +187,6 @@ export function currentBrowserLinkMatch(
     : null
 }
 
-function indexBrowserLinkTabs(tabs: readonly Tab[]): {
-  tabsById: Map<string, Tab>
-  /** A workspace shown by two tabs maps to null: neither can be reused. */
-  wrappersByWorkspace: Map<string, Tab | null>
-} {
-  const tabsById = new Map<string, Tab>()
-  const wrappersByWorkspace = new Map<string, Tab | null>()
-  for (const tab of tabs) {
-    tabsById.set(tab.id, tab)
-    if (tab.contentType === 'browser') {
-      wrappersByWorkspace.set(tab.entityId, wrappersByWorkspace.has(tab.entityId) ? null : tab)
-    }
-  }
-  return { tabsById, wrappersByWorkspace }
-}
-
-/** The active page if it matches, else the first matching one in tab order, else the lowest id. */
-function preferredMatchingPage(
-  workspace: BrowserWorkspace,
-  matchingPages: readonly BrowserPage[]
-): BrowserPage | undefined {
-  const pagesById = new Map(matchingPages.map((page) => [page.id, page]))
-  return (
-    (workspace.activePageId ? pagesById.get(workspace.activePageId) : undefined) ??
-    workspace.pageIds?.map((id) => pagesById.get(id)).find((item) => item !== undefined) ??
-    matchingPages.reduce<BrowserPage | undefined>(
-      (best, item) => (!best || item.id < best.id ? item : best),
-      undefined
-    )
-  )
-}
-
-function findTabsShowingDestination(
-  state: AppState,
-  destination: BrowserLinkDestination,
-  params: {
-    workspaces: ReadonlyMap<string, BrowserWorkspace>
-    wrappersByWorkspace: ReadonlyMap<string, Tab | null>
-    matchesHost: ReturnType<typeof createBrowserLinkHostMatcher>
-  }
-): {
-  matchesByTab: Map<string, BrowserOpenResult>
-  matchingGroups: Set<string>
-  liveGroups: Set<string>
-} {
-  const { workspaces, wrappersByWorkspace, matchesHost } = params
-  const matchesByTab = new Map<string, BrowserOpenResult>()
-  const matchesPage = createBrowserLinkPageMatcher(state, destination)
-  const matchingGroups = new Set<string>()
-  const liveGroups = liveLinkOpenGroupIds(state, destination.worktreeId)
-  for (const tab of wrappersByWorkspace.values()) {
-    if (!tab || !matchesHost(tab.executionHostId) || !liveGroups.has(tab.groupId)) {
-      continue
-    }
-    const workspace = workspaces.get(tab.entityId)
-    if (!workspace) {
-      continue
-    }
-    const matchingPages = (state.browserPagesByWorkspace[workspace.id] ?? []).filter((page) =>
-      matchesPage(workspace, page)
-    )
-    const page = preferredMatchingPage(workspace, matchingPages)
-    if (!page) {
-      continue
-    }
-    matchesByTab.set(tab.id, {
-      worktreeId: destination.worktreeId,
-      executionHostId: destination.executionHostId,
-      browserWorkspaceId: workspace.id,
-      browserPageId: page.id,
-      unifiedTabId: tab.id,
-      groupId: tab.groupId
-    })
-    matchingGroups.add(tab.groupId)
-  }
-  return { matchesByTab, matchingGroups, liveGroups }
-}
-
-/** Where a tab goes when no open browser tab decides it: beside the link's source. */
-function placeBesideLinkSource(
-  state: AppState,
-  worktreeId: string,
-  params: {
-    source: Tab | undefined
-    intent: LinkOpenIntent | null
-    focusedGroupId: string | undefined
-    groups: readonly TabGroup[]
-    liveGroups: ReadonlySet<string>
-    inSourceGroup: boolean
-  }
-): ReturnType<typeof resolveLinkOpenSidePlacement> {
-  const { source, intent, focusedGroupId, groups, liveGroups, inSourceGroup } = params
-  const sourceGroupId =
-    source && (source.executionHostId ?? null) === intent?.hostId && liveGroups.has(source.groupId)
-      ? source.groupId
-      : focusedGroupId && liveGroups.has(focusedGroupId)
-        ? focusedGroupId
-        : [...liveGroups][0]
-  return resolveLinkOpenSidePlacement({
-    layout: state.layoutByWorktree[worktreeId],
-    groups,
-    sourceGroupId,
-    inSourceGroup
-  })
-}
-
 export function selectBrowserLinkDestination(
   state: AppState,
   destination: BrowserLinkDestination,
@@ -330,14 +215,51 @@ export function selectBrowserLinkDestination(
   const workspaces = new Map(
     (state.browserTabsByWorktree[worktreeId] ?? []).map((tab) => [tab.id, tab])
   )
-  const { tabsById, wrappersByWorkspace } = indexBrowserLinkTabs(
-    state.unifiedTabsByWorktree[worktreeId] ?? []
-  )
-  const { matchesByTab, matchingGroups, liveGroups } = findTabsShowingDestination(
-    state,
-    destination,
-    { workspaces, wrappersByWorkspace, matchesHost }
-  )
+  const tabs = state.unifiedTabsByWorktree[worktreeId] ?? []
+  const tabsById = new Map<string, Tab>()
+  const wrappersByWorkspace = new Map<string, Tab | null>()
+  for (const tab of tabs) {
+    tabsById.set(tab.id, tab)
+    if (tab.contentType === 'browser') {
+      wrappersByWorkspace.set(tab.entityId, wrappersByWorkspace.has(tab.entityId) ? null : tab)
+    }
+  }
+  const matchesByTab = new Map<string, BrowserOpenResult>()
+  const matchesPage = createBrowserLinkPageMatcher(state, destination)
+  const matchingGroups = new Set<string>()
+  const liveGroups = liveLinkOpenGroupIds(state, worktreeId)
+  for (const tab of wrappersByWorkspace.values()) {
+    if (!tab || !matchesHost(tab.executionHostId) || !liveGroups.has(tab.groupId)) {
+      continue
+    }
+    const workspace = workspaces.get(tab.entityId)
+    if (!workspace) {
+      continue
+    }
+    const matchingPages = (state.browserPagesByWorkspace[workspace.id] ?? []).filter((page) =>
+      matchesPage(workspace, page)
+    )
+    const pagesById = new Map(matchingPages.map((page) => [page.id, page]))
+    const page =
+      (workspace.activePageId ? pagesById.get(workspace.activePageId) : undefined) ??
+      workspace.pageIds?.map((id) => pagesById.get(id)).find((item) => item !== undefined) ??
+      matchingPages.reduce<BrowserPage | undefined>(
+        (best, item) => (!best || item.id < best.id ? item : best),
+        undefined
+      )
+    if (!page) {
+      continue
+    }
+    matchesByTab.set(tab.id, {
+      worktreeId,
+      executionHostId,
+      browserWorkspaceId: workspace.id,
+      browserPageId: page.id,
+      unifiedTabId: tab.id,
+      groupId: tab.groupId
+    })
+    matchingGroups.add(tab.groupId)
+  }
   let groupId = intent?.targetGroupId
   const focusedGroupId = state.activeGroupIdByWorktree[worktreeId]
   const inSourceGroup = !groupId && opensLinksAsTab(state.settings)
@@ -361,12 +283,18 @@ export function selectBrowserLinkDestination(
       intent?.workspaceId === worktreeId && matchesHost(intent.hostId)
         ? tabsById.get(intent.sourceTabId)
         : undefined
-    const placement = placeBesideLinkSource(state, worktreeId, {
-      source,
-      intent,
-      focusedGroupId,
+    const sourceGroupId =
+      source &&
+      (source.executionHostId ?? null) === intent?.hostId &&
+      liveGroups.has(source.groupId)
+        ? source.groupId
+        : focusedGroupId && liveGroups.has(focusedGroupId)
+          ? focusedGroupId
+          : [...liveGroups][0]
+    const placement = resolveLinkOpenSidePlacement({
+      layout: state.layoutByWorktree[worktreeId],
       groups,
-      liveGroups,
+      sourceGroupId,
       inSourceGroup
     })
     return { status: 'ready', ...placement, match: null }

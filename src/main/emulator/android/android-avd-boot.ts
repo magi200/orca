@@ -23,7 +23,7 @@ import type {
 } from './android-boot-ownership'
 import { emulatorProbeError } from '../emulator-probe'
 
-type AndroidBootOptions = {
+export type AndroidBootOptions = {
   gpu?: AndroidGpuMode
   bootTimeoutMs: number
   pollIntervalMs: number

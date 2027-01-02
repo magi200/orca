@@ -1,7 +1,6 @@
 import type { OpenCheckRunDetailsState } from '#shared/editor/views/editor-tab-view-types'
 import type { PRCheckDetail } from '#shared/github/checks/check-types'
 import type { GitHubRepositoryIdentity } from '#shared/github/repositories/repository-identity'
-import { getWorkflowJobIdentity } from '#shared/source-control/checks/workflow-job-identity'
 
 export type CheckRunDetailsTabPatch = Pick<
   OpenCheckRunDetailsState,
@@ -27,7 +26,7 @@ export function getCheckRunTabIdentity(check: PRCheckDetail): string {
     return `check-run:${check.checkRunId}`
   }
   if (check.workflowRunId) {
-    return getWorkflowJobIdentity(check)
+    return `workflow-run:${check.workflowRunId}`
   }
   // GitLab names repeat across runs and URLs may be absent; job IDs preserve per-job tab identity.
   if (check.gitlabJobId) {

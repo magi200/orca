@@ -23,7 +23,6 @@ import {
   type ClaudeCliFlagSupport
 } from '../../../claude/cli-capabilities/claude-cli-flag-support'
 import { noteClaudeMcpConfigRefused } from '../../../mcp-servers/mcp-agent-problems'
-import { createNewerClaudeCheck } from '../../../claude/cli-capabilities/claude-newer-cli'
 import { prewarmClaudeCliFlags } from '../../../claude/cli-capabilities/claude-cli-flag-prewarm'
 import {
   claudeCliLaunchOf,
@@ -94,20 +93,19 @@ export function createStructuredClaudeRuntimeAdapter(
   deps: StructuredClaudeRuntimeAdapterDeps
 ): ClaudeStructuredSessionAdapter {
   const { store } = deps
-  const cli = deps.claudeCliFlags && {
-    cliFlags: deps.claudeCliFlags,
-    ...(deps.resolveClaudeCommand ? { resolveCommand: deps.resolveClaudeCommand } : {}),
-    ...(deps.resolveClaudeLaunchEnv ? { resolveEnv: deps.resolveClaudeLaunchEnv } : {}),
-    ...(deps.resolveClaudeInheritedEnv
-      ? { resolveInheritedEnv: deps.resolveClaudeInheritedEnv }
-      : {})
-  }
-  if (cli) {
+  if (deps.claudeCliFlags) {
     // Before any chat launches, so the first one rarely waits on the version check.
-    void prewarmClaudeCliFlags({ ...cli, store })
+    void prewarmClaudeCliFlags({
+      cliFlags: deps.claudeCliFlags,
+      store,
+      ...(deps.resolveClaudeCommand ? { resolveCommand: deps.resolveClaudeCommand } : {}),
+      ...(deps.resolveClaudeLaunchEnv ? { resolveEnv: deps.resolveClaudeLaunchEnv } : {}),
+      ...(deps.resolveClaudeInheritedEnv
+        ? { resolveInheritedEnv: deps.resolveClaudeInheritedEnv }
+        : {})
+    })
   }
   return new ClaudeStructuredSessionAdapter({
-    ...(cli ? { newerCli: createNewerClaudeCheck(cli) } : {}),
     atRestCommands: new ClaudeAtRestCommandCatalog({
       resolveWorkspacePath: deps.resolveWorkspacePath,
       ...(deps.resolveAccountHome ? { resolveAccountHome: deps.resolveAccountHome } : {}),

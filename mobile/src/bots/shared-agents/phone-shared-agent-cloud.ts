@@ -6,7 +6,7 @@ import {
   sharePath,
   type ConnectorShareHeld,
   type ConnectorShareHoldRequest
-} from '#shared/connectors/connector-share-contract'
+} from '#shared/connector-share-contract'
 import type { z } from 'zod'
 
 const REQUEST_TIMEOUT_MS = 15_000

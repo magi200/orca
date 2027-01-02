@@ -18,7 +18,6 @@ import { botGroupRowLine } from '#shared/bots/sidebar/bot-sidebar-entries'
 import { botRowLimit, type NamedUsageLimitStop } from '#shared/bots/core/bot-usage-limit-stop'
 import type { BotRowStatus } from '#shared/bots/sidebar/bot-row-status'
 import type { Translate } from '../i18n/mobile-i18n'
-import { formatMobileNativeChatActiveTurnLabel } from '../session/native-chat/transcript/messages/native-chat-turn-status-copy'
 import { agentDotState, agentRowTimeAt } from '../worktree/agent-lineage/agent-row-display'
 import type { MobileBotRowFacts } from './host-bot-row-facts'
 import { botOthersWorkScope, type BotOthersWork } from '#shared/bots/sharing/bot-others-work'
@@ -51,9 +50,7 @@ const phoneRows = (t: Translate): BotRowLineReader<RuntimeWorktreeAgentRow> => (
       now,
       labels: {
         stopping: t('worktree.agentRowDisplay.stopping', 'Stopping…'),
-        monitoring: t('worktree.agentRowDisplay.monitoring', 'Monitoring background tasks'),
-        retrying: (kind) =>
-          formatMobileNativeChatActiveTurnLabel({ thinking: false, retry: { kind } }, t)
+        monitoring: t('worktree.agentRowDisplay.monitoring', 'Monitoring background tasks')
       }
     })
   },

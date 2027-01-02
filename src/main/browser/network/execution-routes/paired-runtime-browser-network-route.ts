@@ -1,4 +1,3 @@
-import type { createRemoteBrowserHttpsProxy } from '../tunnels/remote-browser-https-proxy'
 import type { BrowserHostLeaseAuthority } from '#shared/browser/client-hosting/browser-client-host-protocol'
 import type { BrowserNetworkExecutionHost } from '#shared/browser/client-hosting/browser-network-execution-host'
 import type { BrowserNetworkTunnelOpen } from '#shared/browser/network/tunnels/browser-network-tunnel-protocol'
@@ -18,7 +17,6 @@ import { toError } from '#shared/errors/to-error'
 const outboundMemoryBudgets = new BrowserNetworkTunnelOutboundMemoryBudgetRegistry()
 
 type PairedRuntimeBrowserNetworkRouteOptions = {
-  createProxy?: typeof createRemoteBrowserHttpsProxy
   environmentId?: string
   connection: PairedRuntimeConnection
   lease: BrowserHostLeaseAuthority
@@ -35,11 +33,10 @@ type PairedRuntimeBrowserNetworkRouteOptions = {
   onUnavailable?: (error: Error) => void
 }
 
-type BrowserNetworkRouteAddress = { host: string; port: number; certificate?: string }
+type BrowserNetworkRouteAddress = { host: string; port: number }
 
 export class PairedRuntimeBrowserNetworkRoute {
   private readonly options: PairedRuntimeBrowserNetworkRouteOptions
-  private readonly certificate?: string
   private readonly socks: RemoteBrowserSocksServer
   private transport: PairedRuntimeBrowserNetworkTransport | null = null
   private outboundMemory: BrowserNetworkTunnelOutboundMemoryLease | null = null
@@ -58,10 +55,9 @@ export class PairedRuntimeBrowserNetworkRoute {
     this.options = options
     this.recoveryGraceMs = resolveBrowserHostReconnectDelay(options.recoveryGraceMs, 15_000)
     this.recoveryRetryDelayMs = resolveBrowserHostReconnectDelay(options.recoveryRetryDelayMs)
-    const open = (target: BrowserNetworkTunnelOpen) => this.openTarget(target)
-    const proxy = options.createProxy?.(open)
-    this.certificate = proxy?.certificate
-    this.socks = new RemoteBrowserSocksServer({ open, serve: proxy?.serve })
+    this.socks = new RemoteBrowserSocksServer({
+      open: (target) => this.openTarget(target)
+    })
   }
 
   start(): Promise<BrowserNetworkRouteAddress> {
@@ -121,9 +117,9 @@ export class PairedRuntimeBrowserNetworkRoute {
       if (this.closed || !this.transport?.tunnel) {
         throw new Error('Browser network route closed during startup')
       }
-      this.address = this.certificate ? { ...address, certificate: this.certificate } : address
+      this.address = address
       this.started = true
-      return this.address
+      return address
     } catch (error) {
       const routeError = toError(error)
       try {

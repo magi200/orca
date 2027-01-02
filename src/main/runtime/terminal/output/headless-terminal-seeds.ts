@@ -1,5 +1,3 @@
-import { resumeParserTail } from '../../../daemon/protocol/terminal-snapshot'
-import type { PtyAttachScreen } from '../../../providers/pty/events'
 import type { HeadlessSeedMetadata } from '../records/runtime-terminal-state-records'
 import type { RuntimePtyController } from '../lifecycle/runtime-pty-controller-contract'
 import type { HeadlessTerminalRetention } from './headless-terminal-retention'
@@ -120,12 +118,11 @@ export class HeadlessTerminalSeeds {
   // Adopted daemon sessions need retained-history hydration after relaunch or the empty headless model hides history from mobile.
   seed(
     ptyId: string,
-    input: string | PtyAttachScreen,
+    data: string,
     size?: { cols: number; rows: number },
     metadata: HeadlessSeedMetadata = {}
   ): void {
-    this.retention.attachScreens.delete(ptyId)
-    if (!input) {
+    if (!data) {
       return
     }
     const existing = this.models.live.get(ptyId)
@@ -137,23 +134,11 @@ export class HeadlessTerminalSeeds {
       }
       return
     }
-    const attached = typeof input === 'string' ? undefined : input
-    const data = typeof input === 'string' ? input : input.data
-    const dims = attached ?? size ?? this.models.sizeOf(ptyId)
+    const dims = size ?? this.models.sizeOf(ptyId)
     const state = this.models.create(ptyId, dims)
     const seededSequence = this.host.getOutputSequence(ptyId)
-    if (attached) {
-      metadata = attached
-      state.attachedConnection = attached.connection
-      this.host.hydration.set(ptyId, 'pending')
-    }
     this.models.live.set(ptyId, state)
     this.host.recordOutput(ptyId, data)
-    const finish = (): void => {
-      if (attached && this.models.live.get(ptyId) === state) {
-        this.host.hydration.set(ptyId, 'done')
-      }
-    }
     state.writeChain = state.writeChain
       .then(async () => {
         if (this.models.live.get(ptyId) !== state) {
@@ -174,13 +159,6 @@ export class HeadlessTerminalSeeds {
             return
           }
         }
-        const tail = attached?.pendingEscapeTailAnsi
-        if (tail) {
-          await state.emulator.write(tail.startsWith('\x1b') ? resumeParserTail(tail) : tail)
-          if (this.models.live.get(ptyId) !== state) {
-            return
-          }
-        }
         if (metadata.cwd !== undefined) {
           state.emulator.setCwd(metadata.cwd)
         }
@@ -195,7 +173,9 @@ export class HeadlessTerminalSeeds {
         })
         this.host.providerPreferred.delete(ptyId)
       })
-      // Live writes continue even if snapshot replay failed.
-      .then(finish, finish)
+      .catch(() => {
+        // Seeding is best-effort; live data will continue to populate the
+        // emulator even if the snapshot replay fails.
+      })
   }
 }

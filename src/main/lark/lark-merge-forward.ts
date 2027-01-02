@@ -25,7 +25,6 @@ const MAX_FORWARD_MESSAGE_CHARS = 2_000
 const MAX_FORWARD_TOTAL_CHARS = 20_000
 const LARK_FILE_NOT_IN_MSG_CODE = 234003
 const TRUNCATED_MARKER = '\n... [forwarded content truncated]'
-const QUOTE_TRUNCATED_MARKER = '\n... [quoted message truncated]'
 const UNREADABLE_USER_NOTE = "Couldn't read the forwarded messages."
 const UNREADABLE_AGENT_NOTE =
   "This message is a merged-forwarded conversation, but Orca couldn't read the forwarded messages."
@@ -49,9 +48,7 @@ const attachmentStub = (item: InboundAttachmentItem): string =>
 
 function formatChildBody(
   item: LarkListedMessage,
-  mentionNames?: ReadonlyMap<string, string>,
-  maxChars = MAX_FORWARD_MESSAGE_CHARS,
-  truncatedMarker?: string
+  mentionNames?: ReadonlyMap<string, string>
 ): string {
   if (item.msgType === 'merge_forward') {
     return '[Nested merged forward]'
@@ -62,7 +59,7 @@ function formatChildBody(
     : ''
   const stubs = listLarkMessageAttachments(item.msgType, content).map(attachmentStub).join(' ')
   const combined = [text, stubs].filter(Boolean).join(' ')
-  return combined ? clipTopicText(combined, maxChars, truncatedMarker) : `[${item.msgType}]`
+  return combined ? clipTopicText(combined, MAX_FORWARD_MESSAGE_CHARS) : `[${item.msgType}]`
 }
 
 function renderMergeForwardItems(
@@ -189,13 +186,7 @@ export async function readLarkFetchedMessage(
     senderName,
     text: forward
       ? forward.text
-      : formatChildBody(
-          items.find((m) => m.messageId === target.messageId) ?? target,
-          names,
-          // A quote is one message, so it gets the room a whole forward has.
-          MAX_FORWARD_TOTAL_CHARS,
-          QUOTE_TRUNCATED_MARKER
-        ),
+      : formatChildBody(items.find((m) => m.messageId === target.messageId) ?? target, names),
     attachments
   }
 }

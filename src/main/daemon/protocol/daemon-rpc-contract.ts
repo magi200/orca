@@ -1,4 +1,3 @@
-import type { NumberedInput } from '#shared/terminal/input/numbered-input'
 import type { PtyCellSize } from '../../../shared/terminal/pty/pty-cell-size'
 import type { HostedProviderRequest } from './daemon-provider-process-protocol'
 import type { ProviderRelayRequest } from './daemon-provider-relay-protocol'
@@ -56,8 +55,6 @@ export type CreateOrAttachRequest = {
     /** Optional; an old daemon ignores it. */
     startupNotice?: string
     startupCommandDelivery?: StartupCommandDelivery
-    /** Optional; an old daemon ignores it and leaves the shell's history alone. */
-    userWroteCommand?: true
     launchAgent?: TuiAgent
     /** Canonical agent-command classification from main so `orca-terminal-host` enforces exact root-cwd parity. */
     isRecognizedAgentLaunch?: boolean
@@ -102,7 +99,6 @@ export type WriteRequest = {
     data: string
     /** Empty write: wait for focus recovery before the caller validates and sends its input. */
     claimFocus?: boolean
-    numbered?: NumberedInput
   }
 }
 
@@ -257,8 +253,6 @@ export type TakePendingOutputRequest = {
   }
 }
 
-export type PendingOutputTail = { base: TerminalSnapshot; records: PendingOutputRecord[] }
-
 export type TakePendingOutputResult = {
   records: PendingOutputRecord[]
   /** Absent on older daemons; records stays held-only with includeSnapshot to avoid mixed-version duplicate replay. */
@@ -268,7 +262,7 @@ export type TakePendingOutputResult = {
   /** Lost pending records require a full snapshot checkpoint. */
   overflowed: boolean
   /** The newest output of an overflow and the screen it continues from; absent on older daemons and when it does not fit the reply. */
-  overflowTail?: PendingOutputTail
+  overflowTail?: { base: TerminalSnapshot; records: PendingOutputRecord[] }
   /** The last take whose output cleared the scrollback, 0 for none: older saved rows must not come back. Absent on older daemons. */
   lastClearSeq?: number
   snapshot: TerminalSnapshot | null

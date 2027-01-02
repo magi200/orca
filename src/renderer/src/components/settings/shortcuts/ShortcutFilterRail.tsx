@@ -4,8 +4,7 @@ import { isClipboardTextByteLengthOverLimit } from '#shared/clipboard/clipboard-
 import { formatKeybindingList } from '#shared/keybindings/formatting'
 import {
   buildKeybindingSearchMatcher,
-  isModifierSearchName,
-  isWholeChordSearch
+  isModifierSearchName
 } from '#shared/keybindings/search-query'
 import type { KeybindingDefinition } from '#shared/keybindings/types'
 import { cn } from '../../../lib/class-names'
@@ -110,15 +109,13 @@ export function buildShortcutLocalSearchMatcher(
     !isModifierSearchName(query, platform) ||
     !rows.some((row) => foldDottedI(row.item.title.toLowerCase()).includes(query))
   const matchesKeys = searchesKeys ? buildKeybindingSearchMatcher(query, platform) : () => false
-  // Why: `Ctrl+A` is a substring of the label `Ctrl+Alt+C`; a whole chord matches by key identity only.
-  const searchesLabels = !isWholeChordSearch(query, platform)
   return (row) => {
     const searchableText = [
       row.item.title,
       row.item.id,
       row.groupTitle,
       ...row.item.searchKeywords,
-      ...(searchesLabels ? [formatKeybindingList(row.effective, platform)] : [])
+      formatKeybindingList(row.effective, platform)
     ]
     return (
       searchableText.some((value) => foldDottedI(value.toLowerCase()).includes(query)) ||
@@ -138,7 +135,7 @@ export function ShortcutFilterRail({
   visibleCount,
   totalCount
 }: {
-  searchInputRef: React.RefObject<HTMLInputElement | null>
+  searchInputRef: React.Ref<HTMLInputElement>
   query: string
   onQueryChange: (value: string) => void
   filter: ShortcutFilter
@@ -187,11 +184,7 @@ export function ShortcutFilterRail({
                 'auto.components.settings.ShortcutFilterRail.df8466f3fc',
                 'Clear shortcut search'
               )}
-              onMouseDown={(event) => event.preventDefault()}
-              onClick={() => {
-                onQueryChange('')
-                searchInputRef.current?.focus({ preventScroll: true })
-              }}
+              onClick={() => onQueryChange('')}
               className="absolute top-1/2 right-1 -translate-y-1/2 text-muted-foreground"
             >
               <X className="size-3" />

@@ -34,7 +34,6 @@ import { NativeChatTimelineRightSlot } from '../events/native-chat-timeline-row'
 import { useNativeChatDisclosure } from '../disclosure/native-chat-disclosure-store'
 import {
   NativeChatLiveSweep,
-  NativeChatPauseInRunContext,
   NativeChatTextsAppearingContext,
   NativeChatThinkingLabel
 } from '../../conversation/turns/NativeChatLiveClock'
@@ -287,7 +286,6 @@ export function NativeChatTurnActivityLine({
 }): React.JSX.Element {
   const t = useTranslate()
   const textsAppearing = useContext(NativeChatTextsAppearingContext)
-  const pauseInRun = useContext(NativeChatPauseInRunContext)
   const resolved = describeNativeChatActiveTurnLabel(line)
   const retryAt = resolved.source === 'retry' ? resolved.retry.retryAt : undefined
   const remainingSeconds = useRetryCountdownSeconds(retryAt)
@@ -318,11 +316,7 @@ export function NativeChatTurnActivityLine({
   const waits = line.waitingFor === null && (thinking || resolved.source === 'activity')
   // Nothing stands below text still appearing, except what stops or holds up the turn. An open
   // thought's own words count too, but they are the line's.
-  const drawnInRun =
-    thinking &&
-    line.waitingFor === null &&
-    (pauseInRun === 'collapsed' || (pauseInRun === 'opened' && reasoning === null))
-  if (line.space || drawnInRun || (textsAppearing > 0 && waits && !open)) {
+  if (line.space || (textsAppearing > 0 && waits && !open)) {
     return <NativeChatLiveLineSpace above={above} thinking={thinking} />
   }
   const clock = thinking ? (
@@ -359,8 +353,7 @@ export function NativeChatTurnActivityLine({
           LINE_BOX,
           // Stands where its finished "Thought for" row will.
           thinking && THINKING_BOX,
-          thinking && joinsAbove && '-mt-2',
-          thinking && 'duration-150 animate-in fade-in-0 motion-reduce:animate-none'
+          thinking && joinsAbove && '-mt-2'
         )}
         data-native-chat-turn-activity="true"
         data-state={open ? 'open' : 'closed'}

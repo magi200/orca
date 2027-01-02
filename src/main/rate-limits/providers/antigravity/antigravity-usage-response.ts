@@ -91,87 +91,34 @@ function formatBucketName(groupName: string, bucketName: string | null, siblings
   return `${groupName} · ${label}`
 }
 
-function buildBucket(
-  id: string,
+function parseBucket(
+  raw: RawBucket,
   groupName: string,
-  windowName: string | null,
-  usedPercent: number,
-  windowMinutes: number,
-  resetsAt: number | null
-): AntigravityUsageBucket {
+  siblings: number
+): AntigravityUsageBucket | null {
+  const id = readString(raw.id)
+  const fraction = raw.remaining_fraction
+  if (!id || typeof fraction !== 'number' || !Number.isFinite(fraction)) {
+    return null
+  }
+  // Disabled means unmetered; drawing it as unused could invent headroom beside an exhausted pool (#22511).
+  if (raw.disabled === true) {
+    return null
+  }
+  const usedPercent = Math.min(100, Math.max(0, Math.round((1 - fraction) * 100)))
+  const windowName = readString(raw.name)
   return {
     id,
-    name: groupName,
+    name: formatBucketName(groupName, windowName, siblings),
     // Structured fields let renderers label without parsing display names.
     group: groupName,
     ...(windowName ? { windowName } : {}),
     usedPercent,
-    windowMinutes,
-    resetsAt,
+    // Preserve unknown-window quota as a named bucket; RateLimitWindow requires numeric duration.
+    windowMinutes: windowMinutesFor(readString(raw.window)) ?? 0,
+    resetsAt: parseResetsAt(raw.reset_time),
     resetDescription: null
   }
-}
-
-function parseEnabledBucket(raw: RawBucket, groupName: string): AntigravityUsageBucket | null {
-  const id = readString(raw.id)
-  const fraction = raw.remaining_fraction
-  if (!id || typeof fraction !== 'number' || !Number.isFinite(fraction) || raw.disabled === true) {
-    return null
-  }
-  return buildBucket(
-    id,
-    groupName,
-    readString(raw.name),
-    Math.min(100, Math.max(0, Math.round((1 - fraction) * 100))),
-    // Preserve unknown-window quota as a named bucket; RateLimitWindow requires numeric duration.
-    windowMinutesFor(readString(raw.window)) ?? 0,
-    parseResetsAt(raw.reset_time)
-  )
-}
-
-function parseDisabledSessionBucket(
-  raw: RawBucket,
-  groupName: string,
-  exhaustedWeekly: AntigravityUsageBucket
-): AntigravityUsageBucket | null {
-  const id = readString(raw.id)
-  const fraction = raw.remaining_fraction
-  const hasFraction = fraction !== undefined && fraction !== null
-  if (
-    !id ||
-    raw.disabled !== true ||
-    windowMinutesFor(readString(raw.window)) !== SESSION_WINDOW_MINUTES ||
-    (hasFraction && (typeof fraction !== 'number' || !Number.isFinite(fraction)))
-  ) {
-    return null
-  }
-  return buildBucket(
-    id,
-    groupName,
-    readString(raw.name),
-    100,
-    SESSION_WINDOW_MINUTES,
-    exhaustedWeekly.resetsAt
-  )
-}
-
-function findExhaustedWeekly(
-  entries: readonly { bucket: AntigravityUsageBucket | null }[]
-): AntigravityUsageBucket | null {
-  let exhausted: AntigravityUsageBucket | null = null
-  for (const { bucket } of entries) {
-    if (!bucket || bucket.windowMinutes !== WEEKLY_WINDOW_MINUTES || bucket.usedPercent < 100) {
-      continue
-    }
-    if (
-      !exhausted ||
-      (bucket.resetsAt !== null &&
-        (exhausted.resetsAt === null || bucket.resetsAt > exhausted.resetsAt))
-    ) {
-      exhausted = bucket
-    }
-  }
-  return exhausted
 }
 
 function parseGroups(groups: unknown[]): AntigravityUsageBucket[] {
@@ -181,32 +128,18 @@ function parseGroups(groups: unknown[]): AntigravityUsageBucket[] {
       continue
     }
     const groupName = readString(group.name)
-    const rawBuckets = Array.isArray(group.buckets) ? group.buckets : []
+    const buckets = Array.isArray(group.buckets) ? group.buckets : []
     if (!groupName) {
       continue
     }
-    const records = rawBuckets.filter(isRecord)
-    const entries = records.map((raw) => ({ raw, bucket: parseEnabledBucket(raw, groupName) }))
-    // agy marks a group's 5h bucket disabled while its weekly cap is spent (#22511, #56466);
-    // keep it spent until the weekly reset so cached readings keep 5h after weekly resets.
-    const exhaustedWeekly = findExhaustedWeekly(entries)
-    let hasSession = entries.some(({ bucket }) => bucket?.windowMinutes === SESSION_WINDOW_MINUTES)
-    const groupBuckets: AntigravityUsageBucket[] = []
-    for (const { raw, bucket } of entries) {
-      if (bucket) {
-        groupBuckets.push(bucket)
-      } else if (exhaustedWeekly && !hasSession) {
-        const disabledSession = parseDisabledSessionBucket(raw, groupName, exhaustedWeekly)
-        if (disabledSession) {
-          groupBuckets.push(disabledSession)
-          hasSession = true
-        }
+    const enabled = buckets.filter(
+      (bucket): bucket is RawBucket => isRecord(bucket) && bucket.disabled !== true
+    )
+    for (const bucket of enabled) {
+      const result = parseBucket(bucket, groupName, enabled.length)
+      if (result) {
+        parsed.push(result)
       }
-    }
-    const siblings = groupBuckets.length
-    for (const bucket of groupBuckets) {
-      bucket.name = formatBucketName(groupName, bucket.windowName ?? null, siblings)
-      parsed.push(bucket)
     }
   }
   return parsed
@@ -226,18 +159,6 @@ function readEmptyGroupDescriptions(groups: unknown[]): string | null {
     descriptions.push(`${name}: ${description}`)
   }
   return descriptions.length > 0 ? descriptions.join(' ') : null
-}
-
-export function summarizeAntigravityBuckets(
-  buckets: readonly RateLimitBucket[]
-): Pick<AntigravityUsageReading, 'session' | 'weekly'> {
-  const summaryBuckets = selectAntigravitySummaryBuckets(buckets)
-  const windowsOf = (minutes: number): RateLimitBucket[] =>
-    summaryBuckets.filter((bucket) => bucket.windowMinutes === minutes)
-  return {
-    session: deriveMostConstrainedWindow(windowsOf(SESSION_WINDOW_MINUTES)),
-    weekly: deriveMostConstrainedWindow(windowsOf(WEEKLY_WINDOW_MINUTES))
-  }
 }
 
 /** Null means no valid usage reply, distinct from a successful empty quota payload. */
@@ -265,7 +186,15 @@ export function parseAntigravityUsageEnvelope(value: unknown): AntigravityUsageR
   if (data.groups.length > 0 && buckets.length === 0 && !emptyQuotaNote) {
     return null
   }
-  return { ...summarizeAntigravityBuckets(buckets), buckets, emptyQuotaNote }
+  const summaryBuckets = selectAntigravitySummaryBuckets(buckets)
+  const windowsOf = (minutes: number): AntigravityUsageBucket[] =>
+    summaryBuckets.filter((bucket) => bucket.windowMinutes === minutes)
+  return {
+    session: deriveMostConstrainedWindow(windowsOf(SESSION_WINDOW_MINUTES)),
+    weekly: deriveMostConstrainedWindow(windowsOf(WEEKLY_WINDOW_MINUTES)),
+    buckets,
+    emptyQuotaNote
+  }
 }
 
 /** Allow CLI log noise around the JSON envelope. */

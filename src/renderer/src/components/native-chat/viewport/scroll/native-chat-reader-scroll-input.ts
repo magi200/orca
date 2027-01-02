@@ -3,7 +3,6 @@
 import { createContext, useCallback, useMemo } from 'react'
 import {
   isModifiedScrollKey,
-  NATIVE_CHAT_FOLLOW_REARM_PX,
   readerGestureDirection,
   readerGestureLeavesEnd,
   type ReaderGesture
@@ -12,8 +11,6 @@ import {
   nativeChatFindGeometry,
   nativeChatFindScrollDelta
 } from '../find/native-chat-find-visibility'
-import { nativeChatRowDrawnAbove } from '../virtualization/use-native-chat-viewport-align'
-import type { NativeChatTranscriptScroll } from './native-chat-transcript-scroll-types'
 
 const READER_SCROLL_KEYS = new Set([
   'ArrowUp',
@@ -132,34 +129,15 @@ function leaveEndForMessage(
   })
 }
 
-export function handleHistoryScrollIntent(
-  gesture: ReaderGesture | undefined,
-  root: HTMLElement | null,
-  askForOlder: () => void,
-  onTopScrollIntent: () => boolean
-): boolean {
-  if (!gesture) {
-    return false
-  }
-  const direction = readerGestureDirection(gesture)
-  if (direction !== 1) {
-    askForOlder()
-  }
-  if (direction === -1 && root && root.scrollTop <= 1) {
-    return onTopScrollIntent()
-  }
-  return false
-}
-
 type ReaderScrollCallbacks = {
-  /** No gesture when a find step scrolls for the reader. Returning true handles the gesture without leaving the end. */
-  onReaderScroll: (gesture?: ReaderGesture) => boolean | void
+  /** No gesture when a find step scrolls for the reader. */
+  onReaderScroll: (gesture?: ReaderGesture) => void
   /** The same gesture, for whatever was still moving the transcript to yield to it. */
   onTakeScroll?: () => void
   onLeaveEnd: () => void
   onScrollGesture: (gesture: ReaderGesture) => void
   /** A press or key on the content (opening a row, say): the view becomes the reader's again. */
-  onReaderAct?: (event?: React.KeyboardEvent<HTMLDivElement>) => void
+  onReaderAct?: () => void
 }
 
 type NativeChatReaderScrollInputHandlers = Pick<
@@ -177,12 +155,8 @@ function nativeChatReaderScrollInputHandlers({
   const report = (gesture: ReaderGesture, event: React.SyntheticEvent<HTMLDivElement>): void => {
     const transcript = event.currentTarget
     if (gestureReachesTranscript(event.target, transcript, readerGestureDirection(gesture))) {
-      if (
-        gesture.kind !== 'content-press' &&
-        gesture.kind !== 'touch-drag' &&
+      if (gesture.kind !== 'content-press' && gesture.kind !== 'touch-drag') {
         onReaderScroll(gesture)
-      ) {
-        return
       }
       if (gestureLeavesEnd(gesture, transcript)) {
         onLeaveEnd()
@@ -237,7 +211,7 @@ function nativeChatReaderScrollInputHandlers({
       report({ kind: 'touch-drag' }, event)
     },
     onKeyDown: (event) => {
-      onReaderAct?.(event)
+      onReaderAct?.()
       if (!READER_SCROLL_KEYS.has(event.key) || isEditableTarget(event.target)) {
         return
       }
@@ -273,9 +247,8 @@ export function useNativeChatReaderScrollInput(
     onTakeScroll,
     onLeaveEnd,
     onScrollGesture,
-    onReaderAct,
-    scrollMessageToTop
-  }: ReaderScrollCallbacks & Partial<Pick<NativeChatTranscriptScroll, 'scrollMessageToTop'>>
+    onReaderAct
+  }: ReaderScrollCallbacks
 ): {
   scrollerProps: NativeChatReaderScrollInputHandlers
   /** A gesture from a surface the transcript's own handlers never hear: reported where the view is now. */
@@ -284,10 +257,9 @@ export function useNativeChatReaderScrollInput(
   revealFindMatch: (match: Range, bar: DOMRectReadOnly | null) => void
 } {
   const onReaderScroll = useCallback(
-    (gesture?: ReaderGesture): boolean => {
-      const handled = onScrollInput(gesture) === true
+    (gesture?: ReaderGesture) => {
+      onScrollInput(gesture)
       onTakeScroll?.()
-      return handled
     },
     [onScrollInput, onTakeScroll]
   )
@@ -314,9 +286,7 @@ export function useNativeChatReaderScrollInput(
         }
         return
       }
-      if (onReaderScroll(gesture)) {
-        return
-      }
+      onReaderScroll(gesture)
       onScrollGesture(gesture)
     },
     [onLeaveEnd, onReaderAct, onScrollGesture, onReaderScroll, scrollRef]
@@ -330,7 +300,6 @@ export function useNativeChatReaderScrollInput(
       const geometry = nativeChatFindGeometry(transcript)
       geometry.scrollIntoBoxes(match)
       if (geometry.inView(match, bar)) {
-        onTakeScroll?.() // An older jump's hold could push this match out of view.
         return
       }
       const delta = nativeChatFindScrollDelta(match.getBoundingClientRect(), geometry.view(), bar)
@@ -341,21 +310,10 @@ export function useNativeChatReaderScrollInput(
         return
       }
       onReaderScroll()
-      const row = match.startContainer.parentElement?.closest<HTMLElement>(
-        '[data-native-chat-window] > [data-index]'
-      )
-      // Hold the match's row, so older messages landing now cannot move it. Near the end the scroll
-      // stays the reader's own, which resumes following.
-      if (row && scrollMessageToTop && maxScrollTop - target > NATIVE_CHAT_FOLLOW_REARM_PX) {
-        const rowTop = row.getBoundingClientRect().top - nativeChatRowDrawnAbove(row)
-        const moved = target - transcript.scrollTop
-        scrollMessageToTop(row, 'start', geometry.view().top - rowTop + moved)
-        return
-      }
       onLeaveEnd()
       transcript.scrollTop = target
     },
-    [onLeaveEnd, onReaderScroll, onTakeScroll, scrollMessageToTop, scrollRef]
+    [onLeaveEnd, onReaderScroll, scrollRef]
   )
   return { scrollerProps, forwardedGesture, revealFindMatch }
 }

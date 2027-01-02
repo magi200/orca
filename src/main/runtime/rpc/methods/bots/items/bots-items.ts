@@ -45,12 +45,12 @@ import { assertItemsOfBot, ownerActor } from './owner-person'
 import { BOT_ITEMS_OWNER_METHODS } from './owner-methods'
 import { BOT_ITEMS_WRITE_METHODS } from './write-methods'
 import {
-  itemOfBot,
+  lostItemOf,
   botNamed,
   pageSize,
   parseCursor,
+  parseItemLink,
   resolveItem,
-  searchedItemLink,
   writerOf
 } from './write-support'
 import { botChatAddress } from '../../orchestration/messaging/bot-chat-address'
@@ -82,10 +82,7 @@ const LIST = defineMethod({
       : params.chat?.replace(/^chat:/, '')
     const limit = pageSize(params.limit, BOT_ITEM_LIMITS.listPage, BOT_ITEM_LIMITS.listPageMax)
     const cursor = parseCursor(params.cursor)
-    const link =
-      params.link !== undefined
-        ? await searchedItemLink(params.link, params.linkPath, bot)
-        : undefined
+    const link = params.link !== undefined ? parseItemLink(params.link) : undefined
     const page = await runtime.parts.bots.botItems.store().list({
       botId: bot.id,
       statuses,
@@ -117,8 +114,10 @@ const SHOW = defineMethod({
   handler: async (params, context) => {
     const { runtime } = context
     runtime.parts.bots.records.assertEnabled()
-    const caller = botOfCaller(runtime, params.callerSessionId, context.pairedDeviceId)
-    const record = await itemOfBot(context, caller, params.item)
+    const store = runtime.parts.bots.botItems.store()
+    const record = await resolveItem(store, params.item, () =>
+      lostItemOf(context, botOfCaller(runtime, params.callerSessionId, context.pairedDeviceId))
+    )
     const after = params.after !== undefined ? parseBotItemEventId(params.after) : 0
     if (after === null) {
       throw new BotItemError('invalid_argument', '--after takes an event id such as e41.')
@@ -249,7 +248,7 @@ const REASSIGN = defineMethod({
   handler: async (params, context) => {
     const { runtime } = context
     const writer = writerOf(params, context)
-    const item = await itemOfBot(context, writer.bot, params.item)
+    const item = await resolveItem(runtime.parts.bots.botItems.store(), params.item)
     assertBotItemOwnerWrite(item, writer.actor)
     assertBotItemVersion(item, params.expectedVersion)
     const to = params.to.trim()
@@ -294,7 +293,7 @@ const OWNER_REASSIGN = defineMethod({
   handler: async (params, context) => {
     const actor = ownerActor(context)
     const { runtime } = context
-    const item = await resolveItem(runtime.parts.bots.botItems.store(), params.item, params.botId)
+    const item = await resolveItem(runtime.parts.bots.botItems.store(), params.item)
     assertItemsOfBot(params.botId, [item])
     if (!isOpenBotItemStatus(item.status)) {
       fail('item_closed', `Item ${item.number} is ${item.status}; reopen it before reassigning.`)

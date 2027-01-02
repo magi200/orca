@@ -6,7 +6,6 @@ import {
   type GestureResponderEvent,
   type PressableProps,
   type StyleProp,
-  type TextStyle,
   type ViewStyle
 } from 'react-native'
 import type {
@@ -14,11 +13,9 @@ import type {
   AgentSmartKeyName,
   AgentSmartKeySet
 } from '#shared/terminal/input/agent-smart-keys'
-import { ReadFirst } from '../../../components/bottom-drawer/ReadFirst'
 import { MobileAgentIcon } from '../../../components/icons/MobileAgentIcon'
 import type { Translate } from '../../../i18n/mobile-i18n'
 import { useMobileTranslation } from '../../../i18n/use-mobile-translation'
-import { MOVES_ON } from '../../../platform/repeat-tap'
 import { KeyReach, type KeyReachInsets } from './KeyReach'
 import { TERMINAL_KEY_REACH, terminalDockStylesSheet } from './terminal-dock-styles'
 import { useThemedStyles } from '../../../theme/themed-styles'
@@ -71,7 +68,6 @@ export function MobileSessionSmartKeys({
   onPress,
   keyStyle,
   groupStyle,
-  wordStyle,
   reach = keyStyle ? undefined : TERMINAL_KEY_REACH,
   KeyComponent = Pressable
 }: {
@@ -81,17 +77,14 @@ export function MobileSessionSmartKeys({
   onPress: (key: AgentSmartKey, event: GestureResponderEvent) => void
   keyStyle?: StyleProp<ViewStyle>
   groupStyle?: StyleProp<ViewStyle>
-  wordStyle?: StyleProp<TextStyle>
   reach?: KeyReachInsets
   KeyComponent?: ComponentType<PressableProps>
 }) {
   const styles = useThemedStyles(terminalDockStylesSheet)
   const t = useMobileTranslation()
-  const asks = keySet.state === 'permission' || keySet.state === 'question'
-  const Group = asks ? ReadFirst : View
   return (
     <>
-      <Group style={[styles.smartGroup, groupStyle]}>
+      <View style={[styles.smartGroup, groupStyle]}>
         <MobileAgentIcon agentId={keySet.agentId} size={13} />
         {keySet.keys.map((key) => {
           const word = key.name ? smartKeyWord(t, key.name) : null
@@ -106,8 +99,6 @@ export function MobileSessionSmartKeys({
                 disabled && styles.disabled
               ]}
               disabled={disabled}
-              // A number answers one of several questions, then stays for the next.
-              {...(keySet.state === 'question' && key.id.startsWith('option') && MOVES_ON)}
               onPressIn={() => onPressIn(key)}
               onPress={(event) => onPress(key, event)}
               accessibilityRole="button"
@@ -123,13 +114,7 @@ export function MobileSessionSmartKeys({
               {reach ? <KeyReach {...reach} /> : null}
               {word ? (
                 <View style={styles.smartKeyStack}>
-                  <Text
-                    style={[
-                      styles.smartKeyWord,
-                      wordStyle,
-                      key.primary && styles.smartKeyPrimaryText
-                    ]}
-                  >
+                  <Text style={[styles.smartKeyWord, key.primary && styles.smartKeyPrimaryText]}>
                     {word}
                   </Text>
                   <Text style={[styles.smartKeyCombo, key.primary && styles.smartKeyPrimaryText]}>
@@ -142,7 +127,7 @@ export function MobileSessionSmartKeys({
             </KeyComponent>
           )
         })}
-      </Group>
+      </View>
       {groupStyle ? null : <View style={styles.smartDivider} />}
     </>
   )

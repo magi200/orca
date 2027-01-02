@@ -8,24 +8,10 @@ import type { BotShareCallerScope } from '../../../callers/rpc-caller-scope'
 import type { OrchestrationDb } from '../../../../orchestration/db/orchestration-db'
 import { pairedLabelComputer } from '../../../../../../shared/orchestration/mailbox/paired-sender-name'
 import { readPeerMailAskers } from './peer-mail-askers'
-import type { BotRequestPerson } from '#shared/bots/access/bot-acts-for'
-import { botShareAskerOf } from '#shared/bots/chats/bot-home-of'
-import { botHomeOfChat } from '../../../../../bots/access/bot-conversation-acts-for'
 import { agentMessageSenderName } from '../../../../../../shared/agent-session/journal/agent-session-message-source'
 
 // Deliveries being admitted on this Orca, by message id.
 const admitting = new Set<string>()
-
-type MailingTeammate = Pick<BotShareCallerScope, 'botId' | 'accountId' | 'member'>
-
-/** Whom a teammate's mail is for: them, though an agent of theirs wrote it. */
-export function teammateMailAsker(
-  runtime: OrcaRuntimeService,
-  { botId, accountId }: MailingTeammate
-): BotRequestPerson {
-  const bot = runtime.parts.bots.records.list().find((entry) => entry.id === botId)
-  return { ...botShareAskerOf(bot ?? {}, accountId), relayed: true, asked: true }
-}
 
 /** Peer mail that reaches a bot is admitted as this Orca's own bot mail is, for the owner and whoever
  *  else the sending turn acts for: a paired computer has full access here. A teammate's Orca, over
@@ -33,29 +19,15 @@ export function teammateMailAsker(
  *  `{ to }` is mail for an agent that is no bot, stored as peer mail. */
 export async function deliverPeerMailToBot(
   runtime: OrcaRuntimeService,
-  sent: z.infer<typeof PeerMailDeliverParams>,
+  params: z.infer<typeof PeerMailDeliverParams>,
   peerFingerprint: string,
   senderSnapshot: string | undefined,
-  teammate: MailingTeammate | null,
+  teammate: Pick<BotShareCallerScope, 'botId' | 'accountId'> | null,
   /** Mail a server this Orca dials queued for it: its conversation names that server, and
-   *  `alsoOnAdmitted` commits with the request's admission. `sharedBy`: the server is the host of an
-   *  agent shared with this account, so its mail is that person's ask. */
-  pulled?: {
-    environmentId: string
-    serverName: string
-    sharedBy?: BotRequestPerson
-    alsoOnAdmitted: () => void
-  }
+   *  `alsoOnAdmitted` commits with the request's admission. */
+  pulled?: { environmentId: string; serverName: string; alsoOnAdmitted: () => void }
 ): Promise<'delivered' | { to: string; body?: string }> {
   const db = runtime.parts.orchestration.getOrchestrationDb()
-  const named = sent.chat !== undefined || sent.item !== undefined
-  // A teammate's mail that answers nothing sent to them is new mail, admitted as theirs.
-  const unasked =
-    teammate !== null &&
-    sent.type === undefined &&
-    !named &&
-    !db.relayQueue.sentPeerMailAnsweredBy(sent.conversationId, sent.to, sent)
-  const params = unasked ? { ...sent, type: 'status' as const } : sent
   // The label is no party here, so the request reads as the owner's own.
   const sender = {
     address: params.senderLabel,
@@ -63,25 +35,24 @@ export async function deliverPeerMailToBot(
     paneKey: null,
     orcaSessionId: null
   }
+  const named = params.chat !== undefined || params.item !== undefined
   // A reply carries no type and is stored as a local reply is, never as a new request.
   const reply = params.type === undefined && !named
   const reach = (): boolean =>
     botAddressReach(runtime, db, params.to, sender, { fromPairedComputer: true }).kind !== 'none'
   if (teammate) {
-    await requireSharedBot(runtime, db, params.to, sender, teammate)
+    await requireSharedBot(runtime, db, params.to, sender, teammate.botId)
   }
   if (reply || (!named && !reach())) {
     return { to: params.to }
   }
   db.peerMail.assertPeerMailConversation(params.conversationId, peerFingerprint)
-  const teammateAsker = teammate ? teammateMailAsker(runtime, teammate) : pulled?.sharedBy
   const link = () => {
     db.peerMail.linkPeerMailMessage({
       conversationId: params.conversationId,
       peerFingerprint,
       messageId: params.messageId,
       senderLabel: params.senderLabel,
-      ...(teammateAsker ? { teammateAsker } : {}),
       ...(pulled ? { environmentId: pulled.environmentId } : {})
     })
     pulled?.alsoOnAdmitted()
@@ -123,15 +94,9 @@ export async function deliverPeerMailToBot(
         routing: { run: undefined },
         messageId: params.messageId,
         senderSnapshot,
-        carriedAskers: readPeerMailAskers(params.askers ?? [], !teammateAsker),
-        carriedIsFor: readPeerMailAskers(params.isFor ?? [], !teammateAsker),
-        ...(teammate
-          ? {
-              teammate: { accountId: teammate.accountId },
-              requireChat: (chat) => requireSharedBot(runtime, db, chat, sender, teammate)
-            }
-          : {}),
-        ...(pulled?.sharedBy ? { sharedBy: pulled.sharedBy } : {}),
+        carriedAskers: readPeerMailAskers(params.askers ?? []),
+        carriedIsFor: readPeerMailAskers(params.isFor ?? []),
+        ...(teammate ? { teammate: { accountId: teammate.accountId } } : {}),
         // Who it is from, either side of the pairing: a server this computer pulls from by this
         // computer's catalog name for it, a client by its Orca's name for itself. It grants nothing here.
         pairedSender: {
@@ -141,8 +106,8 @@ export async function deliverPeerMailToBot(
               pairedLabelComputer(params.senderLabel) ??
               ''),
           botName: agentMessageSenderName(params.sender?.bot?.name),
-          // `send --on` says whether its chat shows a card (an older Orca's shows none); a pulled ask has one.
-          ...(pulled || params.card ? {} : { cardless: true })
+          // `send --on` leaves the asking chat no card, unlike `send --on-client`, whose ask is pulled.
+          ...(pulled ? {} : { cardless: true })
         },
         // Its reply and any notice go back over this conversation, linked before the bot is woken.
         onAdmitted: link
@@ -158,14 +123,13 @@ export async function deliverPeerMailToBot(
   }
 }
 
-/** A teammate's mail reaches the bot shared with them, one of its chats, or the Run one coordinates; a
- *  Member's, of its chats, only their own. */
+/** A teammate's mail reaches the bot shared with them, one of its chats, or the Run one coordinates. */
 async function requireSharedBot(
   runtime: OrcaRuntimeService,
   db: OrchestrationDb,
   to: string,
   sender: Parameters<typeof botAddressReach>[3],
-  { botId, accountId, member }: MailingTeammate
+  botId: string
 ): Promise<void> {
   const reached = await receivingBot(
     runtime,
@@ -176,17 +140,6 @@ async function requireSharedBot(
     throw new OrchestrationError(
       'bot_not_shared',
       `Only the agent shared with you on ${runtime.parts.host.readMachineName()} takes mail from your agents, and ${to} is not it. Nothing was delivered.`,
-      { effectsApplied: false }
-    )
-  }
-  if (!member || reached.via !== 'address') {
-    return
-  }
-  const home = reached.chat ? botHomeOfChat(runtime, reached.bot, reached.chat) : 'owner'
-  if (home === 'owner' || home.accountId !== accountId) {
-    throw new OrchestrationError(
-      'bot_not_shared',
-      `${to} is somebody else's chat with ${reached.bot.name}. Send to bot:${reached.bot.id} to reach it in your own. Nothing was delivered.`,
       { effectsApplied: false }
     )
   }

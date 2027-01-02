@@ -5,9 +5,9 @@ import { automaticWorktreeDisplayName } from '#shared/worktree/metadata/display-
 import { resolveConfiguredWorktreeBasePaths } from '#shared/worktree/paths/configured-worktree-base-path'
 import { isLegacyRepoForExternalWorktreeVisibility } from '#shared/worktree/visibility/external-worktree-visibility'
 import {
+  areRuntimePathsEqual,
   buildKnownOrcaWorkspaceLayouts,
-  classifyWorktreeOwnership,
-  isSelectedCheckoutPath
+  classifyWorktreeOwnership
 } from '#shared/worktree/visibility/ownership'
 import {
   createWorktreeVisibilitySourceMatcher,
@@ -85,11 +85,7 @@ export function createWorktreeCatalogWorkerProcessor() {
         knownOrcaLayouts,
         visibilitySource
       })
-      const selectedCheckout = isSelectedCheckoutPath(
-        path,
-        repo.path,
-        repo.selectedCheckoutCanonicalPath
-      )
+      const selectedCheckout = areRuntimePathsEqual(path, repo.path)
       return {
         id,
         gitWorktree,

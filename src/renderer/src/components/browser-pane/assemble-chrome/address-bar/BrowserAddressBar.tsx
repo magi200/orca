@@ -8,14 +8,8 @@ import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { findPage } from '@/store/slices/browser/pages/browser-page-records'
 import { DEFAULT_SEARCH_ENGINE } from '#shared/browser/navigation/browser-url'
 import type { SearchEngine } from '#shared/browser/navigation/browser-url'
-import { withoutLineBreaks } from '#shared/browser/navigation/pasted-url-wrapping'
 import type { BrowserPageDocLocation } from '#shared/browser/workspaces/browser-workspace-types'
-import {
-  browserAddressBarSuggestionValue,
-  buildBrowserAddressBarSuggestions,
-  findBrowserAddressBarSuggestionIndex,
-  type BrowserAddressBarSuggestion
-} from './browser-address-bar-suggestions'
+import { buildBrowserAddressBarSuggestions } from './browser-address-bar-suggestions'
 import { useBrowserAddressBarInlineCompletion } from './use-browser-address-bar-inline-completion'
 import { useBrowserAddressBarSwitchToTab } from './use-browser-address-bar-switch-to-tab'
 import { useBrowserAddressBarEditHandoff } from './use-browser-address-bar-edit-handoff'
@@ -92,8 +86,6 @@ export default function BrowserAddressBar({
   const [open, setOpen] = useState(false)
   const [selectedValueOverride, setSelectedValueOverride] = useState<string | null>(null)
   const prePreviewValueRef = useRef<string | null>(null)
-  // Hovering moves the highlight but not the previewed row, which Enter opens.
-  const previewedValueRef = useRef<string | null>(null)
   // Match suggestions against the typed query while the input previews a full URL.
   const autocompleteQuery = prePreviewValueRef.current ?? value
   const browserUrlHistory = useAppStoreKey('browserUrlHistory')
@@ -118,7 +110,8 @@ export default function BrowserAddressBar({
   const slotRef = useRef<HTMLDivElement | null>(null)
   const overlay = useBrowserAddressBarOverlay(slotRef, open)
 
-  const searchEngine: SearchEngine = browserDefaultSearchEngine ?? DEFAULT_SEARCH_ENGINE
+  const searchEngine: SearchEngine =
+    (browserDefaultSearchEngine as SearchEngine | null) ?? DEFAULT_SEARCH_ENGINE
 
   const buildSuggestions = useCallback(
     (query: string, inline: true | string | null) => {
@@ -149,7 +142,6 @@ export default function BrowserAddressBar({
     inputRef,
     addressAtFocusRef,
     prePreviewValueRef,
-    previewedValueRef,
     openedAtRef,
     setSelectedValueOverride,
     setOpen,
@@ -163,7 +155,6 @@ export default function BrowserAddressBar({
   const { clearSuggestionPreview, selectSuggestionAtIndex, restoreTypedQuery } =
     useBrowserAddressBarSuggestionPreview({
       prePreviewValueRef,
-      previewedValueRef,
       autocompleteQuery,
       suggestions,
       setSelectedValueOverride,
@@ -215,10 +206,14 @@ export default function BrowserAddressBar({
     onLeave
   })
   // Why nothing for an empty bar: row 0 always shows what Enter does, and there Enter does nothing.
-  const overrideIndex = findBrowserAddressBarSuggestionIndex(suggestions, selectedValueOverride)
-  const selectedIndex = overrideIndex >= 0 || autocompleteQuery.trim() === '' ? overrideIndex : 0
-  const selectedRow = suggestions[selectedIndex]
-  const selectedValue = selectedRow ? browserAddressBarSuggestionValue(selectedRow) : ''
+  const selectedValue =
+    selectedValueOverride &&
+    suggestions.some((suggestion) => suggestion.url === selectedValueOverride)
+      ? selectedValueOverride
+      : autocompleteQuery.trim() === ''
+        ? ''
+        : (suggestions[0]?.url ?? '')
+  const selectedRow = suggestions.find((suggestion) => suggestion.url === selectedValue)
   const switchFocused = switchToTab.focusedUrl === selectedValue
   const rejected =
     (addressRejected || loadFailed) && !navigationPending && autocompleteQuery !== committedAddress
@@ -286,13 +281,17 @@ export default function BrowserAddressBar({
   }, [autocompleteQuery, inputRef, restoreTypedQuery])
 
   const handleSelect = useCallback(
-    ({ url, docLocation }: BrowserAddressBarSuggestion) => {
+    (url: string) => {
       closingRef.current = true
       addressAtFocusRef.current = null
       setOpen(false)
       clearSuggestionPreview()
       noteTyped(null)
       inputRef.current?.blur()
+      // Document suggestions need a fresh grant; their path identity still uses detection on the fallback route.
+      const docLocation = suggestions.find(
+        (suggestion) => suggestion.url === url && suggestion.docLocation
+      )?.docLocation
       if (docLocation && onOpenWorkspaceDoc) {
         onOpenWorkspaceDoc(docLocation)
       } else {
@@ -304,19 +303,8 @@ export default function BrowserAddressBar({
         closingRef.current = false
       }, 100)
     },
-    [clearSuggestionPreview, inputRef, noteTyped, onNavigate, onOpenWorkspaceDoc]
+    [clearSuggestionPreview, inputRef, noteTyped, onNavigate, onOpenWorkspaceDoc, suggestions]
   )
-
-  const handlePaste = (event: React.ClipboardEvent<HTMLInputElement>): void => {
-    const pasted = event.clipboardData.getData('text/plain')
-    // The field itself would turn each line break into a space.
-    if (/[\r\n]/.test(pasted)) {
-      event.preventDefault()
-      // Inserted as typing, so Undo takes it back, but like any paste it isn't completed.
-      document.execCommand('insertText', false, withoutLineBreaks(pasted))
-      restoreTypedQuery()
-    }
-  }
 
   const submitTypedValue = useCallback((): void => {
     // Why: like Chrome, Enter on an empty bar does nothing rather than blanking the page.
@@ -332,15 +320,14 @@ export default function BrowserAddressBar({
   const handleKeyDown = useBrowserAddressBarKeyDown({
     open,
     suggestions,
-    selectedIndex,
+    selectedValue,
+    selectedRow,
     switchFocused,
     prePreviewValueRef,
-    previewedValueRef,
     handleEscapeKeyDown,
     removeSuggestion,
     handleTabKey: switchToTab.handleTabKey,
     switchToTab: switchToTab.switchToTab,
-    selectDocument: onOpenWorkspaceDoc ? handleSelect : undefined,
     submitTypedValue,
     selectSuggestionAtIndex,
     restoreTypedQuery
@@ -425,7 +412,6 @@ export default function BrowserAddressBar({
                   onBlur={handleBlur}
                   onKeyDown={handleKeyDown}
                   onSelect={acceptOnCaretMove}
-                  onPaste={handlePaste}
                   data-orca-browser-address-bar="true"
                   surface="embedded"
                   spellCheck={false}
@@ -436,7 +422,6 @@ export default function BrowserAddressBar({
                     addressAtFocusRef.current = null
                     // Typing resets previews and stale row focus so changed queries or Cmd+A/Delete cannot restore an old suggestion.
                     prePreviewValueRef.current = null
-                    previewedValueRef.current = null
                     setSelectedValueOverride(null)
                     switchToTab.clearFocus()
                     // Why: like Chrome, typing after Escape brings the suggestions back.

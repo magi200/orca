@@ -180,7 +180,7 @@ export async function readGitHubRepoUnlessWslStopped<T>(
   )
 }
 
-type GitHubRepoWslReadOptions = { wake?: boolean; retryStartsIt?: boolean }
+export type GitHubRepoWslReadOptions = { wake?: boolean; retryStartsIt?: boolean }
 
 /** readGitHubRepoUnlessWslStopped for a caller already holding the repo's gh distro, e.g. the runtime. */
 export async function readGitHubRepoPathUnlessWslStopped<T>(

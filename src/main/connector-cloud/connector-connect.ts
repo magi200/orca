@@ -139,7 +139,6 @@ async function keptLogin(
       await keepLogin(login, linked)
     } catch (error) {
       console.warn('[connector] could not save the Linear login', error)
-      return { ok: false, error: FLOW_ERRORS.failed }
     }
   }
   return { ok: true, value: linked }

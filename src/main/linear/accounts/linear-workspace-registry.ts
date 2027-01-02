@@ -1,5 +1,5 @@
 import {
-  credentialFileIsAbsent,
+  credentialFileExists,
   inCredentialFileOrder,
   replaceCredentialMetadataFile
 } from '../../credentials/credential-file-io'
@@ -47,12 +47,11 @@ export function resetWorkspaceFileCacheToEmpty(): void {
 
 async function readWorkspaceFileFromDisk(): Promise<LinearWorkspaceFile> {
   const path = getWorkspaceFilePath()
-  if (await credentialFileIsAbsent(path)) {
+  if (!(await credentialFileExists(path))) {
     return emptyWorkspaceFile()
   }
-  // Outside the try: a failed read taken for an empty list is cached, and the next save keeps it.
-  const raw = await readFile(path, { encoding: 'utf-8' })
   try {
+    const raw = await readFile(path, { encoding: 'utf-8' })
     const parsed = JSON.parse(raw) as Partial<LinearWorkspaceFile>
     const workspaces = Array.isArray(parsed.workspaces)
       ? parsed.workspaces
@@ -118,13 +117,8 @@ export async function writeWorkspaceFile(file: LinearWorkspaceFile): Promise<voi
   })
 }
 
-let fileWrites = 0
-/** Differs once a sign-in was added, removed or refused: what was read before may no longer hold. */
-export const workspaceFileWrites = (): number => fileWrites
-
 async function replaceWorkspaceFile(next: LinearWorkspaceFile): Promise<void> {
   await replaceCredentialMetadataFile(getWorkspaceFilePath(), JSON.stringify(next, null, 2))
-  fileWrites += 1
   workspaceFileCache.invalidate()
 }
 
@@ -156,7 +150,7 @@ export async function getLegacyWorkspace(): Promise<LinearWorkspace | null> {
   if (!(await hasStoredToken(LEGACY_WORKSPACE_ID))) {
     return null
   }
-  const viewer = await getLegacyViewer()
+  const viewer = getLegacyViewer()
   return {
     id: LEGACY_WORKSPACE_ID,
     organizationId: viewer?.organizationId ?? LEGACY_WORKSPACE_ID,
@@ -217,35 +211,19 @@ export async function hasStoredToken(workspaceId?: string): Promise<boolean> {
   )
 }
 
-/** Notes that Linear ended the login, or (`null`) forgets whose it was once the person signs out. Only a
- *  note: it never fails its caller, and a list that can't be read is left alone. */
-export async function saveLoginEnd(workspaceId: string, ended: true | null): Promise<void> {
-  await inCredentialFileOrder(registryOrderKey(), async () => {
-    const file = await getWorkspaceFile()
-    const saved = file.workspaces.find((workspace) => workspace.id === workspaceId)
-    if (!saved) {
-      return
-    }
-    const noted = ended
-      ? { ...saved, loginEnded: true as const }
-      : { ...saved, loginName: undefined, loginEnded: undefined }
-    const workspaces = file.workspaces.map((workspace) => (workspace === saved ? noted : workspace))
-    await inCredentialFileOrder(getWorkspaceFilePath(), () =>
-      replaceWorkspaceFile({ ...file, workspaces })
-    )
-  }).catch((error: unknown) => {
-    console.warn('[linear] noting the end of a login failed:', error)
-  })
-}
-
 type UpsertOptions = {
   select?: boolean
   /** A workspace added in the background (Connect Linear's login) leaves the active one. */
   keepActive?: boolean
   /** Linear accepted this API key, so an earlier refusal no longer holds. */
   keyAccepted?: boolean
-  /** The person signed in with a login, by name. */
-  loginName?: string
+}
+
+export async function upsertWorkspace(
+  workspace: LinearWorkspace,
+  options: UpsertOptions = {}
+): Promise<void> {
+  return inWorkspaceRegistryOrder((upsert) => upsert(workspace, options))
 }
 
 async function upsertWorkspaceInOrder(
@@ -255,17 +233,10 @@ async function upsertWorkspaceInOrder(
   const file = await getWorkspaceFile()
   const current = file.workspaces.find((entry) => entry.id === workspace.id)
   const credentialRevision = (current?.credentialRevision ?? 0) + 1
-  // An older Orca kept a key's owner as displayName alone, which the login's next read replaces.
-  const keyName =
-    current?.keyName ??
-    ((await workspaceTokenFileCache.has(workspace.id)) ? current?.displayName : undefined)
   const workspaceWithRevision = {
     ...workspace,
     credentialRevision,
-    apiKeyRefused: options.keyAccepted ? undefined : current?.apiKeyRefused,
-    keyName: options.keyAccepted ? workspace.displayName : keyName,
-    loginName: options.loginName ?? current?.loginName,
-    loginEnded: options.loginName === undefined ? current?.loginEnded : undefined
+    apiKeyRefused: options.keyAccepted ? undefined : current?.apiKeyRefused
   }
   const withoutCurrent = file.workspaces.filter((entry) => entry.id !== workspace.id)
   const workspaces = [...withoutCurrent, workspaceWithRevision].sort((a, b) =>

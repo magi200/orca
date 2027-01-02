@@ -1,5 +1,4 @@
-import { mobileAgentHostKey } from './mobile-agent-host-context'
-import { formatMobileAgentTypeLabel } from './mobile-tui-agents'
+import { formatAgentTypeLabel } from '../../../src/shared/agent-status/presentation/agent-type-label'
 import { foldSearchText } from '../../../src/shared/locale-lowercase-index'
 import { toComposedSearchQuery } from '../../../src/shared/quick-open/quick-open-path-search'
 import { splitWorktreeId } from '../../../src/shared/worktree/id'
@@ -314,13 +313,7 @@ export function buildAgentList(
     if (query.lower) {
       // A match is shown on its own; its coordinator may not match.
       return everyRow(host.roots)
-        .filter((row) =>
-          agentListEntryMatches(
-            row.entry,
-            query,
-            mobileAgentHostKey(row.hostId, row.entry.executionHost?.id)
-          )
-        )
+        .filter((row) => agentListEntryMatches(row.entry, query))
         .map(asTopLevel)
         .filter(shown)
     }
@@ -482,10 +475,7 @@ export function buildAgentList(
             hostId: row.hostId
           }))
         : groupRows(rows, (row) => {
-            const label = formatMobileAgentTypeLabel(
-              row.entry.agent.agentType,
-              mobileAgentHostKey(row.hostId, row.entry.executionHost?.id)
-            )
+            const label = formatAgentTypeLabel(row.entry.agent.agentType)
             return { key: label, title: label }
           })
   const kind = view.groupBy

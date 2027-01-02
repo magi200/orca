@@ -317,8 +317,7 @@ export function useMobileTasksWorkspaceCreateActions(
           'create'
         )
       } finally {
-        // A newer create for another item may own the busy state by now.
-        setCreatingKey((key) => (key === item.key ? null : key))
+        setCreatingKey(null)
       }
     },
     [

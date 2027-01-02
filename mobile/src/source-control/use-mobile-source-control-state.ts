@@ -10,7 +10,6 @@ import { useWorkspaceExecutionHost } from '../navigation/workspace-execution-hos
 import { useMobileGitRequests } from './git/use-mobile-git-requests'
 import { withStagingMoves } from './changes/staging-moves'
 import { useStagingQueue } from './changes/use-staging-queue'
-import { useLostBranchWork } from './changes/use-lost-branch-work'
 import { useMobileSourceControlLoaders } from './changes/use-mobile-source-control-loaders'
 import { useStoppedSyncUpstream } from './changes/use-stopped-sync-upstream'
 import { useReviewDiffReadAhead } from './review/diff-loading/use-review-diff-read-ahead'
@@ -35,7 +34,6 @@ import type { MobileGitStatusEntry } from './git/git-status-reply-schema'
 import { getMobileCommitFailureStagedEntries } from './commits/mobile-commit-failure-recovery'
 import { useMobileSourceControlCommitFailure } from './commits/use-mobile-source-control-commit-failure'
 import { useMobileSourceControlAiEnabled } from './commits/use-mobile-source-control-ai-enabled'
-import { useSentCommit } from './commits/use-sent-commit'
 import {
   buildMobileGitStatusEntryViews,
   formatBranchLabel,
@@ -59,11 +57,11 @@ export function useMobileSourceControlState(params: MobileSourceControlStatePara
   const forceReconnect = useForceReconnect()
   const [busyAction, setBusyAction] = useState<string | null>(null)
   const executionHost = useWorkspaceExecutionHost()
-  const commitDraftScope = { hostId, executionHost, worktreeId }
   // The message waits through leaving the screen and the app being killed; a commit clears it.
-  const commitDraftKey = workspaceDraftRowKey('commit', commitDraftScope, '')
-  const sentCommitDraftKey = workspaceDraftRowKey('commit', commitDraftScope, 'sent')
-  const [commitMessage, setCommitMessage] = useDurableDraftField(commitDraftKey, 'message')
+  const [commitMessage, setCommitMessage] = useDurableDraftField(
+    workspaceDraftRowKey('commit', { hostId, executionHost, worktreeId }, ''),
+    'message'
+  )
   const [generatingMessage, setGeneratingMessage] = useState(false)
   const [showBranchPicker, setShowBranchPicker] = useState(false)
   const [localBranches, setLocalBranches] = useState<RuntimeGitLocalBranches | null>(null)
@@ -78,6 +76,14 @@ export function useMobileSourceControlState(params: MobileSourceControlStatePara
   const [workflowError, setWorkflowError] = useActionError(connState === 'connected')
   const staging = useStagingQueue(hostId, client, worktreeId)
   const { clearFailure: clearStagingFailure } = staging
+  const setActionError = useCallback(
+    (next: string | null) => {
+      setWorkflowError(next)
+      clearStagingFailure()
+    },
+    [clearStagingFailure, setWorkflowError]
+  )
+  const dismissActionError = useCallback(() => setActionError(null), [setActionError])
   const keyboardLift = useMobileSourceControlKeyboardLift()
   const busyActionRef = useRef<string | null>(null)
   const worktreeLabel = getWorktreeLabel(name, worktreeId, t)
@@ -119,16 +125,6 @@ export function useMobileSourceControlState(params: MobileSourceControlStatePara
         : readStatus,
     [readStatus, staging.moves]
   )
-  const noteLostWork = useLostBranchWork(status, loaders.statusReadAt, setWorkflowError)
-  const setActionError = useCallback(
-    (next: string | null, lostAction?: string) => {
-      setWorkflowError(next)
-      clearStagingFailure()
-      noteLostWork(lostAction ?? null)
-    },
-    [clearStagingFailure, noteLostWork, setWorkflowError]
-  )
-  const dismissActionError = useCallback(() => setActionError(null), [setActionError])
   // Kept apart from `status`: Create PR prepares from the plain status and must not act on this.
   const { heldUpstreamStatus, heldUpstreamPending, keepStoppedSync } = useStoppedSyncUpstream({
     hostId,
@@ -182,18 +178,13 @@ export function useMobileSourceControlState(params: MobileSourceControlStatePara
   const upstream = status?.upstreamStatus
   const upstreamKnown = upstream !== undefined
 
-  const gitRequests = useMobileGitRequests({
+  const { sendGitRequest, sendCommitRequest, runGitSyncSteps } = useMobileGitRequests({
     client,
     connState,
     worktreeId,
     onSyncStopped: keepStoppedSync,
     onRemoteRefsMoved: loaders.markCompareStale
   })
-  const { sendGitRequest, runGitSyncSteps } = gitRequests
-  const { sentCommit, sendCommitRequest, recoverCommitRequest } = useSentCommit(
-    { sentKey: sentCommitDraftKey, messageKey: commitDraftKey },
-    gitRequests
-  )
 
   const runners = useMobileSourceControlRunners({
     client,
@@ -207,8 +198,6 @@ export function useMobileSourceControlState(params: MobileSourceControlStatePara
     router,
     sendGitRequest,
     sendCommitRequest,
-    recoverCommitRequest,
-    unansweredCommit: client && connState === 'connected' && status ? sentCommit : null,
     runGitSyncSteps,
     loadStatus,
     mountedRef,

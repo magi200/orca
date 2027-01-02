@@ -11,10 +11,7 @@ import { botTarget } from '@/lib/bot-hosts'
 import type { Bot } from '#shared/bot-types'
 import type { BotAutomationFacts } from '#shared/bots/automations/bot-automation-rows'
 import type { BotItemLinkRow } from '#shared/bots/items/bot-item-link-rows'
-import {
-  itemAutomationRowLabel,
-  stripLeadingWaitPrefix
-} from '#shared/automations/automation-wait-label'
+import { itemAutomationRowLabel } from '#shared/automations/automation-wait-label'
 import { deleteAutomationForTarget } from '../../../automations/hosts/automation-host-client'
 import { botAutomationWhen } from '../../automations/bot-automation-when'
 import { botErrorMessage } from '../../core/bot-presentation'
@@ -164,9 +161,7 @@ function ItemAutomationCard({
             size="xs"
             disabled={cancelling}
             onClick={cancel}
-            aria-label={t('bots.waits.cancelNamed', 'Cancel waiting for {{name}}', {
-              name: stripLeadingWaitPrefix(label)
-            })}
+            aria-label={t('bots.waits.cancelNamed', 'Cancel waiting for {{name}}', { name: label })}
           >
             {t('bots.waits.cancel', 'Cancel')}
           </Button>

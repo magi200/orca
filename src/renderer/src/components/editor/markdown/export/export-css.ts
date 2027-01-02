@@ -157,9 +157,7 @@ html, body {
 .code-block-wrapper { position: static !important; }
 
 @media print {
-  tr, pre, img, svg { page-break-inside: avoid; }
-  /* Header rows stay with the first data row. */
-  thead, tr:first-child:not(:has(> td)), tr:not(:has(> td)):has(~ tr > td) { page-break-after: avoid; }
+  pre, code, table, img, svg { page-break-inside: avoid; }
   h1, h2, h3, h4, h5, h6 { page-break-after: avoid; }
 }
 `

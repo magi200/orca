@@ -47,20 +47,13 @@ export async function withRetryWorkerLaunchDefaults<
     effort?: string
     inheritedLaunchPreferences?: boolean
     inheritedWorktree?: boolean
-    inheritedCustomAcpAgent?: boolean
   }
 >(
   runtime: RetryServerRuntime & { parts: { workers: AgentLaunchers } },
   db: OrchestrationDb,
   taskId: string | undefined,
   params: T
-): Promise<
-  T & {
-    inheritedLaunchPreferences?: boolean
-    inheritedWorktree?: boolean
-    inheritedCustomAcpAgent?: boolean
-  }
-> {
+): Promise<T & { inheritedLaunchPreferences?: boolean; inheritedWorktree?: boolean }> {
   if (!params.retryOf || params.terminal) {
     return params
   }
@@ -113,33 +106,18 @@ export async function withRetryWorkerLaunchDefaults<
       inherited = { worktree: `id:${priorWorktreeId}`, inheritedWorktree: true }
     }
   }
-  const priorIsLocalCustomAcp = !federatedPrior && Boolean(prior.agent && !isTuiAgent(prior.agent))
-  const inheritedCustomAcpAgent = !params.on && params.agent === undefined && priorIsLocalCustomAcp
   const agent = params.agent ?? prior.agent
-  const sameAgent = matchesRetriedAgent(
-    runtime.parts.workers,
-    Boolean(params.on),
-    agent,
-    prior,
-    priorIsLocalCustomAcp,
-    inheritedCustomAcpAgent
-  )
+  const sameAgent = matchesRetriedAgent(runtime.parts.workers, Boolean(params.on), agent, prior)
   const callerSpecifiedPreferences = params.model !== undefined || params.effort !== undefined
   const { model, effort } = prior
   const inheritPreferences = !callerSpecifiedPreferences && sameAgent && Boolean(model || effort)
-  if (
-    agent === params.agent &&
-    !inheritedCustomAcpAgent &&
-    !inheritPreferences &&
-    inherited.worktree === undefined
-  ) {
+  if (agent === params.agent && !inheritPreferences && inherited.worktree === undefined) {
     return params
   }
   return {
     ...params,
     ...inherited,
     ...(agent !== undefined ? { agent } : {}),
-    ...(inheritedCustomAcpAgent ? { inheritedCustomAcpAgent: true } : {}),
     ...(inheritPreferences ? { model, effort, inheritedLaunchPreferences: true } : {})
   }
 }
@@ -274,25 +252,10 @@ function matchesRetriedAgent(
   launchers: AgentLaunchers,
   remoteServer: boolean,
   effectiveAgent: string | undefined,
-  prior: RecordedWorkerLaunchOptions,
-  priorIsLocalCustomAcp: boolean,
-  inheritedCustomAcpAgent: boolean
+  prior: RecordedWorkerLaunchOptions
 ): boolean {
   if (!effectiveAgent || !prior.agent) {
     return false
-  }
-  if (priorIsLocalCustomAcp) {
-    if (remoteServer) {
-      return false
-    }
-    if (inheritedCustomAcpAgent) {
-      return true
-    }
-    if (effectiveAgent !== prior.agent) {
-      return false
-    }
-    // Explicit --agent resolves configured executable aliases before custom ACP IDs.
-    return resolveLauncher(launchers, effectiveAgent) === undefined
   }
   if (
     effectiveAgent === prior.agent ||

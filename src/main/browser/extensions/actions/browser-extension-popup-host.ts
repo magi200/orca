@@ -11,7 +11,7 @@ import { BrowserExtensionApiError } from '../api-runtime/browser-extension-names
 import {
   BROWSER_EXTENSION_POPUP_MAX,
   anchorToScreen,
-  browserExtensionPopupWindowSize,
+  clampBrowserExtensionPopupSize,
   placeBrowserExtensionPopup
 } from './browser-extension-popup-geometry'
 import { watchBrowserExtensionPopupDismissal } from './browser-extension-popup-dismissal'
@@ -150,11 +150,7 @@ export function openBrowserExtensionPopup(options: BrowserExtensionPopupOptions)
       () => generation === watchGeneration && !window.isDestroyed(),
       (size) =>
         window.setBounds(
-          placeBrowserExtensionPopup(
-            anchor,
-            browserExtensionPopupWindowSize(size, contents.getZoomFactor(), workArea),
-            workArea
-          )
+          placeBrowserExtensionPopup(anchor, clampBrowserExtensionPopupSize(size), workArea)
         )
     )
   }

@@ -6,7 +6,6 @@ import { BOTS_PROJECT_BINDING_RUNTIME_CAPABILITY } from '../../../../../shared/b
 import type { Project } from '../../../../../shared/project/project-types'
 import { getProjectHostIds } from '../../../../../shared/project/catalog/project-compatibility-host-merge'
 import { composeQuickOpenText } from '../../../../../shared/quick-open/quick-open-path-search'
-import { compareDisplayName } from '#shared/worktree/display-name-order'
 import { useAppStore } from '@/store'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { useTranslate } from '@/i18n/use-translate'
@@ -81,7 +80,7 @@ export function useBotHostProjects(hostId: ExecutionHostId): Project[] {
     () =>
       projects
         .filter((project) => getProjectHostIds(project, projectHostSetups, repos).has(hostId))
-        .sort((left, right) => compareDisplayName(left.displayName, right.displayName)),
+        .sort((left, right) => left.displayName.localeCompare(right.displayName)),
     [hostId, projectHostSetups, projects, repos]
   )
 }
@@ -147,14 +146,10 @@ type BotProjectPickerProps = {
   disabled?: boolean
 }
 
-export function BotProjectMark({
-  project
-}: {
-  project: Pick<Project, 'id' | 'displayName' | 'badgeColor'> & Partial<Project>
-}): React.JSX.Element {
+export function BotProjectMark({ project }: { project: Project }): React.JSX.Element {
   const repos = useAppStoreKey('repos')
   const primaryRepo =
-    repos.find((repo) => project.sourceRepoIds?.includes(repo.id)) ??
+    repos.find((repo) => project.sourceRepoIds.includes(repo.id)) ??
     (project.members
       ? repos.find((repo) => project.members?.some((member) => member.repoId === repo.id))
       : undefined)
@@ -163,7 +158,7 @@ export function BotProjectMark({
     displayName: project.displayName,
     badgeColor: project.badgeColor,
     repoIcon: project.repoIcon ?? null,
-    addedAt: project.createdAt ?? 0
+    addedAt: project.createdAt
   }
   return <RepoMark repo={markRepo} size="sm" />
 }

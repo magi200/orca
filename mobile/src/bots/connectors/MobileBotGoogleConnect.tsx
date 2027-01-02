@@ -9,10 +9,6 @@ import {
   botOtherAskers,
   googleWhoCanAskWarning
 } from '#shared/google/google-who-can-ask-warning'
-import { botGoogleAccess } from '#shared/google/google-bot-accounts'
-import { GOOGLE_BOT_ACCOUNTS_RUNTIME_CAPABILITY } from '#shared/google/google-connect-types'
-import { googleSetupTurnOn } from '#shared/google/google-setup-card-view'
-import { decodeBase64Bytes } from '#shared/text/base64-bytes'
 import { googleSetupAwaitsKey } from '#shared/google/google-setup-run'
 import { googleBotConnectState } from '#shared/google/google-bot-connect-state'
 import { MobileStateView } from '../../components/feedback/MobileStateView'
@@ -23,6 +19,7 @@ import { useMobileTranslation } from '../../i18n/use-mobile-translation'
 import { useBackClaim } from '../../navigation/use-back-claim'
 import { useMediaPicker } from '../../platform/media-picking/media-picker'
 import { SettingsNote, SettingsSection } from '../../settings/settings-screen-frame'
+import { decodeBase64Bytes } from '../../transport/encryption/base64-byte-codec'
 import type { RpcClient } from '../../transport/rpc/rpc-client-contract'
 import { RpcRefusedError } from '../../transport/rpc/rpc-refused-error'
 import { hostCopyDataCode } from '#shared/host-copy/host-copy-error'
@@ -46,8 +43,6 @@ export function MobileBotGoogleConnect(props: {
   client: RpcClient | null
   bot: PhoneBot
   google: PhoneGoogle
-  /** From the chat's setup: only its account is turned on, the latest sign-in when it names none. */
-  setup: { account?: string } | null
   online: boolean
   banner: ReactNode
   showToast: (message: string, durationMs?: number) => void
@@ -63,20 +58,14 @@ export function MobileBotGoogleConnect(props: {
   const t = useMobileTranslation()
   const { bot, client } = props
   const signsIn = useRouteCapability(BOTS_GOOGLE_PHONE_SIGN_IN_RUNTIME_CAPABILITY)
-  const keepsAccounts = useRouteCapability(GOOGLE_BOT_ACCOUNTS_RUNTIME_CAPABILITY)
   const [busy, setBusy] = useState(false)
   const picker = useMediaPicker()
   useBackClaim(() => {
-    if (!busy) {
-      props.onClose()
-    }
+    props.onClose()
     return true
   })
   const status = props.google.status
-  const setupGrant = props.setup
-    ? googleSetupTurnOn(props.setup, botGoogleAccess(bot), status?.accounts ?? [], keepsAccounts)
-    : undefined
-  const signedIn = status
+  const host = status
     ? googleBotConnectState({
         allowed: bot.google === true,
         client: status.client ?? null,
@@ -85,8 +74,6 @@ export function MobileBotGoogleConnect(props: {
         }))
       }).host
     : null
-  // Another account signed in doesn't make the setup's ready.
-  const host = signedIn === 'connected' && setupGrant === null ? 'signed-out' : signedIn
   const warning = googleWhoCanAskWarning(bot.name, botOtherAskers(bot))
   const [failed, setFailed] = useState(false)
   const fail = () => {
@@ -95,26 +82,20 @@ export function MobileBotGoogleConnect(props: {
   }
 
   const turnOn = () => {
-    if (!client || busy) {
+    if (!client) {
       return
     }
     setBusy(true)
     void googleBotSet
       .request(
         client,
-        { botId: bot.id, on: true, confirmedAskers: botAskerKeys(bot), ...setupGrant },
+        { botId: bot.id, on: true, confirmedAskers: botAskerKeys(bot) },
         { failWhenDisconnected: true }
       )
       .then((reply) => googleBotSet.interpret(reply))
       .then(props.onOn, fail)
       .finally(() => setBusy(false))
   }
-  const sayContinuesInChat = () =>
-    props.showToast(
-      t('bots.google.continuesInChat', 'Google’s setup continues in {{name}}’s chat.', {
-        name: bot.name
-      })
-    )
   // `signIn`: an older host's app is here, so the setup starts at its own sign-in card.
   const startInChat = (signIn: boolean) => {
     if (!client) {
@@ -143,7 +124,11 @@ export function MobileBotGoogleConnect(props: {
         if (props.onOpenChat) {
           props.onOpenChat()
         } else {
-          sayContinuesInChat()
+          props.showToast(
+            t('bots.google.continuesInChat', 'Google’s setup continues in {{name}}’s chat.', {
+              name: bot.name
+            })
+          )
           props.onClose()
         }
       }, fail)
@@ -197,25 +182,19 @@ export function MobileBotGoogleConnect(props: {
         startInChat(true)
       } else if (props.onSignIn) {
         props.onSignIn(only ? { account: only } : {})
-      } else if (signedIn === 'connected') {
-        // Signed in as another account than the setup's: its card in the chat asks which to use.
-        sayContinuesInChat()
-        props.onClose()
       } else {
         setFailed(true)
       }
     }
   })
 
-  if (host === 'connected' && warning && (!props.setup || props.google.readAt >= openedAt)) {
+  if (host === 'connected' && warning) {
     return (
       <ConfirmContent
         title={t('bots.google.turnOn.title', 'Turn on Google for {{name}}?', { name: bot.name })}
         message={warning}
         confirmLabel={t('bots.google.turnOn.confirm', 'Turn on')}
         destructive
-        // Wait for googleBotSet in place so confirming never runs onClose (which reports google-off).
-        confirmInSheet={{ ready: props.online && client !== null, busy }}
         onCancel={props.onClose}
         onConfirm={turnOn}
       />

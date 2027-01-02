@@ -38,35 +38,29 @@ export async function sealElectronSyncSecret(
     : store.encryptString(plainText)
 }
 
-// One live answer can cover both the read and the write of a provider edit.
-export async function liveElectronSyncEncryptionAvailable(
-  store: SecretStore = getSecretStore()
-): Promise<boolean | undefined> {
-  const refreshStatus = store.refreshStatus
-  if (refreshStatus) {
-    const status = await withAsyncSecretSlot(() => refreshStatus.call(store))
-    return status.electronSyncAvailable
-  }
-  if (store.encryptStringAsync) {
-    throw new Error('secrets_unavailable: encryption is unavailable')
-  }
-  // Local stores check synchronously at the actual read or write, after any network verification.
-  return undefined
-}
-
 // Connection-backed stores allow plaintext only after a live desktop status confirms electron-sync encryption is unavailable.
 export async function sealElectronSyncSecretOrPlaintext(
   plainText: string,
-  store: SecretStore = getSecretStore(),
-  liveAvailable?: boolean
+  store: SecretStore = getSecretStore()
 ): Promise<SealedOrPlaintextSecret> {
-  let available: boolean | undefined = liveAvailable ?? isElectronSyncEncryptionAvailable(store)
-  if (liveAvailable === undefined && !available && store.encryptStringAsync) {
-    available = await liveElectronSyncEncryptionAvailable(store)
+  if (!store.encryptStringAsync) {
+    if (isElectronSyncEncryptionAvailable(store)) {
+      return { kind: 'encrypted', payload: store.encryptString(plainText) }
+    }
+    return { kind: 'plaintext', payload: Buffer.from(plainText, 'utf8') }
   }
-  return available
-    ? { kind: 'encrypted', payload: await sealElectronSyncSecret(plainText, store) }
-    : { kind: 'plaintext', payload: Buffer.from(plainText, 'utf8') }
+  if (isElectronSyncEncryptionAvailable(store)) {
+    return { kind: 'encrypted', payload: await sealElectronSyncSecret(plainText, store) }
+  }
+  const refreshStatus = store.refreshStatus
+  if (!refreshStatus) {
+    throw new Error('secrets_unavailable: encryption is unavailable')
+  }
+  const liveStatus = await withAsyncSecretSlot(() => refreshStatus.call(store))
+  if (liveStatus.electronSyncAvailable) {
+    return { kind: 'encrypted', payload: await sealElectronSyncSecret(plainText, store) }
+  }
+  return { kind: 'plaintext', payload: Buffer.from(plainText, 'utf8') }
 }
 
 export async function unsealElectronSyncSecret(

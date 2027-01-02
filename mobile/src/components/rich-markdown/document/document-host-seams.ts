@@ -8,14 +8,13 @@ import type {
 /** Which URL a command is asking the user for. */
 export type RichMarkdownUrlPromptKind = 'link' | 'image'
 
-/** The six things the page can ask a running document to do. */
+/** The five things the page can ask a running document to do. */
 export type RichMarkdownEditorApi = {
   setMarkdown: (markdown: string, generation: number) => void
   setEditable: (editable: boolean) => void
   runCommand: (command: MobileRichMarkdownCommand) => Promise<void>
   currentMarkdown: () => string
   dismissKeyboard: () => void
-  revealCaret: (behavior: ScrollBehavior) => void
 }
 
 /** A running document: what the page sends into it, and `stop`, which the page's dispose calls. */

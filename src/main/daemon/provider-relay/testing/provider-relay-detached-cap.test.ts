@@ -48,10 +48,6 @@ describe('a detached agent with output no app took', () => {
         awaitingStart: (itemId) => approvals.items.has(itemId),
         unacked: () => [],
         stop: vi.fn(),
-        startApprovals: () => {},
-        workRequests: () => {},
-        unread: () => false,
-        log: () => {},
         idleUnread: counted
       })
       idle.arm(

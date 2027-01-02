@@ -15,7 +15,7 @@ import {
   ORCAD_NEVER_LAUNCHED,
   orcadLivenessAnswerBlocksGc,
   orcadLivenessProbeCommand
-} from '../launch/orcad-remote-launch'
+} from '../orcad-remote-launch'
 import { gcRemoteNodeRuntimeStore } from './remote-node-runtime-store-gc'
 import { orcadRuntimePartnerPins } from '../../activation/orcad-runtime-fallback-store'
 import { readOrcadGcTransactionPins } from '../../activation/orcad-gc-transaction-pins'

@@ -108,7 +108,6 @@ export function TopActivityOverflowMenuContent({
               onChangePosition={onChangeActivityBarPosition}
               pluginKey={item.pluginKey}
               itemId={item.id}
-              activeTab={activeTab}
               items={arrangementItems}
               isBotPage={isBotPage}
               stripItemIds={stripItemIds}

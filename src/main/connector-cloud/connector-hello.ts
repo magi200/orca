@@ -14,7 +14,6 @@ import {
   type ConnectorCloudFeature,
   type ConnectorTrigger
 } from '#shared/connectors/connector-cloud-contract'
-import { CONNECTOR_CLOUD_BOT_OWN_NAME_FEATURE } from '#shared/connectors/connector-works-as'
 import {
   CONNECTOR_WAKE_FEATURE,
   ConnectorHelloWakeOfferSchema
@@ -29,8 +28,6 @@ import {
   CONNECTOR_SHARE_NAMES_FEATURE,
   CONNECTOR_SHARE_PHONES_FEATURE,
   CONNECTOR_SHARES_HELD_FEATURE,
-  CONNECTOR_TEAMS_ACCESS_REQUESTS_FEATURE,
-  CONNECTOR_FILES_OFFERED_FEATURE,
   CONNECTOR_TEAMS_READ_FEATURE,
   listsTeams
 } from '#shared/connector-cloud-features'
@@ -52,7 +49,6 @@ import { jsonBytes } from './connector-snapshot'
 // answers.itemLinks: an agent's item link reaches the cloud only for an item this machine has
 // (connector-item-links.ts). item.ask.card: Slack item-question cards and standalone item_answer
 // deliveries, listed only where this machine handles itemAnswer.
-// bots.ownName: a bot without a connected account can work on GitHub and Linear under its own name.
 const FEATURES = [
   'answer',
   CONNECTOR_ANSWER_TEXT_FEATURE,
@@ -74,8 +70,7 @@ const FEATURES = [
   CONNECTOR_SHARES_HELD_FEATURE,
   ITEM_LINKS_FEATURE,
   CONNECTOR_ITEM_ASK_CARD_REFRESH_FEATURE,
-  CONNECTOR_DISCORD_READ_FEATURE,
-  CONNECTOR_CLOUD_BOT_OWN_NAME_FEATURE
+  CONNECTOR_DISCORD_READ_FEATURE
 ]
 const PROMPT_KINDS = ['approval', 'question']
 // Listed by hand: a source joins only once this build's seam handles its conversations. Teams joins
@@ -239,11 +234,9 @@ export function connectorHello(
     features: [
       ...FEATURES,
       ...(machine.prEvent ? ['prEvents'] : []),
-      ...(said.teamsRead && machine.fileWanted ? [CONNECTOR_FILES_OFFERED_FEATURE] : []),
       ...(said.itemAskCard ? [CONNECTOR_ITEM_ASK_CARD_FEATURE] : []),
       ...(said.sharePhones ? [CONNECTOR_SHARE_PHONES_FEATURE] : []),
-      ...(said.teamsRead ? [CONNECTOR_TEAMS_READ_FEATURE] : []),
-      ...(said.teams ? [CONNECTOR_TEAMS_ACCESS_REQUESTS_FEATURE] : [])
+      ...(said.teamsRead ? [CONNECTOR_TEAMS_READ_FEATURE] : [])
     ],
     sources: said.teams ? [...SOURCES, 'teams'] : SOURCES,
     ...(botPages ? { botPages } : said.bots ? { bots: said.bots } : {})

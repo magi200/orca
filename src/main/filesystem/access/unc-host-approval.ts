@@ -10,7 +10,7 @@ export function approveUncHostForSession(host: string): void {
   }
 }
 
-function approveUncPathForSession(filePath: string): void {
+export function approveUncPathForSession(filePath: string): void {
   if (!usesWindowsPaths()) {
     return
   }

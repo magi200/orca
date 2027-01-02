@@ -26,9 +26,11 @@ import { AGENT_STATE_RULES_ENGINE_VERSION } from './agent-state-rules-schema'
 const REFRESH_INTERVAL_MS = 4 * 60 * 60 * 1000
 const FETCH_TIMEOUT_MS = 30_000
 
-type AgentStateRulesChannel = 'next' | 'stable'
+export type AgentStateRulesChannel = 'next' | 'stable'
 
-function agentStateRulesChannelForAppVersion(appVersion: string): AgentStateRulesChannel | null {
+export function agentStateRulesChannelForAppVersion(
+  appVersion: string
+): AgentStateRulesChannel | null {
   const channel = getVersionChannel(appVersion)
   if (!channel) {
     return null
@@ -37,19 +39,19 @@ function agentStateRulesChannelForAppVersion(appVersion: string): AgentStateRule
 }
 
 // Fixed download URLs avoid API rate limits and latest-release redirects.
-function agentStateRulesDownloadUrl(channel: AgentStateRulesChannel): string {
+export function agentStateRulesDownloadUrl(channel: AgentStateRulesChannel): string {
   const tag = `agent-state-rules-engine-${AGENT_STATE_RULES_ENGINE_VERSION}-${channel}`
   return `https://github.com/${MAIN_RELEASE_REPO}/releases/download/${tag}/agent-state-rules.json`
 }
 
 // Shared userData must not expose next-only rules to stable builds.
-function agentStateRulesCacheFileName(channel: AgentStateRulesChannel): string {
+export function agentStateRulesCacheFileName(channel: AgentStateRulesChannel): string {
   return `agent-state-rules-${channel}.json`
 }
 
 type LiveUpdateSettings = Pick<GlobalSettings, 'agentStateRulesPath' | 'agentStateRulesLiveUpdates'>
 
-type AgentStateRulesLiveUpdateDeps = {
+export type AgentStateRulesLiveUpdateDeps = {
   userDataPath: string
   appVersion: string
   /** Unpackaged dev and test runs never download. */
@@ -94,7 +96,7 @@ async function readBundleFile(
 }
 
 /** Prefer override, then newer download, then bundled rules; failures retain the last good copy. */
-class AgentStateRulesLiveUpdater {
+export class AgentStateRulesLiveUpdater {
   private override: AgentStateRulesBundle | null = null
   /** Newer than bundled; also the download version floor. */
   private downloaded: AgentStateRulesBundle | null = null

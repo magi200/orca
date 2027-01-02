@@ -82,9 +82,7 @@ export function MobileDictationSetupSheet({ visible, client, onClose, onReady }:
         </Text>
 
         {setup === null ? (
-          error ? null : (
-            <WaitSpinner style={styles.loading} />
-          )
+          <WaitSpinner style={styles.loading} />
         ) : (
           <>
             <ListGroup>

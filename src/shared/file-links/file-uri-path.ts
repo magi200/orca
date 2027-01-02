@@ -47,15 +47,12 @@ export function filesystemPathToFileUri(filePath: string): string {
     const encodedPath = pathSegments.map(encodeURIComponent).join('/')
     const authorityUri = `file://${encodeURIComponent(host)}/${encodedPath}`
     try {
-      if (new URL(authorityUri).hostname) {
-        return authorityUri
-      }
+      new URL(authorityUri)
+      return authorityUri
     } catch {
-      // Fall through when URL rejects the authority host (e.g. WebDAV @SSL).
+      // Chromium on Windows reads file:////host as an authority; an encoded slash stays a path.
+      return `file:///%2F${encodeURIComponent(host)}/${encodedPath}`
     }
-    // Chromium on Windows reads file:////host as an authority, and WHATWG URL strips `localhost`;
-    // an encoded slash keeps the UNC host in the path.
-    return `file:///%2F${encodeURIComponent(host)}/${encodedPath}`
   }
 
   const normalizedPath = filePath.startsWith('/') ? filePath : filePath.replaceAll('\\', '/')

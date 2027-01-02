@@ -14,7 +14,6 @@ import type {
   JournalShutdownCutInput,
   JournalCommandSettlementInput,
   JournalCommandOpenInput,
-  JournalHandoverClaimInput,
   JournalHandoverInput,
   JournalItemAppendInput,
   JournalItemAppendOptions,
@@ -224,16 +223,9 @@ export abstract class SqlJournalAppends {
     fence: number,
     capture: () => JournalCurrentWorkAuthority,
     receipt?: JournalOperationReceipt,
-    picksApply = false,
-    teammatesMayRun = false
+    picksApply = false
   ): Promise<AgentJournalCursor> {
-    const operation = {
-      kind: 'queue-batch' as const,
-      batch,
-      clientMessageId,
-      fence,
-      ...(teammatesMayRun ? { teammatesMayRun: true as const } : {})
-    }
+    const operation = { kind: 'queue-batch' as const, batch, clientMessageId, fence }
     return this.answerOf(
       this.write(picksApply ? { ...operation, picksApply: true } : operation, () => ({
         facts: { send: capture() },
@@ -279,13 +271,10 @@ export abstract class SqlJournalAppends {
 
   async prepareHandover(
     input: JournalHandoverInput
-  ): Promise<{ carried: StoppedHistoryDelivery | null; personal: boolean; at: number }> {
-    return this.answerOf(this.write({ kind: 'handover', input }))
-  }
-
-  /** Marks the send handed over; false when this attempt was settled or withdrawn meanwhile. */
-  claimHandover(input: JournalHandoverClaimInput): Promise<boolean> {
-    return this.answerOf(this.write({ kind: 'handover', input }))
+  ): Promise<{ carried: StoppedHistoryDelivery | null; personal: boolean }> {
+    const { value } = await this.write({ kind: 'handover', input })
+    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: handover returns the delivery and admission from the same dispatch read.
+    return value as { carried: StoppedHistoryDelivery | null; personal: boolean }
   }
 
   async openCommand(input: JournalCommandOpenInput): Promise<JournalCommandOpenResult> {

@@ -19,7 +19,6 @@ import type { FederationAttachStartInput } from '../../../../../../../../shared/
 import {
   assertWorkerLaunchPreferencesCreateTerminal,
   createWorkerLaunchReceipt,
-  formatDroppedInheritedLaunchWarning,
   resolveWorkerLaunchPreferences,
   type ResolvedWorkerLaunch
 } from './worker-launch-preferences'
@@ -139,7 +138,7 @@ export async function prepareLocalWorkerStart(args: {
   runtime: OrcaRuntimeService
   openCodeModelLaunchSupported?: boolean
   listedEfforts?: readonly string[] | null
-}): Promise<{ agent: TuiAgent | undefined; launch: ResolvedWorkerLaunch; warning?: string }> {
+}): Promise<{ agent: TuiAgent | undefined; launch: ResolvedWorkerLaunch }> {
   const { params, createsWorktree, runtime } = args
   assertWorkerLaunchPreferencesCreateTerminal(params)
   if (params.terminal && params.agent) {
@@ -156,30 +155,6 @@ export async function prepareLocalWorkerStart(args: {
       remote: false,
       selectors: ['new-child', 'new-top-level']
     })
-  }
-  // Local aliases have resolved to built-in IDs. Only a registered chat connector can remain.
-  if (params.agent && !isTuiAgent(params.agent)) {
-    const preferences = params.model || params.effort
-    if (createsWorktree || (preferences && !params.inheritedLaunchPreferences)) {
-      throw new OrchestrationError(
-        'capability_unsupported',
-        'A custom ACP worker needs an existing workspace and uses its configured chat settings.'
-      )
-    }
-    return {
-      agent: undefined,
-      warning: preferences
-        ? formatDroppedInheritedLaunchWarning(
-            params,
-            'custom ACP workers use their configured chat settings.'
-          )
-        : undefined,
-      launch: {
-        customAcpAgent: params.agent,
-        preferences: undefined,
-        receipt: createWorkerLaunchReceipt({ agent: params.agent })
-      }
-    }
   }
   return resolveWorkerStartAgent({
     runtime,

@@ -233,9 +233,11 @@ export const LOCALE_PHRASE_FIXES = {
     { pattern: /Jira问题/g, replacement: 'Jira 议题', whenEnIncludes: 'Jira' },
     {
       pattern: /合并请求请求/g,
-      replacement: 'PR 已合并',
+      replacement: '拉取请求已合并',
       whenEnIncludes: 'Pull request merged'
     },
+    { pattern: /PR已/g, replacement: '拉取请求已', whenEnIncludes: 'Pull request' },
+    { pattern: /此PR/g, replacement: '此拉取请求', whenEnIncludes: 'pull request' },
     { pattern: /先生！/g, replacement: 'MR !', whenEnIncludes: 'MR' },
     { pattern: /USB设备/g, replacement: 'USB 设备', whenEnIncludes: 'USB Devices' },
     { pattern: /球队/g, replacement: '团队', whenEnIncludes: 'teams' },
@@ -322,8 +324,8 @@ export const LOCALE_PHRASE_FIXES = {
       whenEnIncludes: 'issue'
     },
     {
-      pattern: /PR、问题和检查/g,
-      replacement: 'PR、议题和检查',
+      pattern: /拉取请求、问题和检查/g,
+      replacement: '拉取请求、议题和检查',
       whenEnIncludes: 'issue'
     },
     {

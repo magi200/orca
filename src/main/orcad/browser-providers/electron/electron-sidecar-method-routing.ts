@@ -10,7 +10,7 @@ import {
 import { BrowserError } from '../../../browser/browser-error'
 import { getActiveRpcCaller } from '../../../runtime/rpc/callers/active-call'
 import { isAgentRpcCaller } from '../../../runtime/rpc/callers/rpc-caller-identity'
-import { forwardedPersonInput } from '../../../runtime/rpc/callers/sidecar-person-input'
+import { isForwardedPersonInput } from '../../../runtime/rpc/callers/sidecar-person-input'
 import { browserExpectedUrlMismatchError } from '../../../browser/cdp/input/browser-expected-page-url'
 import type { RuntimeBrowserCommandHost } from '../../../runtime/browser/commands/browser-command-contracts'
 import type {
@@ -33,7 +33,7 @@ export function buildSidecarRequestParams(
     worktree: undefined,
     clipboardViewerId: undefined,
     // An older sidecar drops it and keeps treating the input as an agent's.
-    personInput: forwardedPersonInput(browserRuntimeMethodName(method))
+    personInput: isForwardedPersonInput(browserRuntimeMethodName(method)) || undefined
   }
   // The engine sees a local CLI request even for a viewer's scroll. Only agents need page reports.
   if (method === 'browserMouseMove' || method === 'browserMouseWheel') {

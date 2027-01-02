@@ -57,10 +57,6 @@ export function reportedWorkerOutcome(
 
 function settledWorkerStartReceipt(args: WorkerStartFailureArgs): WorkerStartReceipt | undefined {
   const worker = args.db.workerDispatches.getWorkerDispatch(args.dispatchId)
-  // A launch carrying a brief binds early. Its exit can settle and report before readiness fails.
-  if (!args.structuredSession && worker?.state === 'failed' && worker.stage === 'process_exited') {
-    return failedWorkerStartReceipt(args, worker)
-  }
   const workerOutcome = reportedWorkerOutcome(worker)
   if (!worker || !workerOutcome) {
     return undefined
@@ -102,10 +98,7 @@ export async function failWorkerStartWithReceipt(
   }
 }
 
-function failedWorkerStartReceipt(
-  args: WorkerStartFailureArgs,
-  exited?: WorkerDispatchRow
-): WorkerStartReceipt {
+function failedWorkerStartReceipt(args: WorkerStartFailureArgs): WorkerStartReceipt {
   const hostCap = readTerminalHostCapRefusal(args.error)
   // A launch's printed output can echo its injected capability or other secrets; the receipt must never carry them.
   const reason = redactString(
@@ -115,18 +108,17 @@ function failedWorkerStartReceipt(
         readableWslDistroHoldText(errorMessage(args.error))
     ).value
   )
-  const unknown = !exited && isUnknownWorkerStartOutcome(args.error)
+  const unknown = isUnknownWorkerStartOutcome(args.error)
   const worker = unknown
     ? args.db.workerDispatches.markWorkerStartUnknown(args.dispatchId, args.failedStage, reason)
-    : (exited ??
-      args.db.workerDispatches.failWorkerStart(
+    : args.db.workerDispatches.failWorkerStart(
         args.dispatchId,
         args.failedStage,
         reason,
         isOperatorClosedTerminalError(args.error)
           ? { terminationReason: OPERATOR_CLOSE_EXIT_CAUSE.kind }
           : undefined
-      ))
+      )
   const circuitBroken =
     !unknown &&
     args.db.dispatches.getDispatchContextById(args.dispatchId)?.status === 'circuit_broken'
@@ -146,7 +138,7 @@ function failedWorkerStartReceipt(
       .catch((error: unknown) => {
         console.warn('[orchestration] reporting an unconfirmed worker start failed', error)
       })
-  } else if (!unknown && !exited) {
+  } else if (!unknown) {
     reportFailedWorkerStart(
       args.db,
       worker,

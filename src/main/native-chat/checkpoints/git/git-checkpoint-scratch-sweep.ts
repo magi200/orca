@@ -11,15 +11,11 @@ const SCRATCH_FILE_RE = new RegExp(
 )
 
 const SCRATCH_DIR_RE = new RegExp(`^orca-restore-checkout-${UUID_PATTERN}$`)
-export const PRIVATE_OBJDIR_PREFIX = 'tmp_objdir-orca-checkpoint-'
-
-/** Folder names a capture still uses: a network disk's clock can make a new folder look stale. */
-export const privateObjdirsInUse = new Set<string>()
 
 const lastSweepByRoot = new Map<string, number>()
 
-/** Throttled sweep of orphaned Orca scratch `.lock` files, restore checkout folders, and private
- *  `objects/tmp_objdir-orca-checkpoint-*` dirs older than ten minutes, which Git before 2.35 never expires. */
+/** Throttled sweep of orphaned Orca scratch `.lock` files and checkout folders under `gitCommonDir` older than ten minutes.
+ *  Orphaned `objects/tmp_objdir-*` dirs are left to `git prune`, which already expires them. */
 export async function sweepStaleCheckpointScratch(gitCommonDir: string): Promise<void> {
   const now = Date.now()
   const rootKey = path.resolve(gitCommonDir)
@@ -29,11 +25,7 @@ export async function sweepStaleCheckpointScratch(gitCommonDir: string): Promise
   }
   lastSweepByRoot.set(rootKey, now)
 
-  const objectsDir = path.join(gitCommonDir, 'objects')
-  const [rootEntries, objectEntries] = await Promise.all([
-    readdir(gitCommonDir).catch((): string[] => []),
-    readdir(objectsDir).catch((): string[] => [])
-  ])
+  const rootEntries = await readdir(gitCommonDir).catch((): string[] => [])
   await Promise.all(
     rootEntries.map(async (entry) => {
       const isScratchDir = SCRATCH_DIR_RE.test(entry)
@@ -50,22 +42,4 @@ export async function sweepStaleCheckpointScratch(gitCommonDir: string): Promise
       }
     })
   )
-  // One subfolder at a time: a recursive rm queues every file at once and starves other file work.
-  for (const entry of objectEntries) {
-    if (!entry.startsWith(PRIVATE_OBJDIR_PREFIX)) {
-      continue
-    }
-    const entryPath = path.join(objectsDir, entry)
-    const info = await lstat(entryPath).catch(() => null)
-    if (
-      info?.isDirectory() &&
-      now - info.mtimeMs >= STALE_CHECKPOINT_SCRATCH_AGE_MS &&
-      !privateObjdirsInUse.has(entry)
-    ) {
-      for (const child of await readdir(entryPath).catch((): string[] => [])) {
-        await rm(path.join(entryPath, child), { recursive: true, force: true }).catch(() => {})
-      }
-      await rm(entryPath, { recursive: true, force: true }).catch(() => {})
-    }
-  }
 }

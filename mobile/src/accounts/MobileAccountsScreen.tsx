@@ -5,6 +5,7 @@ import { useFocusEffect, useLocalSearchParams } from 'expo-router'
 import { ChevronLeft, RefreshCw } from 'lucide-react-native'
 import { loadHosts, peekHosts } from '../host-catalog/host-store'
 import { useHostClient } from '../transport/connection/host-client-hooks'
+import { hostRpcErrorText } from '../transport/rpc/rpc-refusal-message'
 import { useHostConnectionInputs } from '../transport/connection/client-context-connection-metrics'
 import { classifyConnection, isConnectionOutage } from '../transport/connection/connection-health'
 import {
@@ -45,9 +46,9 @@ import { ListGroup, SectionHeader, ListRow } from '../components/list/ListGroup'
 import { useRouteHandoff } from '../navigation/route-handoff'
 import { accountPlace, accountPlaceNames, systemDefaultPlace } from './account-place'
 import { useMobileAccountsSnapshot } from './use-mobile-accounts-snapshot'
+import { antigravityBusyId } from './antigravity-account-section'
 import { ProviderAccountSections } from './provider-account-sections'
 import { requestProviderAccountSelect } from './provider-account-select'
-import { useAccountPicks } from './use-account-picks'
 import { cliLoginLabel } from '../../../src/shared/agent-accounts/cli-login-label'
 import {
   getManagedAccountInlineLabel,
@@ -59,6 +60,7 @@ import {
 } from '../../../src/shared/agent-accounts/codex-account-display-label'
 import { useThemedStyles } from '../theme/themed-styles'
 import { ManageOnDesktopHint, useAccountsScreenSignIn } from './sign-in/use-accounts-screen-sign-in'
+import { triggerError } from '../platform/haptics/haptics'
 import { LoadedContent } from '../components/motion/LoadedContent'
 
 type AccountsNotice = { title: string; message: string }
@@ -79,6 +81,7 @@ export function MobileAccountsScreen() {
     () => peekHosts()?.find((host) => host.id === hostId)?.name ?? ''
   )
   const [hostError, setHostError] = useState<string | null>(null)
+  const [busyAccountId, setBusyAccountId] = useState<string | null>(null)
   // The computer took the switch, and the accounts are being read again.
   const [switched, setSwitched] = useState(false)
   const [clockEnabled, setClockEnabled] = useState(false)
@@ -102,7 +105,6 @@ export function MobileAccountsScreen() {
     await refresh()
     setSwitched(false)
   }, [refresh])
-  const { picks, pick } = useAccountPicks(client, showSwitched, setNotice)
   const [pulling, pull] = useAskedRefresh(refresh)
   const [asked, ask] = useAskedRefresh(refresh)
   const error = accounts.error ?? hostError
@@ -131,7 +133,8 @@ export function MobileAccountsScreen() {
     onSignedIn: () => void refresh()
   })
   // A slow switch, except where the row itself spins.
-  const switching = !switched && [...picks.keys()].some((provider) => provider !== 'antigravity')
+  const switching =
+    busyAccountId !== null && !switched && !busyAccountId.startsWith(antigravityBusyId(''))
   // Stored accounts wait on the stream's first answer for their usage.
   const showRefreshLine = useRefreshHint(
     showsAccounts && offlineBanner === null && (!live || switching)
@@ -149,7 +152,7 @@ export function MobileAccountsScreen() {
     client,
     connected: connState === 'connected',
     snapshot,
-    accountMutationBusy: picks.size > 0,
+    accountMutationBusy: busyAccountId !== null,
     onSnapshot: acceptSnapshot,
     onNotice: setNotice
   })
@@ -184,13 +187,30 @@ export function MobileAccountsScreen() {
     }
   }, [hostId, t])
 
-  const selectAccount = (provider: ProviderKey, accountId: string | null) => {
-    if (provider !== 'codex' || snapshot?.rateLimits.codexTarget) {
-      pick(provider, accountId, (rpc) =>
-        requestProviderAccountSelect(rpc, snapshot, provider, accountId)
-      )
-    }
-  }
+  const selectAccount = useCallback(
+    async (provider: ProviderKey, accountId: string | null) => {
+      if (!client) {
+        return
+      }
+      const codexTarget = provider === 'codex' ? snapshot?.rateLimits.codexTarget : null
+      if (provider === 'codex' && !codexTarget) {
+        return
+      }
+      setBusyAccountId(accountId ?? `${provider}:default`)
+      const title = t('accounts.screen.switchFailed', 'Could not switch account')
+      try {
+        await requestProviderAccountSelect(client, snapshot, provider, accountId)
+        // Refresh optimistically so disconnected subscription cannot delay feedback.
+        await showSwitched()
+      } catch (e) {
+        triggerError()
+        setNotice({ title, message: hostRpcErrorText(e, t) })
+      } finally {
+        setBusyAccountId(null)
+      }
+    },
+    [client, showSwitched, snapshot, t]
+  )
 
   const renderProviderSection = (provider: ProviderKey) => {
     if (!snapshot) {
@@ -202,8 +222,10 @@ export function MobileAccountsScreen() {
         ? getActiveCodexAccountIdForRateLimitTarget(snapshot)
         : state.activeAccountId
     // The tapped account takes the tick at once, and gives it back if the switch fails.
-    const picked = picks.get(provider)
-    const tickedId = picked === undefined ? activeAccountId : picked
+    const tickedId =
+      busyAccountId === `${provider}:default`
+        ? null
+        : (state.accounts.find((account) => account.id === busyAccountId)?.id ?? activeAccountId)
     const activeUsage = getActiveProviderRateLimits(snapshot, provider)
     const readingFor = getAccountUsageReadings(snapshot, provider)
     const sysUsage = getSystemDefaultProviderUsage(snapshot, provider, activeAccountId, readingFor)
@@ -215,10 +237,9 @@ export function MobileAccountsScreen() {
     const defaultPlace = systemDefaultPlace(snapshot, provider)
     // Without a named place, a null account doesn't prove the host uses System default.
     const defaultInUse =
-      picked === null ||
-      (tickedId === null && (defaultPlace?.runtime === 'host' || !!defaultPlace?.wslDistro))
+      activeAccountId === null && (defaultPlace?.runtime === 'host' || !!defaultPlace?.wslDistro)
     // Stored rows may name a selection or Codex target the desktop has since changed.
-    const switchBlocked = resettingCodex || !live
+    const switchBlocked = busyAccountId !== null || resettingCodex || !live
     return (
       <View>
         <SectionHeader
@@ -254,7 +275,7 @@ export function MobileAccountsScreen() {
                 : () => {
                     // The picked row keeps its press so screen readers still hear it as selected.
                     if (!defaultInUse) {
-                      selectAccount(provider, null)
+                      void selectAccount(provider, null)
                     }
                   }
             }
@@ -318,9 +339,9 @@ export function MobileAccountsScreen() {
                 onPress={
                   offerSignIn && live
                     ? () => signIn.start({ provider, accountId: account.id })
-                    : switchBlocked || tickedId === account.id || signedOut
+                    : switchBlocked || isActive || signedOut
                       ? undefined
-                      : () => selectAccount(provider, account.id)
+                      : () => void selectAccount(provider, account.id)
                 }
               />
             )
@@ -332,7 +353,7 @@ export function MobileAccountsScreen() {
               summary={resetCredit}
               scopeLabel={resetScopeLabel}
               busy={resettingCodex}
-              disabled={resettingCodex || picks.size > 0 || earlier}
+              disabled={resettingCodex || busyAccountId !== null || earlier}
               onPress={() => live && confirmCodexReset()}
             />
           ) : null}
@@ -402,9 +423,11 @@ export function MobileAccountsScreen() {
                 snapshot={snapshot}
                 now={now}
                 reloadKey={providerAccountsReload}
-                picks={picks}
-                switchBlocked={resettingCodex || !live}
-                onPick={pick}
+                busyAccountId={busyAccountId}
+                switchBlocked={busyAccountId !== null || resettingCodex || !live}
+                onBusyAccountId={setBusyAccountId}
+                onSwitched={showSwitched}
+                onNotice={setNotice}
                 onToast={showToast}
               />
               {signIn.supported ? null : <ManageOnDesktopHint />}

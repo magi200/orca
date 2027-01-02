@@ -26,7 +26,6 @@ import {
   terminalAccessoryKeyAccessibilityLabel,
   terminalSpecialKeyAccessibilityLabel
 } from '../../key-input/terminal-key-definitions'
-import { createTerminalLiveCustomKeyInput } from '../../live-input/terminal-live-accessory-input'
 import { MobileSessionSmartKeys } from './MobileSessionSmartKeys'
 import type { useKeyboardButtonPresses } from './use-keyboard-button-presses'
 import type { useKeyboardHoldRelease } from './use-keyboard-hold-release'
@@ -72,7 +71,6 @@ export type MobileTerminalPhoneDockKeysController = Pick<
 export function MobileTerminalPhoneDockKeys({
   controller,
   height,
-  width,
   smartKeys: latestSmartKeys,
   preparePress,
   keyboardPresses,
@@ -83,8 +81,6 @@ export function MobileTerminalPhoneDockKeys({
 }: {
   controller: MobileTerminalPhoneDockKeysController
   height: number
-  /** Beside the Duo's strip; elsewhere the screen's, less its insets. */
-  width?: number
   smartKeys: AgentSmartKeySet | null
   /** A key with the held Shift, Ctrl or Alt, as the toolbar sends it. */
   preparePress: (key: TerminalAccessoryKey) => PreparedPress
@@ -149,10 +145,7 @@ export function MobileTerminalPhoneDockKeys({
     [t]
   )
   const innerWidth =
-    (width ?? screen.width - insets.left - insets.right) -
-    2 * TOOLBAR_MARGIN -
-    2 -
-    2 * PANEL_PADDING
+    screen.width - insets.left - insets.right - 2 * TOOLBAR_MARGIN - 2 - 2 * PANEL_PADDING
   // Large text would cut the names to a letter or two, so fewer keys share a row.
   const largeText = useSystemTextScale() >= LARGE_TEXT_SCALE
   const columns = (count: number) => Math.floor((innerWidth - (count - 1) * spacing.sm) / count)
@@ -240,7 +233,7 @@ export function MobileTerminalPhoneDockKeys({
   return (
     <View
       ref={setRegion}
-      style={[styles.panelFrame, { height, width }]}
+      style={[styles.panelFrame, { height }]}
       role="group"
       accessibilityLabel={t('session.terminalToolbar.shortcuts', 'Shortcuts')}
       {...touch.rowTouchHandlers}
@@ -320,10 +313,7 @@ export function MobileTerminalPhoneDockKeys({
                     !canSend && styles.disabled
                   ]}
                   disabled={!canSend}
-                  {...once(
-                    id,
-                    () => void prepareAccessoryPress(createTerminalLiveCustomKeyInput(custom)).tap()
-                  )}
+                  {...once(id, () => void prepareAccessoryPress({ bytes: custom.bytes }).tap())}
                   onLongPress={() => {
                     if (touch.stillArmed(id)) {
                       triggerMediumImpact()

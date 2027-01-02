@@ -27,11 +27,6 @@ const HOST_FOLDERS_TIMING_BANDS = ['lt_1s', 'lt_3s', 'lt_10s', 'over_10s'] as co
 
 const HOST_FOLDERS_FAILURE_REASONS = ['unreachable', 'timed_out', 'refused'] as const
 
-/** How one computer's search inside chat messages ended; `slow` counts beside the others. */
-export const CHAT_MESSAGE_SEARCH_OUTCOMES = ['completed', 'slow', 'failed'] as const
-
-export type ChatMessageSearchOutcome = (typeof CHAT_MESSAGE_SEARCH_OUTCOMES)[number]
-
 /** How filling a short chat page with older messages ended. */
 const CHAT_FILL_OUTCOMES = ['full', 'all_shown', 'cap'] as const
 
@@ -58,10 +53,6 @@ export type OpenPerformanceCountKey =
   | `workspace_failed_${WorkspaceOpenFailureReason}`
   | `host_folders_${HostFoldersTimingBand}`
   | `host_folders_failed_${HostFoldersFailureReason}`
-  | 'chat_history_shown'
-  | 'chat_history_name_picked'
-  | 'chat_history_message_picked'
-  | `chat_messages_${ChatMessageSearchOutcome}`
 
 export const openPerformanceCountSchema = lazyZodSchema(() =>
   z.discriminatedUnion('kind', [
@@ -92,14 +83,6 @@ export const openPerformanceCountSchema = lazyZodSchema(() =>
       .object({
         kind: z.literal('host_folders_failed'),
         reason: z.enum(HOST_FOLDERS_FAILURE_REASONS)
-      })
-      .strict(),
-    z
-      .object({
-        kind: z.literal('chat_history'),
-        shown: z.boolean(),
-        picked: z.enum(['name', 'message']).optional(),
-        searches: z.partialRecord(z.enum(CHAT_MESSAGE_SEARCH_OUTCOMES), z.number().int().positive())
       })
       .strict()
   ])
@@ -163,13 +146,7 @@ export const openPerformanceSummarySchema = lazyZodSchema(() => {
       host_folders_over_10s: count,
       host_folders_failed_unreachable: count,
       host_folders_failed_timed_out: count,
-      host_folders_failed_refused: count,
-      chat_history_shown: count,
-      chat_history_name_picked: count,
-      chat_history_message_picked: count,
-      chat_messages_completed: count,
-      chat_messages_slow: count,
-      chat_messages_failed: count
+      host_folders_failed_refused: count
     })
     .strict()
 })

@@ -1,5 +1,4 @@
 import type { GitRemoteIdentity } from '#shared/git/remotes/git-remote-identity'
-import { isUnresolvedSshHostAlias } from '#shared/git/remotes/git-remote-host-alias'
 import { getPublicForgeProviderForHost } from '#shared/git/remotes/public-forge-host'
 import {
   getGlabHostWebLocation,
@@ -31,10 +30,7 @@ export async function withGlabWebOrigin(
     getGlabHostWebLocation(host, undefined, localGitOptions)?.origin ??
     // A failed glab probe must not discard the last answer.
     (previous?.canonicalKey === identity.canonicalKey ? previous.webOrigin : undefined)
-  // Keep even the default origin for a dotless host: without it, readers take the host for an SSH alias.
-  return webOrigin && (webOrigin !== `https://${host}` || isUnresolvedSshHostAlias(host))
-    ? { ...identity, webOrigin }
-    : identity
+  return webOrigin && webOrigin !== `https://${host}` ? { ...identity, webOrigin } : identity
 }
 
 /** HTTP clone URLs include the instance's relative URL root; the API project path starts after it. */

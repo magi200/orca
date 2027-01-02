@@ -127,9 +127,6 @@ export function JiraUserPicker({
   const handleOpenChange = (nextOpen: boolean): void => {
     setOpen(nextOpen)
     setLoading(nextOpen)
-    if (!nextOpen) {
-      setQuery('')
-    }
   }
 
   return (

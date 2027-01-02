@@ -1,6 +1,6 @@
 import type { TaskSourceContext } from '#shared/work-items/task-source-context'
 
-type GitHubWorkItemDetailsCacheMutation = {
+export type GitHubWorkItemDetailsCacheMutation = {
   repoPath: string
   repoId?: string
   sourceContext?: TaskSourceContext | null

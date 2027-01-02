@@ -116,7 +116,6 @@ export const createKeybindingsSlice: StateCreator<AppState, [], [], KeybindingsS
       set(applySnapshot(snapshot))
     } catch (error) {
       console.error('Failed to open keybindings file:', error)
-      throw error
     }
   },
 
@@ -129,7 +128,6 @@ export const createKeybindingsSlice: StateCreator<AppState, [], [], KeybindingsS
       set(applySnapshot(snapshot))
     } catch (error) {
       console.error('Failed to reveal keybindings file:', error)
-      throw error
     }
   }
 })

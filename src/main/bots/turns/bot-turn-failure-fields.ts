@@ -1,5 +1,5 @@
 import type { AgentJournalTurnOutcome } from '#shared/agent-status/lifecycle/agent-turn-outcome'
-import { formatAgentTypeLabel } from '#shared/agent-status/presentation/agent-type-label'
+import { tuiAgentDisplayName } from '#shared/agent-launch/catalog/tui-agent-display-names'
 import {
   automationRunFailure,
   type AutomationRunFailureCodeFields
@@ -16,7 +16,7 @@ export function botTurnFailureFields(
   return {
     ...(ended.interrupted
       ? automationRunFailure('agentInterruptedOpenChat', {
-          agent: formatAgentTypeLabel(agent)
+          agent: tuiAgentDisplayName(agent) ?? 'Agent'
         })
       : {}),
     ...botTurnStartFailureFlags(ended)
@@ -27,7 +27,7 @@ export function botTurnFailureFields(
 export function botTurnStartFailureFlags(
   ended: Extract<BotTurnEnd, { outcome: AgentJournalTurnOutcome }>
 ): { notStarted?: true; retryableStartFailure?: true } {
-  if (ended.followedLimit || (ended.refused !== true && ended.refusal === undefined)) {
+  if (ended.refused !== true && ended.refusal === undefined) {
     return {}
   }
   return {

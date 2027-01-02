@@ -21,7 +21,7 @@ export function getPaletteWorktreeIdentity(worktree: PaletteWorktreeIdentity): s
   return composeWorktreeHostIdentity(getPaletteWorktreeExecutionHostId(worktree), worktree.id)
 }
 
-type PaletteWorktreeIndex<T extends PaletteWorktreeIdentity = Worktree> = {
+export type PaletteWorktreeIndex<T extends PaletteWorktreeIdentity = Worktree> = {
   byHostIdentity: ReadonlyMap<string, T>
   byBareId: ReadonlyMap<string, T>
 }

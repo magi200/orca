@@ -1,24 +1,13 @@
-import type { AgentSessionMutationResult } from '#shared/agent-session/agent-session-wire'
-import type * as z from 'zod'
-import type { RpcResultByMethod } from '#shared/rpc-contract/rpc-result-by-method'
-import type { RpcSendParams } from '#shared/rpc-contract/rpc-send-params'
-import type { TypedReplyMethod } from '#shared/rpc-contract/rpc-typed-call'
-import type { MutationEnvelope } from '#shared/rpc-contract/structured-agent-session/structured-agent-session-mutation-envelope'
-import type {
-  StructuredAgentSessionWriteFields,
-  StructuredAgentSessionWriteMethod,
-  StructuredAgentSessionWriteValue
-} from '#shared/rpc-contract/structured-agent-session/structured-agent-session-write-method'
-import type { StructuredAgentSessionTargetSelection } from '#shared/agent-session/requests/structured-agent-session-send-mutation'
-import { SHARED_BOT_HOST_ERRORS } from '#shared/bots/shared-with-me/shared-bot-hosts'
+import type { AgentSessionMutationResult } from '../../../../../src/shared/agent-session/agent-session-wire'
+import { SHARED_BOT_HOST_ERRORS } from '../../../../../src/shared/bots/shared-with-me/shared-bot-hosts'
 import { RpcRefusedError } from '../../../transport/rpc/rpc-refused-error'
 import type {
   AgentSessionWireRefusalCode,
   AgentSessionRefusalReference
-} from '#shared/agent-session/failures/agent-session-wire-refusals'
-import type { AgentJournalCursor } from '#shared/agent-session/journal/agent-session-journal-identity'
-import { structuredAgentSessionPayloadFingerprint } from '#shared/agent-session/lifecycle/operations/structured-agent-session-mutation'
-import { agentSessionWriteNoticeParts } from '#shared/agent-session/failures/agent-session-refusal-notice'
+} from '../../../../../src/shared/agent-session/failures/agent-session-wire-refusals'
+import type { AgentJournalCursor } from '../../../../../src/shared/agent-session/journal/agent-session-journal-identity'
+import { structuredAgentSessionPayloadFingerprint } from '../../../../../src/shared/agent-session/lifecycle/operations/structured-agent-session-mutation'
+import { agentSessionWriteNoticeParts } from '../../../../../src/shared/agent-session/failures/agent-session-refusal-notice'
 import {
   agentSessionRefusalFailure,
   agentSessionThrownFailure,
@@ -26,7 +15,7 @@ import {
   readAgentSessionErrorRefusal,
   type AgentSessionWriteFailure,
   type AgentSessionWriteKind
-} from '#shared/agent-session/failures/agent-session-write-failure'
+} from '../../../../../src/shared/agent-session/failures/agent-session-write-failure'
 import { mobileAgentSessionWriteNoticeText } from './agent-session-write-notice-copy'
 import { structuredSessionOperationId } from './structured-session-operation-id'
 import { isRpcDeliveryUnknown } from '../../../transport/rpc/rpc-delivery-ambiguity'
@@ -35,8 +24,8 @@ import type { RpcClient } from '../../../transport/rpc/rpc-client-contract'
 import { isLogicalClientCutoverError } from '../../../transport/connection/logical-client-cutover-error'
 import { MOBILE_NATIVE_CHAT_MIN_WRITE_TIMEOUT_MS } from '../composer/delivery/mobile-native-chat-send'
 import { translate } from '../../../i18n/mobile-i18n'
-import { queueBatchBlockText } from '#shared/agent-session/requests/agent-session-queued-message-wire'
-import { QUEUE_BATCH_METHOD } from '#shared/agent-session/view/structured-agent-session-queue-batch'
+import { queueBatchBlockText } from '../../../../../src/shared/agent-session/requests/agent-session-queued-message-wire'
+import { QUEUE_BATCH_METHOD } from '../../../../../src/shared/agent-session/view/structured-agent-session-queue-batch'
 
 export const STRUCTURED_SEND_TIMEOUT_MS = 15_000
 
@@ -63,21 +52,11 @@ export type StructuredAgentSessionMutationResult<TValue> =
   | { status: 'rejected'; failure?: AgentSessionWriteFailure }
   | { status: 'unknown' }
 
-/** A saved pick may name a permission mode only a newer host knows; the host checks it. */
-export type MobileAgentSessionWriteFields<Method extends StructuredAgentSessionWriteMethod> =
-  HoldingAnyMode<StructuredAgentSessionWriteFields<Method>>
-
-type HoldingAnyMode<Fields> = {
-  [Field in keyof Fields]: Field extends 'targetSelection'
-    ? StructuredAgentSessionTargetSelection | Extract<Fields[Field], null | undefined>
-    : Fields[Field]
-}
-
-export type StructuredAgentSessionMutate = <Method extends StructuredAgentSessionWriteMethod>(
-  method: Method,
+export type StructuredAgentSessionMutate = <TValue>(
+  method: string,
   fingerprintMethod: string,
-  fields: MobileAgentSessionWriteFields<Method>
-) => Promise<StructuredAgentSessionMutationResult<StructuredAgentSessionWriteValue<Method>>>
+  fields: Record<string, unknown>
+) => Promise<StructuredAgentSessionMutationResult<TValue>>
 
 export function agentSessionReadFailureRefusal(failure: unknown) {
   return readAgentSessionErrorRefusal(
@@ -105,33 +84,17 @@ const TRACKED_AGENT_SESSION_READS = new Set([
   'agentSession.accountUsage'
 ])
 
-type AgentSessionCallOptions = { failWhenDisconnected?: boolean; signal?: AbortSignal }
-
-export async function callAgentSession<Method extends TypedReplyMethod>(
+export async function callAgentSession<TResult>(
   client: RpcClient,
-  method: Method,
-  params: RpcSendParams<Method>,
-  timeoutMs?: number,
-  options?: AgentSessionCallOptions
-): Promise<RpcResultByMethod[Method]>
-export async function callAgentSession<Method extends StructuredAgentSessionWriteMethod>(
-  client: RpcClient,
-  method: Method,
-  params: { envelope: z.input<typeof MutationEnvelope> } & MobileAgentSessionWriteFields<Method>,
-  timeoutMs?: number
-): Promise<AgentSessionMutationResult<StructuredAgentSessionWriteValue<Method>>>
-export async function callAgentSession(
-  client: RpcClient,
-  method: TypedReplyMethod,
+  method: string,
   params: unknown,
   timeoutMs = STRUCTURED_SEND_TIMEOUT_MS,
-  options?: AgentSessionCallOptions
-): Promise<unknown> {
+  options?: { failWhenDisconnected?: boolean }
+): Promise<TResult> {
   const pending = client.sendRequest(method, params, {
     timeoutMs,
     budgetSpansConnect: true,
-    ...(options?.failWhenDisconnected ? { failWhenDisconnected: true } : {}),
-    ...(options?.signal ? { signal: options.signal } : {})
+    ...(options?.failWhenDisconnected ? { failWhenDisconnected: true } : {})
   })
   const response = await (TRACKED_AGENT_SESSION_READS.has(method)
     ? trackHostRequest(client, pending)
@@ -139,7 +102,7 @@ export async function callAgentSession(
   if (!response.ok) {
     throw new RpcRefusedError(response.error.code, response.error.message, response.error.data)
   }
-  return response.result
+  return response.result as TResult
 }
 
 export function timeoutForDeadline(deadline: number | undefined): number | null {
@@ -162,22 +125,20 @@ function phoneWriteKind(
   return write === 'send' ? 'composer-send' : write
 }
 
-export async function requestStructuredAgentSessionMutation<
-  Method extends StructuredAgentSessionWriteMethod
->(args: {
+export async function requestStructuredAgentSessionMutation<TValue>(args: {
   client: RpcClient
-  method: Method
+  method: string
   fingerprintMethod: string
   sessionId: string
   /** Null only for a host that takes no fence (`sendsWithoutFence`). */
   expectedRuntimeFence: number | null
-  fields: MobileAgentSessionWriteFields<Method>
+  fields: Record<string, unknown>
   clientOperationId?: string
   timeoutMs?: number
   agentName?: string
   /** The chat's computer's shared update line, so a refusal only an update fixes names it. */
   hostUpdate?: string
-}): Promise<StructuredAgentSessionMutationCallResult<StructuredAgentSessionWriteValue<Method>>> {
+}): Promise<StructuredAgentSessionMutationCallResult<TValue>> {
   const {
     client,
     method,
@@ -192,7 +153,7 @@ export async function requestStructuredAgentSessionMutation<
   } = args
   const context = agentName ? { agentName } : {}
   try {
-    const result = await callAgentSession(
+    const result = await callAgentSession<AgentSessionMutationResult<TValue>>(
       client,
       method,
       {

@@ -33,17 +33,13 @@ import type { WorktreeJumpPaletteRecentTabs } from '../tabs/use-worktree-jump-pa
 import type { WorktreeJumpPaletteWorktrees } from '../workspaces/use-worktree-jump-palette-worktrees'
 import type { VisiblePaletteExtraSection } from './worktree-jump-palette-extra-list-entries'
 import type { WorktreeJumpPaletteExtraResults } from './use-worktree-jump-palette-extra-results'
-import { placeChatHistory, type ChatHistoryResults } from './palette-chat-history-placement'
 
 type WorktreeJumpPaletteSectionsInput = WorktreeJumpPaletteOpenTabs &
   WorktreeJumpPaletteRecentTabs &
   WorktreeJumpPaletteProjectTargets &
   Pick<WorktreeJumpPaletteQuickActions, 'middleItems'> &
   Pick<WorktreeJumpPaletteWorktrees, 'hasQuery'> &
-  Pick<WorktreeJumpPaletteExtraResults, 'extraSections'> & {
-    scoped: boolean
-    chatHistory: ChatHistoryResults
-  } & Pick<
+  Pick<WorktreeJumpPaletteExtraResults, 'extraSections'> & { scoped: boolean } & Pick<
     WorktreeJumpPaletteLocalState,
     | 'createWorktreeName'
     | 'showCreateAction'
@@ -62,14 +58,13 @@ export function useWorktreeJumpPaletteSections({
   projectTargetItems,
   middleItems,
   extraSections,
-  chatHistory,
   createWorktreeName,
   showCreateAction,
   expandedSectionCaps,
   setExpandedSectionCaps,
   selectedItemId
 }: WorktreeJumpPaletteSectionsInput) {
-  const openTabsMatchBetter = useMemo(() => {
+  const openTabsLeadSections = useMemo(() => {
     if (!hasQuery) {
       return true
     }
@@ -94,55 +89,12 @@ export function useWorktreeJumpPaletteSections({
     [openTabItems, worktreeItems]
   )
 
-  const extraSectionLeads = useCallback(
-    ({ source, items }: (typeof extraSections)[number]) =>
-      hasQuery &&
-      shouldExtraSectionLeadPaletteSections({
-        bestEntityQualityRank: bestWorkspaceOrTabQualityRank,
-        bestExtraQualityRank: bestPaletteQualityRank(items.map((item) => item.result.qualityClass)),
-        leadsOnTie: source.leadsOnTie
-      }),
-    [bestWorkspaceOrTabQualityRank, hasQuery]
-  )
-  const hasSectionBelowChats =
-    openTabsMatchBetter &&
-    (worktreeItems.length > 0 ||
-      extraSections.some(
-        (section) =>
-          section.source.typedPlacement === 'before-workspaces' &&
-          section.items.length > 0 &&
-          !extraSectionLeads(section)
-      ))
-  const liveSections = Number(worktreeItems.length > 0) + Number(openTabItems.length > 0)
-  const hasOtherMatches =
-    extraSections.length > 0 || middleItems.length > 0 || projectTargetItems.length > 0
-  const chatPlacement = useMemo(
-    () =>
-      placeChatHistory(chatHistory, {
-        sections: liveSections,
-        hasOtherMatches,
-        bestQualityRank: bestWorkspaceOrTabQualityRank,
-        hasSectionBelow: hasSectionBelowChats
-      }),
-    [
-      bestWorkspaceOrTabQualityRank,
-      chatHistory,
-      hasOtherMatches,
-      hasSectionBelowChats,
-      liveSections
-    ]
-  )
-  // Open Tabs and Chat history stay neighbors, also when chats lead the list.
-  const openTabsLeadSections =
-    openTabsMatchBetter || (chatPlacement.slot.leads && openTabItems.length > 0)
-
   const middleLeadsSections = useMemo(() => {
     if (!hasQuery) {
       return false
     }
     const bestEntityQualityRank = Math.min(
       bestWorkspaceOrTabQualityRank,
-      chatPlacement.qualityRank,
       bestPaletteQualityRank(
         extraSections.flatMap((section) => section.items.map((item) => item.result.qualityClass))
       )
@@ -154,14 +106,7 @@ export function useWorktreeJumpPaletteSections({
         bestCmdJPaletteSectionQualityClass(projectTargetItems.map((item) => item.result))
       ])
     })
-  }, [
-    bestWorkspaceOrTabQualityRank,
-    chatPlacement,
-    extraSections,
-    hasQuery,
-    middleItems,
-    projectTargetItems
-  ])
+  }, [bestWorkspaceOrTabQualityRank, extraSections, hasQuery, middleItems, projectTargetItems])
 
   const handleExpandSection = useCallback(
     (sectionKey: string) => {
@@ -223,22 +168,17 @@ export function useWorktreeJumpPaletteSections({
     )
     const multiPrimaryFirstScreen =
       hasQuery && openTabs.visible.length > 0 && worktrees.visible.length > 0
-    const { slot: chats, leadingPreview } = chatPlacement
-    const splitsLiveRows =
-      multiPrimaryFirstScreen || (hasQuery && !chats.leads && chats.visible.length > 0)
-    const multiPrimaryLayout = splitsLiveRows
+    const multiPrimaryLayout = multiPrimaryFirstScreen
       ? layoutMultiPrimaryPaletteSections<WorktreePaletteItem | OpenTabPaletteItem>({
           leadingItems: openTabsLeadSections ? openTabItems : worktreeItems,
           trailingItems: openTabsLeadSections ? worktreeItems : openTabItems,
           leadingPreviewCount:
-            leadingPreview +
+            TYPED_QUERY_LEADING_PREVIEW +
             (expandedSectionCaps[openTabsLeadSections ? 'open-tabs' : 'worktrees'] ?? 0),
           leadingHardCap: openTabsLeadSections ? openTabsCap : worktreeCap,
           trailingHardCap: openTabsLeadSections ? worktreeCap : openTabsCap,
           leadingRetain: openTabsLeadSections ? retainOpenTab : retainWorktree,
-          trailingRetain: openTabsLeadSections ? retainWorktree : retainOpenTab,
-          // Both sections first drawn without chats keep their counts, so late chats move nothing.
-          showsLoneRow: !multiPrimaryFirstScreen || leadingPreview < TYPED_QUERY_LEADING_PREVIEW
+          trailingRetain: openTabsLeadSections ? retainWorktree : retainOpenTab
         })
       : null
     return {
@@ -248,8 +188,7 @@ export function useWorktreeJumpPaletteSections({
         openTabItems.some((item) => (item.result.rank?.destination ?? 3) <= 1) ||
         extraSections.some((section) =>
           section.items.some((item) => (item.result.rank?.destination ?? 3) <= 1)
-        ) ||
-        chatPlacement.hasExactName,
+        ),
       visibleWorktreeItems: worktrees.visible as PaletteItem[],
       worktreeOverflowCount: worktrees.overflowCount,
       visibleProjectTargetItems: projectTargets.visible as PaletteItem[],
@@ -260,8 +199,7 @@ export function useWorktreeJumpPaletteSections({
       openTabOverflowCount: openTabs.overflowCount,
       multiPrimaryFirstScreen,
       multiPrimaryLayout,
-      visibleExtraSections: extraSections.map((section): VisiblePaletteExtraSection => {
-        const { source, items } = section
+      visibleExtraSections: extraSections.map(({ source, items }): VisiblePaletteExtraSection => {
         const expanded = expandedSectionCaps[`extra:${source.id}`] ?? 0
         const capped = capPaletteSection(
           items,
@@ -272,14 +210,21 @@ export function useWorktreeJumpPaletteSections({
           source,
           visible: capped.visible,
           overflowCount: capped.overflowCount,
-          leads: extraSectionLeads(section)
+          leads:
+            hasQuery &&
+            shouldExtraSectionLeadPaletteSections({
+              bestEntityQualityRank: bestWorkspaceOrTabQualityRank,
+              bestExtraQualityRank: bestPaletteQualityRank(
+                items.map((item) => item.result.qualityClass)
+              ),
+              leadsOnTie: source.leadsOnTie
+            })
         }
       })
     }
   }, [
-    chatPlacement,
+    bestWorkspaceOrTabQualityRank,
     expandedSectionCaps,
-    extraSectionLeads,
     extraSections,
     hasQuery,
     middleCap,
@@ -314,7 +259,6 @@ export function useWorktreeJumpPaletteSections({
     openTabsLeadSections,
     middleLeadsSections,
     paletteSections,
-    chatPlacement,
     recentTabShortcutIndexByItem,
     recentTabShortcutIndexById,
     digitShortcutModifiers,

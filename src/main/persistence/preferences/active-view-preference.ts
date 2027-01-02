@@ -12,7 +12,7 @@ type ActiveViewFile = {
   activeView: TopLevelView
 }
 
-function getActiveViewPreferenceFile(dataFile: string): string {
+export function getActiveViewPreferenceFile(dataFile: string): string {
   return join(dirname(dataFile), ACTIVE_VIEW_FILE_NAME)
 }
 

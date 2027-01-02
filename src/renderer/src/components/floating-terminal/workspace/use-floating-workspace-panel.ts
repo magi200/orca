@@ -20,8 +20,7 @@ import {
   selectFloatingVisibleTabCount,
   selectFloatingWorkspaceEnabled
 } from '../../../store/workspaces/floating/floating-workspace-panel-selector'
-import { returnFocusAfterCancel } from '@/components/dismiss/use-cancelled-dialog-focus'
-import { isMainWindow, isTabWindow } from '@/lib/workspace/ownership/window-ownership-client'
+import { isMainWindow } from '@/lib/workspace/ownership/window-ownership-client'
 import {
   claimFloatingTerminalForThisWindow,
   isFloatingTerminalOwnedByThisWindow,
@@ -102,23 +101,16 @@ export function useFloatingWorkspacePanel() {
   const restoreReturnFocus = useCallback((): void => {
     const target = returnFocusRef.current
     returnFocusRef.current = null
+    if (!target || !document.contains(target)) {
+      return
+    }
     cancelReturnFocusFrame()
     returnFocusFrameRef.current = requestAnimationFrame(() => {
       returnFocusFrameRef.current = null
-      if (target && document.contains(target)) {
-        target.focus({ preventScroll: true })
-      } else {
-        // Opened with its button: the press had taken the keyboard from where it was.
-        const focused = document.activeElement
-        // A retained panel still holds the focus in the frame that hides it.
-        if (
-          focused instanceof HTMLElement &&
-          focused.closest('[data-floating-terminal-panel][inert]')
-        ) {
-          focused.blur()
-        }
-        returnFocusAfterCancel(null)
+      if (!document.contains(target)) {
+        return
       }
+      target.focus({ preventScroll: true })
     })
   }, [cancelReturnFocusFrame])
 
@@ -218,12 +210,9 @@ export function useFloatingWorkspacePanel() {
 
   const shouldMountPanel =
     enabled && isOwnedByThisWindow && (effectiveOpen || (enabledInSettings && visibleTabCount > 0))
-  // A tab window can't take the floating workspace from the window that has it.
   // The status bar has no launcher when the saved setting is off.
   const showToggleButton =
-    !isTabWindow() &&
-    enabled &&
-    (!enabledInSettings || triggerLocation === 'floating-button' || !statusBarVisible)
+    enabled && (!enabledInSettings || triggerLocation === 'floating-button' || !statusBarVisible)
   // Stable identity lets memoized root surfaces skip the App render each workspace switch causes.
   return useMemo(
     () => ({

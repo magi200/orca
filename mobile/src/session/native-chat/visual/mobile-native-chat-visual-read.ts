@@ -22,7 +22,7 @@ export function useMobileNativeChatVisualSource(
   return useMemo(() => (client && sessionId ? { client, sessionId } : null), [client, sessionId])
 }
 
-type MobileNativeChatVisualRead =
+export type MobileNativeChatVisualRead =
   | {
       kind: 'ready'
       html: string

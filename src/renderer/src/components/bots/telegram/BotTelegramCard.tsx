@@ -12,7 +12,6 @@ import { LOCAL_EXECUTION_HOST_ID } from '#shared/execution-host/execution-host'
 import { BotConnectorRow } from '../connectors/BotConnectorRow'
 import { BotConnectorSection } from '../connectors/bot-connector-people'
 import type { BotConnectorTitle } from '../connectors/bot-connector-titles'
-import { useOwnerConnectsNote } from '../connectors/OwnerConnectsGate'
 import { BotHowToAsk, HOW_TO_ASK_ESCAPED } from '../connectors/BotHowToAsk'
 import { connectorDiagnosticsAction, runCardAction } from '../connectors/connector-card-actions'
 import { BotWhoCanAskInsetList } from '../access/BotWhoCanAskInsetList'
@@ -124,8 +123,6 @@ export function BotTelegramCard({
     { handle: face.handle, ...HOW_TO_ASK_ESCAPED }
   )
 
-  const ownerConnects = bot.shareViewer?.ownerConnects
-  const ownerNote = useOwnerConnectsNote(bot.shareViewer)
   // Setting up again replaces every agent's saved credentials, so only the owner may.
   const unreadable = face.kind === 'credentials-unreadable'
   const lead =
@@ -185,19 +182,15 @@ export function BotTelegramCard({
       </BotConnectorNotice>
     ) : face.kind === 'unclaimed' ? (
       <BotConnectorNotice
-        actionLabel={
-          ownerConnects ? undefined : t('bots.telegram.card.finishSetup', 'Finish setup')
-        }
+        actionLabel={t('bots.telegram.card.finishSetup', 'Finish setup')}
         disabled={busy}
         onAction={finishSetup}
       >
         {t('bots.telegram.card.waitingForPairCode', 'Waiting for the pair code')}
       </BotConnectorNotice>
-    ) : face.kind === 'auth-error' && ownerNote ? (
-      <BotConnectorNotice>{ownerNote}</BotConnectorNotice>
     ) : face.kind === 'auth-error' ? (
       <BotConnectorNotice
-        actionLabel={ownerConnects ? undefined : t('bots.telegram.card.reconnect', 'Reconnect')}
+        actionLabel={t('bots.telegram.card.reconnect', 'Reconnect')}
         disabled={busy}
         onAction={reconnectBot}
       >

@@ -1,5 +1,5 @@
 // A received shared bot as its review shows it. The files are what Create writes, byte for byte;
-// main reads both from the reviewed files (recipientFiles in bot-share-receive.ts).
+// main builds both from one list (bot-share-received-files.ts).
 import type { BotPackageV1, BotShareFlag } from './bot-package'
 import type { BotTextFlag } from './bot-text-scan'
 

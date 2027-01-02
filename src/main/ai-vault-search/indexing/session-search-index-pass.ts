@@ -20,7 +20,6 @@ import { REMOVALS_PER_FLUSH } from '../discovery/session-search-deleted-sources'
 import type { SessionSearchDirectoryReader } from '../discovery/session-search-directory-listings'
 import {
   isCurrentSessionSearchAlias,
-  resolveSessionSearchIndexedFile,
   sessionSearchReadDecision
 } from './session-search-read-decision'
 import type {
@@ -91,7 +90,7 @@ export async function runSessionSearchIndexPass(
       }
       const path = candidate.file.path
       const row = options.rows.get(path)
-      const cursor = resolveSessionSearchIndexedFile(store, row, path, fileIdentity(candidate.file))
+      const cursor = row ? store.indexedFile(path, fileIdentity(candidate.file)) : null
       const decision = sessionSearchReadDecision({ candidate, row, cursor, cutoffMs })
       if (decision === 'skip') {
         if (isCurrentSessionSearchAlias({ candidate, row, cursor, cutoffMs })) {

@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { areSelectionsEqual } from '@/lib/list-interaction/list-multi-selection'
 import { useAppStore } from '@/store'
 import { watchPendingSidebarRename } from './watch-pending-sidebar-rename'
 import { selectProjectsListed } from '../../sidebar-section-visibility'
@@ -24,7 +25,6 @@ import {
   type PendingSidebarRevealArgs
 } from './pending-reveal-inputs'
 import { appStoreActions } from '@/store/actions'
-import { setsEqual } from '#shared/collections/sets-equal'
 
 type RevealRequest = NonNullable<
   PendingSidebarRevealArgs['pendingRevealWorktree' | 'pendingRevealSidebarRow']
@@ -44,7 +44,7 @@ export function usePendingSidebarReveal(
       request?.beginRename &&
       request === previous.pendingRevealWorktree &&
       args.selectedWorktreeIds !== previous.selectedWorktreeIds &&
-      !setsEqual(args.selectedWorktreeIds, previous.selectedWorktreeIds)
+      !areSelectionsEqual(args.selectedWorktreeIds, previous.selectedWorktreeIds)
     ) {
       args.clearPendingRevealWorktreeId(request)
     }

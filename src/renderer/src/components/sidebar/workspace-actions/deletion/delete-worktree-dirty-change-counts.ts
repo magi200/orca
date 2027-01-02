@@ -139,7 +139,7 @@ export function confirmsForcedDelete(
   return checkState ? checkState === 'unavailable' : isFolderWorkspaceDelete(repos, item)
 }
 
-type DeleteWorktreeDirtyFile = {
+export type DeleteWorktreeDirtyFile = {
   path: string
   status: GitFileStatus
   hasUnresolvedConflict: boolean
@@ -150,7 +150,7 @@ export type DeleteWorktreeDirtyChangePreview = {
   remainingPathCount: number
 }
 
-function getDeleteWorktreeDirtyChangePreview(
+export function getDeleteWorktreeDirtyChangePreview(
   entries: readonly GitStatusEntry[]
 ): DeleteWorktreeDirtyChangePreview {
   const statusByPath = buildStatusMap(entries)

@@ -28,7 +28,6 @@ export type HiddenOutputRestoreState = {
     generation: number
     valid: boolean
     started: boolean
-    stopImages: () => void
   } | null
   cancelHiddenOutputSnapshotScrollRestore: () => void
   scheduleHiddenOutputRestoreDeferredRetry: () => void

@@ -6,7 +6,6 @@ import {
 import type { AgentChatPermissionMode } from '#shared/agent-launch/permissions/agent-chat-permission-mode'
 import type { CustomAcpAgentIcon } from '#shared/acp/custom-acp-agent-icon'
 import {
-  canonicalExecutionHostId,
   LOCAL_EXECUTION_HOST_ID,
   parseExecutionHostId
 } from '#shared/execution-host/execution-host'
@@ -81,11 +80,7 @@ export function readHostStructuredAgentsForRuntime(
   executionHostId: string,
   runtimeId: string | null | undefined
 ): readonly AgentSessionRegisteredAgent[] | undefined {
-  const canonicalHostId = canonicalExecutionHostId(executionHostId)
-  if (!canonicalHostId) {
-    return undefined
-  }
-  const entry = entries.get(canonicalHostId)
+  const entry = entries.get(executionHostId)
   return entry && runtimeId !== undefined && entry.runtimeId === runtimeId
     ? entry.agents
     : undefined
@@ -96,8 +91,7 @@ export function hostStructuredAgentsReadFailed(
   executionHostId: string,
   runtimeId: string | null
 ): boolean {
-  const canonicalHostId = canonicalExecutionHostId(executionHostId)
-  return canonicalHostId !== null && failed.has(hostRuntimeKey(canonicalHostId, runtimeId))
+  return failed.has(hostRuntimeKey(executionHostId, runtimeId))
 }
 
 /** The agents this host listed, or undefined when none were learned from its current runtime. */
@@ -120,16 +114,14 @@ export function loadHostStructuredAgents(
   force = false
 ): Promise<void> {
   const host = parseExecutionHostId(executionHostId)
-  const canonicalHostId = canonicalExecutionHostId(executionHostId)
   if (
-    !canonicalHostId ||
     (host?.kind !== 'local' && host?.kind !== 'runtime') ||
     !hostCapabilities?.includes(STRUCTURED_AGENT_SESSION_REGISTERED_AGENTS_RUNTIME_CAPABILITY) ||
-    (!force && entries.get(canonicalHostId)?.runtimeId === runtimeId)
+    (!force && entries.get(executionHostId)?.runtimeId === runtimeId)
   ) {
     return Promise.resolve()
   }
-  const key = hostRuntimeKey(canonicalHostId, runtimeId)
+  const key = hostRuntimeKey(executionHostId, runtimeId)
   const pending = inflight.get(key)
   if (pending && !force) {
     return pending
@@ -151,7 +143,7 @@ export function loadHostStructuredAgents(
       // An older runtime can answer after a replacement has populated this host's cache.
       if (
         host.kind === 'runtime' &&
-        currentRuntimeId(canonicalHostId, readRuntimeStatuses()) !== runtimeId
+        currentRuntimeId(executionHostId, readRuntimeStatuses()) !== runtimeId
       ) {
         return
       }
@@ -160,7 +152,7 @@ export function loadHostStructuredAgents(
         throw new Error('Invalid registered-agent response')
       }
       failed.delete(key)
-      entries.set(canonicalHostId, { runtimeId, agents })
+      entries.set(executionHostId, { runtimeId, agents })
       publish()
     })
     .catch((error: unknown) => {
@@ -201,8 +193,7 @@ export async function relearnHostStructuredAgents(
 export function forgetHostStructuredAgents(executionHostIds: Iterable<string>): void {
   let removed = false
   for (const id of executionHostIds) {
-    const canonical = canonicalExecutionHostId(id) ?? id
-    removed = entries.delete(canonical) || removed
+    removed = entries.delete(id) || removed
   }
   if (removed) {
     publish()
@@ -211,10 +202,7 @@ export function forgetHostStructuredAgents(executionHostIds: Iterable<string>): 
 
 /** Drops hosts no longer paired; a stale runtime is already ignored by the reader. */
 export function retainHostStructuredAgents(executionHostIds: ReadonlySet<string>): void {
-  const canonicalIds = new Set(
-    [...executionHostIds].map((id) => canonicalExecutionHostId(id) ?? id)
-  )
-  forgetHostStructuredAgents([...entries.keys()].filter((id) => !canonicalIds.has(id)))
+  forgetHostStructuredAgents([...entries.keys()].filter((id) => !executionHostIds.has(id)))
 }
 
 export async function refreshHostStructuredAgents(
@@ -238,12 +226,11 @@ function readRegisteredAgent(
   executionHostId?: string,
   statuses?: HostStructuredAgentsStatuses
 ): AgentSessionRegisteredAgent | undefined {
-  if (executionHostId !== undefined) {
-    const canonical = canonicalExecutionHostId(executionHostId)
-    if (!canonical) {
-      return undefined
-    }
-    const scoped = readHostStructuredAgents(canonical, statuses ?? readRuntimeStatuses())
+  if (executionHostId) {
+    const scoped =
+      statuses !== undefined
+        ? readHostStructuredAgents(executionHostId, statuses)
+        : entries.get(executionHostId)?.agents
     if (scoped !== undefined) {
       return scoped.find((row) => row.agent === agent)
     }

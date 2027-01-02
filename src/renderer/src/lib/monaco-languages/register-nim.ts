@@ -1,9 +1,9 @@
 import type * as Monaco from 'monaco-editor'
 import { registerPierreLanguage } from './pierre-language-registration'
 
-const NIM_LANGUAGE_ID = 'nim'
+export const NIM_LANGUAGE_ID = 'nim'
 
-const nimLanguageConfiguration: Monaco.languages.LanguageConfiguration = {
+export const nimLanguageConfiguration: Monaco.languages.LanguageConfiguration = {
   comments: {
     lineComment: '#',
     blockComment: ['#[', ']#']

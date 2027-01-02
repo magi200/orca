@@ -1,4 +1,4 @@
-// A stream's live copy of a shared agent's workspace set (`AgentWorkspaceSet`) for a workspace
+// A stream's live copy of a shared agent's workspace set (`agentWorkspaceSet`) for a workspace
 // teammate, re-read as the host's workspaces change, and the order its events and tab changes are
 // judged in.
 import type { RuntimeClientEvent } from '#shared/remote-runtime/session-graph/runtime-client-events'
@@ -8,11 +8,14 @@ import {
 } from '../../runtime/workspaces/process-listing/agent-workspace-set'
 import type { BotShareCallerScope } from '../../runtime/rpc/callers/rpc-caller-scope'
 import type { RpcContext } from '../../runtime/rpc/core'
+import type { RuntimeEvents } from '../../runtime/events/runtime-events-contract'
 import type { WorkspaceLookupsPart } from '../../runtime/workspaces/catalog/workspace-lookups-part'
-import { botShareSeesChat } from './bot-share-chats'
 import { teammateClientEvent } from './teammate-client-events'
 
 type AgentWorkspaceReads = Pick<WorkspaceLookupsPart, 'readAgentWorkspaceSet'>
+type TrackerRuntime = {
+  parts: { catalog: AgentWorkspaceReads; events: Pick<RuntimeEvents, 'clientEvents'> }
+}
 
 export const NO_WORKSPACES: AgentWorkspaceSet = {
   homeKey: 'folder:',
@@ -29,17 +32,11 @@ export function workspaceTeammateOf(
   return scope?.kind === 'bot-share' && scope.workspaceTier === true ? scope : null
 }
 
-/** A Member's is the Home alone: they open no worker's workspace, and other people work in those too. */
 export async function readTeammateWorkspaceSet(
   catalog: AgentWorkspaceReads,
   scope: BotShareCallerScope
 ): Promise<AgentWorkspaceSet> {
-  const set = await catalog.readAgentWorkspaceSet(scope.botId)
-  if (!set || !scope.member) {
-    return set ?? NO_WORKSPACES
-  }
-  const groupIds = new Set(set.homeGroupId ? [set.homeGroupId] : [])
-  return { homeKey: set.homeKey, keys: new Set([set.homeKey]), repoIds: new Set(), groupIds }
+  return (await catalog.readAgentWorkspaceSet(scope.botId)) ?? NO_WORKSPACES
 }
 
 /** A tracker for the stream, read once; built before the stream listens so a new worker workspace is
@@ -90,7 +87,7 @@ export class AgentWorkspaceTracker {
   private readonly stopListening: () => void
 
   constructor(
-    private readonly runtime: RpcContext['runtime'],
+    private readonly runtime: TrackerRuntime,
     readonly scope: BotShareCallerScope
   ) {
     this.reading = this.read()
@@ -153,8 +150,7 @@ export class AgentWorkspaceTracker {
           now: this.set,
           before: this.previous,
           botId: this.scope.botId,
-          accountId: this.scope.accountId,
-          sees: (sessionId) => botShareSeesChat(this.runtime, this.scope, sessionId)
+          accountId: this.scope.accountId
         })
         if (kept) {
           emit(kept)

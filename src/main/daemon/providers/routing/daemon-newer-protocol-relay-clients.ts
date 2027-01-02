@@ -38,7 +38,7 @@ class NewerDaemonRelayClient extends DaemonClient {
   override request<T = unknown>(
     type: string,
     payload: unknown,
-    timeoutMs?: number | null,
+    timeoutMs?: number,
     signal?: AbortSignal
   ): Promise<T> {
     if (!NEWER_DAEMON_RELAY_REQUESTS.has(type)) {

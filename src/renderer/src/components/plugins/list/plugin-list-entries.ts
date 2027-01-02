@@ -322,26 +322,24 @@ export function buildPluginListEntries(
   )
 }
 
-const SEARCH_WORD_SEPARATOR = /\s+/
-
 /** Search across what a user can see or would type: name, key, publisher, description, categories. */
 export function matchesPluginSearch(entry: PluginListEntry, search: string, t: Translate): boolean {
   const trimmed = search.trim()
   if (!trimmed) {
     return true
   }
-  // Why per word: a person may combine words from different fields or type them in another order.
-  const words = foldSearchText(trimmed).split(SEARCH_WORD_SEPARATOR).map(toComposedSearchQuery)
-  const haystack = foldSearchText(
+  const query = toComposedSearchQuery(foldSearchText(trimmed))
+  const matches = (value: string): boolean =>
+    includesComposedSearchText(foldSearchText(value), query)
+  return (
     [
       entry.name,
       entry.pluginKey,
       entry.publisher ?? '',
       entry.description ?? '',
       entry.listing?.marketplaceName ?? '',
-      ...entry.categories,
-      ...[...pluginFilterKinds(entry)].map((kind) => pluginCategoryLabel(kind, t))
-    ].join(' ')
+      ...entry.categories
+    ].some(matches) ||
+    [...pluginFilterKinds(entry)].some((kind) => matches(pluginCategoryLabel(kind, t)))
   )
-  return words.every((word) => includesComposedSearchText(haystack, word))
 }

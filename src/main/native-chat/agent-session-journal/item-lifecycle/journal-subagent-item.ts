@@ -12,7 +12,6 @@ import {
   isSubagentBlock,
   type NativeChatSubagentBlock
 } from '#shared/native-chat/native-chat-types'
-import { sliceAtGraphemeCodeUnitLimit } from '#shared/text/surrogate-safe-text-slice'
 import { boundSubagentEntryId } from '../../subagent-entry-id-bounds'
 
 export function subagentJournalItemIdentity(id: string): AgentJournalItemIdentity {
@@ -67,11 +66,12 @@ export function journaledSubagent(
   return body?.kind === 'message' ? (body.blocks.find(isSubagentBlock) ?? null) : null
 }
 
-/** Cut on a grapheme cluster boundary: split clusters or lone surrogates make durable rows malformed. */
+/** Preserve surrogate pairs: lone surrogates make durable rows malformed. */
 export function boundSubagentLabel(label: string): string {
   if (label.length <= MAX_SUBAGENT_FIELD_CHARS) {
     return label
   }
   const keep = MAX_SUBAGENT_FIELD_CHARS - 1
-  return `${sliceAtGraphemeCodeUnitLimit(label, keep)}…`
+  const last = label.charCodeAt(keep - 1)
+  return `${label.slice(0, last >= 0xd800 && last <= 0xdbff ? keep - 1 : keep)}…`
 }

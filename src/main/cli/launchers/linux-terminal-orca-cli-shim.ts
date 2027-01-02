@@ -21,7 +21,8 @@ import {
 } from '../packaged-assets/bundled-cli-launcher-path'
 import { buildBareOrcaCliScript } from './linux-bare-orca-dispatcher'
 import { quotePosixShellDoubleQuotedApostrophe } from '#shared/shell/launch/shell-argument-quoting'
-import { LINUX_TERMINAL_SHIM_DIR } from '../installation/cli-install-constants'
+
+const SHIM_DIR_NAME = 'linux-orca-cli-shim'
 
 type LinuxTerminalOrcaCliShimOptions = {
   userDataPath: string
@@ -182,7 +183,7 @@ const ALIAS_SCRIPT = '#!/usr/bin/env bash\nexec "${0%/*}/orca" "$@"\n'
 let verifiedAliasPath: string | null = null
 
 function ensureShimForScript(userDataPath: string, script: string): string | null {
-  const shimDir = join(userDataPath, LINUX_TERMINAL_SHIM_DIR)
+  const shimDir = join(userDataPath, SHIM_DIR_NAME)
   // Desktop launches advertise `orca-ide`; inside an AppImage that name is also the Electron binary.
   const aliasPath = join(shimDir, LINUX_CLI_COMMAND_NAME)
   const shims: [string, string][] = [

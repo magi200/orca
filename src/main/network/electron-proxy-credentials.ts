@@ -9,7 +9,7 @@ export type ElectronProxyCredentials = {
   password: string
 }
 
-type ElectronProxyConfig = {
+export type ElectronProxyConfig = {
   proxyRules: string
   credentials: ElectronProxyCredentials | null
 }

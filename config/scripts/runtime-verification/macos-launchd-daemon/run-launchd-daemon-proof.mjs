@@ -319,7 +319,6 @@ function proveBehavior() {
     'strike-planted',
     'strike-exits',
     'strike-hangs',
-    'killed-start',
     'crash-kill',
     'crash-segv'
   ]) {
@@ -327,7 +326,7 @@ function proveBehavior() {
   }
   measureColdLaunches()
 }
-if (['performance', 'memory', 'killed-start'].includes(process.argv[2])) {
+if (process.argv[2] === 'performance' || process.argv[2] === 'memory') {
   runPhase(process.argv[2])
 } else if (process.argv[2] === 'cold') {
   measureColdLaunches()

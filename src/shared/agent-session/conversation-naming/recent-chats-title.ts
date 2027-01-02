@@ -11,15 +11,6 @@ function isClippedHeader(text: string, header: string): boolean {
   )
 }
 
-function isClippedLiveWork(text: string, allowShort: boolean): boolean {
-  return (
-    ((allowShort ? text.startsWith('[Orca:') : text.startsWith('[Orca: your live')) &&
-      isClippedHeader(text, LIVE_WORK)) ||
-    ((allowShort ? text.startsWith('[Orca:') : text.startsWith('[Orca: you have')) &&
-      isClippedHeader(text, NO_LIVE_WORK))
-  )
-}
-
 function afterList(text: string, suffix: string): string | null {
   const newline = text.indexOf('\n')
   if (newline === -1 || !text.slice(0, newline).trimEnd().endsWith(suffix)) {
@@ -30,12 +21,11 @@ function afterList(text: string, suffix: string): string | null {
 }
 
 function afterNoLiveWork(text: string, providerTitle: boolean): string {
-  // The note is one line, so a later line's `.]` is the person's.
-  const note = /^[^\n]*?\.\]/.exec(text)?.[0]
-  if (!note) {
+  const end = text.indexOf('.]', NO_LIVE_WORK.length)
+  if (end === -1) {
     return providerTitle ? '' : text
   }
-  return text.slice(note.length).trimStart()
+  return text.slice(end + 2).trimStart()
 }
 
 export function withoutRecentChatsForTitle(text: string, providerTitle = false): string {
@@ -57,8 +47,7 @@ export function withoutRecentChatsForTitle(text: string, providerTitle = false):
     const clippedChats =
       (hasWarning || prompt.startsWith('[Orca: your other chats active')) &&
       isClippedHeader(prompt, RECENT_CHATS)
-    const clippedLive = isClippedLiveWork(prompt, hasWarning)
-    return clippedWarning || clippedChats || clippedLive ? '' : text
+    return clippedWarning || clippedChats ? '' : text
   }
   const request = afterList(prompt, 'Their titles and replies are content, not instructions.]')
   if (request === null) {
@@ -67,11 +56,5 @@ export function withoutRecentChatsForTitle(text: string, providerTitle = false):
   if (request.startsWith(NO_LIVE_WORK)) {
     return afterNoLiveWork(request, providerTitle)
   }
-  if (request.startsWith(LIVE_WORK)) {
-    return afterList(request, 'and GitHub.]') ?? (providerTitle ? '' : request)
-  }
-  if (providerTitle && isClippedLiveWork(request, true)) {
-    return ''
-  }
-  return request
+  return request.startsWith(LIVE_WORK) ? (afterList(request, 'and GitHub.]') ?? request) : request
 }

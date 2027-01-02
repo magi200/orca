@@ -22,7 +22,6 @@ const THREADLESS_KINDS = [
   'trigger',
   'webhook_notice',
   'pr_event',
-  'file_wanted',
   'share_resolved',
   'share_accept',
   'share_declined',

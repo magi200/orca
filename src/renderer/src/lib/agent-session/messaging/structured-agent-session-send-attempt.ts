@@ -69,7 +69,7 @@ async function knownFence(target: RuntimeClientTarget, sessionId: string): Promi
   return fence
 }
 
-type StructuredAgentSessionSendAttempt =
+export type StructuredAgentSessionSendAttempt =
   | {
       kind: 'answered'
       evidence: StructuredAgentSessionSendEvidence
@@ -173,7 +173,6 @@ export async function attemptStructuredAgentSessionSend(args: {
     expectedRuntimeFence: fence,
     body,
     ...(entry.delivery ? { delivery: entry.delivery } : {}),
-    ...(entry.writtenBehindTurn ? { writtenBehindTurn: true as const } : {}),
     ...(entry.options ? { options: entry.options } : {}),
     ...(entry.selection !== undefined ? { selection: entry.selection } : {}),
     ...(sendOptionsAgent ? { optionsAgent: sendOptionsAgent } : {}),

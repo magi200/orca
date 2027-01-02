@@ -1,5 +1,4 @@
 import { Square } from 'lucide-react-native'
-import { useRailButtonStyle } from '../../../components/nav-bar/NavBarButton'
 import { useMobileColors } from '../../../theme/use-mobile-color-scheme'
 import { useMobileTranslation } from '../../../i18n/use-mobile-translation'
 import { triggerSelection } from '../../../platform/haptics/haptics'
@@ -13,19 +12,14 @@ import { useThemedStyles } from '../../../theme/themed-styles'
 // held tracks this phone’s in-flight Stop request, not the host’s stopping status.
 export function MobileNativeChatStopButton({
   onStop,
-  held,
-  recording = false
+  held
 }: {
   onStop?: () => void
   held: boolean
-  /** Dictation is on, whose own stop is the red one. */
-  recording?: boolean
 }): React.JSX.Element {
   const styles = useThemedStyles(composerInputStylesSheet)
   const colors = useMobileColors()
   const t = useMobileTranslation()
-  const inRail = useRailButtonStyle()
-  const markColor = inRail && !recording ? colors.statusRed : colors.textPrimary
   return (
     <MobilePendingButton
       label={
@@ -34,7 +28,9 @@ export function MobileNativeChatStopButton({
           : t('chat.stopButton.stopAgent', 'Stop the agent')
       }
       iconOnly
-      icon={<Square size={inRail ? 18 : 13} color={markColor} strokeWidth={2.4} fill={markColor} />}
+      icon={
+        <Square size={13} color={colors.textPrimary} strokeWidth={2.4} fill={colors.textPrimary} />
+      }
       pending={held}
       onPress={() => {
         // Every Stop press sends; a terminal chat's Stop ends the turn at once, so it has no wait to show.
@@ -43,7 +39,7 @@ export function MobileNativeChatStopButton({
           onStop()
         }
       }}
-      style={inRail ?? styles.controlButton}
+      style={styles.controlButton}
       spinnerColor={colors.textPrimary}
       hitSlop={COMPOSER_CONTROL_HIT_SLOP}
     />

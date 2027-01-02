@@ -25,8 +25,6 @@ import {
   MobileNativeChatPromptCardSend,
   MobileNativeChatPromptCardTitle
 } from './MobileNativeChatPromptCardTitle'
-import { ReadFirst } from '../../../../components/bottom-drawer/ReadFirst'
-import { useReadBeforePress } from '../../../../components/bottom-drawer/second-tap-guard'
 import { MobileSegmentedControl } from '../../../../components/controls/MobileSegmentedControl'
 import { ListGroup } from '../../../../components/list/ListGroup'
 import { MobileNativeChatQuestionText } from '../../transcript/message-content/MobileNativeChatQuestionText'
@@ -114,7 +112,6 @@ export function MobileNativeChatAsk({
   const questionKey = questionKeys?.[index] ?? String(index)
   const { scrollRef, inputRef, revealReply, scrollProps, questionPin } =
     useMobileNativeChatReplyScroll(askDictation?.activeQuestionKey === questionKey)
-  const wasRead = useReadBeforePress(questionKey)
   const [viewedOption, setViewedOption] = useState<number | null>(null)
   // Which footer control started the in-flight operation, so its busy state lands there.
   const [busyControl, setBusyControl] = useState<'confirm' | 'cancel'>('confirm')
@@ -213,13 +210,7 @@ export function MobileNativeChatAsk({
   const answerCount = (s = selections) => prompt.questions.filter((_, i) => isAnswered(i, s)).length
 
   const submit = async (sel: number[][]): Promise<void> => {
-    if (
-      !wasRead() ||
-      answerCount(sel) === 0 ||
-      busy() ||
-      offline ||
-      askFiles?.uploadingAnywhere()
-    ) {
+    if (answerCount(sel) === 0 || busy() || offline || askFiles?.uploadingAnywhere()) {
       return
     }
     setBusyControl('confirm')
@@ -248,7 +239,7 @@ export function MobileNativeChatAsk({
   }
 
   const cancel = async (control: 'confirm' | 'cancel'): Promise<void> => {
-    if (!hold.requestOut() && onCancel && wasRead()) {
+    if (!hold.requestOut() && onCancel) {
       setBusyControl(control)
       triggerSelection()
       await hold.cancel(async () => {
@@ -387,7 +378,7 @@ export function MobileNativeChatAsk({
         {askFiles?.strip(submitting)}
       </ScrollView>
 
-      <ReadFirst style={styles.footer}>
+      <View style={styles.footer}>
         <View style={styles.footerStart}>
           <MobileNativeChatPromptCardNotNow
             // Folding writes nothing; a card that can't fold declines instead.
@@ -422,7 +413,7 @@ export function MobileNativeChatAsk({
           skips={skips}
           alone={!(onCancel || collapse)}
         />
-      </ReadFirst>
+      </View>
       <MobileNativeChatOptionPreviewSheet
         options={q.options}
         viewedIndex={viewedOption}

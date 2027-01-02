@@ -4,7 +4,6 @@ import { DEFAULT_APP_FONT_FAMILY } from '#shared/app-lifecycle/appearance/app-fo
 import { FontAutocomplete } from './FontAutocomplete'
 
 type AppFontFamilyControlProps = {
-  ariaLabel: string
   value: string
   suggestions: string[]
   updateSettings: (updates: Partial<GlobalSettings>) => void | Promise<void>
@@ -12,7 +11,6 @@ type AppFontFamilyControlProps = {
 }
 
 export function AppFontFamilyControl({
-  ariaLabel,
   value,
   suggestions,
   updateSettings,
@@ -20,7 +18,6 @@ export function AppFontFamilyControl({
 }: AppFontFamilyControlProps): React.JSX.Element {
   return (
     <FontAutocomplete
-      ariaLabel={ariaLabel}
       value={value}
       suggestions={suggestions}
       placeholder={DEFAULT_APP_FONT_FAMILY}

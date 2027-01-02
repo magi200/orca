@@ -7,8 +7,6 @@ import {
 } from '#shared/bots/requests/bot-offer-agent-read-cache'
 import type { BotNewChatAgent } from '#shared/bots/settings/bot-agent-choices'
 import { BOT_AGENTS, BOT_NEW_AGENT_PRIORITY, isBotAgent, type BotAgent } from '#shared/bot-types'
-import { isTuiAgent } from '#shared/agent-launch/catalog/tui-agent-config'
-import { readMobileRegisteredAgents } from '../../session/native-chat/agent-session/use-mobile-registered-agent'
 import { readAcrossReconnect } from '../../transport/rpc/read-across-reconnect'
 import type { RpcClient } from '../../transport/rpc/rpc-client-contract'
 import { bindDeferredRpcOperation, defineRpcOperation } from '../../transport/rpc/rpc-operation'
@@ -95,12 +93,7 @@ export async function readNewBotAgentChoices(
     const response = signal
       ? await readAcrossReconnect(client, () => botAgentChoicesRead.request(client), signal)
       : await botAgentChoicesRead.request(client)
-    const choices = botAgentChoicesRead.interpret(response)
-    if (choices.agents.some((agent) => !isTuiAgent(agent))) {
-      // Names the computer's custom agents before a list of them shows.
-      await readMobileRegisteredAgents(client)
-    }
-    return choices
+    return botAgentChoicesRead.interpret(response)
   } catch (error) {
     if (signal?.aborted) {
       throw error

@@ -30,22 +30,16 @@ import {
 } from '@/lib/editor/view-state/check-details-reading-cache'
 import type { CheckDetailsReadingOwner } from '../reading/check-details-reading-owner'
 
-function StepOutcomeIcon({
-  outcome,
-  className
-}: {
-  outcome: StepOutcome
-  className?: string
-}): React.JSX.Element {
+function StepOutcomeIcon({ outcome }: { outcome: StepOutcome }): React.JSX.Element {
   switch (outcome) {
     case 'success':
-      return <CheckCircle2 className={cn('size-3.5 shrink-0 text-status-success', className)} />
+      return <CheckCircle2 className="size-3.5 shrink-0 text-status-success" />
     case 'failure':
-      return <XCircle className={cn('size-3.5 shrink-0 text-destructive', className)} />
+      return <XCircle className="size-3.5 shrink-0 text-destructive" />
     case 'skipped':
-      return <MinusCircle className={cn('size-3.5 shrink-0 text-muted-foreground/60', className)} />
+      return <MinusCircle className="size-3.5 shrink-0 text-muted-foreground/60" />
     case 'pending':
-      return <CircleDashed className={cn('size-3.5 shrink-0 text-muted-foreground', className)} />
+      return <CircleDashed className="size-3.5 shrink-0 text-muted-foreground" />
   }
 }
 
@@ -135,8 +129,7 @@ function JobCard({
 }): React.JSX.Element {
   const t = useTranslate()
   const breakdown = summarizeJobSteps(job)
-  const jobOutcome = resolveStepOutcome(job)
-  const jobFailed = jobOutcome === 'failure'
+  const jobFailed = resolveStepOutcome(job) === 'failure'
   const collapsible = [...breakdown.succeeded, ...breakdown.skipped, ...breakdown.pending]
   const summaryParts: string[] = []
   if (breakdown.succeeded.length > 0) {
@@ -172,8 +165,10 @@ function JobCard({
       <div className="flex min-w-0 items-center gap-2">
         {isGitLabAllowedFailureJob(check, job) ? (
           <AlertTriangle className={cn('size-4 shrink-0', CHECK_COLOR.gitlabAllowedFailure)} />
+        ) : jobFailed ? (
+          <XCircle className="size-4 shrink-0 text-destructive" />
         ) : (
-          <StepOutcomeIcon outcome={jobOutcome} className="size-4" />
+          <CheckCircle2 className="size-4 shrink-0 text-status-success" />
         )}
         <span className="min-w-0 flex-1 truncate text-sm font-medium text-foreground">
           {job.name}

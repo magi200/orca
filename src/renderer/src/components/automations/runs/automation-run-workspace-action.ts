@@ -35,7 +35,6 @@ export function createAutomationRunWorkspaceAction({
       ownerEnvironmentId,
       expectedPairingRevision,
       terminalTarget,
-      paneRebound,
       viewState: runViewState
     } = list.runTargetFor(run)
     const currentLayout = terminalTarget
@@ -47,7 +46,7 @@ export function createAutomationRunWorkspaceAction({
     }
     const paneRef = parsePaneKey(run.terminalPaneKey ?? '')
     if (!runWorktree) {
-      if (ownerEnvironmentId && paneRef && !paneRebound) {
+      if (ownerEnvironmentId && paneRef) {
         const workspaceId = run.workspaceId
         const navigation = () => {
           const state = useAppStore.getState()
@@ -148,8 +147,7 @@ export function createAutomationRunWorkspaceAction({
       return
     }
     if (runViewState.availability === 'terminal' && !terminalTarget) {
-      // The server finds a pane by leaf alone, so it would open a rebound pane's other terminal.
-      if (!ownerEnvironmentId || !paneRef || paneRebound) {
+      if (!ownerEnvironmentId || !paneRef) {
         toast.error(runViewState.statusLabel)
         return
       }

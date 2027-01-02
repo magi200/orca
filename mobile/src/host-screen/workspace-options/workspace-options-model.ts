@@ -47,7 +47,7 @@ export type WorkspaceOptionsModel = {
     | 'toggleCardProperty'
     | 'handleSortChange'
     | 'setFilter'
-    | 'toggleProjectFilter'
+    | 'toggleRepoFilter'
   >
   groupBy: {
     selected: string

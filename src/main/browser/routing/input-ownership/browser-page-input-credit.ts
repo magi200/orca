@@ -1,11 +1,16 @@
-import {
-  isRecentBrowserGuestInput,
-  isRecentBrowserGuestPopupInput
-} from '../../guest-lifecycle/input/browser-guest-input-gesture'
+import { isRecentBrowserGuestInput } from '../../guest-lifecycle/input/browser-guest-input-gesture'
 import {
   isAgentRpcCaller,
   type RpcCallerIdentity
 } from '../../../runtime/rpc/callers/rpc-caller-identity'
+
+// Async OAuth state/PKCE handshakes stay inside Chromium's 5s transient activation window.
+const BROWSER_PAGE_POPUP_CREDIT_WINDOW_MS = 4_500
+
+function isRecentPopupCredit(observedAt: number, now: number): boolean {
+  const elapsed = now - observedAt
+  return elapsed >= 0 && elapsed <= BROWSER_PAGE_POPUP_CREDIT_WINDOW_MS
+}
 
 type Runner = {
   pairedDeviceId: string | null
@@ -60,35 +65,29 @@ export class BrowserPageInputCredit {
   }
 
   /** Activating input reached the page; the running command's paired client, if any, owns what it opens. */
-  creditInput(
-    browserTabId: string,
-    browserPageId: string,
-    { printable = true }: { printable?: boolean | (() => boolean) } = {}
-  ): void {
+  creditInput(browserTabId: string, browserPageId: string, { printable = true } = {}): void {
     const pairedDeviceId = this.runnerByPageId.get(browserPageId)?.pairedDeviceId ?? null
     if (!pairedDeviceId) {
       this.withdraw(browserTabId)
       return
     }
     const now = this.now()
-    // Keep maps oldest-first on re-insert so expiry stops at the first live entry.
+    // Unconsumed credits for tabs that opened nothing would otherwise pile up.
     for (const [tabId, credit] of this.creditByTabId) {
-      if (isRecentBrowserGuestPopupInput(credit.at, now)) {
-        break
+      if (!isRecentPopupCredit(credit.at, now)) {
+        this.creditByTabId.delete(tabId)
       }
-      this.creditByTabId.delete(tabId)
     }
     for (const [tabId, credit] of this.printCreditByTabId) {
-      if (isRecentBrowserGuestInput(credit.at, now)) {
-        break
+      if (!isRecentBrowserGuestInput(credit.at, now)) {
+        this.printCreditByTabId.delete(tabId)
       }
-      this.printCreditByTabId.delete(tabId)
     }
-    this.creditByTabId.delete(browserTabId)
     this.creditByTabId.set(browserTabId, { pairedDeviceId, at: now })
-    this.printCreditByTabId.delete(browserTabId)
-    if (typeof printable === 'function' ? printable() : printable) {
+    if (printable) {
       this.printCreditByTabId.set(browserTabId, { pairedDeviceId, at: now })
+    } else {
+      this.printCreditByTabId.delete(browserTabId)
     }
   }
 
@@ -110,7 +109,7 @@ export class BrowserPageInputCredit {
     if (!credit) {
       return null
     }
-    if (!isRecentBrowserGuestPopupInput(credit.at, this.now())) {
+    if (!isRecentPopupCredit(credit.at, this.now())) {
       this.creditByTabId.delete(browserTabId)
       return null
     }
@@ -121,9 +120,7 @@ export class BrowserPageInputCredit {
   consumePopup(browserTabId: string): string | null {
     const credit = this.creditByTabId.get(browserTabId)
     this.creditByTabId.delete(browserTabId)
-    return credit && isRecentBrowserGuestPopupInput(credit.at, this.now())
-      ? credit.pairedDeviceId
-      : null
+    return credit && isRecentPopupCredit(credit.at, this.now()) ? credit.pairedDeviceId : null
   }
 
   /** Single-use, like the input gesture it accompanies: one click cannot steer a second tab. */

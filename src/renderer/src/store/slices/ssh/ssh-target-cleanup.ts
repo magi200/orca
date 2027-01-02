@@ -169,6 +169,10 @@ export function buildRemovedSshTargetCleanupPatch(
     omitRemovedSshTargetTabSessions(state.pendingReconnectPtyIdByTabId, targetId, targetTabIds)
   )
   assign(
+    'deferredSshReconnectTargets',
+    filterIfChanged(state.deferredSshReconnectTargets, (id) => id !== targetId)
+  )
+  assign(
     'sshCredentialQueue',
     filterIfChanged(state.sshCredentialQueue, (req) => req.targetId !== targetId)
   )

@@ -45,11 +45,7 @@ export type CommitMessagePlanInput = {
   /** Default POSIX escapes; use literal backslashes only for known native-Windows execution, where they separate paths (#11375). */
   backslash?: CommandTemplateBackslash
   model: string
-  /** Let the CLI use its own configured default model instead of passing Orca's fallback `--model`. */
-  omitDefaultModel?: boolean
   thinkingLevel?: string
-  /** `thinkingLevel` is Orca's own default, so `omitDefaultModel` drops it too; a picked effort stays. */
-  usesOrcaDefaultEffort?: boolean
   customAgentCommand?: string
   agentCommandOverride?: string
   agentArgs?: string
@@ -180,9 +176,8 @@ export function planCommitMessageGeneration(
   const baseArgs = spec.buildArgs({
     ...options,
     prompt: argvPrompt,
-    model: input.omitDefaultModel ? '' : input.model,
-    thinkingLevel:
-      input.omitDefaultModel && input.usesOrcaDefaultEffort ? undefined : input.thinkingLevel,
+    model: input.model,
+    thinkingLevel: input.thinkingLevel,
     toolFree: input.toolFree,
     systemPrompt: input.systemPrompt,
     userArgs: [...prefixArgs, ...recipeArgs]

@@ -26,9 +26,21 @@ export const stylesSheet = themedStyleSheet((colors, scheme) => ({
     flexShrink: 1,
     color: colors.textSecondary
   },
-  startFailure: {
-    paddingHorizontal: spacing.lg,
+  sendError: {
+    alignItems: 'center',
+    paddingHorizontal: spacing.md,
     paddingBottom: spacing.xs
+  },
+  sendErrorRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm
+  },
+  sendErrorText: {
+    ...type.chatMeta,
+    flexShrink: 1,
+    color: colors.statusRed,
+    fontWeight: '600'
   },
   floatingControls: {
     position: 'absolute',
@@ -38,7 +50,6 @@ export const stylesSheet = themedStyleSheet((colors, scheme) => ({
     alignItems: 'center',
     gap: spacing.sm
   },
-  floatingControlsInRail: { display: 'none' },
   listWrap: {
     flex: 1,
     position: 'relative'

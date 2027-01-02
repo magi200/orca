@@ -48,7 +48,6 @@ export function useChecksPanelGitStatusEffects({
     activeWorktreePushTarget,
     branch,
     localExecutionScope,
-    ownerCopyHostId,
     ownerTarget,
     repo,
     repoConnectionId,
@@ -166,7 +165,7 @@ export function useChecksPanelGitStatusEffects({
       shouldClearChecksPanelGitStatusSnapshot(snapshot, requestContextKey) ? null : snapshot
     )
     // Why one resolution: a same-path twin must not get this copy's transport, SSH target or answer.
-    const copy = resolveWorktreeGitCopyNow(activeWorktreeId, ownerCopyHostId)
+    const copy = resolveWorktreeGitCopyNow(activeWorktreeId)
     if (!copy) {
       return
     }
@@ -272,7 +271,6 @@ export function useChecksPanelGitStatusEffects({
     gitStatusRefreshNonce,
     isFolder,
     isPanelVisible,
-    ownerCopyHostId,
     ownerTarget,
     panelContextKey,
     repo,

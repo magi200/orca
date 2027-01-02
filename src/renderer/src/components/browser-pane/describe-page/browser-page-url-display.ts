@@ -10,7 +10,6 @@ import {
 import { isBlankBrowserUrl } from '@/lib/browser/palette/browser-palette-search'
 import { forwardedUrlForRemoteUrl } from '@/lib/workspace-ports/workspace-port-urls'
 import type { PortForwardEntry } from '../../../../../shared/remote-runtime/ssh/ssh-types'
-import { setWebviewAddress } from '../navigate/set-webview-address'
 import { browserFileUrlToAbsolutePath } from './browser-artifact-upload'
 import type { BrowserTabPageState } from './browser-page-types'
 
@@ -104,5 +103,7 @@ export function retryBrowserTabLoad(
     loading: true,
     title: retryUrl
   })
-  issueBrowserGuestNavigation(webview, () => setWebviewAddress(webview, retryUrl))
+  issueBrowserGuestNavigation(webview, () => {
+    webview.src = retryUrl
+  })
 }

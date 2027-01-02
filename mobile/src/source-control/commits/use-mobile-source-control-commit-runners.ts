@@ -1,18 +1,10 @@
-import {
-  useCallback,
-  useEffect,
-  useEffectEvent,
-  type Dispatch,
-  type MutableRefObject,
-  type SetStateAction
-} from 'react'
+import { useCallback, type Dispatch, type MutableRefObject, type SetStateAction } from 'react'
 import type { GitPushTarget } from '#shared/worktree/types'
 import { translate } from '../../i18n/mobile-i18n'
 import { isOfflineRefusal, lostWriteText } from '../../query/offline-refusal'
 import { triggerError, triggerSelection } from '../../platform/haptics/haptics'
 import type { LoadStatusOptions } from '../changes/mobile-source-control-screen-state'
 import { UnconfirmedCommitError } from './unconfirmed-commit'
-import { matchesSentCommitMessage, type RecoveredCommit, type SentCommit } from './use-sent-commit'
 import type {
   MobileCommitFailureRecovery,
   RecordMobileCommitFailure
@@ -33,9 +25,6 @@ type Params = {
   stagedEntries: MobileCommitFailureRecovery['stagedEntries']
   sendGitRequest: SendMobileGitRequest
   sendCommitRequest: (message: string) => Promise<{ recovered: boolean }>
-  recoverCommitRequest: (clientWriteId: string) => Promise<RecoveredCommit>
-  /** Sent before the app or this screen was closed; null while the computer is away. */
-  unansweredCommit: SentCommit | null
   cancelGenerateCommitMessage: () => void
   runGitSyncSteps: (pushTarget?: GitPushTarget) => Promise<void>
   runGitWorkflow: RunGitWorkflow
@@ -45,7 +34,7 @@ type Params = {
   /** Waits for files just staged; false when Git refused one. */
   stagingSettled: () => Promise<boolean>
   setBusyAction: (next: string | null) => void
-  setActionError: (next: string | null, lostAction?: string) => void
+  setActionError: (next: string | null) => void
   setCommitMessage: Dispatch<SetStateAction<string>>
   recordCommitFailure: RecordMobileCommitFailure
 }
@@ -56,8 +45,6 @@ export function useMobileSourceControlCommitRunners(params: Params) {
     stagedEntries,
     sendGitRequest,
     sendCommitRequest: sendCommitRequestOnly,
-    recoverCommitRequest,
-    unansweredCommit,
     cancelGenerateCommitMessage,
     runGitSyncSteps,
     runGitWorkflow,
@@ -108,25 +95,6 @@ export function useMobileSourceControlCommitRunners(params: Params) {
     )
   }, [commitMessage, recordCommitFailure, runGitWorkflow, sendCommitRequest, stagedEntries])
 
-  // Its hooks may run for minutes, so the screen stays usable; only a commit that was made changes anything.
-  const recoverCommit = useEffectEvent(async (sent: SentCommit) => {
-    const { wasMade, isLatest } = await recoverCommitRequest(sent.id)
-    if (!wasMade) {
-      return
-    }
-    if (isLatest) {
-      setCommitMessage((current) => (matchesSentCommitMessage(sent, current) ? '' : current))
-    }
-    if (mountedRef.current) {
-      await loadStatus({ force: true, clearActionErrorOnSuccess: false })
-    }
-  })
-  useEffect(() => {
-    if (unansweredCommit) {
-      void recoverCommit(unansweredCommit)
-    }
-  }, [unansweredCommit])
-
   const runCommitFollowUps = useCallback(
     async (actionId: string, afterCommit: () => Promise<void>) => {
       const message = commitMessage.trim()
@@ -164,9 +132,8 @@ export function useMobileSourceControlCommitRunners(params: Params) {
           return false
         }
         triggerError()
-        const lost = lostWriteText(err)
         const errorMessage =
-          lost ??
+          lostWriteText(err) ??
           (err instanceof Error
             ? err.message
             : translate('sourceControl.commitRunners.actionFailed', 'Source control action failed'))
@@ -180,7 +147,7 @@ export function useMobileSourceControlCommitRunners(params: Params) {
             force: true
           })
         }
-        setActionError(errorMessage, lost === null ? undefined : actionId)
+        setActionError(errorMessage)
         return false
       } finally {
         if (busyActionRef.current === actionId) {

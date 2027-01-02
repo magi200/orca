@@ -1,5 +1,4 @@
 import * as z from 'zod'
-import type { BotArrivalState } from '../bots/move/bot-move'
 import { RuntimeHostDescriptorSchema } from '../remote-runtime/host-status/runtime-host-descriptor'
 import { lazyZodSchema } from '../schema/lazy-zod-schema'
 import { BotCreate } from './bots-lifecycle-params'
@@ -70,7 +69,6 @@ export type BotOfferDestinationState = {
 export type BotOfferRows = {
   botOfferSource: BotOfferSourceState
   botOfferDestination: BotOfferDestinationState
-  botArrival: BotArrivalState
 }
 
 export function botOfferSourceKey({ botId, offerId }: BotOfferKey): string {

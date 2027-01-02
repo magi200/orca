@@ -1,9 +1,5 @@
 import { useCallback, type KeyboardEvent, type MutableRefObject } from 'react'
-import { useAppStore } from '@/store/index'
-import {
-  findBrowserAddressBarSuggestionIndex,
-  type BrowserAddressBarSuggestion
-} from './browser-address-bar-suggestions'
+import type { BrowserAddressBarSuggestion } from './browser-address-bar-suggestions'
 import {
   isRemovableHistoryRow,
   isRemoveRowShortcut
@@ -12,25 +8,24 @@ import {
 export function useBrowserAddressBarKeyDown({
   open,
   suggestions,
-  selectedIndex,
+  selectedValue,
+  selectedRow,
   switchFocused,
   prePreviewValueRef,
-  previewedValueRef,
   handleEscapeKeyDown,
   removeSuggestion,
   handleTabKey,
   switchToTab,
-  selectDocument,
   submitTypedValue,
   selectSuggestionAtIndex,
   restoreTypedQuery
 }: {
   open: boolean
   suggestions: BrowserAddressBarSuggestion[]
-  selectedIndex: number
+  selectedValue: string
+  selectedRow: BrowserAddressBarSuggestion | undefined
   switchFocused: boolean
   prePreviewValueRef: MutableRefObject<string | null>
-  previewedValueRef: MutableRefObject<string | null>
   handleEscapeKeyDown: (event: KeyboardEvent<HTMLInputElement>) => boolean
   removeSuggestion: (row: BrowserAddressBarSuggestion) => void
   handleTabKey: (
@@ -38,7 +33,6 @@ export function useBrowserAddressBarKeyDown({
     row: BrowserAddressBarSuggestion | undefined
   ) => boolean
   switchToTab: (url: string) => void
-  selectDocument?: (row: BrowserAddressBarSuggestion) => void
   submitTypedValue: () => void
   selectSuggestionAtIndex: (index: number) => void
   restoreTypedQuery: () => void
@@ -48,7 +42,6 @@ export function useBrowserAddressBarKeyDown({
       if (handleEscapeKeyDown(event)) {
         return
       }
-      const selectedRow = suggestions[selectedIndex]
       if (open && selectedRow && isRemovableHistoryRow(selectedRow) && isRemoveRowShortcut(event)) {
         event.preventDefault()
         removeSuggestion(selectedRow)
@@ -61,21 +54,12 @@ export function useBrowserAddressBarKeyDown({
 
       if (event.key === 'Enter' && open) {
         event.preventDefault()
-        const previewedRow =
-          suggestions[findBrowserAddressBarSuggestionIndex(suggestions, previewedValueRef.current)]
-        if (switchFocused && selectedRow) {
-          switchToTab(selectedRow.url)
-        } else if (
-          previewedRow?.docLocation &&
-          previewedRow.url === event.currentTarget.value &&
-          selectDocument &&
-          // History outlives removed worktrees; the typed path still resolves in this workspace.
-          useAppStore.getState().getKnownWorktreeById(previewedRow.docLocation.worktreeId)
-        ) {
-          selectDocument(previewedRow)
-        } else {
-          submitTypedValue()
+        if (switchFocused) {
+          switchToTab(selectedValue)
+          return
         }
+        // Enter follows the bar text, including the highlighted preview; direct row clicks select independently.
+        submitTypedValue()
         return
       }
 
@@ -87,14 +71,17 @@ export function useBrowserAddressBarKeyDown({
 
       if (event.key === 'ArrowDown') {
         event.preventDefault()
+        const idx = suggestions.findIndex((s) => s.url === selectedValue)
         // Row zero already describes Enter; ArrowDown must advance instead of previewing it again.
-        selectSuggestionAtIndex((selectedIndex + 1) % suggestions.length)
+        const next = idx !== -1 && idx < suggestions.length - 1 ? idx + 1 : 0
+        selectSuggestionAtIndex(next)
         return
       }
 
       if (event.key === 'ArrowUp') {
         event.preventDefault()
-        const startIdx = Math.max(selectedIndex, 0)
+        const idx = suggestions.findIndex((s) => s.url === selectedValue)
+        const startIdx = Math.max(idx, 0)
         if (!isPreviewing) {
           const next = startIdx > 0 ? startIdx - 1 : suggestions.length - 1
           selectSuggestionAtIndex(next)
@@ -110,15 +97,14 @@ export function useBrowserAddressBarKeyDown({
     [
       open,
       suggestions,
-      selectedIndex,
+      selectedValue,
+      selectedRow,
       switchFocused,
       prePreviewValueRef,
-      previewedValueRef,
       handleEscapeKeyDown,
       removeSuggestion,
       handleTabKey,
       switchToTab,
-      selectDocument,
       submitTypedValue,
       selectSuggestionAtIndex,
       restoreTypedQuery

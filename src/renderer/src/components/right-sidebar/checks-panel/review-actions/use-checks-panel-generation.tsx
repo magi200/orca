@@ -37,8 +37,7 @@ export function useChecksPanelGeneration({
   creation,
   eligibility
 }: Pick<ChecksPanelGroups, 'workspace' | 'creation' | 'eligibility'>) {
-  const { activeWorktreeId, activeWorktreePath, branch, ownerCopyHostId, ownerTarget, repo } =
-    workspace
+  const { activeWorktreeId, activeWorktreePath, branch, ownerTarget, repo } = workspace
   const { prGenerationRecords } = creation
   const {
     allocatePullRequestGenerationRequestId,
@@ -76,9 +75,7 @@ export function useChecksPanelGeneration({
       }
       const requestId = allocatePullRequestGenerationRequestId()
       // Why one resolution: the result must land on this copy, not a same-path twin.
-      const copy = activeWorktreeId
-        ? resolveWorktreeGitCopyNow(activeWorktreeId, ownerCopyHostId)
-        : null
+      const copy = activeWorktreeId ? resolveWorktreeGitCopyNow(activeWorktreeId) : null
       const context: PullRequestGenerationContext = {
         worktreeId: activeWorktreeId,
         worktreePath: activeWorktreePath,
@@ -186,7 +183,6 @@ export function useChecksPanelGeneration({
       branch,
       handleBranchChangedByPullRequestGeneration,
       hostedReviewCreateProvider,
-      ownerCopyHostId,
       ownerTarget,
       prCreationDefaults.useTemplate,
       repo,

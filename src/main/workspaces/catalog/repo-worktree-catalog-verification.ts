@@ -35,9 +35,6 @@ export function runCatalogScanFlight(args: {
   generation: number
   revision: number
   normalizeRows: (worktrees: GitWorktreeInfo[]) => GitWorktreeInfo[]
-  resolveSelectedCheckoutCanonicalPath?: (
-    worktrees: GitWorktreeInfo[]
-  ) => Promise<string | undefined>
   onCompleted: (observation: WorktreeCatalogObservation) => void
 }): Promise<WorktreeCatalogObservation> {
   const {
@@ -49,7 +46,6 @@ export function runCatalogScanFlight(args: {
     generation,
     revision,
     normalizeRows,
-    resolveSelectedCheckoutCanonicalPath,
     onCompleted
   } = args
   const run = (fingerprint: string | null): Promise<WorktreeCatalogObservation> => {
@@ -63,23 +59,17 @@ export function runCatalogScanFlight(args: {
     return plan
       .scan()
       .catch((error: unknown): WorktreeCatalogOutcome => ({ kind: 'failed', error }))
-      .then(async (outcome) => {
-        const normalizedOutcome: WorktreeCatalogOutcome =
-          outcome.kind === 'rows'
-            ? // Owners are per repo id, so this registration's locator cannot leak into another.
-              {
-                kind: 'rows',
-                worktrees: normalizeRows(outcome.worktrees)
-              }
-            : outcome
-        const selectedCheckoutCanonicalPath =
-          normalizedOutcome.kind === 'rows' && resolveSelectedCheckoutCanonicalPath
-            ? await resolveSelectedCheckoutCanonicalPath(normalizedOutcome.worktrees)
-            : undefined
+      .then((outcome) => {
         const completedAt = Math.max(startedAt, Date.now())
         const observation: WorktreeCatalogObservation = {
-          outcome: normalizedOutcome,
-          ...(selectedCheckoutCanonicalPath ? { selectedCheckoutCanonicalPath } : {}),
+          outcome:
+            outcome.kind === 'rows'
+              ? // Owners are per repo id, so this registration's locator cannot leak into another.
+                {
+                  kind: 'rows',
+                  worktrees: normalizeRows(outcome.worktrees)
+                }
+              : outcome,
           startedAt,
           completedAt,
           generation,

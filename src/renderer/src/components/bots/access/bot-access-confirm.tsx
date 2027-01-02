@@ -36,13 +36,7 @@ import { useBotAccessPlace } from './use-bot-access-place'
 
 /** The grant, and the bot and connector whose reach the confirm lists. */
 export type BotAccessConfirm = BotAccessGrant & {
-  details: {
-    bot: Bot
-    connector: BotAccessConnector
-    workspaceId?: string
-    ownNameIn?: string
-    gitHubAs?: string | null
-  }
+  details: { bot: Bot; connector: BotAccessConnector; workspaceId?: string }
 }
 
 // Fixed palette values, not theme tokens: the security surface keeps plugin themes from restyling them.
@@ -67,7 +61,7 @@ function useAccessConfirm(grant: BotAccessConfirm): ReturnType<typeof botAccessC
   return botAccessConfirm({
     // No longer listed: its settings can't be read, so it may never ask and Google may reach anything.
     permission: listed ? permission : { mode: null, fellBackFrom: null },
-    connector: grant.details.gitHubAs === null ? null : grant.details.connector,
+    connector: grant.details.connector,
     // Unknown counts: until the status loads, Google may reach anything.
     google: !listed || google.length > 0 || googleUnknown
   })
@@ -109,15 +103,8 @@ function AccessWho({
 function connectorRow(
   t: Translate,
   connector: BotAccessConnector,
-  name: string,
-  { ownNameIn, gitHubAs }: BotAccessConfirm['details']
+  name: string
 ): { text: string; Icon: React.ElementType } {
-  const ownName =
-    connector === 'github' && gitHubAs
-      ? t('bots.access.reachGitHubAs', BOT_ACCESS_COPY.reachGitHubAs, { account: gitHubAs })
-      : ownNameIn
-        ? t('bots.access.reachOwnName', BOT_ACCESS_COPY.reachOwnName, { name, service: ownNameIn })
-        : undefined
   switch (connector) {
     case 'slack':
       return {
@@ -151,12 +138,12 @@ function connectorRow(
       }
     case 'github':
       return {
-        text: ownName ?? t('bots.access.confirmGitHub', BOT_ACCESS_COPY.confirmGitHub),
+        text: t('bots.access.confirmGitHub', BOT_ACCESS_COPY.confirmGitHub),
         Icon: GitPullRequest
       }
     case 'linear':
       return {
-        text: ownName ?? t('bots.access.confirmLinear', BOT_ACCESS_COPY.confirmLinear),
+        text: t('bots.access.confirmLinear', BOT_ACCESS_COPY.confirmLinear),
         Icon: SquarePen
       }
   }
@@ -225,7 +212,7 @@ function rowWords(
     case 'google':
       return { text: t('bots.access.confirmGoogle', BOT_ACCESS_COPY.confirmGoogle), Icon: Mail }
     case 'connector':
-      return connectorRow(t, row.connector, grant.botName, grant.details)
+      return connectorRow(t, row.connector, grant.botName)
   }
 }
 

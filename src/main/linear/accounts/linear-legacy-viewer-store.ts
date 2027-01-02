@@ -1,13 +1,17 @@
-import { readFile, unlink } from 'node:fs/promises'
+import { existsSync, readFileSync, unlinkSync } from 'node:fs'
 import { getLegacyViewerPath } from './linear-credential-paths'
 import type { LinearViewer } from '#shared/linear/workspace-types'
 
-// The one read from disk, which every caller shares; null before it is asked for.
-let legacyViewer: Promise<LinearViewer | null> | null = null
+let cachedLegacyViewer: LinearViewer | null = null
+let legacyViewerLoadedFromDisk = false
 
-async function readLegacyViewerFromDisk(): Promise<LinearViewer | null> {
+function readLegacyViewerFromDisk(): LinearViewer | null {
+  const path = getLegacyViewerPath()
+  if (!existsSync(path)) {
+    return null
+  }
   try {
-    const raw = await readFile(getLegacyViewerPath(), { encoding: 'utf-8' })
+    const raw = readFileSync(path, { encoding: 'utf-8' })
     const parsed = JSON.parse(raw) as Partial<LinearViewer>
     if (typeof parsed?.displayName !== 'string' || typeof parsed?.organizationName !== 'string') {
       return null
@@ -25,14 +29,17 @@ async function readLegacyViewerFromDisk(): Promise<LinearViewer | null> {
   }
 }
 
-export function getLegacyViewer(): Promise<LinearViewer | null> {
-  legacyViewer ??= readLegacyViewerFromDisk()
-  return legacyViewer
+export function getLegacyViewer(): LinearViewer | null {
+  if (!legacyViewerLoadedFromDisk) {
+    cachedLegacyViewer = readLegacyViewerFromDisk()
+    legacyViewerLoadedFromDisk = true
+  }
+  return cachedLegacyViewer
 }
 
-export async function clearLegacyViewerOnDisk(): Promise<void> {
+export function clearLegacyViewerOnDisk(): void {
   try {
-    await unlink(getLegacyViewerPath())
+    unlinkSync(getLegacyViewerPath())
   } catch {
     // Legacy viewer cleanup is best-effort when storage is absent or unavailable.
   }
@@ -40,9 +47,11 @@ export async function clearLegacyViewerOnDisk(): Promise<void> {
 
 // Keep the empty cache loaded so removal does not trigger another disk read.
 export function forgetLegacyViewer(): void {
-  legacyViewer = Promise.resolve(null)
+  cachedLegacyViewer = null
+  legacyViewerLoadedFromDisk = true
 }
 
 export function resetLegacyViewerCache(): void {
-  legacyViewer = null
+  cachedLegacyViewer = null
+  legacyViewerLoadedFromDisk = false
 }

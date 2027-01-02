@@ -24,16 +24,16 @@ export async function credentialFileHasContent(path: string): Promise<boolean> {
 export async function writeEncryptedCredential(
   service: IntegrationCredentialService,
   path: string,
-  value: string,
-  shouldPublish?: () => boolean
-): Promise<boolean> {
+  value: string
+): Promise<void> {
   if (isElectronSyncEncryptionAvailable()) {
-    return await writeCredentialFileAtomic(path, await sealElectronSyncSecret(value), shouldPublish)
+    await writeCredentialFileAtomic(path, await sealElectronSyncSecret(value))
+    return
   }
   console.warn(
     `[${service.toLowerCase()}] secret encryption unavailable — storing credential in plaintext`
   )
-  return await writeCredentialFileAtomic(path, Buffer.from(value, 'utf-8'), shouldPublish)
+  await writeCredentialFileAtomic(path, Buffer.from(value, 'utf-8'))
 }
 
 export function writeCredentialFileAtomic(

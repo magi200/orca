@@ -1,5 +1,4 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { UNSET_BOT_SESSION_HOOKS } from '../../../../bots/chats/bot-session-hooks-unset'
 import type { AutomationEventTrigger } from '#shared/automation-event-triggers'
 import type {
   Automation,
@@ -139,11 +138,10 @@ describe('group room seat automation caller authorization', () => {
     const lookAround = { botOfLook: () => null, botOfTidyUp: () => null }
     const bots = {
       lookAround,
-      botSessions: UNSET_BOT_SESSION_HOOKS,
       records: {
         enabled: () => true,
         list: () => [BOT_A, BOT_B],
-        shareRoles: { hasMembers: () => false, mayHaveMembers: () => false }
+        shareRoles: { teamOf: () => undefined }
       }
     }
     const bare = { listRuns: () => [], ownerPrecondition: () => null }

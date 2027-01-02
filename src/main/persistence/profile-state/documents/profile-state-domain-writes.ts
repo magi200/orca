@@ -43,7 +43,7 @@ import {
 } from './profile-state-domain-write-validation'
 import { isPlainRecord } from '#shared/validation/plain-record'
 
-type ProfileStateDomainReplacement = {
+export type ProfileStateDomainReplacement = {
   domain: string
   /** Null deletes the row; JSON "null" remains an explicit value. */
   payload: string | null
@@ -73,12 +73,12 @@ function rejectPatch(): never {
   throw new Error('Profile state patches can only be applied by the writer')
 }
 
-type ProfileStateDomainWriteResult = {
+export type ProfileStateDomainWriteResult = {
   changed: boolean
   revision: number
 }
 
-type ProfileStateDomainTransactionResult = ProfileStateDomainWriteResult & {
+export type ProfileStateDomainTransactionResult = ProfileStateDomainWriteResult & {
   changedDomains: readonly string[]
 }
 

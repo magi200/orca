@@ -7,7 +7,6 @@ import { tidyUpState } from '../../../../../bots/soul-memory/bot-memory-tidy-up'
 import { tidyUpTurnedOff } from '../../../../../bots/soul-memory/bot-memory-tidy-up-failures'
 import { runtimeTidyUpRunner } from '../../../../../bots/soul-memory/bot-memory-tidy-up-runtime'
 import { botRunFailure } from '../../../../../bots/runs/bot-run-failure-code'
-import { FULL_ACCESS_SCOPED } from '../../../callers/rpc-method-callers'
 import { defineMethod, InvalidArgumentError, type RpcContext } from '../../../core'
 
 function botById(context: RpcContext, botId: string) {
@@ -59,7 +58,7 @@ export const BOT_TIDY_UP_METHODS = [
     name: 'bots.tidyUp.get',
     permission: 'workspace',
     share: 'not-shared',
-    callers: { phone: 'execution-host', teammate: FULL_ACCESS_SCOPED },
+    callers: { phone: 'execution-host', teammate: 'refused' },
     params: BotTidyUpAct,
     handler: (params, context) => ({ tidyUp: botTidyUpView(context, params.botId) })
   }),
@@ -67,7 +66,7 @@ export const BOT_TIDY_UP_METHODS = [
     name: 'bots.tidyUp.now',
     permission: 'workspace',
     share: 'not-shared',
-    callers: { phone: 'execution-host', teammate: FULL_ACCESS_SCOPED },
+    callers: { phone: 'execution-host', teammate: 'refused' },
     params: BotTidyUpAct,
     handler: (params, context) => {
       botById(context, params.botId)
@@ -82,7 +81,7 @@ export const BOT_TIDY_UP_METHODS = [
     name: 'bots.tidyUp.undo',
     permission: 'workspace',
     share: 'not-shared',
-    callers: { phone: 'execution-host', teammate: FULL_ACCESS_SCOPED },
+    callers: { phone: 'execution-host', teammate: 'refused' },
     params: BotTidyUpUndo,
     handler: async (params, context) => {
       const bot = botById(context, params.botId)

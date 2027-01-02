@@ -8,7 +8,7 @@ import {
   sharePath,
   type ConnectorShareAcceptRequest,
   type ConnectorShareHoldRequest
-} from '#shared/connectors/connector-share-contract'
+} from '#shared/connector-share-contract'
 import { CONNECTOR_PATHS } from '#shared/connectors/connector-cloud-paths'
 import type { ConnectorCloud } from '../../connector-cloud/connector-cloud'
 

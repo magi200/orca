@@ -1,14 +1,9 @@
 // Strictly indexed cleanup-hold reads from active_item_links (open items and items with owed mail).
-import { resolve } from 'node:path'
 import type SyncDatabase from '../../sqlite/sync-database'
 import {
   buildHeldFileAncestorKeySet,
   normalizePathForContainment
 } from './bot-item-file-path-containment'
-import { isRelativeFileLinkRef } from './bot-items-rows'
-
-/** Every path a bot's folder goes by. */
-export type BotItemsBotFolders = { botId: string; folders: readonly string[] }
 
 export type BotItemsCleanupHoldsQuery = {
   dispatches: readonly string[]
@@ -16,8 +11,6 @@ export type BotItemsCleanupHoldsQuery = {
   automations: readonly string[]
   /** Candidate worktree paths checked against an invalidated in-worker active file-link containment index. */
   worktreePaths?: readonly string[]
-  /** The folders each bot's relative file links are read from. */
-  botFolders?: readonly BotItemsBotFolders[]
   /** Legacy flag for callers requesting the raw active file-link list directly. */
   includeFiles?: boolean
 }
@@ -32,10 +25,18 @@ export type BotItemsCleanupHoldsResult = {
   verified: boolean
 }
 
-type CachedFileHoldIndex = { foldersKey: string; ancestorKeys: ReadonlySet<string> } & (
-  | { mode: 'generation'; generation: number }
-  | { mode: 'fallback'; dataVersion: number; totalChanges: number }
-)
+type CachedFileHoldIndex =
+  | {
+      mode: 'generation'
+      generation: number
+      ancestorKeys: ReadonlySet<string>
+    }
+  | {
+      mode: 'fallback'
+      dataVersion: number
+      totalChanges: number
+      ancestorKeys: ReadonlySet<string>
+    }
 
 const fileHoldIndexByDb = new WeakMap<SyncDatabase, CachedFileHoldIndex>()
 
@@ -50,43 +51,19 @@ function readActiveFileLinksGeneration(db: SyncDatabase): number | null {
   }
 }
 
-/** Active file links as full paths: a relative one is under the folder of its item's bot. */
-function readActiveFilePaths(
-  db: SyncDatabase,
-  botFolders: readonly BotItemsBotFolders[]
-): string[] {
-  const foldersByBotId = new Map(botFolders.map(({ botId, folders }) => [botId, folders]))
-  return db
-    .prepare(
-      `SELECT DISTINCT i.owner_bot_id, l.ref
-         FROM active_item_links AS l
-         LEFT JOIN items AS i ON i.uid = l.item_uid
-        WHERE l.kind = 'file'`
-    )
-    .all()
-    .flatMap((row) => {
-      const ref = String(row.ref)
-      const folders = isRelativeFileLinkRef(ref)
-        ? foldersByBotId.get(String(row.owner_bot_id))
-        : undefined
-      return folders ? folders.map((folder) => resolve(folder, ref)) : [ref]
-    })
-}
-
-function readFileHoldIndex(
-  db: SyncDatabase,
-  botFolders: readonly BotItemsBotFolders[]
-): ReadonlySet<string> {
-  const foldersKey = JSON.stringify(botFolders)
+function readFileHoldIndex(db: SyncDatabase): ReadonlySet<string> {
   const generation = readActiveFileLinksGeneration(db)
-  const held = fileHoldIndexByDb.get(db)
-  const cached = held?.foldersKey === foldersKey ? held : undefined
+  const cached = fileHoldIndexByDb.get(db)
   if (generation !== null) {
     if (cached?.mode === 'generation' && cached.generation === generation) {
       return cached.ancestorKeys
     }
-    const ancestorKeys = buildHeldFileAncestorKeySet(readActiveFilePaths(db, botFolders))
-    fileHoldIndexByDb.set(db, { mode: 'generation', foldersKey, generation, ancestorKeys })
+    const filePaths = db
+      .prepare(`SELECT DISTINCT ref FROM active_item_links WHERE kind = 'file'`)
+      .all()
+      .map((row) => String(row.ref))
+    const ancestorKeys = buildHeldFileAncestorKeySet(filePaths)
+    fileHoldIndexByDb.set(db, { mode: 'generation', generation, ancestorKeys })
     return ancestorKeys
   }
   const dataVersion = Number(db.pragma('data_version', { simple: true }) ?? 0)
@@ -99,14 +76,12 @@ function readFileHoldIndex(
   ) {
     return cached.ancestorKeys
   }
-  const ancestorKeys = buildHeldFileAncestorKeySet(readActiveFilePaths(db, botFolders))
-  fileHoldIndexByDb.set(db, {
-    mode: 'fallback',
-    foldersKey,
-    dataVersion,
-    totalChanges,
-    ancestorKeys
-  })
+  const filePaths = db
+    .prepare(`SELECT DISTINCT ref FROM active_item_links WHERE kind = 'file'`)
+    .all()
+    .map((row) => String(row.ref))
+  const ancestorKeys = buildHeldFileAncestorKeySet(filePaths)
+  fileHoldIndexByDb.set(db, { mode: 'fallback', dataVersion, totalChanges, ancestorKeys })
   return ancestorKeys
 }
 
@@ -247,7 +222,7 @@ export function readActiveBotItemCleanupHolds(
       : []
   const heldWorktreePaths: string[] = []
   if (query.worktreePaths && query.worktreePaths.length > 0) {
-    const ancestorKeys = readFileHoldIndex(db, query.botFolders ?? [])
+    const ancestorKeys = readFileHoldIndex(db)
     if (ancestorKeys.size > 0) {
       for (const worktreePath of query.worktreePaths) {
         const normalized = normalizePathForContainment(worktreePath)
@@ -257,6 +232,11 @@ export function readActiveBotItemCleanupHolds(
       }
     }
   }
-  const files = query.includeFiles ? readActiveFilePaths(db, query.botFolders ?? []) : []
+  const files = query.includeFiles
+    ? db
+        .prepare(`SELECT DISTINCT ref FROM active_item_links WHERE kind = 'file'`)
+        .all()
+        .map((row) => String(row.ref))
+    : []
   return { dispatches, prs: [...prs], automations, heldWorktreePaths, files, verified: true }
 }

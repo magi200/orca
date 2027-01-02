@@ -13,7 +13,6 @@ import {
   classifyDispatchRejection,
   dispatchWasWithdrawn
 } from '../../requests/structured-agent-session-dispatch-rejection'
-import { agentJournalSubmissionProvenUnwritten } from '../../requests/agent-session-queued-submission'
 import { MAX_PROMPT_BYTES } from '../../../rpc-contract/structured-agent-session/structured-agent-session-message-params'
 
 /** The record Claude writes for its own Stop, carried after each stopped message. */
@@ -75,8 +74,8 @@ export function refusedBeforeWrite(carrier: AgentJournalSubmission): boolean {
   if (carrier.dispatchState !== 'rejected' || carrier.answeredInTurn) {
     return false
   }
-  // A failed start proves it too: the host still held the message.
-  if (agentJournalSubmissionProvenUnwritten(carrier)) {
+  // Accept explicit unwritten proof from Stop, pre-write child exit or Pi sign-in checks.
+  if (readAgentSessionFailureFact(carrier.rejection)?.neverReachedAgent === true) {
     return true
   }
   const { kind } = classifyDispatchRejection(carrier)

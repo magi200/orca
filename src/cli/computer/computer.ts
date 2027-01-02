@@ -119,7 +119,7 @@ export const COMPUTER_HANDLERS: Record<string, CommandHandler> = {
       ...observeFlags
     })
     printResult(result, json, (value) =>
-      formatComputerAction('click', value, { ...target, ...observeFlags }, flags)
+      formatComputerAction('click', value, { ...target, ...observeFlags })
     )
   },
   'computer perform-secondary-action': async ({ flags, client, cwd, json }) => {
@@ -133,7 +133,7 @@ export const COMPUTER_HANDLERS: Record<string, CommandHandler> = {
       ...observeFlags
     })
     printResult(result, json, (value) =>
-      formatComputerAction('perform-secondary-action', value, { ...target, ...observeFlags }, flags)
+      formatComputerAction('perform-secondary-action', value, { ...target, ...observeFlags })
     )
   },
   'computer scroll': async ({ flags, client, cwd, json }) => {
@@ -147,7 +147,7 @@ export const COMPUTER_HANDLERS: Record<string, CommandHandler> = {
       ...observeFlags
     })
     printResult(result, json, (value) =>
-      formatComputerAction('scroll', value, { ...target, ...observeFlags }, flags)
+      formatComputerAction('scroll', value, { ...target, ...observeFlags })
     )
   },
   'computer drag': async ({ flags, client, cwd, json }) => {
@@ -161,7 +161,7 @@ export const COMPUTER_HANDLERS: Record<string, CommandHandler> = {
       ...observeFlags
     })
     printResult(result, json, (value) =>
-      formatComputerAction('drag', value, { ...target, ...observeFlags }, flags)
+      formatComputerAction('drag', value, { ...target, ...observeFlags })
     )
   },
   'computer type-text': async ({ flags, client, cwd, json }) => {
@@ -183,7 +183,7 @@ export const COMPUTER_HANDLERS: Record<string, CommandHandler> = {
       ...observeFlags
     })
     printResult(result, json, (value) =>
-      formatComputerAction('type-text', value, { ...target, ...observeFlags }, flags)
+      formatComputerAction('type-text', value, { ...target, ...observeFlags })
     )
   },
   'computer press-key': async ({ flags, client, cwd, json }) => {
@@ -197,7 +197,7 @@ export const COMPUTER_HANDLERS: Record<string, CommandHandler> = {
       ...observeFlags
     })
     printResult(result, json, (value) =>
-      formatComputerAction('press-key', value, { ...target, ...observeFlags }, flags)
+      formatComputerAction('press-key', value, { ...target, ...observeFlags })
     )
   },
   'computer hotkey': async ({ flags, client, cwd, json }) => {
@@ -211,7 +211,7 @@ export const COMPUTER_HANDLERS: Record<string, CommandHandler> = {
       ...observeFlags
     })
     printResult(result, json, (value) =>
-      formatComputerAction('hotkey', value, { ...target, ...observeFlags }, flags)
+      formatComputerAction('hotkey', value, { ...target, ...observeFlags })
     )
   },
   'computer paste-text': async ({ flags, client, cwd, json }) => {
@@ -225,7 +225,7 @@ export const COMPUTER_HANDLERS: Record<string, CommandHandler> = {
       ...observeFlags
     })
     printResult(result, json, (value) =>
-      formatComputerAction('paste-text', value, { ...target, ...observeFlags }, flags)
+      formatComputerAction('paste-text', value, { ...target, ...observeFlags })
     )
   },
   'computer set-value': async ({ flags, client, cwd, json }) => {
@@ -239,7 +239,7 @@ export const COMPUTER_HANDLERS: Record<string, CommandHandler> = {
       ...observeFlags
     })
     printResult(result, json, (value) =>
-      formatComputerAction('set-value', value, { ...target, ...observeFlags }, flags)
+      formatComputerAction('set-value', value, { ...target, ...observeFlags })
     )
   }
 }

@@ -29,6 +29,7 @@ import {
   isOrcaSessionId,
   type OrcaSessionId
 } from '../../../../../shared/agent-session/identity/orca-session-address'
+import type { TuiAgent } from '../../../../../shared/agent-launch/catalog/tui-agent'
 import {
   STRUCTURED_WORKER_HANDLE_PREFIX,
   isStructuredWorkerHandle
@@ -43,7 +44,7 @@ export type StructuredWorkerIdentity = {
   /** Minted session/clear-lineage root keys worker identity; resolve the current successor through structuredWorkerSession. */
   sessionId: string
   /** Null when the entry was rehydrated from the durable row, which does not carry the provider. */
-  agent: string | null
+  agent: TuiAgent | null
   paneKey: string
   processIncarnation: string
   worktreeId: string

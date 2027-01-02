@@ -17,7 +17,6 @@ import {
 } from './skill-managed-removal-summary'
 import {
   groupManagedSkillInstalls,
-  groupVersion,
   type SkillManagedInstallGroup
 } from './skill-managed-install-groups'
 import { translate } from '@/i18n/i18n'
@@ -87,8 +86,6 @@ export function SkillInstallManagementDialog({
       setInstalls(operation.value)
       setSelectedKey('')
       setDetails(null)
-      setVersionId('')
-      setBundleResult(null)
       setNotice(null)
     } catch (cause) {
       if (generation !== loadGeneration.current) {
@@ -116,7 +113,6 @@ export function SkillInstallManagementDialog({
     const generation = ++detailGeneration.current
     setSelectedKey(group.key)
     setDetails(null)
-    setVersionId('')
     setLoadingDetails(true)
     setError(null)
     setNotice(null)
@@ -140,7 +136,7 @@ export function SkillInstallManagementDialog({
         return
       }
       setDetails(operation.value)
-      setVersionId(operation.value.versions[0]?.versionId ?? '')
+      setVersionId(operation.value.versions[0]?.versionId ?? group.versionId)
     } catch (cause) {
       if (generation !== detailGeneration.current) {
         return
@@ -164,29 +160,25 @@ export function SkillInstallManagementDialog({
     setLoadingDetails(false)
     setSelectedKey('')
     setDetails(null)
-    setVersionId('')
     setResult(null)
     setBundleResult(null)
     setConfirmRemove(false)
   }
 
   const installVersion = async (discardLocal = false): Promise<void> => {
-    const version = groupVersion(selected?.packageId, versionId, details?.versions)
-    if (!selected || !selectedInstall || !version) {
+    if (!selected || !selectedInstall || !versionId) {
       return
     }
     setMutating(true)
     setError(null)
     setNotice(null)
-    setResult(null)
-    setBundleResult(null)
-    const generation = detailGeneration.current
     const operationId = createBrowserUuid()
     setInstallingSkills(selectedSkills)
     installProgress.begin(operationId)
     try {
+      const version = details?.versions.find((candidate) => candidate.versionId === versionId)
       const bundleManifest =
-        version.manifest && 'skills' in version.manifest ? version.manifest : null
+        version?.manifest && 'skills' in version.manifest ? version.manifest : null
       if (bundleManifest) {
         const installedNames = new Set(selected.installs.map((install) => install.name))
         const selectedSkills = bundleManifest.skills.filter((skill) =>
@@ -218,13 +210,8 @@ export function SkillInstallManagementDialog({
               }
             : {})
         })
-        if (
-          operation.status === 'ok' &&
-          !['failed', 'cancelled'].includes(operation.value.status)
-        ) {
-          notifyInstalledAgentSkillsChanged()
-        }
-        if (generation !== detailGeneration.current || operation.status === 'cancelled') {
+        if (operation.status === 'cancelled') {
+          setBundleResult(null)
           return
         }
         if (operation.status !== 'ok') {
@@ -239,8 +226,11 @@ export function SkillInstallManagementDialog({
           return
         }
         setBundleResult(operation.value)
-        if (operation.value.status === 'complete') {
-          await load()
+        if (!['failed', 'cancelled'].includes(operation.value.status)) {
+          notifyInstalledAgentSkillsChanged()
+          if (operation.value.status === 'complete') {
+            await load()
+          }
         }
         return
       }
@@ -254,7 +244,7 @@ export function SkillInstallManagementDialog({
         ...(discardLocal ? { conflictResolution: 'replace-and-discard-local' } : {})
       })
       if (operation.status === 'cancelled') {
-        const { name, packageDigest } = version
+        const { name, packageDigest } = version ?? selectedInstall
         setResult({ operationId, name, packageDigest, status: 'cancelled', placements: [] })
         return
       }
@@ -277,9 +267,6 @@ export function SkillInstallManagementDialog({
         }
       }
     } catch (cause) {
-      if (generation !== detailGeneration.current) {
-        return
-      }
       console.warn('[skills] version installation failed:', cause)
       setError(
         t(
@@ -322,7 +309,6 @@ export function SkillInstallManagementDialog({
     setMutating(true)
     setError(null)
     setNotice(null)
-    setBundleResult(null)
     try {
       const targets = selected.installs
       const removals = targets.map((install) =>
@@ -334,20 +320,15 @@ export function SkillInstallManagementDialog({
         })
       )
       // One rejection must not unlock the dialog while other removals still run.
-      const settled = await Promise.allSettled(removals)
-      const operations = settled.flatMap((operation) =>
-        operation.status === 'fulfilled' ? [operation.value] : []
-      )
-      const rejected = settled.filter((operation) => operation.status === 'rejected')
-      for (const { reason } of rejected) {
-        console.warn('[skills] managed removal failed:', reason)
+      await Promise.allSettled(removals)
+      const operations = await Promise.all(removals)
+      const unsupported = operations.find((operation) => operation.status !== 'ok')
+      if (unsupported?.status === 'unsupported') {
+        setError(unsupported.message)
+        return
       }
-      const failed = rejected.length > 0
-      const unsupported = operations.find((operation) => operation.status === 'unsupported')
       const summary = summarizeManagedSkillRemoval(operations, selected.installs.length)
-      const complete = summary.complete && !failed && !unsupported
-      const hideRemoved = (failed || unsupported) && summary.lastResult?.status === 'removed'
-      setResult(hideRemoved ? null : summary.lastResult)
+      setResult(summary.lastResult)
       setNotice(summary.notice)
       // A partial removal also deletes the receipt, but the summary only counts `removed`.
       const receiptsChanged = operations.some(
@@ -359,25 +340,15 @@ export function SkillInstallManagementDialog({
         notifyInstalledAgentSkillsChanged()
       }
       const kept = operations.find((operation) => operation.status === 'kept-for-host')
-      if (complete || kept || receiptsChanged) {
+      if (summary.complete || kept || receiptsChanged) {
         await load()
       }
       // load() clears the notice; only a mixed removal still needs it.
-      if (!complete && !kept) {
+      if (!summary.complete && !kept) {
         setNotice(summary.notice)
       }
       if (kept?.status === 'kept-for-host') {
         setError(managedRemovalKeptForHost(kept, t))
-      }
-      if (failed) {
-        setError(
-          t(
-            'auto.components.skills.install.removeFailed',
-            'Orca could not safely remove this skill.'
-          )
-        )
-      } else if (unsupported) {
-        setError(unsupported.message)
       }
     } catch (cause) {
       console.warn('[skills] managed removal failed:', cause)
@@ -453,14 +424,7 @@ export function SkillInstallManagementDialog({
           close()
           useAppStore.getState().openSkillShare(shareId)
         }}
-        onVersionChange={(next) => {
-          detailGeneration.current += 1
-          setResult(null)
-          setBundleResult(null)
-          setError(null)
-          setNotice(null)
-          setVersionId(next)
-        }}
+        onVersionChange={setVersionId}
       />
     </Dialog>
   )

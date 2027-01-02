@@ -77,7 +77,7 @@ function toJiraSourceRow(issue: JiraIssue): SmartWorkspaceSourceRow {
   return { kind: 'jira', value: `jira-${issue.siteId ?? ''}-${issue.key}`, issue }
 }
 
-export function toGitHubSourceRow(item: GitHubWorkItem): SmartWorkspaceSourceRow {
+function toGitHubSourceRow(item: GitHubWorkItem): SmartWorkspaceSourceRow {
   return { kind: 'github', value: `github-${item.repoId}-${item.type}-${item.number}`, item }
 }
 

@@ -177,15 +177,6 @@ export function BrowserAnnotateToolPalette({
 
   const options: ToolOption[] = [
     {
-      tool: 'annotate',
-      key: 'A',
-      icon: MessageSquarePlus,
-      label: t('browser.toolbar.annotate', 'Annotate'),
-      tooltip: showKeyHints
-        ? t('browser.annotatePalette.annotateTooltip', 'Annotate: comment on an element (A)')
-        : t('browser.annotatePalette.annotateTooltipNoKey', 'Annotate: comment on an element')
-    },
-    {
       tool: 'copy',
       key: 'G',
       icon: Crosshair,
@@ -193,6 +184,15 @@ export function BrowserAnnotateToolPalette({
       tooltip: showKeyHints
         ? t('browser.annotatePalette.grabTooltip', "Grab: copy an element's context (G)")
         : t('browser.annotatePalette.grabTooltipNoKey', "Grab: copy an element's context")
+    },
+    {
+      tool: 'annotate',
+      key: 'A',
+      icon: MessageSquarePlus,
+      label: t('browser.toolbar.annotate', 'Annotate'),
+      tooltip: showKeyHints
+        ? t('browser.annotatePalette.annotateTooltip', 'Annotate: comment on an element (A)')
+        : t('browser.annotatePalette.annotateTooltipNoKey', 'Annotate: comment on an element')
     },
     {
       tool: 'draw',

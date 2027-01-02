@@ -1,5 +1,3 @@
-import { useAppStoreEntry } from '@/store/use-app-store-keys'
-import { useWorkspacePaneExpansion } from '../expanded-tab-group'
 import { useMemo } from 'react'
 import { useShallow } from '@/store/shallow'
 import type { BrowserWorkspace } from '#shared/browser/workspaces/browser-workspace-types'
@@ -82,26 +80,6 @@ export function useTabGroupWorkspaceModel({
     activateAgentSession
   } = useTabGroupActivationCommands({ groupId, worktreeId, groupTabs, worktreeState })
 
-  const terminalId = activeTab?.contentType === 'terminal' ? activeTab.entityId : undefined
-  const canExpandTerminal = useAppStoreEntry('canExpandPaneByTabId', terminalId ?? null)
-  const splitTerminal = terminalId && canExpandTerminal
-  const workspacePaneId = activeTab?.contentType === 'agent-session' ? activeTab.id : terminalId
-  const workspaceExpansion = useWorkspacePaneExpansion(worktreeId, workspacePaneId)
-  const expandedId = workspaceExpansion?.expanded && !splitTerminal ? workspacePaneId : undefined
-  const expandedPaneByTabId = useMemo(
-    () =>
-      expandedId
-        ? { ...worktreeState.expandedPaneByTabId, [expandedId]: true }
-        : worktreeState.expandedPaneByTabId,
-    [expandedId, worktreeState.expandedPaneByTabId]
-  )
-  const paneExpansion = splitTerminal
-    ? {
-        expanded: expandedPaneByTabId[terminalId] === true,
-        toggle: () => toggleTerminalPaneExpand(terminalId)
-      }
-    : workspaceExpansion
-
   const creationCommands = useTabGroupCreationCommands({ groupId, worktreeId, worktreeState })
 
   return {
@@ -113,9 +91,7 @@ export function useTabGroupWorkspaceModel({
     terminalTabs,
     tabBarOrder,
     groupTabs,
-    expandedPaneByTabId,
-    workspacePaneExpanded: workspaceExpansion?.expanded === true,
-    paneExpansion,
+    expandedPaneByTabId: worktreeState.expandedPaneByTabId,
     commands: {
       focusGroup: () => {
         focusGroup(worktreeId, groupId)
@@ -135,13 +111,7 @@ export function useTabGroupWorkspaceModel({
       pinFile,
       setTabColor,
       setTabCustomTitle,
-      togglePaneExpand: (visibleId: string) => {
-        if (!splitTerminal && workspaceExpansion && visibleId === workspacePaneId) {
-          workspaceExpansion.toggle()
-        } else {
-          toggleTerminalPaneExpand(visibleId)
-        }
-      }
+      toggleTerminalPaneExpand
     }
   }
 }

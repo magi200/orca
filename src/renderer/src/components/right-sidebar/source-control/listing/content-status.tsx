@@ -21,7 +21,6 @@ export function SourceControlContentStatus({
   repositoryHuge,
   statusReadError,
   worktreeId,
-  retryScopeKey,
   onRetryStatus,
   onStageAllChanges,
   isExecutingBulk,
@@ -43,7 +42,6 @@ export function SourceControlContentStatus({
   repositoryHuge: { limit: number } | null | undefined
   statusReadError?: string
   worktreeId: string
-  retryScopeKey: string
   onRetryStatus: (signal: AbortSignal) => Promise<void>
   onStageAllChanges: () => Promise<void>
   isExecutingBulk: boolean
@@ -88,7 +86,7 @@ export function SourceControlContentStatus({
         <div className="px-3 pb-2">
           {/* Key retry state so slow SSH results cannot disable Retry in the next workspace. */}
           <TooManyChangesBanner
-            key={retryScopeKey}
+            key={worktreeId}
             limit={repositoryHuge.limit}
             onRetry={onRetryStatus}
             onStageAll={onStageAllChanges}
@@ -114,7 +112,7 @@ export function SourceControlContentStatus({
               </pre>
             )}
             <div className="flex justify-end">
-              <StatusRetryButton key={retryScopeKey} onRetry={onRetryStatus} />
+              <StatusRetryButton key={worktreeId} onRetry={onRetryStatus} />
             </div>
           </div>
         </div>

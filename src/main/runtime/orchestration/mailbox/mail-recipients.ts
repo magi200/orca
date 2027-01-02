@@ -61,7 +61,7 @@ export function createMailRecipients(
 }
 
 function createMailForeground(
-  { host, records, ptyHost, output, agents, input }: AgentMailDeps,
+  { host, records, ptyHost, output, agents }: AgentMailDeps,
   recheck: () => TerminalDeliveryRecheck
 ): MailForeground {
   return new MailForeground(
@@ -70,9 +70,8 @@ function createMailForeground(
       getPtyController: () => ptyHost.ptyController,
       getOutputSequence: (ptyId) => output.getPtyOutputSequence(ptyId),
       getPaneAgent: (ptyId) => agents.getPaneTerminalAgent(ptyId),
-      readLaunchedAgentForeground: (ptyId, agent, seen) =>
-        agents.readLaunchedAgentForeground(ptyId, agent, seen),
-      readEditorOpen: (ptyId, front) => input.terminalInputHolds.readEditorOpen(ptyId, front),
+      readLaunchedAgentForeground: (ptyId, agent) =>
+        agents.readLaunchedAgentForeground(ptyId, agent),
       getDeliveryRecheck: recheck
     },
     {

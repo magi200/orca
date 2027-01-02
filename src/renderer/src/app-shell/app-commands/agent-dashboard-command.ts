@@ -3,7 +3,6 @@ import type { AppState } from '@/store/types'
 import { resolveAgentDashboardMode } from '@/components/dashboard/settings/agent-dashboard-open-mode'
 import { showWorkspaceListThen } from '@/components/app-rail/app-rail-navigation'
 import { useAppStore } from '@/store/index'
-import { isModalBackdropShown } from '@/lib/overlay-interaction/visible-overlay'
 
 export function toggleAgentDashboardFromShortcut(
   state: Pick<
@@ -19,7 +18,6 @@ export function toggleAgentDashboardFromShortcut(
 ): void {
   if (
     state.activeView === 'settings' ||
-    isModalBackdropShown() ||
     state.settings?.experimentalAgentDashboardPopout !== true
   ) {
     return

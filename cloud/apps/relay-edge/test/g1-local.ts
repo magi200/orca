@@ -12,7 +12,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { connect } from 'node:tls'
 import { jwksOf, loadOrCreateKeys } from '../spike/lib'
-import { freePort, groupStop, onStopSignal, writeDevVars } from './dev-server'
+import { freePort, writeDevVars } from './dev-server'
 
 const EDGE_PORT = await freePort()
 const FRONT_PORT = 8463
@@ -52,7 +52,6 @@ if (!process.env.G1_LOCAL_DIR) {
     stdio: 'inherit',
     env: { ...process.env, G1_LOCAL_DIR: dir, NODE_EXTRA_CA_CERTS: join(dir, 'cert.pem') }
   })
-  onStopSignal((signal) => child.kill(signal))
   child.on('exit', (code) => {
     rmSync(dir, { recursive: true, force: true })
     process.exit(code ?? 1)
@@ -165,9 +164,8 @@ async function run(): Promise<void> {
       '--https-cert-path',
       join(dir, 'cert.pem')
     ],
-    { cwd: new URL('..', import.meta.url).pathname, stdio: 'ignore', detached: true }
+    { cwd: new URL('..', import.meta.url).pathname, stdio: 'ignore' }
   )
-  const stopDev = groupStop(dev)
   const front = frontDoor(dir)
   await new Promise<void>((r) => front.listen(FRONT_PORT, '127.0.0.1', () => r()))
   let code = 1
@@ -202,12 +200,11 @@ async function run(): Promise<void> {
         }
       }
     )
-    process.once('exit', () => g1.kill('SIGKILL'))
     code = await new Promise<number>((r) => g1.on('exit', (c) => r(c ?? 1)))
   } finally {
     restoreDevVars()
     front.close()
-    stopDev()
+    dev.kill('SIGINT')
     await new Promise((r) => setTimeout(r, 500))
     rmSync(stateDir, { recursive: true, force: true })
     process.exit(code)

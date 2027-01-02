@@ -14,7 +14,6 @@ import { devcontainerSetup } from './devcontainer-setup'
 import { buildPosixRunnerScript } from './setup-runner-script-text'
 import { resolveHookCommand } from './windows-hook-command'
 import { applyHostHookOrcaCliEnv, wslHookOrcaCliEnv } from './hook-orca-cli-env'
-import { removeOrcaVirtualDisplayEnv } from '#shared/agent-launch/startup/parent-agent-session-env'
 import { promptGuardShellEnv } from '../git/command-runner/git-environment/git-process-env'
 import { dropIncoherentCondaActivationEnv } from '../pty/shell-startup/conda-activation-env'
 import { overlayEnvironmentKeepingNames } from '#shared/shell/launch/environment-overlay'
@@ -103,11 +102,11 @@ export async function readHooksFileAsync(
       options
     )
     const version = [stats.ino, stats.size, stats.mtimeMs, stats.ctimeMs].join(':')
-    const text = buffer.toString('utf-8')
-    const hooks = invalidVersion === version ? undefined : parseOrcaYamlFile(text)
+    const hooks =
+      invalidVersion === version ? undefined : parseOrcaYamlFile(buffer.toString('utf-8'))
     return hooks === undefined
       ? { exists: true, hooks: null, unreadable: true as const, invalidVersion: version }
-      : { exists: true, hooks, text }
+      : { exists: true, hooks }
   } catch (error) {
     return isENOENT(error)
       ? { exists: false, hooks: null }
@@ -242,7 +241,6 @@ export async function runHook(
     overlayEnvironmentKeepingNames(process.env, grant?.env),
     options.extraEnv
   )
-  removeOrcaVirtualDisplayEnv(shellHookEnv, { ...grant?.env, ...options.extraEnv })
   applyHostHookOrcaCliEnv(shellHookEnv)
   Object.assign(shellHookEnv, getSetupEnvVars(repo, cwd, options.identity))
   dropIncoherentCondaActivationEnv(shellHookEnv)

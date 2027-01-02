@@ -98,13 +98,12 @@ describe('Hermes state.db subagent reader and observer', () => {
 
       // Subagent 1: running, with resumable_subagents goal + compression continuation + tool call.
       db.prepare(
-        `INSERT INTO sessions (id, source, parent_session_id, model_config, started_at, ended_at, end_reason,
-                               input_tokens, output_tokens, cache_read_tokens, cache_write_tokens, reasoning_tokens)
-         VALUES ('child-seg-1', 'subagent', 'parent-2', ?, 1060, 1070, 'compression', 400, 100, 70, 30, 60)`
+        `INSERT INTO sessions (id, source, parent_session_id, model_config, started_at, ended_at, end_reason, input_tokens, output_tokens)
+         VALUES ('child-seg-1', 'subagent', 'parent-2', ?, 1060, 1070, 'compression', 500, 100)`
       ).run(JSON.stringify({ _delegate_from: 'parent-2', _subagent_id: 'sa-0-aaaa1111' }))
       db.prepare(
-        `INSERT INTO sessions (id, source, parent_session_id, model_config, started_at, input_tokens, output_tokens, reasoning_tokens)
-         VALUES ('child-seg-2', 'subagent', 'child-seg-1', ?, 1071, 200, 50, 20)`
+        `INSERT INTO sessions (id, source, parent_session_id, model_config, started_at, input_tokens, output_tokens)
+         VALUES ('child-seg-2', 'subagent', 'child-seg-1', ?, 1071, 200, 50)`
       ).run(JSON.stringify({ _delegate_from: 'parent-2', _subagent_id: 'sa-0-aaaa1111' }))
       db.prepare(
         `INSERT INTO resumable_subagents (subagent_id, state, record_json) VALUES ('sa-0-aaaa1111', 'running', ?)`
@@ -172,7 +171,7 @@ describe('Hermes state.db subagent reader and observer', () => {
       expect(snap.children).toHaveLength(2)
 
       expect(snap.children[0]).toMatchObject({
-        id: 'child-seg-1',
+        id: 'sa-0-aaaa1111',
         segmentIds: ['child-seg-1', 'child-seg-2'],
         state: 'working',
         label: 'Inspect database migrations',
@@ -206,8 +205,8 @@ describe('Hermes state.db subagent reader and observer', () => {
       ])
 
       expect(snap.children[1]).toMatchObject({
-        id: 'nested-1',
-        parentId: 'child-seg-1',
+        id: 'sa-1-bbbb2222',
+        parentId: 'sa-0-aaaa1111',
         state: 'failed',
         label: 'Verify screenshot alignment',
         error: '429 rate limited'
@@ -225,46 +224,6 @@ describe('Hermes state.db subagent reader and observer', () => {
       })
       expect(second.children[0]!.messages).toEqual([])
       expect(second.children[1]!.messages).toEqual([])
-    } finally {
-      db.close()
-    }
-  })
-
-  it('reports failed child tools even when the exit code follows a long output', () => {
-    const { dbPath, db } = createHermesStateDb()
-    try {
-      db.prepare("INSERT INTO sessions (id, source, started_at) VALUES ('root', 'acp', 1000)").run()
-      db.prepare(
-        `INSERT INTO sessions (id, source, parent_session_id, model_config, started_at)
-         VALUES ('child', 'subagent', 'root', ?, 1001)`
-      ).run(JSON.stringify({ _delegate_from: 'root', _subagent_id: 'sa-0-aaaaaaaa' }))
-      const results = {
-        terminal: JSON.stringify({ output: 'x'.repeat(18_000), exit_code: 7, error: null }),
-        process: JSON.stringify({ returncode: -9 }),
-        rejected: JSON.stringify({ ok: false }),
-        encoded: `\u0000json:${JSON.stringify([{ type: 'text', text: '{"exit_code":2}' }])}`,
-        passed: JSON.stringify({ exit_code: 0, returncode: 1 }),
-        pending: JSON.stringify({ exit_code: null, returncode: 1 }),
-        diagnostic: JSON.stringify({ output: 'exit_code: 7', exit_code: '1' })
-      }
-      const insert = db.prepare(
-        `INSERT INTO messages (session_id, role, tool_call_id, content, timestamp)
-         VALUES ('child', 'tool', ?, ?, 1002)`
-      )
-      for (const [id, content] of Object.entries(results)) {
-        insert.run(id, content)
-      }
-
-      const snap = readHermesSubagents({ dbPath, parentSessionId: 'root', messageCursors: {} })
-      const messages = snap.children[0]!.messages
-      expect(messages).toHaveLength(Object.keys(results).length)
-      expect(messages[0]?.text).not.toContain('exit_code')
-      expect(messages.filter((m) => m.toolError).map((m) => m.toolCallId)).toEqual([
-        'terminal',
-        'process',
-        'rejected',
-        'encoded'
-      ])
     } finally {
       db.close()
     }
@@ -350,7 +309,7 @@ describe('Hermes state.db subagent reader and observer', () => {
       expect(liveEvidence[0]).toMatchObject({
         type: 'live',
         child: {
-          handle: { idKind: 'task_id', id: 'live-child' },
+          handle: { idKind: 'task_id', id: 'sa-live' },
           state: 'working',
           description: 'Summarize test failures',
           totalTokens: 150
@@ -382,7 +341,7 @@ describe('Hermes state.db subagent reader and observer', () => {
       const completedEvidence = translator.subagents.drainEvidence()
       expect(completedEvidence.at(-1)).toMatchObject({
         type: 'ended',
-        handle: { idKind: 'task_id', id: 'live-child' },
+        handle: { idKind: 'task_id', id: 'sa-live' },
         outcome: 'succeeded',
         lastMessage: 'All 2 failures fixed.'
       })
@@ -407,7 +366,7 @@ describe('Hermes state.db subagent reader and observer', () => {
       const orphanSettled = translator.subagents.drainEvidence()
       expect(orphanSettled.at(-1)).toMatchObject({
         type: 'ended',
-        handle: { idKind: 'task_id', id: 'orphan-child' },
+        handle: { idKind: 'task_id', id: 'sa-orphan' },
         outcome: 'unknown'
       })
       const pollsAfterCutoff = pollCount
@@ -433,7 +392,7 @@ describe('Hermes state.db subagent reader and observer', () => {
       )
       await vi.advanceTimersByTimeAsync(0)
       expect(keptEmitted).toContainEqual(
-        expect.objectContaining({ childSessionId: 'orphan-child', state: 'working' })
+        expect.objectContaining({ childSessionId: 'sa-orphan', state: 'working' })
       )
       keptObserver.dispose()
 
@@ -541,7 +500,7 @@ describe('Hermes state.db subagent reader and observer', () => {
       await vi.advanceTimersByTimeAsync(10_000)
       expect(translator.subagents.drainEvidence().filter((e) => e.type === 'ended')).toEqual([
         expect.objectContaining({
-          handle: expect.objectContaining({ id: 'finishes' }),
+          handle: expect.objectContaining({ id: 'sa-finishes' }),
           outcome: 'succeeded'
         })
       ])
@@ -549,7 +508,7 @@ describe('Hermes state.db subagent reader and observer', () => {
       await vi.advanceTimersByTimeAsync(200_000)
       expect(translator.subagents.drainEvidence().filter((e) => e.type === 'ended')).toEqual([
         expect.objectContaining({
-          handle: expect.objectContaining({ id: 'dies' }),
+          handle: expect.objectContaining({ id: 'sa-dies' }),
           outcome: 'unknown'
         })
       ])
@@ -631,7 +590,7 @@ describe('Hermes state.db subagent reader and observer', () => {
         expect.objectContaining({
           type: 'live',
           child: expect.objectContaining({
-            handle: expect.objectContaining({ idKind: 'task_id', id: 'nested-live-1' }),
+            handle: expect.objectContaining({ idKind: 'task_id', id: 'sa-nested-live-1' }),
             state: 'working'
           })
         })
@@ -646,7 +605,7 @@ describe('Hermes state.db subagent reader and observer', () => {
       await vi.advanceTimersByTimeAsync(1_000)
       const after64thEvidence = translator.subagents.drainEvidence()
       expect(
-        after64thEvidence.some((e) => e.type === 'ended' && e.handle.id === 'nested-live-1')
+        after64thEvidence.some((e) => e.type === 'ended' && e.handle.id === 'sa-nested-live-1')
       ).toBe(false)
 
       // Nested child keeps streaming and completes cleanly even though its started_at is older than done-1..62.
@@ -663,7 +622,7 @@ describe('Hermes state.db subagent reader and observer', () => {
       expect(completedNested).toContainEqual(
         expect.objectContaining({
           type: 'ended',
-          handle: expect.objectContaining({ idKind: 'task_id', id: 'nested-live-1' }),
+          handle: expect.objectContaining({ idKind: 'task_id', id: 'sa-nested-live-1' }),
           outcome: 'succeeded',
           lastMessage: 'Nested work finished.'
         })
@@ -688,7 +647,7 @@ describe('Hermes state.db subagent reader and observer', () => {
           dbPath,
           parentSessionId: 'root-64',
           messageCursors: {},
-          activeChildIds: ['direct-live-1', 'direct-live-2']
+          activeChildIds: ['sa-direct-live-1', 'sa-direct-live-2']
         })
       )
       expect(historyOnlySnap?.children).toHaveLength(64)
@@ -698,7 +657,7 @@ describe('Hermes state.db subagent reader and observer', () => {
       expect(deletedEvidence).toContainEqual(
         expect.objectContaining({
           type: 'ended',
-          handle: expect.objectContaining({ idKind: 'task_id', id: 'direct-live-2' }),
+          handle: expect.objectContaining({ idKind: 'task_id', id: 'sa-direct-live-2' }),
           outcome: 'unknown'
         })
       )
@@ -736,8 +695,8 @@ describe('Hermes state.db subagent reader and observer', () => {
         readHermesSubagents({ dbPath, parentSessionId: 'root-64', messageCursors: {} })
       )
       expect(compressedReopenSnap?.activeTruncated).toBeUndefined()
-      expect(compressedReopenSnap?.children.map((child) => child.id)).toContain('comp-live-seg-0')
-      expect(compressedReopenSnap?.children.map((child) => child.id)).toContain('comp-nested-live')
+      expect(compressedReopenSnap?.children.map((child) => child.id)).toContain('sa-comp-live')
+      expect(compressedReopenSnap?.children.map((child) => child.id)).toContain('sa-comp-nested')
       db.prepare(
         `DELETE FROM sessions WHERE id LIKE 'comp-live-seg-%' OR id = 'comp-nested-live'`
       ).run()
@@ -764,7 +723,7 @@ describe('Hermes state.db subagent reader and observer', () => {
       await vi.advanceTimersByTimeAsync(1_000)
       const overflowEvidence = translator.subagents.drainEvidence()
       expect(
-        overflowEvidence.some((e) => e.type === 'ended' && e.handle.id === 'direct-live-1')
+        overflowEvidence.some((e) => e.type === 'ended' && e.handle.id === 'sa-direct-live-1')
       ).toBe(false)
 
       // Poll 1 settles direct-live-66 (freeing slot 64); poll 2 pulls direct-live-1 back in via activeChildIds despite its older ended_at.
@@ -780,7 +739,7 @@ describe('Hermes state.db subagent reader and observer', () => {
       expect(settledOverflow).toContainEqual(
         expect.objectContaining({
           type: 'ended',
-          handle: expect.objectContaining({ idKind: 'task_id', id: 'direct-live-1' }),
+          handle: expect.objectContaining({ idKind: 'task_id', id: 'sa-direct-live-1' }),
           outcome: 'succeeded'
         })
       )
@@ -828,8 +787,8 @@ describe('Hermes state.db subagent reader and observer', () => {
       )
       expect(reopenSnap?.children).toHaveLength(64)
       expect(reopenSnap?.activeTruncated).toBeUndefined()
-      expect(reopenSnap?.children.map((child) => child.id)).toContain('parent-p')
-      expect(reopenSnap?.children.map((child) => child.id)).toContain('child-of-p')
+      expect(reopenSnap?.children.map((child) => child.id)).toContain('sa-parent-p')
+      expect(reopenSnap?.children.map((child) => child.id)).toContain('sa-child-of-p')
 
       // Advance system time past STAMP_SETTLE_MS so the DB triplet stamp is settled.
       vi.setSystemTime(Date.now() + 10_000)
@@ -837,7 +796,7 @@ describe('Hermes state.db subagent reader and observer', () => {
         dbPath,
         parentSessionId: 'root-reopen',
         messageCursors: {},
-        activeChildIds: ['child-of-p', 'other']
+        activeChildIds: ['sa-child-of-p', 'sa-other']
       })
       expect(firstProbe && 'cache' in firstProbe && typeof firstProbe.cache === 'function').toBe(
         true
@@ -850,7 +809,7 @@ describe('Hermes state.db subagent reader and observer', () => {
         dbPath,
         parentSessionId: 'root-reopen',
         messageCursors: {},
-        activeChildIds: ['child-of-p', 'other']
+        activeChildIds: ['sa-child-of-p', 'sa-other']
       })
       expect(sameActiveProbe).toEqual({ value: { status: 'unchanged', children: [] } })
 
@@ -858,7 +817,7 @@ describe('Hermes state.db subagent reader and observer', () => {
         dbPath,
         parentSessionId: 'root-reopen',
         messageCursors: {},
-        activeChildIds: ['child-of-p']
+        activeChildIds: ['sa-child-of-p']
       })
       expect(shrunkActiveProbe && 'cache' in shrunkActiveProbe).toBe(true)
     } finally {

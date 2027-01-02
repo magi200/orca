@@ -10,8 +10,6 @@ import {
   isOrcaAccountApprovalPrompt,
   type OrcaAccountServerStatus
 } from '#shared/orca-account-server-sign-in'
-import { normalizeTypedName } from '#shared/text/typed-name-normalization'
-import { foldTypedName } from '../projects/project-selector'
 import { type AuthInterruptSource, processInterrupts } from './auth-interrupts'
 import { assertHostCapability, driveHostSignIn } from './host-sign-in-driver'
 import { resolveInvokedCliCommand } from '../orchestration/recovery/runtime-compatibility'
@@ -67,37 +65,20 @@ function formatStatus(status: OrcaAccountServerStatus): string {
   return lines.join('\n')
 }
 
-/** Picks an org by id, exact name, or Unicode-folded name; refuses a name several orgs share. */
+/** Picks an org by id or exact name, case-insensitively. */
 function findOrg(status: OrcaAccountServerStatus, wanted: string): string {
-  const organizations = status.organizations ?? []
   const needle = wanted.trim().toLowerCase()
-  const byId = organizations.find((org) => org.orgId.toLowerCase() === needle)
-  if (byId) {
-    return byId.orgId
-  }
-  const exact = organizations.filter(
-    (org) => normalizeTypedName(org.name) === normalizeTypedName(wanted)
+  const match = status.organizations?.find(
+    (org) => org.orgId.toLowerCase() === needle || org.name.toLowerCase() === needle
   )
-  const matches =
-    exact.length > 0
-      ? exact
-      : organizations.filter((org) => foldTypedName(org.name) === foldTypedName(wanted))
-  if (matches.length === 1) {
-    return matches[0].orgId
-  }
-  if (matches.length > 1) {
+  if (!match) {
+    const names = status.organizations?.map((org) => org.name).join(', ') || 'none'
     throw new RuntimeClientError(
       'invalid_argument',
-      `Several organizations match "${wanted}"; pass one of their ids: ${matches
-        .map((org) => org.orgId)
-        .join(', ')}.`
+      `No organization named "${wanted}" on this account. Choose from: ${names}.`
     )
   }
-  const names = organizations.map((org) => org.name).join(', ') || 'none'
-  throw new RuntimeClientError(
-    'invalid_argument',
-    `No organization named "${wanted}" on this account. Choose from: ${names}.`
-  )
+  return match.orgId
 }
 
 async function runAuthLogin(

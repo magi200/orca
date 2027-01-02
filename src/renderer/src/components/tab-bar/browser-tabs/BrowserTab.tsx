@@ -2,10 +2,10 @@ import React, { useEffect, useState } from 'react'
 import { useSortable } from '@dnd-kit/sortable'
 import { Volume2, VolumeX } from 'lucide-react'
 import { ContextMenu, ContextMenuTrigger } from '@/components/ui/context-menu'
-import { lazyWithLocalRetry } from '@/app-shell/startup/lazy-with-retry'
-import { LazyOverlayBoundary } from '@/components/error-boundaries/LazyOverlayBoundary'
+import { lazyWithRetry } from '@/app-shell/startup/lazy-with-retry'
 import { useLatchedOpen } from '@/hooks/use-latched-open'
 import { TabHoverCard } from '../strip/TabHoverCard'
+import { redactKagiSessionToken } from '#shared/browser/navigation/browser-url'
 import type { BrowserWorkspace } from '#shared/browser/workspaces/browser-workspace-types'
 import { CLOSE_ALL_CONTEXT_MENUS_EVENT } from '@/lib/overlay-interaction/close-all-context-menus'
 import { keepFocusPressProps } from '@/lib/overlay-interaction/focus-keeping-press'
@@ -32,12 +32,12 @@ import {
 import { useBrowserPagesHaveHeldPrompt } from '../../browser-pane/page-prompts/browser-page-prompt-held-state'
 import { useAppStoreFields, useAppStoreKey } from '@/store/use-app-store-keys'
 
-const LazyBrowserTabContextMenu = lazyWithLocalRetry(
+const LazyBrowserTabContextMenu = lazyWithRetry(
   () => import('./BrowserTabContextMenu').then((m) => ({ default: m.BrowserTabContextMenu })),
   { reloadKey: 'browser-tab-context-menu' }
 )
 
-import { browserTabPreview, getBrowserTabLabel } from './browser-tab-label'
+import { formatBrowserTabUrlLabel, getBrowserTabLabel } from './browser-tab-label'
 import { isBlankBrowserUrl } from '@/lib/browser/palette/browser-palette-search'
 import { appStoreActions } from '@/store/actions'
 import { TabCloseGlyph } from '../strip/TabCloseGlyph'
@@ -77,7 +77,6 @@ export default function BrowserTab({
   const hasOpenedMenu = useLatchedOpen(menuOpen)
 
   const tabLabel = getBrowserTabLabel(tab, t)
-  const preview = browserTabPreview(tab, tabLabel, t)
   const audible = useAppStoreFields(['browserPagesByWorkspace', 'browserAudiblePageIds'], (s) =>
     (s.browserPagesByWorkspace[tab.id] ?? []).some((page) => s.browserAudiblePageIds[page.id])
   )
@@ -241,8 +240,7 @@ export default function BrowserTab({
             tabRoot
           ) : (
             <TabHoverCard
-              title={preview.title}
-              singleLine
+              title={tabLabel}
               programNameIsProse={hasPendingPrompt || agentDriving}
               icon={<BrowserFavicon faviconUrl={tab.faviconUrl} className="size-4" />}
               programName={
@@ -250,7 +248,9 @@ export default function BrowserTab({
                   ? pendingPromptLabel
                   : agentDriving
                     ? agentDrivingLabel
-                    : preview.program
+                    : isBlankBrowserUrl(tab.url)
+                      ? t('tabHoverCard.browser', 'Browser')
+                      : formatBrowserTabUrlLabel(redactKagiSessionToken(tab.url), t)
               }
             >
               {tabRoot}
@@ -259,13 +259,8 @@ export default function BrowserTab({
         </div>
       </ContextMenuTrigger>
       {hasOpenedMenu ? (
-        <LazyOverlayBoundary
-          boundaryId="tab.browser-context-menu"
-          openKey={menuOpen}
-          onFail={() => setMenuOpen(false)}
-        >
+        <React.Suspense fallback={null}>
           <LazyBrowserTabContextMenu
-            fallback={null}
             tab={tab}
             unifiedTabId={dragData.unifiedTabId}
             groupId={dragData.groupId}
@@ -281,7 +276,7 @@ export default function BrowserTab({
             onCloseOthers={onCloseOthers}
             onOpenExternally={(url) => void window.api.shell.openUrl(url)}
           />
-        </LazyOverlayBoundary>
+        </React.Suspense>
       ) : null}
     </ContextMenu>
   )

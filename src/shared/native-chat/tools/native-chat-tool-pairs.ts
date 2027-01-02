@@ -20,7 +20,7 @@ type PendingCall = {
 
 type CallIdQueue = { first: PendingCall; last: PendingCall }
 
-export class PendingToolCalls {
+class PendingToolCalls {
   first: PendingCall | undefined
   private last: PendingCall | undefined
   private byId: Map<string, CallIdQueue> | undefined

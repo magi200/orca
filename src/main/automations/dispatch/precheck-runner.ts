@@ -17,7 +17,6 @@ import { terminateWindowsProcessTree } from '../../pty/process-retirement/window
 import { errorMessage } from '#shared/errors/error-message'
 import { sliceTailAtCodeUnitLimit } from '#shared/text/surrogate-safe-text-slice'
 import { applyHostHookOrcaCliEnv } from '../../workspace-hooks/hook-orca-cli-env'
-import { removeOrcaVirtualDisplayEnv } from '#shared/agent-launch/startup/parent-agent-session-env'
 import { resolveHookCommand } from '../../workspace-hooks/windows-hook-command'
 import {
   decodeShellOutputTail,
@@ -166,7 +165,6 @@ function spawnLocalPrecheck(
     let unsubscribeShutdown: (() => void) | undefined
 
     const childEnv = { ...process.env, ...env }
-    removeOrcaVirtualDisplayEnv(childEnv, env)
     applyHostHookOrcaCliEnv(childEnv)
     const child = spawn(command, {
       cwd: target.cwd,

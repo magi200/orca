@@ -15,7 +15,6 @@ import { Input } from '@/components/ui/input'
 import { useIntlLocale, useTranslate } from '@/i18n/use-translate'
 import { uiDateTimeFormat } from '@/i18n/ui-intl-formatters'
 import { openBotHomeTab, useBots } from '@/lib/bot-catalog'
-import { preventOutsideDismissWhenDirty } from '@/lib/overlay-interaction/outside-dismiss-guard'
 import type { Bot } from '#shared/bot-types'
 import type { BotShareReview } from '#shared/bots/sharing/bot-share-received'
 import { parseBotShareId } from '#shared/skills/sharing/skill-share-link'
@@ -41,10 +40,7 @@ function PasteLink({ onLink }: { onLink: (shareId: string) => void }): React.JSX
   const shareId = parseBotShareId(value)
   return (
     <Dialog open onOpenChange={(next) => !next && closeBotShareLink()}>
-      <DialogContent
-        className="max-w-md sm:max-w-md"
-        onInteractOutside={preventOutsideDismissWhenDirty(() => value.trim() !== '')}
-      >
+      <DialogContent className="max-w-md sm:max-w-md">
         <DialogHeader>
           <DialogTitle>{t('bots.share.receive.fromLink', 'From a link')}</DialogTitle>
           <DialogDescription>

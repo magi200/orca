@@ -9,7 +9,6 @@ import {
 } from '#shared/google/google-setup-run'
 import type { GoogleStatusView } from '#shared/google/google-connect-types'
 import { googleSetupDoneRefusal, googleSetupKeyBlocker } from '#shared/google/google-setup-blocker'
-import { savedBotGoogleAccess } from '../../../../../bots/connectors/bot-google-access'
 import { resolveGoogleConnect } from '../../../../../google/google-connect-slot'
 import { markGoogleSetupFinishedOutside } from '../../../../../google/google-setup-finished-outside'
 import {
@@ -159,10 +158,7 @@ export function requireUnchangedRun(
 }
 
 /** A bot's `done` stands only once Google answers for every chosen service. */
-async function refuseUnfinishedDone(
-  runtime: OrcaRuntimeService,
-  run: GoogleSetupRun | null
-): Promise<void> {
+async function refuseUnfinishedDone(run: GoogleSetupRun | null): Promise<void> {
   if (run?.state !== 'running') {
     return
   }
@@ -176,9 +172,7 @@ async function refuseUnfinishedDone(
     connect.checkClient()
   ])
   const google = { client: await connect.client(), accounts, ...(clientKey ? { clientKey } : {}) }
-  const access = savedBotGoogleAccess(runtime, run.botId)
-  const marked = markGoogleSetupFinishedOutside(run, google, access)
-  const refusal = googleSetupDoneRefusal(marked, google, access)
+  const refusal = googleSetupDoneRefusal(markGoogleSetupFinishedOutside(run, google), google)
   if (refusal) {
     throw new InvalidArgumentError(`${refusal} Run done again once it's sorted.`)
   }
@@ -215,7 +209,7 @@ export async function checkGoogleSetupWrite(
   if (actor === 'bot') {
     await ownerCardOnRefusal(context.runtime, botId, async () => {
       if (params.change.action === 'done') {
-        await refuseUnfinishedDone(context.runtime, checked)
+        await refuseUnfinishedDone(checked)
       }
       await refuseClientDoneWithoutKey(botId, checked, params.change)
     })

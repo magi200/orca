@@ -59,11 +59,10 @@ export async function tryRemoveRuntimeStaleWorktreeRegistration(args: {
     if (
       !(await isMissingPrunableWorktreeRegistration(
         args.registeredWorktree,
-        args.repo.path,
         args.localWorktreeGitOptions
       ))
     ) {
-      return { replacementCheckoutAtPath: true, replacementCheckoutUnconfirmed: true }
+      return { replacementCheckoutAtPath: true }
     }
   } else if (
     args.isArchive ||
@@ -83,7 +82,7 @@ export async function tryRemoveRuntimeStaleWorktreeRegistration(args: {
     args.force,
     args.removalHostId,
     args.allowUnverifiedPtyStop,
-    { checkForcedChanges: args.keepCompanionChanges }
+    args.keepCompanionChanges
   )
   const archiveSkipped = async () =>
     (await hasEffectiveArchiveScriptAsync(args.repo))

@@ -1,5 +1,4 @@
 import { isClipboardTextByteLengthOverLimit } from '#shared/clipboard/clipboard-text'
-import { foldSearchText } from '#shared/locale-lowercase-index'
 import {
   includesComposedSearchText,
   toComposedSearchQuery
@@ -39,19 +38,19 @@ export function filterGitHubPRReviewerCandidates({
     return []
   }
 
-  const query = toComposedSearchQuery(foldSearchText(queryState.query))
+  const query = toComposedSearchQuery(queryState.query)
   return [...candidates]
     .filter((user) => {
-      const login = foldSearchText(user.login)
+      const login = user.login.toLowerCase()
       return (
         query.lower.length === 0 ||
         includesComposedSearchText(login, query) ||
-        includesComposedSearchText(foldSearchText((user.name ?? '').toLowerCase()), query)
+        includesComposedSearchText((user.name ?? '').toLowerCase(), query)
       )
     })
     .sort((a, b) => {
-      const aLogin = foldSearchText(a.login)
-      const bLogin = foldSearchText(b.login)
+      const aLogin = a.login.toLowerCase()
+      const bLogin = b.login.toLowerCase()
       const aStarts = aLogin.startsWith(query.lower)
       const bStarts = bLogin.startsWith(query.lower)
       if (aStarts !== bStarts) {

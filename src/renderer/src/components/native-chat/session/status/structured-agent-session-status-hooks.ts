@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useMemo, useSyncExternalStore } from 'react'
-import type { AgentType } from '#shared/agent-status/contracts/agent-status-types'
 import type { AgentSessionStatusSummary } from '#shared/agent-session/agent-session-wire'
 import type { StructuredAgentSessionTargetSelection } from '#shared/agent-session/requests/structured-agent-session-send-mutation'
 import type { RuntimeClientTarget } from '#shared/remote-runtime/host-catalog/runtime-client-target'
@@ -28,32 +27,11 @@ export function useSessionFeed(
   return { feed, subscribe }
 }
 
-/** Return the status summary only when it matches the active provider and winning switch fence. */
-export function structuredAgentSessionStatusForProvider(
-  summary: AgentSessionStatusSummary | undefined,
-  agent: AgentType,
-  providerSwitchFence?: number | null
-): AgentSessionStatusSummary | undefined {
-  if (!summary || summary.agent !== agent) {
-    return undefined
-  }
-  if (
-    providerSwitchFence !== null &&
-    providerSwitchFence !== undefined &&
-    summary.providerSwitchedAtFence !== providerSwitchFence
-  ) {
-    return undefined
-  }
-  return summary
-}
-
 /** Option state reads only the permission answer and observation, so other summary fields never re-render the chat. */
 export function useStructuredAgentSessionPermissionStatus(
   sessionId: string,
   target: RuntimeClientTarget,
-  fence: number | null,
-  agent: AgentType,
-  providerSwitchFence?: number | null
+  fence: number | null
 ): {
   permissionReport: ReturnType<typeof runtimePermissionReport>
   launchPermissionMode: string | undefined
@@ -61,15 +39,9 @@ export function useStructuredAgentSessionPermissionStatus(
   observation: 'live' | 'unverifiable'
 } {
   const { feed, subscribe } = useSessionFeed(sessionId, target)
-  const matchedSummary = () =>
-    structuredAgentSessionStatusForProvider(
-      feed.getSnapshot().get(sessionId),
-      agent,
-      providerSwitchFence
-    )
   const permissionReport = useSyncExternalStore(
     subscribe,
-    () => runtimePermissionReport(matchedSummary(), fence),
+    () => runtimePermissionReport(feed.getSnapshot().get(sessionId), fence),
     () => runtimePermissionReport(undefined, fence)
   )
   const observation = useSyncExternalStore(
@@ -79,12 +51,12 @@ export function useStructuredAgentSessionPermissionStatus(
   )
   const launchPermissionMode = useSyncExternalStore(
     subscribe,
-    () => matchedSummary()?.launchPermissionMode,
+    () => feed.getSnapshot().get(sessionId)?.launchPermissionMode,
     () => undefined
   )
   const runningPermissionMode = useSyncExternalStore(
     subscribe,
-    () => matchedSummary()?.runningPermissionMode,
+    () => feed.getSnapshot().get(sessionId)?.runningPermissionMode,
     () => undefined
   )
   return { permissionReport, launchPermissionMode, runningPermissionMode, observation }
@@ -164,38 +136,24 @@ function hostExecutionKey(summary: AgentSessionStatusSummary | undefined): strin
     summary.stopping ? 1 : 0,
     structuredAgentSessionOptionStamp(summary),
     summary.agent ?? null,
-    summary.providerSwitchedAtFence ?? null,
     summary.stagedTargetSelection ?? null,
     summary.startingMcpServers ?? null
   ])
-}
-
-export type StructuredAgentSessionHostExecution = {
-  phase: ReturnType<typeof useStructuredAgentSessionHostExecutionPhase>
-  stopping: boolean
-  optionStamp: string
-  agent: string | null
-  providerSwitchedAtFence: number | null
-  stagedTargetSelection: StructuredAgentSessionTargetSelection | null | undefined
-  /** The servers an agent that is still starting was handed; null once it answered, or on an older host. */
-  startingMcpServers: readonly string[] | null
-}
-
-export const EMPTY_STRUCTURED_AGENT_SESSION_HOST_EXECUTION: StructuredAgentSessionHostExecution = {
-  phase: null,
-  stopping: false,
-  optionStamp: '',
-  agent: null,
-  providerSwitchedAtFence: null,
-  stagedTargetSelection: undefined,
-  startingMcpServers: null
 }
 
 /** One feed subscription per chat covering startup phase, stopping, options, active agent and staged target. */
 export function useStructuredAgentSessionHostExecution(
   sessionId: string,
   target: RuntimeClientTarget
-): StructuredAgentSessionHostExecution {
+): {
+  phase: ReturnType<typeof useStructuredAgentSessionHostExecutionPhase>
+  stopping: boolean
+  optionStamp: string
+  agent: string | null
+  stagedTargetSelection: StructuredAgentSessionTargetSelection | null | undefined
+  /** The servers an agent that is still starting was handed; null once it answered, or on an older host. */
+  startingMcpServers: readonly string[] | null
+} {
   const { feed, subscribe } = useSessionFeed(sessionId, target)
   const key = useSyncExternalStore(
     subscribe,
@@ -204,14 +162,20 @@ export function useStructuredAgentSessionHostExecution(
   )
   return useMemo(() => {
     if (!key) {
-      return EMPTY_STRUCTURED_AGENT_SESSION_HOST_EXECUTION
+      return {
+        phase: null,
+        stopping: false,
+        optionStamp: '',
+        agent: null,
+        stagedTargetSelection: undefined,
+        startingMcpServers: null
+      }
     }
     const [
       phaseRaw,
       stoppingRaw,
       optionStamp,
       agentRaw,
-      switchFenceRaw,
       stagedTargetSelection,
       startingMcpServers
     ]: [
@@ -219,7 +183,6 @@ export function useStructuredAgentSessionHostExecution(
       number,
       string,
       string | null,
-      number | null,
       StructuredAgentSessionTargetSelection | null,
       string[] | null
     ] = JSON.parse(key)
@@ -228,7 +191,6 @@ export function useStructuredAgentSessionHostExecution(
       stopping: stoppingRaw === 1,
       optionStamp: optionStamp ?? '',
       agent: agentRaw || null,
-      providerSwitchedAtFence: typeof switchFenceRaw === 'number' ? switchFenceRaw : null,
       stagedTargetSelection: stagedTargetSelection ?? null,
       startingMcpServers
     }

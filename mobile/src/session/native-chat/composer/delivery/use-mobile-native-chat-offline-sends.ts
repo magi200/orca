@@ -1,12 +1,11 @@
-import { useCallback, useEffect, useLayoutEffect, useReducer, useRef } from 'react'
-import type { StructuredAgentSessionTargetSelection } from '#shared/agent-session/requests/structured-agent-session-send-mutation'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import type { StructuredAgentSessionTargetSelection } from '../../../../../../src/shared/agent-session/requests/structured-agent-session-send-mutation'
 import type { MobileNativeChatSendIntent } from './mobile-native-chat-send'
 import type { MobileNativeChatInputLockReason } from '../../MobileNativeChatView'
 import { useSettledMobileNativeChatInputLock } from '../field/use-mobile-native-chat-input-lease'
 import { readMobileNativeChatBoxQuestion } from '../drafts/mobile-native-chat-draft-table'
 import {
   mobileNativeChatDraftDestination,
-  type MobileNativeChatDraftDestination,
   readMobileNativeChatDraftInputs,
   updateMobileNativeChatDraftInputs
 } from '../drafts/mobile-native-chat-draft-inputs'
@@ -28,10 +27,7 @@ import {
   useMobileNativeChatOfflineSends,
   type MobileNativeChatOfflineSend
 } from './mobile-native-chat-offline-sends'
-import { catchUpSharedDraftRow } from '../../../../drafts/durable-draft-rows'
-import { mobileNativeChatDraftRowKey } from '../drafts/mobile-native-chat-draft-port'
 import { useMobileOfflineQueuedEdit } from './use-mobile-offline-queued-edit'
-import { readMobileNativeChatInFlightSend } from './mobile-native-chat-in-flight-sends'
 
 type Send = (text: string, intent?: MobileNativeChatSendIntent) => Promise<boolean>
 
@@ -67,8 +63,7 @@ export function useMobileNativeChatOfflineQueue(args: {
 }): MobileNativeChatOfflineQueue {
   const { scope, inputLockReason, held, send, readTargetSelection } = args
   const lockReason = useSettledMobileNativeChatInputLock(inputLockReason)
-  // Settling counts too: a chat that is just back takes a send as the drain does, not into a stale chat.
-  const offline = inputLockReason === 'disconnected' || lockReason === 'disconnected'
+  const offline = inputLockReason === 'disconnected'
   // Wait out the settle too, so a connection that blinks back doesn't send into a stale chat.
   const ready = inputLockReason === null && lockReason === null && !held
   const sends = useMobileNativeChatOfflineSends(scope)
@@ -77,27 +72,19 @@ export function useMobileNativeChatOfflineQueue(args: {
   useLayoutEffect(() => {
     sendRef.current = send
   }, [send])
-
-  // A journal echo can remove the sending row before its request returns.
-  const draining = useRef<MobileNativeChatDraftDestination[]>([])
-  const [drained, finishDrain] = useReducer((count: number) => count + 1, 0)
-  const isDraining = useCallback(
-    (target: string) => draining.current.some((entry) => entry.active && entry.scope === target),
-    []
-  )
+  const [draining, setDraining] = useState(false)
+  const drainingRef = useRef(false)
 
   const dispatch = useCallback(
     async (target: string, id: string, manual = false): Promise<boolean> => {
-      if (isDraining(target)) {
-        return false
-      }
       const queued = beginMobileNativeChatOfflineSend(target, id, manual)
       if (!queued) {
         return false
       }
+      drainingRef.current = true
+      setDraining(true)
       // A tab closed meanwhile took its queue with it; a late answer must not bring one back. A reopened one moved it.
       const destination = mobileNativeChatDraftDestination(target)
-      draining.current.push(destination)
       let handedBack = false
       const putBack = () => {
         handedBack = true
@@ -112,46 +99,31 @@ export function useMobileNativeChatOfflineQueue(args: {
           ...(queued.goal ? { goal: true } : {}),
           ...(queued.targetSelection ? { targetSelection: queued.targetSelection } : {}),
           queued,
-          fromOfflineQueue: true,
           onHandBack: putBack
         })
       } finally {
-        // An unresolved structured send still owns its queue position until the journal or hand-back settles it.
-        const inFlight = readMobileNativeChatInFlightSend(queued.id)
-        if (!sent || handedBack || inFlight?.send.kind !== 'structured') {
-          settleMobileNativeChatOfflineSend(destination.scope, queued.id, sent && !handedBack)
-        }
-        draining.current = draining.current.filter((entry) => entry !== destination)
-        finishDrain()
+        // A hand-back during the send (a lost command reply) already returned it paused; keep it.
+        settleMobileNativeChatOfflineSend(destination.scope, queued.id, sent && !handedBack)
+        drainingRef.current = false
+        setDraining(false)
       }
       return sent
     },
-    [isDraining]
+    []
   )
 
+  const head = sends[0]
   useEffect(() => {
-    const head = sends[0]
-    if (!ready || !scope || !head || head.paused || head.sending || head.editKey) {
-      return
-    }
-    // Another page can hold the same queue; one covering this one may be sending it.
-    let current = true
-    const caughtUp = catchUpSharedDraftRow(mobileNativeChatDraftRowKey(scope), () => current)
-    if (!caughtUp) {
+    if (ready && scope && !draining && head && !head.paused && !head.sending && !head.editKey) {
       void dispatch(scope, head.id)
-      return
     }
-    void caughtUp.then(() => (current ? dispatch(scope, head.id) : undefined))
-    return () => {
-      current = false
-    }
-  }, [dispatch, drained, ready, scope, sends])
+  }, [dispatch, draining, head, ready, scope])
 
   const queueSend = useCallback<Send>(
     async (text, intent) => {
       // Behind anything already queued, paused or not, so messages reach the agent in the order sent.
       const waiting = readMobileNativeChatOfflineSends(scope).length > 0
-      if (!scope || (!offline && !waiting && !isDraining(scope))) {
+      if (!scope || !(offline || waiting || drainingRef.current)) {
         const accepted = await send(text, intent)
         if (accepted) {
           recordTerminalInputHistory(text, 'chat')
@@ -195,17 +167,16 @@ export function useMobileNativeChatOfflineQueue(args: {
           readMobileNativeChatBoxQuestion(scope)
         )
       }
-      intent?.onQueued?.()
       // A queued message is a sent one to the user, so the terminal's History offers it too.
       recordTerminalInputHistory(text, 'chat')
       return true
     },
-    [isDraining, offline, readTargetSelection, scope, send]
+    [offline, readTargetSelection, scope, send]
   )
 
   const sendNow = useCallback(
     async (id: string) => {
-      if (!scope || !ready) {
+      if (!scope || !ready || drainingRef.current) {
         return false
       }
       return dispatch(scope, id, true)

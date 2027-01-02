@@ -5,7 +5,7 @@ import {
   parseOrcadLiveness,
   type OrcadLaunchSpec,
   type OrcadReadinessParse
-} from '../install/launch/orcad-remote-launch'
+} from '../install/orcad-remote-launch'
 import {
   execOrcadRemote,
   readOrcadRemote,
@@ -15,7 +15,7 @@ import {
 import {
   parseOrcadReadinessWaitOutput,
   readOrcadReadinessNowCommand
-} from '../install/launch/orcad-remote-readiness-wait'
+} from '../install/orcad-remote-readiness-wait'
 import type { ServeReadiness } from '../../server/serve-readiness'
 import { withOrcadLogTail } from '../install/orcad-remote-log-tail'
 import {

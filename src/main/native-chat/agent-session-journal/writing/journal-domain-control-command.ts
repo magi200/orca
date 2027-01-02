@@ -16,7 +16,6 @@ import type { JournalStopEvent } from '../durable-rows/journal-row-schema'
 import {
   foldJournalQueuePauseMark,
   journalManualStop,
-  journalQueueReopenBoundary,
   type JournalQueuePauseMarks,
   type JournalReopenFloor
 } from '../queued-messages/queued-message-pause-marks'
@@ -31,7 +30,7 @@ import { observeJournalDomainInputStop } from '../input-order/journal-domain-inp
 import { writeJournalDomainQueueReopenMark } from '../queued-messages/journal-domain-queue-reopen-mark'
 import {
   journalDomainQueueAwaitsReopen,
-  readJournalDomainQueuePauseState
+  readJournalDomainQueuePauses
 } from '../queued-messages/journal-domain-queue-reads'
 import { appendJournalSqlEvent } from '../maintenance/journal-sql-event-tail'
 import { restoreJournalSqlFailure } from '../journal-sql-failure'
@@ -128,29 +127,16 @@ export function applyJournalDomainControlCommand(
       return acceptStop(db, target, operation, savedAt, result)
     case 'queue-resume':
       if (operation.onlyRestarted) {
-        const { context, pauses } = readJournalDomainQueuePauseState(
+        const pauses = readJournalDomainQueuePauses(
           db,
           target,
           facts.reopenFloor ?? null,
           undefined,
           facts.releasedMailTurn
-        )
-        const active = pauses.filter((pause) => !pause.released)
-        const { epoch, marks, reopenFloor } = context
-        const reopen = journalQueueReopenBoundary(epoch, marks, reopenFloor)
-        const closed = journalQueueReopenBoundary(
-          epoch,
-          { ...marks, restartReleasedSequence: Infinity },
-          reopenFloor
-        )
-        // Close, mail, split and lost-conversation holds ignore queue_restart_released_sequence.
-        const hasReleasableRestart =
-          reopen > closed &&
-          active.some((pause) => pause.reason === 'restarted' && !pause.lostConversation)
-        const blockedByOtherPause =
-          !isBotGroupMemberSession(target.sessionId) &&
-          active.some((pause) => pause.reason !== 'restarted')
-        if (!hasReleasableRestart || blockedByOtherPause) {
+        ).filter((pause) => !pause.released)
+        // A group's other pauses stand on their own; one chat's keep the restart with them.
+        const held = pauses.filter((pause) => pause.reason === 'restarted').length
+        if (!held || (held < pauses.length && !isBotGroupMemberSession(target.sessionId))) {
           return result
         }
       }

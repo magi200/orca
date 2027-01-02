@@ -27,10 +27,6 @@ type ReadContext = {
   isCurrent: () => boolean
   request: () => Promise<AgentSessionOptionsResult>
   accepted?: () => void
-  onProviderObserved?: (
-    agent: NonNullable<AgentSessionOptionsResult['agent']>,
-    providerSwitchedAtFence: number
-  ) => void
 }
 
 type ReadSnapshot = {
@@ -144,12 +140,6 @@ export function createStructuredAgentSessionOptionsReadOwner(
       if (!isCurrentRead()) {
         return
       }
-      if (result.agent !== undefined && typeof result.providerSwitchedAtFence === 'number') {
-        attached.onProviderObserved?.(result.agent, result.providerSwitchedAtFence)
-      }
-      if (result.agent !== undefined && result.agent !== snapshot.optionState.record.agent) {
-        return
-      }
       retries = 0
       cancelRetry()
       const before = snapshot
@@ -229,11 +219,6 @@ export function createStructuredAgentSessionOptionsReadOwner(
       const sameOwner = !previous || same(previous.owner, context.owner)
       if (!previous || !sameOwner || !same(previous.reset, context.reset)) {
         const current = snapshot.optionState
-        const sameFenceRotation =
-          sameOwner &&
-          previous !== undefined &&
-          previous.fence === context.fence &&
-          previous.controller !== context.controller
         const kept =
           sameOwner &&
           (current.optionsAnswerPresent ||
@@ -242,19 +227,17 @@ export function createStructuredAgentSessionOptionsReadOwner(
                 ...current,
                 record: cloneStructuredAgentSessionOptionRecord(current.record),
                 reportedPermissionMode: undefined,
-                ...(sameFenceRotation
-                  ? {}
-                  : { reportedEffort: undefined, fallbackModel: undefined }),
+                reportedEffort: undefined,
+                fallbackModel: undefined,
                 sessionNeverStarted: undefined
               }
             : context.seed()
-        const optionState = sameOwner ? { ...kept, permissionMode: current.permissionMode } : kept
-        // A new reader already shows this seed.
-        if (previous || JSON.stringify(optionState) !== JSON.stringify(current)) {
-          // Support stays tagged with its session; consumers filter by session, so it bridges a re-pair.
-          snapshot = { ...snapshot, optionState }
-          notify()
+        // Support stays tagged with its session; consumers filter by session, so it bridges a re-pair.
+        snapshot = {
+          ...snapshot,
+          optionState: sameOwner ? { ...kept, permissionMode: current.permissionMode } : kept
         }
+        notify()
       }
       previous = context
       const attached = { ...context, key: String(++leases) }

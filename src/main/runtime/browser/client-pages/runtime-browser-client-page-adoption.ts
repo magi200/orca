@@ -33,7 +33,6 @@ export type BrowserExecutionHostKeyResolution =
 
 export type RuntimeBrowserClientPageAdoptionOptions = {
   lease: BrowserHostLease
-  isClosing: (id: string, generation: number) => boolean
   authority: AdoptionAuthority
   pages: RuntimeBrowserPageRegistry
   notifyPageList: (page: ClientPageList) => void
@@ -83,8 +82,7 @@ export async function adoptRuntimeBrowserClientPagesFromInventory(
     BROWSER_CLIENT_PAGE_INITIALIZATION_CAPABILITY
   )
   const pending = (page: BrowserClientHostedPageInventory): boolean =>
-    (page.state !== 'active' || (!modern && page.currentUrl === undefined)) &&
-    !options.isClosing(page.browserPageId, page.pageHostGeneration)
+    page.state !== 'active' || (!modern && page.currentUrl === undefined)
   const adoptable = selectAdoptableClientHostedPages({
     inventory: listed,
     browserHostClientId: options.lease.browserHostClientId,

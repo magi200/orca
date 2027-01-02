@@ -1,13 +1,3 @@
-import { mkdtemp, rm, writeFile } from 'node:fs/promises'
-import { tmpdir } from 'node:os'
-import { join } from 'node:path'
-import { readCodexLoginKey } from '../../../codex/app-server/codex-launch-login'
-import {
-  isCodexSessionAuthSwitched,
-  noteCodexSessionAuthFailure,
-  noteCodexSessionTurnSucceeded,
-  retireCodexAuthForHome
-} from '../../../codex/structured/launch/codex-auth-retirement'
 import { beginChildResetUpdate } from '../options/structured-agent-session-launch-reset'
 import { retainedStructuredAgentSessionWork } from '../delivery/structured-agent-session-outgrown-retirement'
 import {
@@ -89,7 +79,7 @@ async function retire(
     providerHoldsDispatch?: boolean
     launchAccountKey?: string
     launchAuthRetired?: boolean
-    launchAuthSwitched?: boolean | (() => Promise<boolean>)
+    launchAuthSwitched?: boolean
     accountSwitch?: boolean
     next?: AgentJournalSubmission
     requiresModelTransitionRestart?: (next: AgentJournalSubmission) => boolean
@@ -160,12 +150,7 @@ async function retire(
       ? { launchAuthRetired: () => race.launchAuthRetired! }
       : {}),
     ...(race.launchAuthSwitched !== undefined
-      ? {
-          launchAuthSwitched:
-            typeof race.launchAuthSwitched === 'function'
-              ? race.launchAuthSwitched
-              : () => race.launchAuthSwitched === true
-        }
+      ? { launchAuthSwitched: () => race.launchAuthSwitched! }
       : {}),
     ...(race.accountSwitch
       ? {
@@ -269,65 +254,4 @@ it('keeps the current Antigravity login for its reset continue but replaces a sw
   )
   beginChildResetUpdate(session.child, {}, ['model'], false)
   expect(await retire(session, { next, launchAccountKey: 'a' })).toBe(true)
-})
-
-it('ends a signed-out Codex chat over its background command only while its server still fails and the home has another account', async () => {
-  const home = await mkdtemp(join(tmpdir(), 'codex-switched-login-'))
-  const signIn = (accountId: string, accessToken: string) =>
-    writeFile(
-      join(home, 'auth.json'),
-      JSON.stringify({ tokens: { access_token: accessToken, account_id: accountId } })
-    )
-  try {
-    await signIn('acct-a', 'token-1')
-    const launched = await readCodexLoginKey(home)
-    const codexSession = (launchLogin: string | null) => ({
-      ended: false,
-      codexHome: home,
-      auth: { epoch: 0 },
-      connection: {
-        pid: 1,
-        closed: false,
-        request: async () => undefined,
-        notify: () => {},
-        respond: () => true,
-        respondWithError: () => {},
-        close: async () => true,
-        launchLogin: Promise.resolve(launchLogin)
-      }
-    })
-    const ends = (chat: ReturnType<typeof codexSession>, origin: 'client' | 'host' = 'client') =>
-      retire(usageLimitedSession({ usageLimited: false, signedOut: true }).session, {
-        next: { ...MAIL_NOTICE_SUBMISSION, origin },
-        childWorkOpen: true,
-        nonAgentChildWorkOpen: true,
-        launchAuthSwitched: () => isCodexSessionAuthSwitched(chat)
-      })
-
-    const chat = codexSession(launched)
-    const sibling = { ...codexSession(launched), connection: chat.connection }
-    const unknownLogin = codexSession(null)
-    noteCodexSessionAuthFailure(chat)
-    noteCodexSessionAuthFailure(unknownLogin)
-
-    await signIn('acct-a', 'token-2')
-    expect(await ends(chat)).toBe(false)
-    await writeFile(join(home, 'auth.json'), '{')
-    expect(await ends(chat)).toBe(false)
-    await signIn('acct-b', 'token-3')
-    expect(await ends(unknownLogin)).toBe(false)
-    expect(await ends(codexSession(launched))).toBe(false)
-    expect(await ends(chat, 'host')).toBe(false)
-    expect(await ends(chat)).toBe(true)
-
-    noteCodexSessionTurnSucceeded(chat)
-    expect(await ends(chat)).toBe(false)
-    noteCodexSessionAuthFailure(chat)
-    expect(await ends(chat)).toBe(true)
-    noteCodexSessionTurnSucceeded(sibling)
-    expect(await ends(chat)).toBe(false)
-  } finally {
-    retireCodexAuthForHome(home)
-    await rm(home, { recursive: true, force: true })
-  }
 })

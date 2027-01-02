@@ -1,8 +1,7 @@
-import type { ReadAgentInputLine } from '@/components/terminal-pane/chat/terminal-composer-draft-read'
 import {
-  buildAgentTuiClearInputForText,
-  isPartOfAgentTuiSeed,
-  isTooTallForAgentTuiClear
+  AGENT_TUI_CLEAR_MAX_LINES,
+  countAgentTuiInputLines,
+  buildAgentTuiClearInputForText
 } from '#shared/agent-launch/startup/agent-tui-input-clear'
 
 type NativeChatLaunchDraftSendPlan =
@@ -29,15 +28,19 @@ function planNativeChatLaunchDraftSend(args: {
 
 type NativeChatInputLineSendOptions = {
   clearInput: string | null
-  readInputLine: ReadAgentInputLine
+  readInputLine: () => string | null | undefined
 }
+
+const tooTallToClear = (text: string | null | undefined): boolean =>
+  text != null && countAgentTuiInputLines(text) > AGENT_TUI_CLEAR_MAX_LINES
 
 /** Size the clear to what the agent's input line holds. */
 export function resolveNativeChatInputLineSend(
-  readInputLine: ReadAgentInputLine
+  /** The user's text on the agent's input line: '' when it is empty, null when unreadable. */
+  readInputLine: () => string | null | undefined
 ): NativeChatInputLineSendOptions {
   const draft = readInputLine()
-  if (isTooTallForAgentTuiClear(draft ?? readInputLine({ scrolledPart: true }))) {
+  if (tooTallToClear(draft)) {
     return { clearInput: null, readInputLine }
   }
   return { clearInput: buildAgentTuiClearInputForText(draft), readInputLine }
@@ -48,22 +51,19 @@ export function resolveNativeChatLaunchDraftSend(args: {
   launchDraft: { agent: string; text: string } | null | undefined
   launchDraftResolved: boolean
   agent: string
-  readInputLine: ReadAgentInputLine
+  readInputLine: () => string | null | undefined
 }): { plan: NativeChatLaunchDraftSendPlan; sendOptions: NativeChatInputLineSendOptions } {
   const { launchDraft, launchDraftResolved, agent, readInputLine } = args
   // A resolved prefill no longer owns TUI input; clearing again could erase the user’s replacement.
   const seededText =
     launchDraft && launchDraft.agent === agent && !launchDraftResolved ? launchDraft.text : null
   const plan = planNativeChatLaunchDraftSend({ seededText })
-  if (plan.kind !== 'replace-draft') {
-    return { plan, sendOptions: resolveNativeChatInputLineSend(readInputLine) }
+  const sendOptions = resolveNativeChatInputLineSend(readInputLine)
+  if (plan.kind !== 'replace-draft' || sendOptions.clearInput === null) {
+    return { plan, sendOptions }
   }
-  const draft = readInputLine()
-  const scrolledPart = draft == null ? readInputLine({ scrolledPart: true }) : null
-  // A scrolled box counts wrapped rows, so the seed tells how many lines to clear until it is edited.
-  const edited = scrolledPart != null && !isPartOfAgentTuiSeed(scrolledPart, plan.seededText)
-  const tooTall =
-    isTooTallForAgentTuiClear(plan.seededText) ||
-    isTooTallForAgentTuiClear(edited ? scrolledPart : draft)
-  return { plan, sendOptions: { clearInput: tooTall ? null : plan.clearInput, readInputLine } }
+  if (tooTallToClear(seededText)) {
+    return { plan, sendOptions: { clearInput: null, readInputLine } }
+  }
+  return { plan, sendOptions: { clearInput: plan.clearInput, readInputLine } }
 }

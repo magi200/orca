@@ -1,29 +1,40 @@
 import type { ReactNode } from 'react'
-import { Platform, StyleSheet, Text, type StyleProp, type TextStyle } from 'react-native'
+import { StyleSheet, Text, View, type StyleProp, type TextStyle } from 'react-native'
 
-/** One line that keeps the end of `children` in view and cuts its start, for a path. */
+// One line that keeps the end of `children` in view, cut from the left (the page ignores ellipsizeMode="head"); `after` follows it and is cut on the right.
 export function TailClippedText({
   style,
-  children
+  children,
+  after
 }: {
   style: StyleProp<TextStyle>
   children: ReactNode
+  after?: ReactNode
 }) {
   return (
-    <Text style={[style, styles.line]} numberOfLines={1} ellipsizeMode="head">
-      <Text style={styles.words}>{children}</Text>
-    </Text>
+    <View style={styles.frame}>
+      <View style={styles.tail}>
+        <Text style={[style, styles.line]}>{children}</Text>
+      </View>
+      {after ? <Text style={[style, styles.line]}>{after}</Text> : null}
+    </View>
   )
 }
 
-// A browser cuts only where a line ends, so on the page this one ends on the left.
 const styles = StyleSheet.create({
-  line: Platform.select<TextStyle>({
-    web: { writingDirection: 'rtl', textAlign: 'left' },
-    default: {}
-  }),
-  words: Platform.select<TextStyle & { unicodeBidi?: string }>({
-    web: { writingDirection: 'ltr', unicodeBidi: 'isolate' },
-    default: {}
-  })
+  frame: {
+    flexDirection: 'row',
+    overflow: 'hidden'
+  },
+  // As wide as its line up to the frame; flex-end pushes a longer line's start off the left edge.
+  tail: {
+    flexDirection: 'row',
+    justifyContent: 'flex-end',
+    overflow: 'hidden',
+    maxWidth: '100%',
+    flexShrink: 0
+  },
+  line: {
+    flexShrink: 0
+  }
 })

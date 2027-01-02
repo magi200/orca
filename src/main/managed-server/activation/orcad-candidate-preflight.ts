@@ -2,11 +2,11 @@ import { errorMessage } from '#shared/errors/error-message'
 import {
   OrcadPreflightUnansweredError,
   preflightInstalledOrcad
-} from '../install/launch/orcad-remote-preflight'
+} from '../install/orcad-remote-preflight'
 import { asQuotedError } from './orcad-quoted-error'
 
 type OrcadCandidatePreflightFailure = {
-  // Only loader/ABI preflight failures mark a host unavailable; other failures and unanswered checks retry next connect.
+  // A failed preflight is remembered as host incompatibility; an unanswered one is retried next connect.
   code: 'orcad_candidate_preflight_failed' | 'orcad_candidate_preflight_unanswered'
   failure: string
   quotedError?: Error

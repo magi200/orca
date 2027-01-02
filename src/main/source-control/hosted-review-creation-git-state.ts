@@ -27,10 +27,7 @@ import {
   type PorcelainV1Record
 } from '../git/source-control/status/porcelain-v1-records'
 import { listUntrackedDirectoryFiles } from '../git/source-control/status/status-untracked-directories'
-import {
-  readRecordedDefaultBaseRefViaExec,
-  readUnrecordedDefaultBranchViaExec
-} from '#shared/git/refs/git-default-base-ref'
+import { resolveDefaultBaseRefViaExec } from '#shared/git/refs/git-default-base-ref'
 import { readCachedRemoteVerbose } from '../git/remotes/remote-verbose-cache'
 import { isUnmappedRemoteBranch } from '../git/remotes/unmapped-remote-branch'
 import { getUpstreamStatus } from '../git/source-control/upstream/upstream'
@@ -171,17 +168,8 @@ export async function getDefaultBaseRef(
       return null
     }
   }
-  try {
-    const recorded = await readRecordedDefaultBaseRefViaExec(run)
-    const refName = recorded ?? (await readUnrecordedDefaultBranchViaExec(run))
-    const localBranchName = refName ? normalizeHostedReviewBaseRef(refName) : ''
-    // A guess that names the reviewed branch itself is no base for it.
-    return refName && (recorded || localBranchName !== stripRefPrefix(options.branch))
-      ? { refName, localBranchName }
-      : null
-  } catch {
-    return null
-  }
+  const refName = await resolveDefaultBaseRefViaExec(run)
+  return refName ? { refName, localBranchName: normalizeHostedReviewBaseRef(refName) } : null
 }
 
 async function savedReviewBase(

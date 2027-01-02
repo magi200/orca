@@ -12,8 +12,7 @@ export function MobilePairingPathOption({
   disabled = false,
   positionInSet,
   setSize,
-  optionRef,
-  plain = false
+  optionRef
 }: {
   selected: boolean
   onSelect: () => void
@@ -26,8 +25,6 @@ export function MobilePairingPathOption({
   positionInSet: number
   setSize: number
   optionRef?: (el: HTMLDivElement | null) => void
-  /** No padding or fill, for options that stand free instead of in a framed list. */
-  plain?: boolean
 }): React.JSX.Element {
   return (
     <div
@@ -49,11 +46,11 @@ export function MobilePairingPathOption({
         }
       }}
       className={cn(
-        'flex cursor-pointer items-start gap-3 outline-none transition-colors',
+        'flex cursor-pointer items-start gap-3 px-3 py-2.5 outline-none transition-colors',
         // Match SettingsFormControls focus styling over the selected accent background.
         'focus-visible:bg-accent/50 focus-visible:ring-[3px] focus-visible:ring-ring/50',
         disabled && 'cursor-not-allowed opacity-60',
-        plain ? 'rounded-sm' : ['px-3 py-2.5', selected ? 'bg-accent/40' : 'hover:bg-accent/20']
+        selected ? 'bg-accent/40' : 'hover:bg-accent/20'
       )}
     >
       <span

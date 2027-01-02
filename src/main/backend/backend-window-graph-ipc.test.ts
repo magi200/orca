@@ -397,7 +397,6 @@ describe('backend window-graph lifecycle, runtime status IPC, and profileSaveDel
     })
     const core = createBackendCoreIpcHost()
     const host = installBackendWindowHost({
-      userDataPath: '/profile',
       runtime,
       registrar: core.registrar,
       callHost: async () => null,
@@ -480,7 +479,6 @@ describe('backend window-graph lifecycle, runtime status IPC, and profileSaveDel
       onWindowLifecycle: relays.onWindowLifecycle
     })
     const windowHost = installBackendWindowHost({
-      userDataPath: '/profile',
       runtime,
       registrar: coreHost.registrar,
       callHost,

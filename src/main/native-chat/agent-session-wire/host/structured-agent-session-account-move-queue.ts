@@ -55,7 +55,7 @@ export async function moveTurnState(journal: Journal, turn: MoveTurn, fence: num
   return body.outcome ?? body.state
 }
 
-function containsCards(
+export function containsCards(
   ids: readonly string[] | undefined,
   required: readonly string[] | undefined
 ) {

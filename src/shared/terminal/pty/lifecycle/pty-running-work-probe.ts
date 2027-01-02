@@ -23,7 +23,7 @@ export type PtyRunningWorkProbe = {
 /** Never rejects; unanswered probes stay unverifiable until owning-host evidence arrives. */
 export async function probePtyRunningWorkWithInspection(
   ptyIds: readonly string[],
-  options: { timeoutMs: number; startDeadline?: (act: () => void, ms: number) => () => void },
+  options: { timeoutMs: number },
   inspect: (ptyId: string) => Promise<TerminalProcessInspection>
 ): Promise<PtyRunningWorkProbe[]> {
   if (ptyIds.length === 0) {
@@ -75,21 +75,16 @@ export async function probePtyRunningWorkWithInspection(
     })
   )
 
-  let cancelDeadline: (() => void) | undefined
+  let deadline: ReturnType<typeof setTimeout> | undefined
   try {
     await Promise.race([
       settle,
       new Promise<void>((resolve) => {
-        if (options.startDeadline) {
-          cancelDeadline = options.startDeadline(resolve, options.timeoutMs)
-        } else {
-          const deadline = setTimeout(resolve, options.timeoutMs)
-          cancelDeadline = () => clearTimeout(deadline)
-        }
+        deadline = setTimeout(resolve, options.timeoutMs)
       })
     ])
   } finally {
-    cancelDeadline?.()
+    clearTimeout(deadline)
   }
   return probes
 }

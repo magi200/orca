@@ -17,11 +17,10 @@ const SPAWN_TIMEOUT_MS = 10_000
 
 // Share the telemetry failure taxonomy so resolve sites and schema cannot drift.
 export type HydrationResult =
-  | { ok: true; segments: string[]; rawPath?: string; failureReason: 'none' }
+  | { ok: true; segments: string[]; failureReason: 'none' }
   | {
       ok: false
       segments: []
-      rawPath?: string
       failureReason: Exclude<ShellHydrationFailureReason, 'none'>
     }
 
@@ -195,13 +194,13 @@ function spawnShellAndReadPath(shell: string): Promise<HydrationResult> {
       if (process.platform === 'win32' || !stdout.includes(SHELL_PATH_DELIMITER, unseen)) {
         return
       }
-      const captured = parseCapturedPath(stdout, probe.pathDelimiter)
-      if (captured.segments.length > 0) {
+      const segments = parseCapturedPath(stdout, probe.pathDelimiter)
+      if (segments.length > 0) {
         // Programs the rc started can hold the pipe; the time limit still ends those left by then.
         settled = true
         timer.unref()
         lifetime.unref()
-        resolve({ ...captured, ok: true, failureReason: 'none' })
+        resolve({ segments, ok: true, failureReason: 'none' })
       }
     }
 
@@ -211,12 +210,12 @@ function spawnShellAndReadPath(shell: string): Promise<HydrationResult> {
 
     const onClose = (): void => {
       stdout += decoder.end()
-      const captured = parseCapturedPath(stdout, probe.pathDelimiter)
-      if (captured.segments.length === 0) {
-        finish({ ...captured, segments: [], ok: false, failureReason: 'empty_path' })
+      const segments = parseCapturedPath(stdout, probe.pathDelimiter)
+      if (segments.length === 0) {
+        finish({ segments: [], ok: false, failureReason: 'empty_path' })
         return
       }
-      finish({ ...captured, ok: true, failureReason: 'none' })
+      finish({ segments, ok: true, failureReason: 'none' })
     }
 
     child.stdout?.on('data', onStdoutData)
@@ -232,7 +231,7 @@ type HydrateOptions = {
   force?: ShellPathForce
   /** Override for tests — defaults to running `spawn` against the real shell. */
   spawner?: (shell: string) => Promise<HydrationResult>
-  /** Override for tests — defaults to `resolveProfileLoadingShell()`. */
+  /** Override for tests — defaults to `pickShell()`. */
   shellOverride?: string | null
 }
 

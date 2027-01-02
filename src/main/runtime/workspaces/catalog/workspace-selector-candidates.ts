@@ -180,9 +180,6 @@ function choiceLines(choices: readonly WorkspaceSelectorChoice[]): string[] {
   )
 }
 
-/** How the refusal below starts, for callers that only hold its text. */
-export const DUPLICATE_FOLDER_ID_MESSAGE_START = 'Folder workspace id "'
-
 /** Refuses a folder id that more than one folder workspace claims; nothing can name one copy. */
 export function assertUniqueFolderWorkspaceId(
   catalog: FolderCatalog,
@@ -205,7 +202,7 @@ export function assertUniqueFolderWorkspaceId(
   const repair = `Remove one of these folder workspaces in the Orca app and add its folder again so it gets its own id.`
   throw new WorkspaceSelectorAmbiguousError(
     [
-      `${DUPLICATE_FOLDER_ID_MESSAGE_START}${folderId}" belongs to ${rows.length} folder workspaces in this Orca, so no selector can name one of them:`,
+      `Folder workspace id "${folderId}" belongs to ${rows.length} folder workspaces in this Orca, so no selector can name one of them:`,
       ...choiceLines(candidates),
       `${outcome} ${repair}`
     ].join('\n'),

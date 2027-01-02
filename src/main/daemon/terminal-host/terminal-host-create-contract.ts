@@ -24,7 +24,6 @@ export type CreateOrAttachOptions = {
   command?: string
   startupNotice?: string
   startupCommandDelivery?: StartupCommandDelivery
-  userWroteCommand?: true
   launchAgent?: TuiAgent
   /** Missing ownership is not permission to create during stable-pane adoption. */
   attachOnly?: boolean

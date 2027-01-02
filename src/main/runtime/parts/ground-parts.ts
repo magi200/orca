@@ -32,7 +32,6 @@ export function createGroundParts(
     service,
     inputs,
     window,
-    ptyHost: later.ptyHost,
     records: later.records,
     events: later.events,
     agents: later.agents,

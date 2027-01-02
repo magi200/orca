@@ -143,7 +143,7 @@ export function projectWithCurrentSourceRepoIds(
     : { ...project, sourceRepoIds }
 }
 
-export function getHostRepo(
+function getHostRepo(
   project: Project,
   reposById: ReadonlyMap<string, readonly Repo[]>,
   hostId: string

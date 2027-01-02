@@ -24,7 +24,6 @@ import {
 } from '../../launch/daemon-replacement-preflight'
 import * as launcher from '../../launch/daemon-out-of-process-launcher'
 import { getDaemonRuntimeDir } from '../../launch/daemon-launch-paths'
-import { noteSilentDaemonKept } from '../../launch/silent-daemon'
 import {
   DaemonSpawner,
   getDaemonPidPath,
@@ -423,12 +422,12 @@ it('answers a restart asked for during the startup launch once that launch ended
   const failed = { success: false, reason: 'failed' }
   using _errors = vi.spyOn(console, 'error').mockImplementation(() => {})
   try {
-    await expect(createDaemonRestartHandler(async () => {}).restart(null)).resolves.toEqual(failed)
+    await expect(createDaemonRestartHandler(async () => {})(null)).resolves.toEqual(failed)
 
     const startup = initDaemonPtyProvider()
     await reached.promise
     const settled = Promise.withResolvers<void>()
-    const { restart } = createDaemonRestartHandler(() => settled.promise)
+    const restart = createDaemonRestartHandler(() => settled.promise)
     const first = restart(null)
     gate.resolve()
     await startup
@@ -449,16 +448,10 @@ it('answers a restart asked for during the startup launch once that launch ended
 it.each([
   ['silent', 'createServer(() => {}).listen(process.argv[2], ready)'],
   ['unreachable', 'createServer(() => {}).listen(0, ready)'],
-  ['non-accepting', 'createServer(() => {}).listen(process.argv[2], ready)', true],
-  [
-    'silent (beside an older one)',
-    'createServer(() => {}).listen(process.argv[2], ready)',
-    false,
-    true
-  ]
+  ['non-accepting', 'createServer(() => {}).listen(process.argv[2], ready)', true]
 ])(
   'asks before replacing a %s daemon that startup kept, then replaces it',
-  async (_, listen, holdsConnects = false, isBesideOlder = false) => {
+  async (_, listen, holdsConnects = false) => {
     const fallback = getLocalPtyProvider()
     const dir = getDaemonRuntimeDir()
     const servers: DaemonServer[] = []
@@ -520,15 +513,6 @@ it.each([
         getDaemonPidPath(dir),
         JSON.stringify({ pid: silent.pid, startedAtMs, launchNonce })
       )
-      if (isBesideOlder) {
-        const older = await adoptOnlyOlder(servers)
-        noteSilentDaemonKept({ pid: silent.pid!, startedAtMs, launchNonce })
-        const { confirmSilent, restart } = createDaemonRestartHandler()
-        await expect(restart(null, confirmSilent()!)).resolves.toEqual({ success: true })
-        expect(isRunning()).toBe(false)
-        await expectSessionAlive(older)
-        return
-      }
       registerDeferredDaemonProviderInitializer((ctx) => initDaemonPtyProvider(ctx.signal, ctx))
       const asked = await restartDaemon()
       expect(asked).toMatchObject({ status: 'confirmation-required', adopted: { launchNonce } })
@@ -548,48 +532,6 @@ it.each([
   },
   60_000
 )
-
-it('asks again, and stops nothing, when a daemon confirmed as silent answers beside an older one', async () => {
-  const fallback = getLocalPtyProvider()
-  const servers: DaemonServer[] = []
-  using _launch = vi.spyOn(launcher, 'createOutOfProcessLauncher').mockImplementation(() => () => {
-    throw new DaemonEndpointOwnershipError('The running daemon did not answer')
-  })
-  try {
-    await serveDaemon(servers, PROTOCOL_VERSION, 'recovered')
-    const recovered = await openSession(PROTOCOL_VERSION)
-    await adoptOnlyOlder(servers)
-    noteSilentDaemonKept(recovered.getDaemonIdentity()!)
-    const { confirmSilent, restart } = createDaemonRestartHandler()
-    expect(await restart(null, confirmSilent()!)).toMatchObject({ reason: 'confirmation-required' })
-    await expectSessionAlive(recovered)
-  } finally {
-    await shutdownDaemon()
-    setLocalPtyProvider(fallback)
-    await Promise.all(servers.map((server) => server.shutdown()))
-  }
-})
-
-async function openSession(protocolVersion: number): Promise<DaemonClient> {
-  const socketPath = getDaemonSocketPath(getDaemonRuntimeDir(), protocolVersion)
-  const tokenPath = getDaemonTokenPath(getDaemonRuntimeDir(), protocolVersion)
-  const client = new DaemonClient({ protocolVersion, socketPath, tokenPath })
-  await client.ensureConnected()
-  await client.request('createOrAttach', { sessionId: 'kept', cols: 80, rows: 24 })
-  return client
-}
-
-async function adoptOnlyOlder(servers: DaemonServer[]): Promise<DaemonClient> {
-  await serveDaemon(servers, PROTOCOL_VERSION - 1, 'older')
-  const older = await openSession(PROTOCOL_VERSION - 1)
-  await initDaemonPtyProvider(undefined, { onOnlyOlderDaemonsAdopted: () => {} })
-  return older
-}
-
-async function expectSessionAlive(client: DaemonClient): Promise<void> {
-  const sessions = [{ sessionId: 'kept', isAlive: true }]
-  await expect(client.request('listSessions', undefined)).resolves.toMatchObject({ sessions })
-}
 
 async function serveDaemon(
   servers: DaemonServer[],
@@ -613,6 +555,7 @@ async function serveDaemon(
 
 it('keeps an older daemon terminal attached when the current daemon fails to start', async () => {
   const fallback = getLocalPtyProvider()
+  const dir = getDaemonRuntimeDir()
   const servers: DaemonServer[] = []
   let failing = true
   const launch = vi
@@ -624,7 +567,12 @@ it('keeps an older daemon terminal attached when the current daemon fails to sta
       await serveDaemon(servers, PROTOCOL_VERSION, launchNonce!)
       return { launchNonce, inheritedSessions: true, shutdown: () => servers.at(-1)!.shutdown() }
     })
-  const session = { sessionId: 'kept', cols: 80, rows: 24 }
+  const session = { sessionId: 'older-session', cols: 80, rows: 24 }
+  const client = new DaemonClient({
+    protocolVersion: PROTOCOL_VERSION - 1,
+    socketPath: getDaemonSocketPath(dir, PROTOCOL_VERSION - 1),
+    tokenPath: getDaemonTokenPath(dir, PROTOCOL_VERSION - 1)
+  })
   const failures: unknown[] = []
   const onOnlyOlderDaemonsAdopted = (error: unknown) => void failures.push(error)
   try {
@@ -632,7 +580,8 @@ it('keeps an older daemon terminal attached when the current daemon fails to sta
       'protocol-mismatch'
     )
     await serveDaemon(servers, PROTOCOL_VERSION - 1, 'older')
-    await openSession(PROTOCOL_VERSION - 1)
+    await client.ensureConnected()
+    await client.request('createOrAttach', session)
 
     await initDaemonPtyProvider(undefined, { onOnlyOlderDaemonsAdopted })
     expect(failures).toEqual([new Error('protocol-mismatch')])
@@ -641,7 +590,7 @@ it('keeps an older daemon terminal attached when the current daemon fails to sta
       throw new Error('Expected the older daemon to be adopted alone')
     }
     await expect(provider.spawn({ ...session, attachOnly: true })).resolves.toMatchObject({
-      id: 'kept',
+      id: 'older-session',
       isReattach: true
     })
     // The daemon that never answered may run others: this list must not authorize cleanup.
@@ -650,8 +599,9 @@ it('keeps an older daemon terminal attached when the current daemon fails to sta
     failing = false
     await expect(restartDaemon()).resolves.toMatchObject({ status: 'confirmation-required' })
     await expect(provider.recoverFreshSpawnRouting()).resolves.toBe(true)
-    await expect(listLiveDaemonPtyIds()).resolves.toEqual(['kept'])
+    await expect(listLiveDaemonPtyIds()).resolves.toEqual(['older-session'])
   } finally {
+    client.disconnect()
     launch.mockRestore()
     await shutdownDaemon()
     setLocalPtyProvider(fallback)

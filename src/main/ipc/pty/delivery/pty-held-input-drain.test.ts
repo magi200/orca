@@ -7,7 +7,6 @@ import { disposePtyIpc } from '../register-handlers'
 import { getLocalPtyProvider, setLocalPtyProvider } from '../../../providers/pty/registry'
 import { ptyIncarnationById, ptyOwnership } from '../../../providers/pty/ownership-state'
 import { disposeActivePtyWindowHolders, movePtyToWindow } from './pty-window-holder'
-import { createPtyWriteInput } from './write-input'
 import { FakeWindow, setupHarness } from './pty-window-holder-test-harness'
 
 describe('pty-held-input-drain', () => {
@@ -49,7 +48,7 @@ describe('pty-held-input-drain', () => {
         }
       }
     } as unknown as OrcaRuntimeService
-    const { fakeProvider, session } = setupHarness([windowB], { runtime })
+    const { fakeProvider } = setupHarness([windowB], { runtime })
     ptyOwnership.set('pty-1', LOCAL_EXECUTION_HOST_ID)
     ptyOwnership.set('pty-2', LOCAL_EXECUTION_HOST_ID)
 
@@ -148,14 +147,6 @@ describe('pty-held-input-drain', () => {
       ).toBe(true)
       inputPaused = false
       expect(pausedSettlements).toEqual([false])
-
-      fakeProvider.provider.writeNumbered = () => undefined
-      const { writeNumbered } = createPtyWriteInput(session)
-      const key = { id: 'pty-1', data: '\x03', stream: 'owner', shell: 's', seq: 1 }
-      const resend = () => writeNumbered({ ...key, inputKind: 'driving', resumed: true }, () => {})
-      resend()
-      resend()
-      expect(recordedInputs.filter((input) => input.data === '\x03')).toHaveLength(1)
     } finally {
       warnSpy.mockRestore()
     }

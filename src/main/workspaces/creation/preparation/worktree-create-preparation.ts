@@ -46,8 +46,7 @@ import {
   getLocalProjectWorktreeGitOptions,
   getWorktreeCreationMirrorDistro
 } from '../../execution-host/project-runtime-git-options'
-import { getWorktreePathSettings } from '../../paths/worktree-logic'
-import { resolveCreateWorkspaceRoot } from '../create-workspace-root'
+import { computeWorkspaceRootAsync, getWorktreePathSettings } from '../../paths/worktree-logic'
 import {
   recordPreparationConsume,
   resetPreparationConsumeHistoryForTests
@@ -109,8 +108,8 @@ async function prepareWorktreeCreateInBackground(
   // Resolve WSL homes asynchronously with createLocalWorktree's mirror distro and root key.
   const mirrorDistro = getWorktreeCreationMirrorDistro(store, repo)
   const [workspaceRoot, canonicalBase, hasBranchInclude] = await Promise.all([
-    resolveCreateWorkspaceRoot(
-      repo,
+    computeWorkspaceRootAsync(
+      repo.path,
       getWorktreePathSettings(repo, store.getSettings(), mirrorDistro)
     ),
     canonicalBaseRef(repo.path, baseBranch, options),

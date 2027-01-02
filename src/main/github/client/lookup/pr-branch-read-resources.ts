@@ -12,7 +12,7 @@ import type { prBranchReadKeys } from './pr-read-identity'
  * start of the newest one, and failures a retry still owes, each with what a newer start retires.
  * It lives until none of those remain.
  */
-type PRBranchReadResource = {
+export type PRBranchReadResource = {
   probes: CoalescedProbes<PRBranchReadResult>
   running: number
   latestStart: number
@@ -90,7 +90,7 @@ export type PRBranchReadRequest = Pick<
 > &
   Partial<Pick<GitHubPRRefreshCandidate, 'connectionId' | 'linkedPRNumber' | 'linkedPRUrl'>>
 
-type PRBranchReadCompletion = (
+export type PRBranchReadCompletion = (
   outcome: PRRefreshOutcome,
   producer: PRBranchReadProducer,
   prepared: PreparedPRBranchRead,

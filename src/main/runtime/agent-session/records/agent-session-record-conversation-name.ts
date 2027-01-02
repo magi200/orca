@@ -13,14 +13,10 @@ export function setAgentSessionRecordConversationName(
   now: number
 ): AgentSessionRecord {
   const normalized = name === null ? null : normalizeAgentSessionConversationName(name)
-  if (
-    (record.conversationName ?? null) === normalized &&
-    record.conversationNameSource === undefined
-  ) {
+  if ((record.conversationName ?? null) === normalized) {
     return record
   }
   const next = { ...record, updatedAt: now }
-  delete next.conversationNameSource
   if (normalized === null) {
     delete next.conversationName
     return next
@@ -145,6 +141,5 @@ export type CompareAndSetConversationName = (
   sessionId: string,
   name: string | null,
   expected?: string | null,
-  contextId?: string | null,
-  options?: { allowUserSource?: boolean; expectedUserNameVersion?: number }
+  contextId?: string | null
 ) => Promise<AgentSessionRecord | null>

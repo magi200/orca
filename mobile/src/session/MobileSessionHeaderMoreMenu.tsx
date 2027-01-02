@@ -6,7 +6,6 @@ import {
   Columns2,
   Copy,
   FileText,
-  PanelLeftOpen,
   Pencil,
   RefreshCw,
   RotateCw,
@@ -55,8 +54,6 @@ type Props = {
   tabs: readonly MobileSessionTabSummary[]
   anchorRef: RefObject<HostInstance | null>
   align?: 'end' | 'center'
-  /** Opens the tabs sidebar, where the bar shows no button for it. */
-  onShowTabs?: () => void
 }
 
 export type MobileSessionHeaderMoreMenuController = Pick<
@@ -85,13 +82,7 @@ export type MobileSessionHeaderMoreMenuController = Pick<
   SessionThreadScope
 
 /** The header's one menu, from ⋯ or the title: this tab's actions, the workspace's, then Close. */
-export function MobileSessionHeaderMoreMenu({
-  controller,
-  tabs,
-  anchorRef,
-  align,
-  onShowTabs
-}: Props) {
+export function MobileSessionHeaderMoreMenu({ controller, tabs, anchorRef, align }: Props) {
   const colors = useMobileColors()
   const t = useMobileTranslation()
   const hostUpdateLine = useHostUpdateToast().message
@@ -165,17 +156,6 @@ export function MobileSessionHeaderMoreMenu({
       : null
   // Files, Source control and Checks live in the tabs sidebar.
   const workspace: ActionSheetAction[] = [
-    ...(onShowTabs
-      ? [
-          {
-            id: 'tabs',
-            label: t('session.header.tabsAndFiles', 'Tabs and files'),
-            icon: PanelLeftOpen,
-            closeBeforePress: true,
-            onPress: onShowTabs
-          }
-        ]
-      : []),
     ...(showAgentSessionHistoryAction
       ? [
           {
@@ -326,10 +306,7 @@ export function MobileSessionHeaderMoreMenu({
             onPress: () =>
               tab.type === 'markdown'
                 ? controller.markdownActions.discardMarkdownLocalContent(tab)
-                : void controller.documentReaders.readFileTab(tab, true, {
-                    // Offline, a remount would trade a playable preview for an error.
-                    refreshMedia: controller.connection.connState === 'connected'
-                  })
+                : void controller.documentReaders.readFileTab(tab, true)
           }
         ]
       }

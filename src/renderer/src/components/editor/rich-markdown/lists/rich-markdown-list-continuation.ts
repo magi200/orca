@@ -23,12 +23,7 @@ function getEmptyListItemContext(editor: Editor): {
 
   let listItemDepth = -1
   for (let depth = $from.depth - 1; depth >= 0; depth -= 1) {
-    const name = $from.node(depth).type.name
-    // The nearest item decides: acting on an outer item would delete the task's own paragraph.
-    if (name === 'taskItem') {
-      return null
-    }
-    if (name === 'listItem') {
+    if ($from.node(depth).type.name === 'listItem') {
       listItemDepth = depth
       break
     }

@@ -2,8 +2,6 @@
 import type { AutomationTriggeredBy } from '#shared/bots/access/bot-acts-for'
 import type { AutomationRunMessage } from '#shared/automations/automation-run-message'
 import type { BotRunSend } from './bot-run-turn-watch'
-import type { AgentSessionJournal } from '../../native-chat/agent-session-journal/store/journal-store'
-import type { StructuredSessionTurn } from '../../runtime/orchestration/turn-delivery/send-agent-turn'
 import { agentSessionSendBodyFingerprint } from '#shared/agent-session/requests/structured-agent-session-send-mutation'
 import type { AgentJournalMessageItem } from '#shared/agent-session/journal/agent-session-journal-types'
 import type { StructuredAgentSessionFirstMessage } from '#shared/agent-session/lifecycle/operations/structured-agent-session-create'
@@ -22,9 +20,8 @@ export type BotRunFields = {
   messageId?: string
   /** Asked synchronously right before the prompt is sent; false withdraws it. */
   beforeDelivery?: () => boolean
-  /** The chat's journal took the prompt, so it runs even if the run's launch limit ends now. That
-   *  journal is passed while the send holds the chat's lane. The promise never rejects. */
-  admitted?: (send: BotRunSend, journal?: AgentSessionJournal) => void | Promise<void>
+  /** The chat's journal took the prompt, so it runs even if the run's launch limit ends now. */
+  admitted?: (send: BotRunSend) => void
 }
 
 /** Every send of a run's prompt asks this last: a withdrawn run (it already failed) sends nothing. */
@@ -44,21 +41,18 @@ export function botRunAdmission(
   sessionId: string,
   clientMessageId: string,
   body: Parameters<typeof agentSessionSendBodyFingerprint>[1]
-): Pick<StructuredSessionTurn, 'admitting' | 'admitted'> {
+): { admitting?: () => void; admitted?: () => void } {
   const admitted = run?.admitted
   return {
     ...(run?.beforeDelivery ? { admitting: stillWanted } : {}),
     ...(admitted
       ? {
-          admitted: (journal) =>
-            admitted(
-              {
-                sessionId,
-                clientMessageId,
-                fingerprint: agentSessionSendBodyFingerprint(sessionId, body)
-              },
-              journal
-            )
+          admitted: () =>
+            admitted({
+              sessionId,
+              clientMessageId,
+              fingerprint: agentSessionSendBodyFingerprint(sessionId, body)
+            })
         }
       : {})
   }

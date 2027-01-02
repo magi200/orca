@@ -19,8 +19,7 @@ export type AcpDiscoveryConnection = Pick<
   | 'onExit'
   | 'rootVerdict'
   | 'lastCloseResult'
-> &
-  Partial<Pick<AcpAgentConnection, 'pid' | 'spawned'>>
+>
 
 /** Cancellation stops ownership waits; continuations must still check before effects. */
 export async function awaitAcpDiscovery<T>(work: Promise<T>, signal: AbortSignal): Promise<T> {

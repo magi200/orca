@@ -28,17 +28,6 @@ import {
 } from './work-item-fetch'
 import { fetchWorkItemPreview } from './work-item-preview'
 
-function classifyLookupFailure(stderr: string): string {
-  // A deleted issue. No fallback: a fork's PR with its number is another item.
-  if (/http 410/i.test(stderr)) {
-    return 'gone'
-  }
-  // gh's words for a repo with no remote, or none on a host it is signed in to.
-  return /known GitHub host|no git remotes found/i.test(stderr)
-    ? 'not_github'
-    : classifyGhError(stderr).type
-}
-
 export async function getWorkItem(
   repoPath: string,
   number: number,
@@ -168,7 +157,7 @@ export async function getWorkItemWithRepository(
     } catch (err) {
       if (rejectOnFailure) {
         const stderr = extractExecError(err).stderr || (err instanceof Error ? err.message : '')
-        const failure = classifyLookupFailure(stderr)
+        const failure = classifyGhError(stderr).type
         if (failure !== 'not_found') {
           throw new Error(`GitHub lookup failed: ${failure}`)
         }

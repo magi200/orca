@@ -18,9 +18,7 @@ import { intlLocaleFor } from '../../i18n/ui-intl-locale'
 import { useMobileTranslation, useMobileUiLocale } from '../../i18n/use-mobile-translation'
 import { MobileAgentIcon } from '../../components/icons/MobileAgentIcon'
 import { LIST_ROW_PADDING } from '../../components/list/ListGroup'
-import { LitRow } from '../../components/list/LitRow'
-import { useMobileTuiAgentLabel } from '../../agents/use-mobile-tui-agent-label'
-import { useAutomationBeside } from '../../navigation/open-beside'
+import { mobileTuiAgentLabel } from '../../agents/mobile-tui-agents'
 import { spacing } from '../../theme/mobile-theme'
 import { themedStyleSheet, useThemedStyles } from '../../theme/themed-styles'
 import { useMobileColors } from '../../theme/use-mobile-color-scheme'
@@ -43,17 +41,13 @@ export const MobileHomeAutomationRow = memo(function MobileHomeAutomationRow(pro
   const t = useMobileTranslation()
   const intlLocale = intlLocaleFor(useMobileUiLocale())
   const { automation } = props.row
-  const agentName = useMobileTuiAgentLabel(automation.agentId)
-  const lit = useAutomationBeside() === automation.id
   const { subtitle, orphan } = automationRowSubtitle(props.row, props.project, t, intlLocale)
   return (
     // Siblings, not nested, so screen readers reach the switch apart from the row.
     <View>
-      {lit ? <LitRow onGroup /> : null}
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={`${automation.name}, ${agentName}, ${subtitle}`}
-        aria-current={lit || undefined}
+        accessibilityLabel={`${automation.name}, ${mobileTuiAgentLabel(automation.agentId)}, ${subtitle}`}
         onPress={() => props.onOpen(automation.id)}
         style={({ pressed }) => [list.row, styles.besideSwitch, pressed && list.rowPressed]}
       >
@@ -97,7 +91,6 @@ export const MobileHomeAutomationRunRow = memo(function MobileHomeAutomationRunR
   const t = useMobileTranslation()
   const intlLocale = intlLocaleFor(useMobileUiLocale())
   const { run } = props
-  const lit = useAutomationBeside() === run.id
   const status = automationRunStatusLabel(run.status, t)
   const reason = automationRunErrorText(run, t)
   return (
@@ -108,11 +101,9 @@ export const MobileHomeAutomationRunRow = memo(function MobileHomeAutomationRunR
         status,
         date: automationDate(run.scheduledFor, t, intlLocale)
       })}
-      aria-current={lit || undefined}
       onPress={() => props.onOpen(run.automationId, run.id)}
       style={({ pressed }) => [list.row, pressed && list.rowPressed]}
     >
-      {lit ? <LitRow onGroup /> : null}
       <View style={list.status}>
         <AgentSpinner status={runSpinnerStatus(run)} />
       </View>

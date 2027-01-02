@@ -22,7 +22,10 @@ import { BrowserPageAnnotationTray } from './browser-page-annotation-tray'
 import { BrowserPageGrabToast } from './grab/browser-page-grab-toast'
 import type { BrowserAnnotationDraft } from './delivery/pending-browser-annotation-card'
 import { BrowserAnnotateSelectionOverlays } from './browser-annotate-selection-overlays'
-import { useBrowserAnnotationDrafts } from './delivery/use-browser-annotation-drafts'
+import {
+  browserAnnotationDraftKey,
+  useBrowserAnnotationDrafts
+} from './delivery/use-browser-annotation-drafts'
 import type { useBrowserPageAnnotationSend } from './delivery/use-browser-page-annotation-send'
 import type { useBrowserPageGrabAnnotations } from './grab/use-browser-page-grab-annotations'
 import { BrowserAnnotateToolPalette } from './palette/BrowserAnnotateToolPalette'
@@ -116,22 +119,22 @@ export function BrowserGuestAnnotateOverlays({
   } = annotationSend
 
   const activeTool = toolSwitch?.activeTool ?? null
-  const notesPageId = toolSwitch?.toolTargetId ?? grab.browserPageId ?? ''
-  const documentOwner = toolSwitch?.drawOwner ?? notesPageId
+  const pendingDraftKey = pendingAnnotationPayload
+    ? browserAnnotationDraftKey(pendingAnnotationPayload)
+    : null
   const drafts = useBrowserAnnotationDrafts(
     toolSwitch,
     currentUrl,
-    `${worktreeId}\n${documentOwner}`,
-    pendingAnnotationPayload,
+    pendingDraftKey,
     selectedPayloads,
     grab.cancelledByNavigation || !canPickElements
   )
-  const { pendingDraftKey, carryDraft } = drafts
   if (activeTool !== 'annotate' && notesOpen) {
     setNotesOpen(false)
   }
   // Esc closes an open list first (from the palette, the list or the page) and hands focus back to the chip;
   // the next Esc leaves the mode. The picker asks this interceptor before exiting.
+  const notesPageId = toolSwitch?.toolTargetId ?? grab.browserPageId ?? ''
   useAnnotateKeyPage({
     pageId: notesPageId,
     containerRef,
@@ -163,7 +166,7 @@ export function BrowserGuestAnnotateOverlays({
     grab,
     grabIntent,
     activeTool,
-    owner: documentOwner,
+    owner: toolSwitch?.drawOwner ?? notesPageId,
     pageId: notesPageId,
     currentUrl
   })
@@ -332,10 +335,6 @@ export function BrowserGuestAnnotateOverlays({
         initialDraft={drafts.get(pendingDraftKey)}
         onDraftChange={onPendingDraftChange}
         onClearDraft={drafts.remove}
-        onPickMore={() => {
-          carryDraft(drafts.get(pendingDraftKey) ? pendingDraftKey : null)
-          grabAnnotations.handlePickMoreElements()
-        }}
       />
       {browserAnnotations.length > 0 && (activeTool === null || notesOpen) ? (
         <BrowserPageAnnotationTray

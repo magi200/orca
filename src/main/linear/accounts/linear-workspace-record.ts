@@ -1,14 +1,7 @@
 import type { LinearWorkspace, LinearWorkspaceSelection } from '#shared/linear/workspace-types'
 
-/** apiKeyRefused: a restart must still know not to try the key before the login. keyName and loginName:
- *  whose each credential is, as displayName is whoever was read last. loginEnded: Linear ended the
- *  login for good, so it is gone without anyone having signed out. */
-export type StoredLinearWorkspace = LinearWorkspace & {
-  apiKeyRefused?: true
-  keyName?: string
-  loginName?: string
-  loginEnded?: true
-}
+/** apiKeyRefused: a restart must still know not to try the key before the login. */
+export type StoredLinearWorkspace = LinearWorkspace & { apiKeyRefused?: true }
 
 export type LinearWorkspaceFile = {
   version: 1
@@ -46,10 +39,7 @@ export function normalizeWorkspace(input: unknown): StoredLinearWorkspace | null
       typeof record.credentialRevision === 'number' && Number.isFinite(record.credentialRevision)
         ? record.credentialRevision
         : undefined,
-    apiKeyRefused: record.apiKeyRefused === true ? true : undefined,
-    keyName: typeof record.keyName === 'string' ? record.keyName : undefined,
-    loginName: typeof record.loginName === 'string' ? record.loginName : undefined,
-    loginEnded: record.loginEnded === true ? true : undefined
+    apiKeyRefused: record.apiKeyRefused === true ? true : undefined
   }
 }
 

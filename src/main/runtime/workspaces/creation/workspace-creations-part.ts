@@ -117,10 +117,7 @@ export class WorkspaceCreationsPart implements WorkspaceCreations {
     args: Parameters<typeof provisionWorktreeTerminals>[1],
     createdWorktree?: Worktree
   ): Promise<{ setupSpawned: boolean; setupTerminalHandle: string | null; failed?: true }> {
-    return provisionWorktreeTerminals(
-      this.terminalProvisioningHost(createdWorktree, args.onProvisionedTerminal),
-      args
-    )
+    return provisionWorktreeTerminals(this.terminalProvisioningHost(createdWorktree), args)
   }
 
   waitForSetupTerminalCompletion(
@@ -158,18 +155,12 @@ export class WorkspaceCreationsPart implements WorkspaceCreations {
     )
   }
 
-  private terminalProvisioningHost(
-    createdWorktree?: Worktree,
-    onProvisionedTerminal?: (handle: string) => void
-  ): WorktreeTerminalProvisioningHost {
+  private terminalProvisioningHost(createdWorktree?: Worktree): WorktreeTerminalProvisioningHost {
     const { host, records, ptyHost, launches, workers, workspaces } = this.deps
     return {
       canSpawn: () => Boolean(ptyHost.ptyController?.spawn),
-      createTerminal: async (selector, options) => {
-        const terminal = await launches.createTerminal(selector, options, createdWorktree)
-        onProvisionedTerminal?.(terminal.handle)
-        return terminal
-      },
+      createTerminal: (selector, options) =>
+        launches.createTerminal(selector, options, createdWorktree),
       setTabTitle: (handle, title) => workspaces.provisionedTabs.setTitle(handle, title),
       setTabColor: (handle, color) => workspaces.provisionedTabs.setColor(handle, color),
       getSetupTerminalTitle: () => host.inputs.getSetupTerminalTitle(),

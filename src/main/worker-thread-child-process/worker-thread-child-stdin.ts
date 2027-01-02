@@ -47,8 +47,6 @@ export class WorkerThreadChildStdin extends EventEmitter {
 
 /** Main-thread stand-in for a piped ChildProcess whose real process lives on the worker. */
 export class WorkerThreadChildProcess extends EventEmitter {
-  readonly ready: Promise<void>
-  private readonly resolveReady: () => void
   ownedGroupStopping = false
   ownedGroupTerminated = false
   ownedGroupStopUnverified = false
@@ -67,9 +65,6 @@ export class WorkerThreadChildProcess extends EventEmitter {
     private readonly send: SendWorkerChildRequest
   ) {
     super()
-    const ready = Promise.withResolvers<void>()
-    this.ready = ready.promise
-    this.resolveReady = ready.resolve
     this.stdin = new WorkerThreadChildStdin(id, send)
   }
 
@@ -119,7 +114,6 @@ export class WorkerThreadChildProcess extends EventEmitter {
       case 'spawn':
         this.pid = event.pid
         this.creationTimeMs = event.creationTimeMs
-        this.resolveReady()
         this.emit('spawn')
         return
       case 'stdout':
@@ -141,7 +135,6 @@ export class WorkerThreadChildProcess extends EventEmitter {
         this.emitErrorIfObserved(event.error)
         return
       case 'spawn-error':
-        this.resolveReady()
         this.emit('group-terminated')
         this.emitErrorIfObserved(event.error)
         this.receive({ type: 'exit', id: this.id, code: SPAWN_FAILED_EXIT_CODE, signal: null })
@@ -154,7 +147,6 @@ export class WorkerThreadChildProcess extends EventEmitter {
         return
       case 'close':
         this.closed = true
-        this.resolveReady()
         this.emit('close', event.code, event.signal)
     }
   }

@@ -18,7 +18,6 @@ import {
   DEFAULT_LEFT_SIDEBAR_TINT_OPACITY
 } from '../sidebar-list/appearance/left-sidebar-appearance'
 import { DEFAULT_SOURCE_CONTROL_GROUP_ORDER } from '../source-control/listing/source-control-group-order'
-import { DECLARED_DEFAULTS } from './declared-settings'
 import { DESKTOP_TERMINAL_SCROLLBACK_ROWS_DEFAULT } from '../terminal/replay/terminal-scrollback-policy'
 import { NESTED_WORKER_MAX_DEPTH_DEFAULT } from '../orchestration/workers/nested-worker-depth'
 import { getDefaultWorkspaceCleanupRules } from '../workspace-cleanup/workspace-cleanup-policy'
@@ -115,7 +114,7 @@ export function buildDefaultSettings(args: {
     terminalInactivePaneOpacity: args.terminalInactivePaneOpacity,
     terminalActivePaneOpacity: 1,
     terminalPaneOpacityTransitionMs: 140,
-    terminalAnimateSplits: true,
+    terminalAnimateSplits: false,
     terminalEqualizeSplits: true,
     terminalDividerThicknessPx: 3,
     // Why: Windows paste-on-right-click matches native convention; macOS/Linux keep right-click for the context menu.
@@ -198,7 +197,10 @@ export function buildDefaultSettings(args: {
     diffDefaultView: 'inline',
     diffGuessFileEncoding: true,
     diffFileEncoding: 'utf8',
-    ...DECLARED_DEFAULTS,
+    diffWordWrap: false,
+    diffShowWhitespace: false,
+    diffCollapseUnchangedRegions: false,
+    combinedDiffFileTreeVisibleByDefault: false,
     prBotAuthorOverrides: [],
     promptCacheTimerEnabled: false,
     promptCacheTtlMs: 300_000,
@@ -265,6 +267,7 @@ export function buildDefaultSettings(args: {
     claudeSubagentNavigationEnabled: true,
     agentWorkspaceTrustEnabled: true,
     agentWorkspaceTrustExistingReposMigrated: true,
+    codexTerminalServerIsolation: true,
     codexSharedServerWarning: true,
     tabAutoGenerateTitle: false,
     confirmClosePinnedTab: true,
@@ -301,7 +304,6 @@ export function buildDefaultSettings(args: {
     commitMessageAi: sourceControlAiSettings.getDefaultCommitMessageAiSettings(),
     sourceControlAi: sourceControlAiSettings.getDefaultSourceControlAiSettings(),
     voice: args.voice,
-    voiceDictationModeDefaultedToAuto: true,
-    voiceModelUnloadDefaultedToFive: true
+    voiceDictationModeDefaultedToAuto: true
   }
 }

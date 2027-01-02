@@ -1,4 +1,5 @@
 import { win32 as pathWin32 } from 'node:path'
+import type { SFTPWrapper } from 'ssh2'
 import type { AgentHookInstallStatus } from '#shared/agent-hook-listener/configuration/agent-hook-types'
 import { dedupeInFlightRun } from '#shared/concurrency/in-flight-run-dedupe'
 import { errorStatus } from '../../../agent-hooks/installation/managed-agent-hook-status-report'
@@ -11,6 +12,7 @@ import {
   removeCodexHooksExclusively,
   removeCodexAccountHooks
 } from './codex-hook-local-maintenance'
+import { installCodexHooksRemote } from './codex-hook-remote-install'
 import { getManagedScript } from '../definitions/codex-hook-script'
 import { readCurrentCodexHookStatus } from '../reconciliation/codex-hook-status'
 import { readEveryKnownCodexHookHashes } from '../../trust/hooks/codex-hook-hash-lookup'
@@ -25,7 +27,8 @@ import {
   getWslHookReconciliationAction,
   installManagedHooksIntoWslRuntime,
   isWslHookDistroBlocked,
-  skippedWslHookInstallStatus
+  skippedWslHookInstallStatus,
+  refreshWslRuntimeUserHooks
 } from './codex-hook-wsl-runtime'
 import { normalizeCodexTrustProjectPath as getWslReconciliationKey } from '../../trust/identity/codex-trust-identity'
 import {
@@ -175,36 +178,39 @@ export class CodexHookService {
     if (configOnly) {
       return this.localLaunchPreparation.mirrorConfigForLaunchPrep(configPreparation)
     }
-    const isWslTarget = target?.runtime === 'wsl' || isCodexWslRuntimeHome(runtimeHomePath, target)
     if (isHooksEnabled()) {
-      if (isWslTarget) {
-        // A WSL home skipped for a stopped distro or unresolved path must not fall to the host writer.
-        const wslStatus = await this.installForRuntimeHomeSerialized(runtimeHomePath, target)
-        return wslStatus ?? skippedWslHookInstallStatus(runtimeHomePath)
+      // Install hooks into the managed account's launch home, where its Codex reads trust.
+      const wslStatus = await this.installForRuntimeHomeSerialized(runtimeHomePath, target)
+      // A WSL home skipped for a stopped distro must not fall to the host writer, over UNC.
+      if (!wslStatus && runtimeHomePath && isCodexWslRuntimeHome(runtimeHomePath, target)) {
+        return skippedWslHookInstallStatus(runtimeHomePath)
       }
-      return this.installForLaunchPrep(
-        runtimeHomePath ?? undefined,
-        launchesCodex,
-        isHooksEnabled,
-        configPreparation
+      return (
+        wslStatus ??
+        (await this.installForLaunchPrep(
+          runtimeHomePath ?? undefined,
+          launchesCodex,
+          isHooksEnabled,
+          configPreparation
+        ))
       )
     }
-    if (isWslTarget) {
-      // Shared WSL ~/.codex hooks stay intact when hooks are off; PTY env omits hook coordinates.
-      this.supersedeWslReconciliation(runtimeHomePath)
-      return {
-        agent: 'codex',
-        state: 'skipped',
-        configPath: runtimeHomePath ? pathWin32.join(runtimeHomePath, 'hooks.json') : '',
-        managedHooksPresent: false,
-        detail: null,
-        skipReason: 'hooks_disabled'
-      }
-    }
-    return this.refreshRuntimeUserHooksForLaunchPrep(
-      runtimeHomePath ?? undefined,
-      configPreparation
+    return (
+      this.refreshRuntimeUserHooksForRuntimeHome(runtimeHomePath, target) ??
+      (await this.refreshRuntimeUserHooksForLaunchPrep(
+        runtimeHomePath ?? undefined,
+        configPreparation
+      ))
     )
+  }
+
+  refreshRuntimeUserHooksForRuntimeHome(
+    runtimeHomePath: string | null | undefined,
+    target?: CodexWslRuntimeHookTarget
+  ): AgentHookInstallStatus | null {
+    this.supersedeWslReconciliation(runtimeHomePath)
+    const wslPlan = createCodexWslRuntimeHookInstallPlan(runtimeHomePath, target)
+    return wslPlan ? refreshWslRuntimeUserHooks(wslPlan) : null
   }
 
   getStatus(...args: Parameters<typeof readCurrentCodexHookStatus>): AgentHookInstallStatus {
@@ -269,6 +275,14 @@ export class CodexHookService {
       (home) => this.getStatus(home),
       configPreparation
     )
+  }
+
+  installRemote(
+    sftp: SFTPWrapper,
+    remoteHome: string,
+    options?: { codexHomeDir?: string; deferTrustUntilConfigToml?: boolean }
+  ): Promise<AgentHookInstallStatus> {
+    return installCodexHooksRemote(sftp, remoteHome, options)
   }
 
   refreshRuntimeUserHooks(

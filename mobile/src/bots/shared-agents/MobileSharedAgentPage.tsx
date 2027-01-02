@@ -191,7 +191,7 @@ export function MobileSharedAgentPage() {
               loadMore={tree.kind === 'tree' ? tree.loadMore : () => {}}
               search={tree.kind === 'tree' ? tree.search : NO_SEARCH}
               query=""
-              actions={{ openChat, opens, waits }}
+              actions={{ openChat, opens, openWorker: () => {}, waits }}
               heading={t('bots.shared.yourChats', 'Your chats')}
               note={note}
             />

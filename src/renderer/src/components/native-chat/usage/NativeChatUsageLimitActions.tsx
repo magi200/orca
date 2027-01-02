@@ -74,7 +74,6 @@ export function NativeChatUsageLimitActionsProvider({
     canSwitchAntigravityAccount?: boolean | undefined
     epoch?: string | null
     messages: readonly NativeChatMessage[]
-    readMessages: () => readonly NativeChatMessage[]
     /** The chat's session options, whose model names a per-model limit. */
     optionSnapshot?: readonly SessionOptionDescriptor[]
   }
@@ -88,7 +87,7 @@ export function NativeChatUsageLimitActionsProvider({
   }
   children: ReactNode
 }): React.JSX.Element {
-  const { messages, readMessages } = recovery
+  const { messages } = recovery
   const { joinTo, scopeKey, focusController } = useStructuredUsageLimitDockBinding(
     pane,
     recovery.epoch,
@@ -249,7 +248,7 @@ export function NativeChatUsageLimitActionsProvider({
       sessionId: pane.sessionId,
       worktreeId: directory.worktreeId,
       epoch: recovery.epoch,
-      readMessages
+      messages
     })
     if (intent.current !== current) {
       return
@@ -304,7 +303,7 @@ export function NativeChatUsageLimitActionsProvider({
     recovery.epoch,
     chatTab,
     chatNaming,
-    readMessages,
+    messages,
     view.usageLimitCut,
     view.usageLimitTurnItemId
   ])

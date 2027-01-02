@@ -11,7 +11,6 @@ import {
 } from '../../mobile-web-shell/test-support/bridge-host-test-fakes'
 import { mountFixture } from '../../test-support/mount-fixture'
 import type { RpcClient } from '../../transport/rpc/rpc-client-contract'
-import { rowDeletes } from '../../worktree/catalog/row-deletes'
 import type { Worktree } from '../../worktree/workspace-list/workspace-list-types'
 import type { HostScreenState } from '../use-host-screen-state'
 import { useHostWorktreeDelete } from './use-host-worktree-delete'
@@ -57,7 +56,6 @@ vi.mock('react-native-reanimated', async () => {
   }
   return {
     default: { View: 'View', ScrollView: 'ScrollView' },
-    cubicBezier: () => '',
     Easing: { bezier: () => (value: number) => value },
     ReduceMotion: { Never: 'never' },
     cancelAnimation: () => {},
@@ -99,12 +97,10 @@ vi.mock('lucide-react-native', () => ({
   ShieldCheck: 'ShieldCheck',
   X: 'X'
 }))
-vi.mock('../../components/bottom-drawer/sheet-top-fade', () => ({ SheetTopFade: 'SheetTopFade' }))
 vi.mock('../../components/motion/AutoHeight', () => ({ AutoHeight: 'AutoHeight' }))
 vi.mock('../../layout/responsive-layout', () => ({
-  useWindowLayout: () => ({ isWideLayout: false, modalMaxWidth: 0 })
+  useResponsiveLayout: () => ({ isWideLayout: false, modalMaxWidth: 0 })
 }))
-vi.mock('../../layout/nav-rail', () => ({ useNavRail: () => false }))
 vi.mock('../../layout/side-safe-area', () => ({
   useWindowSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 })
 }))
@@ -136,6 +132,7 @@ const row = mountFixture<Worktree>({
 })
 
 let fake: FakeRpcClient
+let rowTaken: (boolean | 'deleted')[]
 let deletes: ReturnType<typeof useHostWorktreeDelete>
 let screen: ReactTestRenderer
 
@@ -156,7 +153,7 @@ function press(label: string): Promise<void> {
   while (node && String(node.type) !== 'Pressable') {
     node = node.parent
   }
-  return settle(() => node?.props.onPress({ nativeEvent: { pageX: 0, pageY: 0 } }))
+  return settle(() => node?.props.onPress())
 }
 const drag = (distance: number) =>
   settle(() => {
@@ -175,6 +172,7 @@ beforeEach(async () => {
   phone.scrolledTo = []
   phone.canSpeak = true
   phone.spoken = []
+  rowTaken = []
   fake = createFakeRpcClient()
   const client: RpcClient = {
     ...fake,
@@ -185,7 +183,9 @@ beforeEach(async () => {
     clientRef: { current: client },
     desktopRepos: [{ id: 'repo-1' }],
     serverWorkspaces: { hosts: [], worktrees: [] },
-    setActionError: () => {}
+    setActionError: () => {},
+    setLastKnownWorktrees: () => {},
+    setWorktrees: () => {}
   })
   // Wired as HostScreenOverlays does.
   const Prompt = () => {
@@ -193,8 +193,7 @@ beforeEach(async () => {
       client,
       clientForRow: () => client,
       fetchWorktrees: async () => {},
-      hostId: 'mac',
-      listElsewhere: true,
+      onRowTaken: (_row, taken) => rowTaken.push(taken),
       state
     })
     const request = deletes.archiveTrustRequest
@@ -217,14 +216,13 @@ beforeEach(async () => {
           : null
     })
   })
-  await settle(() => void deletes.handleDeleteWorktree(row, true))
+  await settle(() => void deletes.handleDeleteWorktree(row))
   await reply(0, script('A'))
   await reply(1, { ui: { trustedOrcaHooks: {} } })
   await finishAnimations()
   // Up long enough that a backdrop tap is no longer the second half of the one that opened it.
   vi.advanceTimersByTime(400)
   phone.scrolledTo = []
-  phone.spoken = []
 })
 
 afterEach(() => {
@@ -243,25 +241,8 @@ it.each([
   await reply(2, script('A'))
   await finishAnimations()
   expect(sent()).toEqual(['repo.hooks', 'ui.get', 'repo.hooks'])
-  expect(rowDeletes().get('mac')?.size).toBe(0)
+  expect(rowTaken).toEqual([true, false])
   expect(deletes.archiveTrustRequest).toBeNull()
-})
-
-// Race: the sheet reports a close only once it has slid away, and the next question may be up by then.
-it('leaves the next question open when the close before it ends late', async () => {
-  const next = { ...row, worktreeId: 'repo-1::/w/next', displayName: 'next' }
-  await settle(() => void deletes.handleDeleteWorktree(next, true))
-  await reply(2, script('A'))
-  await reply(3, { ui: { trustedOrcaHooks: {} } })
-  await press('Run hooks')
-  await press('Dismiss drawer')
-  await reply(5, script('A'))
-  await reply(6, { ui: { trustedOrcaHooks: {} } })
-  expect(deletes.archiveTrustRequest?.item).toBe(next)
-  expect(phone.spoken).toEqual(['Run archive script from marlin?\nnext'])
-  await finishAnimations()
-  expect(deletes.archiveTrustRequest?.item).toBe(next)
-  expect(sent()).not.toContain('worktree.rm')
 })
 
 it('keeps checking when a drag springs back', async () => {
@@ -278,7 +259,7 @@ it('shows and announces every changed script from its top', async () => {
   await reply(3, { ui: { trustedOrcaHooks: {} } })
   expect(deletes.archiveTrustRequest?.prompt.scriptContent).toBe('script B')
   expect(phone.scrolledTo).toEqual([0])
-  expect(phone.spoken).toEqual(["marlin's archive script changed\nfeature"])
+  expect(phone.spoken).toEqual(["marlin's archive script changed"])
   await press('Run hooks')
   await reply(4, script('C'))
   await reply(5, { ui: { trustedOrcaHooks: {} } })
@@ -286,8 +267,8 @@ it('shows and announces every changed script from its top', async () => {
   expect(phone.scrolledTo).toEqual([0, 0])
   // The same words again, or the second change would go unheard.
   expect(phone.spoken).toEqual([
-    "marlin's archive script changed\nfeature",
-    "marlin's archive script changed\nfeature"
+    "marlin's archive script changed",
+    "marlin's archive script changed"
   ])
   expect(sent()).not.toContain('worktree.rm')
 })
@@ -300,16 +281,17 @@ it('gives every changed script a fresh live region when the phone cannot speak',
     )
   const textIn = (region: ReactTestInstance) =>
     region.find(({ type }) => String(type) === 'Text').props.children
+  expect(regions()).toHaveLength(0)
   await press('Run hooks')
   await reply(2, script('B'))
   await reply(3, { ui: { trustedOrcaHooks: {} } })
   const [first] = regions()
-  expect(textIn(first)).toBe("marlin's archive script changed\nfeature")
+  expect(textIn(first)).toBe("marlin's archive script changed")
   await press('Run hooks')
   await reply(4, script('C'))
   await reply(5, { ui: { trustedOrcaHooks: {} } })
   const [second] = regions()
-  expect(textIn(second)).toBe("marlin's archive script changed\nfeature")
+  expect(textIn(second)).toBe("marlin's archive script changed")
   // Unchanged text in the same region would go unheard.
   expect(second === first).toBe(false)
 })

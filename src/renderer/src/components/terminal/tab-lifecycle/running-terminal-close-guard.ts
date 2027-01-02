@@ -143,8 +143,7 @@ export function guardRunningTerminalClose(params: {
 
   void probePtyRunningWork(ptyIds, {
     timeoutMs: RUNNING_CLOSE_PROBE_TIMEOUT_MS,
-    leaveStoppedHost: true,
-    closing: true
+    leaveStoppedHost: true
   })
     .then((probes) => {
       if (decided) {

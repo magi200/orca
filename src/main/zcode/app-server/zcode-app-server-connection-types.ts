@@ -38,7 +38,6 @@ export type ZcodeAppServerHandlers = {
 export type ZcodeAppServerConnection = {
   readonly pid: number | undefined
   readonly closed: boolean
-  readonly pendingWrite?: Promise<void>
   readonly spawned: Promise<void>
   readonly stderrTail: () => string
   request: <T = unknown>(
@@ -49,8 +48,6 @@ export type ZcodeAppServerConnection = {
   notify: (method: string, params?: unknown) => void
   respond: (id: number | string, result: unknown) => void
   respondWithError: (id: number | string, code: number, message: string, data?: unknown) => void
-  pauseReading: () => void
-  resumeReading: () => void
   close: (options?: ProviderProcessCloseOptions) => Promise<boolean>
   forceClose: () => Promise<boolean>
 }

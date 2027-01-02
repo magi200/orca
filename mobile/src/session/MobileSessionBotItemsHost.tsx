@@ -19,7 +19,6 @@ import { BotDraftBackContext } from '../bots/settings/use-bot-draft-back'
 import { MobileBotPanel } from '../bots/panel/MobileBotPanel'
 import {
   botItemsPageKey,
-  isBotItemsPageInFront,
   leaveBotItemsPage,
   usePublishBotItemsPage,
   type BotItemsPageHost
@@ -132,13 +131,6 @@ export function MobileSessionBotItemsHost({
     pageKey
   }
   const actionsRef = useRef(latest)
-  const livePage = useRef<string | null>(pageKey)
-  useEffect(() => {
-    livePage.current = pageKey
-    return () => {
-      livePage.current = null
-    }
-  }, [pageKey])
   useLayoutEffect(() => {
     actionsRef.current = latest
   })
@@ -233,15 +225,12 @@ export function MobileSessionBotItemsHost({
   }, [])
   // Its home workspace went with it, so the host's list is next, as after any removed workspace.
   const leaveDeletedBot = useCallback(() => {
-    // A pushed Settings page can outlive the session that published it.
-    const current = livePage.current === pageKey
-    if (current || isBotItemsPageInFront(pageKey)) {
-      leaveBotItemsPage(pageKey)
+    const cur = actionsRef.current
+    leaveBotItemsPage(cur.pageKey)
+    if (cur.hostId) {
+      cur.hostRouter.replace(hostStackHostRoute(cur.hostId))
     }
-    if (current && hostId) {
-      actionsRef.current.hostRouter.replace(hostStackHostRoute(hostId))
-    }
-  }, [hostId, pageKey])
+  }, [])
   const home = useMemo(
     () => ({ folderPath: worktreePath, onDeleted: leaveDeletedBot }),
     [worktreePath, leaveDeletedBot]

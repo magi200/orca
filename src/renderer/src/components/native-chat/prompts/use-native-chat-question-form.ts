@@ -56,12 +56,7 @@ export function useNativeChatQuestionForm({
   const { write } = memory
   const save = useEffectEvent((form: NativeChatQuestionForm) => {
     write(form)
-    // A card mounted again must not bring back an answer that already left for the message box.
-    const isUntouched =
-      saved !== undefined &&
-      form.otherText === saved.otherText &&
-      form.selections === saved.selections
-    if (savedAnswer && !(isUntouched && !readNativeChatQuestionAnswerDraft(savedAnswer))) {
+    if (savedAnswer) {
       const isBlank =
         form.selections.every((picks) => picks.every((pick) => pick < 0)) &&
         form.otherText.every((text, qi) => text === (freeTextInputs?.[qi]?.initialValue ?? ''))

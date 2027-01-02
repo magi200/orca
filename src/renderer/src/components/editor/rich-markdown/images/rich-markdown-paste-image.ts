@@ -22,7 +22,7 @@ export type RichMarkdownImagePasteArgs = {
   runtimeEnvironmentId?: string | null
 }
 
-function clipboardHasImage(event: ClipboardEvent): boolean {
+export function clipboardHasImage(event: ClipboardEvent): boolean {
   const data = event.clipboardData
   if (!data) {
     return false

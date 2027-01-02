@@ -15,8 +15,6 @@ export type FakeLarkAppConfig = {
   recalledMessageIds?: string[]
   /** Refuses the next reply only. */
   replyError?: { httpStatus: number; code: number; msg: string }
-  /** Refuses the next private cards, one each. */
-  privateCardErrors?: { httpStatus: number; code: number; msg: string }[]
   reactionError?: { httpStatus: number; code: number; msg: string }
   deleteReactionError?: { httpStatus: number; code: number; msg: string }
   /** For the next replies: `lost` posts one and answers 502, `failed` answers 502 only; a promise
@@ -46,7 +44,7 @@ export type FakeLarkAppConfig = {
 }
 
 export type RecordedMessageOp = {
-  kind: 'send' | 'reply' | 'patch' | 'delete' | 'private'
+  kind: 'send' | 'reply' | 'patch' | 'delete'
   messageId: string
   targetId?: string
   receiveIdType?: string

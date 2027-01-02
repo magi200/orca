@@ -1,5 +1,4 @@
 import { useEffect, useRef } from 'react'
-import { pressWithoutClick } from '../../platform/repeat-tap.web'
 import type { useTapAfterFlick as Native } from './use-tap-after-flick'
 
 // A tap's click comes right behind the finger's lift; by now Chrome has dropped it.
@@ -32,10 +31,9 @@ export const useTapAfterFlick: typeof Native = (onPress, disabled) => {
       const drifted =
         !from ||
         Math.hypot(nativeEvent.clientX - from.x, nativeEvent.clientY - from.y) > TAP_DRIFT_PX
-      const finish = pressWithoutClick()
-      if (!disabled && !drifted && finish && nativeEvent.pointerType === 'touch') {
+      if (!disabled && !drifted && nativeEvent.pointerType === 'touch') {
         clearTimeout(overdue.current)
-        overdue.current = setTimeout(() => finish(press), CLICK_OVERDUE_MS)
+        overdue.current = setTimeout(press, CLICK_OVERDUE_MS)
       }
     }
   }

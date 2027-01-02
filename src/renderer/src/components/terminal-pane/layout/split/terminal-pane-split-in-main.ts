@@ -1,8 +1,6 @@
 // Main writes and starts splits under the window's pane id; the window draws the pane from main's frame and attaches to its terminal.
 import type { TerminalPaneSplitSource } from '#shared/feature-education/feature-education-telemetry'
 import { runtimeEnvironmentIdUnlessTwin } from '@/lib/workspace/ownership/resolve-owner'
-import type { ManagedPane } from '@/lib/pane-manager/pane-manager-types'
-import { canMeasurePaneForFit } from '@/lib/pane-manager/terminal-fit/pane-fit-measurability'
 import { mintStablePaneId } from '@/lib/pane-manager/pane-layout/mint-stable-pane-id'
 import { notifyEqualizedTerminalSplit } from './TerminalSplitNotice'
 import { layoutContainsLeafId } from '#shared/workspace-layout/terminal-topology/terminal-pane-tree'
@@ -11,13 +9,9 @@ import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
 import { serverLayoutApplyRoute } from '@/runtime/workspace-layout/server/server-layout-apply-routes'
 import type { RuntimeClientTarget } from '#shared/remote-runtime/host-catalog/runtime-client-target'
 import { errorMessage } from '#shared/errors/error-message'
-import { notePaneStartedOnServer } from '@/runtime/hosted-terminals/creation/pane-started-on-server'
 import { expectPaneToMountFocused } from '@/runtime/workspace-layout/intents/layout-owner-pane-intents'
 import { useAppStore } from '@/store/index'
 import { recordCreatedTerminalPaneSplit } from './terminal-pane-split-completion'
-
-// The --orca-terminal-divider-thickness fallback in terminal.css.
-const DEFAULT_DIVIDER_THICKNESS_PX = 3
 
 export type SplitInMainRequest = {
   worktreeId: string
@@ -84,7 +78,6 @@ function sendPaneSplit(
 ): void {
   const { worktreeId, tabId, sourceLeafId, direction, telemetry } = request
   const newLeafId = mintStablePaneId()
-  notePaneStartedOnServer(newLeafId)
   const forgetFocus = request.keepSourceFocused
     ? () => {}
     : expectPaneToMountFocused(tabId, newLeafId)
@@ -133,28 +126,12 @@ function sendPaneSplit(
   )
 }
 
-/** A first size for the new pane, until it is laid out. Never wider than it is drawn: zsh would leave a stray "%". */
+/** A first size for the new pane: its share of the source pane's grid, until it is laid out. */
 export function splitPaneFirstSize(
-  source: ManagedPane,
+  source: { cols: number; rows: number },
   direction: 'vertical' | 'horizontal'
 ): { cols: number; rows: number } {
-  const { cols, rows } = source.terminal
   return direction === 'vertical'
-    ? { cols: halfWidthCols(source) ?? Math.max(1, Math.floor(cols / 2) - 1), rows }
-    : { cols, rows: Math.max(1, Math.floor(rows / 2)) }
-}
-
-/** The columns that fit in half the pane beside a divider; undefined while the pane can't be measured. */
-function halfWidthCols(source: ManagedPane): number | undefined {
-  const terminalBox = source.terminal.element?.parentElement
-  if (!terminalBox || !canMeasurePaneForFit(source)) {
-    return undefined
-  }
-  // A split animation holds this box at its final width while the pane's own width still moves.
-  const style = getComputedStyle(terminalBox)
-  const paneWidth = Number.parseFloat(style.width) + 2 * Number.parseFloat(style.marginLeft)
-  const divider =
-    Number.parseFloat(style.getPropertyValue('--orca-terminal-divider-thickness')) ||
-    DEFAULT_DIVIDER_THICKNESS_PX
-  return source.fitAddon.proposeColsNarrowedBy?.((paneWidth + divider) / 2)
+    ? { cols: Math.max(1, Math.floor(source.cols / 2)), rows: source.rows }
+    : { cols: source.cols, rows: Math.max(1, Math.floor(source.rows / 2)) }
 }

@@ -24,19 +24,16 @@ export function useMobileSessionTabStopConfirm(
   useEffect(() => {
     latestRef.current = { rows, activeTabId }
   })
-  const stillFinished = (named: readonly MobileSessionTab[]) => {
-    const finished = finishedMobileSessionTabs(
-      latestRef.current.rows,
-      latestRef.current.activeTabId
-    )
-    return named.filter((tab) => finished.some((row) => row.tab.id === tab.id))
-  }
+  const stillFinished = (tabIds: readonly string[]) =>
+    finishedMobileSessionTabs(latestRef.current.rows, latestRef.current.activeTabId)
+      .filter((row) => tabIds.includes(row.tab.id))
+      .map((row) => row.tab)
   // Kept after the confirm closes, so its words hold still while it slides away.
   const [stop, setStop] = useState<MobileSessionTabStop | null>(null)
-  const [confirmedClose, setConfirmedClose] = useState<typeof closeTab | null>(null)
+  const [open, setOpen] = useState(false)
   const ask = (next: MobileSessionTabStop) => {
     setStop(next)
-    setConfirmedClose(() => closeTab)
+    setOpen(true)
   }
   const title = stop?.title ?? ''
   const unsentToo = stop?.unsent
@@ -90,26 +87,27 @@ export function useMobileSessionTabStopConfirm(
           }
   const confirm = (
     <ConfirmModal
-      visible={confirmedClose !== null}
+      visible={open}
       title={copy.title}
       message={copy.message}
       confirmLabel={copy.confirm}
       destructive
       onConfirm={() => {
         const named = stop?.tabs ?? []
-        const closing = stop?.kind === 'finished' ? stillFinished(named) : named
+        const closing =
+          stop?.kind === 'finished' ? stillFinished(named.map((tab) => tab.id)) : named
         const ids = closing.map((tab) => tab.id)
         void (async () => {
           for (const tab of closing) {
             // Closes go one by one; skip a finished tab that was opened or restarted meanwhile.
-            if (stop?.kind === 'finished' && stillFinished([tab]).length === 0) {
+            if (stop?.kind === 'finished' && stillFinished([tab.id]).length === 0) {
               continue
             }
-            await confirmedClose?.(tab, ids)
+            await closeTab(tab, ids)
           }
         })()
       }}
-      onCancel={() => setConfirmedClose(null)}
+      onCancel={() => setOpen(false)}
     />
   )
   return { ask, confirm }

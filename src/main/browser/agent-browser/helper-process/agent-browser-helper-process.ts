@@ -194,11 +194,7 @@ export class AgentBrowserHelperProcess {
           }
 
           if (error && (error as NodeJS.ErrnoException & { killed?: boolean }).killed) {
-            // Best-effort probes report their timeout without a strike; the device connection counts one.
-            if (
-              execOptions?.timeoutError &&
-              (!execOptions.connectOnly || execOptions.interceptStep)
-            ) {
+            if (execOptions?.timeoutError && !execOptions.connectOnly) {
               reject(execOptions.timeoutError)
               return
             }

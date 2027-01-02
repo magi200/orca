@@ -79,7 +79,6 @@ const restingClaudeTitle: RuntimePtyWorktreeRecord = {
   tailRedrawCursor: null,
   tailTruncated: false,
   tailLinesTotal: 0,
-  tailCutLineNumbers: [],
   tailPreview: '',
   waitBlockedAt: null
 }

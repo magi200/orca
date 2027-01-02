@@ -30,7 +30,6 @@ export function useWorkspaceHandToBot(args: {
   const [seed, setSeed] = useState<HandToBotSeed | null>(null)
   const [newBotFor, setNewBotFor] = useState<{ row: Worktree; goal: string } | null>(null)
   const [busy, setBusy] = useState(false)
-  const [hasGoal, setHasGoal] = useState(false)
   const [collapseEpoch, setCollapseEpoch] = useState(0)
   const [wasHidden, setWasHidden] = useState(controller.hidden)
   if (controller.hidden !== wasHidden) {
@@ -199,8 +198,6 @@ export function useWorkspaceHandToBot(args: {
     target,
     /** A hand-over in flight keeps the drawer open, as the desktop's dialog does. */
     busy,
-    /** A typed request keeps it open too. */
-    hasGoal,
     reset: () => {
       setTarget(null)
       setSeed(null)
@@ -221,7 +218,6 @@ export function useWorkspaceHandToBot(args: {
               setBusy(nextBusy)
             }
           }}
-          setHasGoal={setHasGoal}
           onNewBot={(goal) =>
             closeMenuThen(() => {
               if (collapseEpochRef.current === epoch) {

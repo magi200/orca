@@ -12,7 +12,6 @@ import {
   findEnvironmentByName,
   findSshTargetByName,
   fetchSshTargetSummaries,
-  isExactHostName,
   LOCAL_HOST_LIST_NAME,
   resolveSshHostTargetId,
   type EnvironmentSummary,
@@ -94,19 +93,7 @@ export async function resolveHostFlagEnvironmentId(
   const flagSpelling = host.kind === 'runtime' ? `--host ${host.id}` : `--host ${host.alias}`
   // Accept environment names but canonicalize them to IDs for stored-host comparisons.
   const environment = findEnvironmentByName(environments, wanted)
-  const isFoldedAlias =
-    host.kind === 'alias' && !environments.some((candidate) => isExactHostName(candidate, wanted))
-  if (isFoldedAlias && isLocalHostListName(wanted)) {
-    return null
-  }
   if (!environment) {
-    if (
-      isFoldedAlias &&
-      ambiguousEnvironments(environments, wanted).length > 0 &&
-      (await selection.listSshTargets()).some((target) => isExactHostName(target, wanted))
-    ) {
-      return null
-    }
     assertEnvironmentNameUnambiguous(environments, wanted, flagSpelling)
     // A missing server alias may still name the local machine or one of its SSH targets.
     if (host.kind === 'alias') {
@@ -141,9 +128,7 @@ export async function resolveHostFlagEnvironmentId(
         }
       )
     }
-    if (!(await aliasSelectsServer(host.alias, environment, selection))) {
-      return null
-    }
+    await assertAliasNamesOneHost(host.alias, environment, selection)
   }
   if (selection.pairingCode) {
     throw new RuntimeClientError(
@@ -167,12 +152,12 @@ export async function resolveHostFlagEnvironmentId(
   return environment.id
 }
 
-// An exact name beats a folded one; equally good server and SSH matches must not choose silently.
-async function aliasSelectsServer(
+// An alias naming both a paired server and an SSH target must not choose either silently.
+async function assertAliasNamesOneHost(
   alias: string,
   environment: EnvironmentSummary,
   selection: HostFlagRoutingSelection
-): Promise<boolean> {
+): Promise<void> {
   let sshTargets: SshTargetSummary[]
   try {
     sshTargets = await selection.verifySshTargets()
@@ -188,16 +173,11 @@ async function aliasSelectsServer(
       }
     )
   }
-  const serverIsExact = isExactHostName(environment, alias)
-  const sshIsExact = sshTargets.some((target) => isExactHostName(target, alias))
-  if (serverIsExact !== sshIsExact) {
-    return serverIsExact
-  }
   // Duplicate SSH labels are ambiguous, not evidence that no target matches.
   const matched = findSshTargetByName(sshTargets, alias)
   const conflicts = matched ? [matched] : ambiguousSshTargets(sshTargets, alias)
   if (conflicts.length === 0) {
-    return true
+    return
   }
   const sshCount =
     conflicts.length === 1 ? 'an SSH target' : `${conflicts.length} SSH targets sharing that label`

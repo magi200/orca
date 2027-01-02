@@ -6,11 +6,7 @@ import {
 } from '../../file-links/file-link-location'
 import { fileUriToFilesystemPath } from '../../file-links/file-uri-path'
 import { parseWslUncPath } from '../../file-access/wsl-paths'
-import {
-  extractUncShareHost,
-  isSameUncHost,
-  isWindowsDeviceNamespacePath
-} from '../../file-access/unc-host'
+import { extractUncShareHost, isSameUncHost } from '../../file-access/unc-host'
 
 export type TerminalFileUrlTarget = {
   filePath: string
@@ -56,11 +52,7 @@ export function resolveTerminalFileUrlTarget(
   options: TerminalFileUrlTargetOptions = {}
 ): TerminalFileUrlTarget | null {
   const filePath = fileUriToFilesystemPath(parsed)
-  if (!filePath || /^[\\/]{2,}$/.test(filePath)) {
-    return null
-  }
-  // Reject non-WSL Windows NT device-namespace paths (`\\?\...`, `\\.\...`, `GLOBALROOT\Device\...`).
-  if (isWindowsDeviceNamespacePath(filePath) && parseWslUncPath(filePath) === null) {
+  if (!filePath) {
     return null
   }
   const uncHost = extractUncShareHost(filePath)

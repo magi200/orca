@@ -157,27 +157,23 @@ export function useMobileSessionDocumentReaders(
     [client, worktreeId, tabPath]
   )
 
-  /** Answers with what it read; null once a newer read of the tab has taken over. */
   const readFileTab = useCallback(
     async (
       tab: Extract<MobileSessionTab, { type: 'file' }>,
       /** Set for a tap or Refresh; a restored or landed-on tab stays passive. */
-      wakeWslDistro = false,
-      options?: { refreshMedia?: boolean }
-    ): Promise<FileDocState | null> => {
+      wakeWslDistro = false
+    ) => {
       if (!client) {
-        return null
+        return
       }
       const seq = claimDocumentRead(fileReadSeqRef.current, tab.id)
-      const refreshSeq = options?.refreshMedia ? seq : undefined
-      const isNewest = () => documentReadIsCurrent(fileReadSeqRef.current, tab.id, seq)
       const loading: FileDocState = { status: 'loading' }
       setFileDocs((prev) =>
         installDocumentReadPlaceholder(prev, tab.id, loading, keepFileVisibleDuringRead)
       )
       const publish = (nextDoc: FileDocState, diffTooLarge = false) => {
         setFileDocs((prev) => {
-          if (!isNewest()) {
+          if (!documentReadIsCurrent(fileReadSeqRef.current, tab.id, seq)) {
             return prev
           }
           // A confirmed size limit supersedes stale lines. Transient failures keep the preview.
@@ -186,8 +182,7 @@ export function useMobileSessionDocumentReaders(
             tab.id,
             loading,
             nextDoc,
-            (current, placeholder, result) =>
-              diffTooLarge ? result : settleFileRead(current, placeholder, result, refreshSeq)
+            diffTooLarge ? () => nextDoc : settleFileRead
           )
         })
       }
@@ -204,11 +199,12 @@ export function useMobileSessionDocumentReaders(
             ...(tab.oldPath ? { oldPath: tab.oldPath } : {}),
             ignoreTrimWhitespace: shouldIgnoreTrimWhitespace(diffShowWhitespace),
             wakeWslDistro,
-            isCurrent: () => isNewest() && sessionTabsRef.current.some((open) => open.id === tab.id)
+            isCurrent: () =>
+              documentReadIsCurrent(fileReadSeqRef.current, tab.id, seq) &&
+              sessionTabsRef.current.some((open) => open.id === tab.id)
           })
         )
         publish(doc)
-        return isNewest() ? doc : null
       } catch (err) {
         const gitDiff = tab.diffSource === 'staged' || tab.diffSource === 'unstaged'
         const previewMessage = documentReadErrorMessage(
@@ -221,13 +217,14 @@ export function useMobileSessionDocumentReaders(
         // Why: diff tabs show git revisions, so only a plain file tab can share its bytes on disk.
         const shareable =
           !tab.diffSource && (refusal === 'binary_file' || refusal === 'file_too_large')
-        const failed: FileDocState = {
-          status: 'error',
-          message: previewMessage,
-          ...(shareable && resolvedPath ? { sharePath: resolvedPath } : {})
-        }
-        publish(failed, gitDiff && refusal === 'file_too_large')
-        return isNewest() ? failed : null
+        publish(
+          {
+            status: 'error',
+            message: previewMessage,
+            ...(shareable && resolvedPath ? { sharePath: resolvedPath } : {})
+          },
+          gitDiff && refusal === 'file_too_large'
+        )
       }
     },
     [client, diffShowWhitespace, sessionTabsRef, worktreeId, tabPath]
@@ -251,7 +248,7 @@ function documentReadErrorMessage(err: unknown, fallback: string): string {
   if (message === 'invalid_relative_path') {
     return translate(
       'session.documentReaders.outsideWorkspace',
-      'This file is outside the workspace. Open it on your computer to view it.'
+      'This file is outside the workspace. Open it on desktop to view it.'
     )
   }
   return fallback

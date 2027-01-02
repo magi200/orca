@@ -22,7 +22,6 @@ import {
 } from '../submissions/journal-submission-fold'
 import {
   QUEUED_MESSAGE_HELD_DELIVERY_UNCONFIRMED,
-  queuedByPersonInOrca,
   type QueuedMessageRow
 } from './queued-message-table'
 // Latch handoff outcomes before rewind can retire their rows; requeue only proven-undelivered sends.
@@ -44,18 +43,6 @@ export function createJournalQueueState(
   }
 }
 
-// A waiting recovery copy can carry unconfirmed delivery details without ever having been returned.
-export function dispatchedQueueCard(card: QueuedMessageRow, consumedAs: string): QueuedMessageRow {
-  return {
-    ...card,
-    state: 'dispatched',
-    holdReason: null,
-    consumedAs,
-    returnedReason: card.state === 'returned' ? card.returnedReason : null,
-    returnedRejection: card.state === 'returned' ? card.returnedRejection : null
-  }
-}
-
 /** Proven non-delivery waits again; uncertainty stays spent; reported command refusals need no returned card. */
 export function rejectedCardTransition(
   card: QueuedMessageRow,
@@ -63,24 +50,8 @@ export function rejectedCardTransition(
   commandTurnReported: boolean
 ): QueuedMessageRow {
   const outcome = queuedHandOffOutcome(rejected)
-  // A press on a returned card authorizes one attempt, including after Send All or a crash.
-  const retry =
-    rejected.origin === 'client' &&
-    rejected.handoverRecorded &&
-    rejected.handedOverAt === undefined &&
-    rejected.rejection?.kind !== 'cancelled' &&
-    (card.returnedReason != null || card.returnedRejection != null) &&
-    queuedByPersonInOrca(card) &&
-    !card.body.command
-  if (outcome === 'waiting' && !retry && rejected.keptAsQueuedMessageId !== card.messageId) {
-    return {
-      ...card,
-      state: 'waiting',
-      holdReason: null,
-      consumedAs: null,
-      returnedReason: null,
-      returnedRejection: null
-    }
+  if (outcome === 'waiting') {
+    return { ...card, state: 'waiting', holdReason: null, consumedAs: null }
   }
   if (outcome === 'inDoubt') {
     return card
@@ -130,7 +101,13 @@ export function queuedCardFromChange(
     typeof change.attempt === 'string' && change.attempt.length > 0 ? change.attempt : null
   const submission = attempt === null ? undefined : state.submissions.get(attempt)
   if (submission) {
-    return settledHandOff(state, dispatchedQueueCard(card, submission.clientMessageId), submission)
+    const handedOff: QueuedMessageRow = {
+      ...card,
+      state: 'dispatched',
+      holdReason: null,
+      consumedAs: attempt
+    }
+    return settledHandOff(state, handedOff, submission)
   }
   const { returned } = change
   if (typeof returned === 'object' && returned !== null) {
@@ -147,7 +124,7 @@ export function queuedCardFromChange(
     }
   }
   if (attempt !== null) {
-    return dispatchedQueueCard(card, attempt)
+    return { ...card, state: 'dispatched', holdReason: null, consumedAs: attempt }
   }
   return card
 }
@@ -165,7 +142,14 @@ export function foldJournalQueueRow(
         ? state.queue.cards.get(row.queuedMessageId)
         : undefined
     if (card) {
-      setCard(state, dispatchedQueueCard(card, row.clientMessageId))
+      setCard(state, {
+        ...card,
+        state: 'dispatched',
+        holdReason: null,
+        consumedAs: row.clientMessageId,
+        returnedReason: null,
+        returnedRejection: null
+      })
     }
   } else if (row.kind === 'dispatch') {
     const submission = state.submissions.get(row.clientMessageId)

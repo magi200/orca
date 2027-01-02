@@ -1,5 +1,5 @@
 import { findWorktreeById } from '@/store/github/refresh/worktree-refresh'
-import { findRepoOfTwinSafeWorktree } from '@/store/repos/repo-host-identity'
+import { getIndexedRepoMap } from '@/store/repos/repository-catalog-index'
 import type { AppState } from '@/store/types'
 import type { OpenFile } from '@/store/slices/editor/types/open-file'
 import { isFolderRepo } from '#shared/repository/repo-kind'
@@ -16,7 +16,7 @@ export function repoFileHasGitBaseline(
   file: Pick<OpenFile, 'worktreeId' | 'filePath'>
 ): boolean {
   const worktree = findWorktreeById(state, file.worktreeId)
-  const repo = worktree ? findRepoOfTwinSafeWorktree(state.repos, worktree) : undefined
+  const repo = worktree ? getIndexedRepoMap(state.repos).get(worktree.repoId) : undefined
   if (!worktree || !repo || !isFolderRepo(repo)) {
     return true
   }

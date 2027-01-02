@@ -11,6 +11,7 @@ import {
   type NativeSyntheticEvent,
   type ScrollViewInstance
 } from 'react-native'
+import { useHoldFoldingRows } from '../../components/bottom-drawer/second-tap-guard'
 import { MotionView } from '../../components/motion/css-transition'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Plus } from 'lucide-react-native'
@@ -124,13 +125,18 @@ export function MobileSessionSidebar({
   const handlers = {
     pick,
     ask: stopConfirm.ask,
-    askNote: askAboutUnsavedNote
+    askNote: askAboutUnsavedNote,
+    close: handleCloseSessionTab
   }
   const latest = useRef(handlers)
   useEffect(() => {
     latest.current = handlers
   })
   const onPick = useCallback((tab: MobileSessionTabSummary['tab']) => latest.current.pick(tab), [])
+  const closeTab = useCallback<typeof handleCloseSessionTab>(
+    (tab, closingTogether) => latest.current.close(tab, closingTogether),
+    []
+  )
   const askNote = useCallback<typeof askAboutUnsavedNote>((tab) => latest.current.askNote(tab), [])
   const keepsRunningOnClose = useMobileSessionKeepRunningOnClose(client, tabs)
   const holdsUnsent = useCallback(
@@ -139,6 +145,7 @@ export function MobileSessionSidebar({
     [hostId, worktreeId]
   )
   const onStopTabs = useCallback((stop: MobileSessionTabStop) => latest.current.ask(stop), [])
+  const [rowsHeld, holdRows] = useHoldFoldingRows()
   const createDisabled = createTabBusy || presentedConnState !== 'connected'
   const pillBottom = insets.bottom + spacing.md
   const reduceMotion = useReduceMotion()
@@ -229,17 +236,18 @@ export function MobileSessionSidebar({
         ]}
         showsVerticalScrollIndicator={false}
       >
-        <View ref={contentRef}>
+        <View ref={contentRef} pointerEvents={rowsHeld ? 'none' : undefined}>
           <MobileSessionSidebarPlaces controller={controller} sidebar={sidebar} />
           <MobileSessionSidebarTabs
             activeSessionTabId={activeSessionTabId}
             askAboutUnsavedNote={askNote}
-            handleCloseSessionTab={handleCloseSessionTab}
+            handleCloseSessionTab={closeTab}
             tabs={tabs}
             now={now}
             frozen={!sidebar.docked}
             onPick={onPick}
             onStopTabs={onStopTabs}
+            onRowClosing={holdRows}
             keepsRunningOnClose={keepsRunningOnClose}
             holdsUnsent={holdsUnsent}
             onCurrentLayout={revealCurrent}

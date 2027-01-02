@@ -1,12 +1,12 @@
 // The shell carries authenticated RPC; keep device keys and pairing-keychain imports outside the page.
-type PendingMobileDeviceKeyRecord = {
+export type PendingMobileDeviceKeyRecord = {
   v: 1
   state: 'pending'
   publicKeyB64: string
   secretKeyB64: string
 }
 
-type ActiveMobileDeviceKeyRecord = {
+export type ActiveMobileDeviceKeyRecord = {
   v: 1
   state: 'active'
   publicKeyB64: string
@@ -14,7 +14,7 @@ type ActiveMobileDeviceKeyRecord = {
   deviceId: string
 }
 
-type MobileDeviceKeyRecord = PendingMobileDeviceKeyRecord | ActiveMobileDeviceKeyRecord
+export type MobileDeviceKeyRecord = PendingMobileDeviceKeyRecord | ActiveMobileDeviceKeyRecord
 
 export function hasLoadedHostDeviceKey(_hostId: string): boolean {
   return true

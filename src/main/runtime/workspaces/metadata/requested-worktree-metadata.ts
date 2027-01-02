@@ -2,7 +2,6 @@ import type { MobileDiffReviewMutation } from '../../../../shared/file-review/di
 import type { CrossStoreParentRef } from '../../../../shared/worktree/lineage-types'
 import type { WorktreeMeta } from '../../../../shared/worktree/meta-types'
 import type { GitPushTarget, WorkspaceBotOwner } from '../../../../shared/worktree/types'
-import type { WorkspaceAttachmentMutation } from '#shared/workspace-attachments/workspace-attachment-mutation'
 
 export type RequestedWorktreeMetadata = Omit<Partial<WorktreeMeta>, 'pushTarget' | 'baseRef'> & {
   pushTarget?: GitPushTarget | null
@@ -23,5 +22,4 @@ export type RequestedWorktreeMetadata = Omit<Partial<WorktreeMeta>, 'pushTarget'
     /** A bot home as the new parent also becomes the owner; other moves leave the owner alone. */
     takeBotOwnership?: true
   }
-} & MobileDiffReviewMutation &
-  WorkspaceAttachmentMutation
+} & MobileDiffReviewMutation

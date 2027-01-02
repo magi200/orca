@@ -148,7 +148,7 @@ export async function sendClientAsk(args: {
   const bindGroupMail = await groupMailBinding
   bindGroupMail(id)
   const forgetAsk = recordAsk(id, type.data, conversation.conversation_id)
-  if (type.data === 'question' || type.data === 'handoff') {
+  if (type.data === 'question') {
     // Kept until its answer or notice comes back, so an ended pairing can tell the asker none will;
     // recorded first, as `send --on` does, and forgotten if the queue refuses it.
     recordPeerQuestionOut(db, {
@@ -157,8 +157,7 @@ export async function sendClientAsk(args: {
       environmentId,
       peerFingerprint: client.fingerprint,
       asker: caller.address,
-      threadId: params.threadId,
-      handoff: type.data === 'handoff'
+      threadId: params.threadId
     })
   }
   try {

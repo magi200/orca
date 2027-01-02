@@ -258,7 +258,7 @@ async function lookupTrackedUpstreamSnapshot(
   return result
 }
 
-function parseTrackedUpstreamRef(raw: string): TrackedUpstreamBranch | null {
+export function parseTrackedUpstreamRef(raw: string): TrackedUpstreamBranch | null {
   const remoteRefPrefix = 'refs/remotes/'
   const [upstreamRef = '', remoteName] = raw.split('\0')
   const normalizedRef = upstreamRef.trim()

@@ -21,7 +21,7 @@ export const DEFAULT_LOCALE = DEFAULT_UI_LOCALE
 
 export const SHOW_UI_LANGUAGE_SETTING = true
 
-type UiLanguageChoice = {
+export type UiLanguageChoice = {
   value: BuiltInUiLanguage
   labelKey: string
 }

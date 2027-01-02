@@ -10,7 +10,6 @@ import {
   singleDollarRejection,
   rejectsSingleDollarOpen
 } from '#shared/markdown/markdown-math-rules'
-import { TRANSPORT_PREFIX } from '../document/rich-markdown-source-transport'
 import { paragraphInlineTokens } from './rich-markdown-paragraph-tokens'
 import type { EncodeText } from './rich-markdown-prose-entities'
 
@@ -40,12 +39,7 @@ export function tokenizeRichMarkdownInlineMath(src: string, tokens: readonly Mar
         : // Untrimmed: the rule leaves no edge whitespace, and trimming is what glued `cost $300`.
           { type: 'inlineMath', raw: src.slice(0, end + 1), latex }
     }
-    // Raw HTML and doc links are read before formulas, as in READ_BEFORE_MATH.
-    if (
-      char === '`' ||
-      (char === '[' && src.startsWith(TRANSPORT_PREFIX, end)) ||
-      isPriceProse(char)
-    ) {
+    if (char === '`' || isPriceProse(char)) {
       return undefined
     }
     escaped = !escaped && char === '\\'

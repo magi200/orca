@@ -58,8 +58,7 @@ export type RuntimeRpcCallOptions = {
   expectedEnvironmentRuntimeId?: string
   /** Opt-in: refresh a stale cached compatibility status once when an explicit pin disagrees. */
   refreshStaleCompatibilityOnPinMismatch?: boolean
-  /** Pin the wire request and `beforeSend` to the runtime proved by compatibility admission.
-   *  Defaults to true with `paramsForStatus`. */
+  /** Pin the wire request and `beforeSend` to the runtime proved by compatibility admission. */
   pinCompatibilityRuntimeId?: boolean
   beforeSend?: (provenRuntimeId?: string) => void
   paramsForStatus?: (status: RuntimeStatus | null) => unknown
@@ -334,7 +333,7 @@ async function callRuntimeRpcResponseOnce<TResult>(
     : selectedParams
   const pinnedRuntimeId =
     options.expectedEnvironmentRuntimeId ??
-    ((options.pinCompatibilityRuntimeId ?? options.paramsForStatus)
+    (options.paramsForStatus || options.pinCompatibilityRuntimeId
       ? compatibilityStatus?.runtimeId
       : undefined)
   target[runtimeRequestGuard]?.assertCurrent()

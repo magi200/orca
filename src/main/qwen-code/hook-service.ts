@@ -5,7 +5,7 @@ import type { ClaudeCompatibleHookSettings } from '../claude/hooks/hook-settings
 import { qwenHomeConfigDir } from './qwen-config-dir'
 
 // Qwen's hook enum is authoritative; Claude's version table and statusline do not apply.
-const QWEN_CODE_HOOK_EVENTS = [
+export const QWEN_CODE_HOOK_EVENTS = [
   'SessionStart',
   'SessionEnd',
   'UserPromptSubmit',
@@ -20,7 +20,7 @@ const QWEN_CODE_HOOK_EVENTS = [
   'SubagentStop'
 ] as const
 
-const QWEN_CODE_MANAGED_HOOK_PLAN: ClaudeManagedHookPlan = {
+export const QWEN_CODE_MANAGED_HOOK_PLAN: ClaudeManagedHookPlan = {
   install: QWEN_CODE_HOOK_EVENTS.map((eventName) => ({ eventName, definition: {} })),
   retire: [],
   statusLine: 'leave'

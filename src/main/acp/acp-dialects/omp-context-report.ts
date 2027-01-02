@@ -4,12 +4,7 @@ import {
   type AgentSessionContextUsageCategory
 } from '#shared/agent-session/conversation-context/agent-session-context-usage'
 import { stripAnsiEscapeSequences } from '#shared/terminal/protocol/escape/ansi-escape-sequences'
-import type { AcpContextReport, AcpContextReportCommand } from './acp-context-report-dialect'
-
-export const OMP_CONTEXT_REPORT: AcpContextReportCommand = {
-  name: 'context',
-  read: readOmpContextReport
-}
+import type { AcpContextReport } from './acp-context-report-dialect'
 
 const HEADER = /^Context window: (\d+) tokens \((\d+)% used\)$/u
 // The bar's filled and empty blocks, escaped: the server bundle is ASCII only.

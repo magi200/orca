@@ -46,7 +46,6 @@ import type {
   selectFreshExplicitAgentStatus
 } from '../../workspaces/process-listing/runtime-hook-agent-row-selection'
 import type { AgentResume } from '../lifecycle/agent-resume-contract'
-import type { AskedPrompts } from './asked-prompts'
 import type { PaneAgentStatuses } from './pane-agent-statuses'
 
 /** Which agent runs in each pane and what it is doing. */
@@ -67,7 +66,6 @@ export type PaneAgents = {
   readonly launchedAgentForegrounds: LaunchedAgentForegrounds
   readonly getAgentStatusTerminalHandleForPaneKey: (paneKey: string) => string | undefined
   readonly agentTransitions: AgentTransitionDetector
-  readonly askedPrompts: AskedPrompts
 
   /** Rank launch authority first, then foreground evidence for agents Orca did not launch. */
   getPaneTerminalAgent(ptyId: string | null | undefined): TerminalAgent | null

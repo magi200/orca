@@ -285,19 +285,6 @@ function MobileBotComposioKey(props: ComposioScope & { onClose: () => void }) {
       setBusy(false)
     }
   }
-  const change = (text: string) => {
-    setKey(text)
-    setError(null)
-  }
-  // Empty also covers a refused iOS paste.
-  const paste = async () => {
-    const text = (await clipboard.readText().catch(() => '')).trim()
-    if (text) {
-      change(text)
-    } else {
-      setError(t('session.useTerminalPaste.clipboardReadFailed', "Couldn't read the clipboard"))
-    }
-  }
   const trimmed = key.trim()
   const save = () => {
     if (trimmed && props.online && !busy) {
@@ -350,7 +337,7 @@ function MobileBotComposioKey(props: ComposioScope & { onClose: () => void }) {
         label={t('bots.composio.key.label', 'Composio API key')}
         placeholder={t('bots.composio.key.placeholder', 'Paste your key')}
         value={key}
-        onChangeText={change}
+        onChangeText={setKey}
         secureTextEntry
         autoCapitalize="none"
         autoCorrect={false}
@@ -361,7 +348,12 @@ function MobileBotComposioKey(props: ComposioScope & { onClose: () => void }) {
         trailing={
           <MobileBotTextButton
             label={t('bots.slack.token.paste', 'Paste')}
-            onPress={() => void paste()}
+            onPress={() =>
+              void clipboard
+                .readText()
+                .then((text) => setKey(text.trim()))
+                .catch(() => {})
+            }
           />
         }
       />

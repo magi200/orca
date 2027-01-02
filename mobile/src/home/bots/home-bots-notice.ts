@@ -1,4 +1,4 @@
-import { hostBotsKey, pairedHostIdOfBotsKey } from '../../bots/core/host-bots-read'
+import { hostBotsKey } from '../../bots/core/host-bots-read'
 import type { Translate } from '../../i18n/mobile-i18n'
 import type { HomeBots, HomeBotsUnavailable } from './home-bot-rows'
 
@@ -26,8 +26,7 @@ export function homeBotsNotice(
   t: Translate,
   /** Shares offered to this account list above the rows, so the list isn't empty. */
   requests: boolean,
-  canCreate: boolean,
-  onDemandHosts: ReadonlyMap<string, string>
+  canCreate: boolean
 ): HomeBotsNotice {
   const empty = bots.rows.length === 0 && !requests
   if (empty && bots.awaiting) {
@@ -93,38 +92,16 @@ export function homeBotsNotice(
   )
   // Several out of reach say so once: Feed lists which.
   const away = distinct(quiet.filter((entry) => entry.reason === 'unreachable'))
-  // One paired computer may be the route to several kept servers.
-  const openFromFeed = new Map<string, string>()
-  const offline: HomeBotsUnavailable[] = []
-  for (const entry of away) {
-    const id = pairedHostIdOfBotsKey(entry.key) ?? entry.key
-    const name = onDemandHosts.get(id)
-    if (name === undefined) {
-      offline.push(entry)
-    } else {
-      openFromFeed.set(id, name)
-    }
-  }
   const lines = quiet
-    .filter((entry) => entry.reason === 'off' || (offline.length === 1 && offline[0] === entry))
+    .filter((entry) => away.length < 2 || entry.reason !== 'unreachable')
     .map((entry) => ({ key: `${entry.reason}:${entry.key}`, text: endLine(entry, t) }))
-  if (openFromFeed.size > 0) {
-    const [host] = openFromFeed.values()
-    lines.push({
-      key: 'on-demand',
-      text:
-        openFromFeed.size === 1 && host !== undefined
-          ? openInFeedMessage(t, host)
-          : t('home.bots.checkComputers', 'Check your computer connections in Feed.')
-    })
-  }
-  if (offline.length > 1) {
+  if (away.length > 1) {
     lines.push({
       key: 'unreachable',
       text: t(
         'home.bots.cantReachMany',
         'Can’t reach {{count}} computers. Their bots show when they’re back.',
-        { count: offline.length }
+        { count: away.length }
       )
     })
   }
@@ -138,9 +115,7 @@ export function homeBotsNotice(
     reachableComputersOff(bots.computers)
   ) {
     const notice = offNotice(off, t)
-    const awayLines = lines.filter(
-      ({ key }) => key.startsWith('unreachable') || key === 'on-demand'
-    )
+    const awayLines = lines.filter(({ key }) => key.startsWith('unreachable'))
     return {
       ...notice,
       message: [notice.message, ...awayLines.map(({ text }) => text)].join('\n\n')
@@ -171,10 +146,6 @@ function distinct(entries: readonly HomeBotsUnavailable[]): HomeBotsUnavailable[
 }
 
 type QuietReason = HomeBotsUnavailable & { reason: 'off' | 'unreachable' }
-
-export function openInFeedMessage(t: Translate, host: string): string {
-  return t('bots.list.openInFeed', 'Open {{host}} in Feed to connect.', { host })
-}
 
 function endLine(entry: QuietReason, t: Translate): string {
   const host = entry.label

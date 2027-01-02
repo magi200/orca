@@ -195,7 +195,6 @@ export class RuntimeLinearReadCommands extends RuntimeLinearCommandBase {
       const result = await listLinearIssues(filter, limit, workspaceId, {
         teamId: team?.id,
         summaryOnly: true,
-        reportUnreadableWorkspaces: true,
         signal
       })
       if (result.items.length === 0 && !result.hasMore && !result.errors?.length) {

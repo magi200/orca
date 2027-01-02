@@ -10,7 +10,6 @@ import {
 import { Button } from '@/components/ui/button'
 import type { PortForwardEntry } from '#shared/remote-runtime/ssh/ssh-types'
 import { useTranslate } from '@/i18n/use-translate'
-import { useDialogFocusReturn } from '@/components/dismiss/use-dialog-focus-return'
 import { preventOutsideDismissWhenDirty } from '@/lib/overlay-interaction/outside-dismiss-guard'
 import { Input } from '@/components/ui/input'
 import { readIpcErrorDetail } from '@/runtime/errors/ipc-error'
@@ -52,8 +51,6 @@ export function SshPortForwardDialog({
   onClose: () => void
 }): React.JSX.Element {
   const isOpen = state.mode !== 'closed'
-  // No DialogTrigger: Radix only refocuses that, so closing would drop the keyboard on the page.
-  const returnFocus = useDialogFocusReturn(isOpen)
   const [unsaved, setUnsaved] = useState(false)
 
   const initialRemotePort =
@@ -98,7 +95,6 @@ export function SshPortForwardDialog({
         scrollable
         className="grid-rows-[auto_minmax(4rem,1fr)_auto]"
         onInteractOutside={preventOutsideDismissWhenDirty(() => unsaved)}
-        onCloseAutoFocus={returnFocus}
       >
         {state.mode !== 'closed' && (
           <PortForwardForm

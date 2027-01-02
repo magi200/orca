@@ -22,7 +22,7 @@ export function commandReceiptScope(
 }
 
 // Missing referenced rows never authorize rerunning spent commands; replay remaining facts or answer unknown.
-const commandReceiptResultSchema = lazyZodSchema(() =>
+export const commandReceiptResultSchema = lazyZodSchema(() =>
   z.discriminatedUnion('kind', [
     z.strictObject({
       kind: z.literal('journal-row'),
@@ -73,7 +73,7 @@ const commandReceiptResultSchema = lazyZodSchema(() =>
         z.strictObject({
           kind: z.literal('queue-delete'),
           messageId: z.string().min(1),
-          disposition: z.enum(['dispatched', 'withdrawn', 'missing', 'changed'])
+          disposition: z.enum(['dispatched', 'withdrawn', 'missing'])
         })
       ])
     })

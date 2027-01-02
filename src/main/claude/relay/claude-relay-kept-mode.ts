@@ -90,8 +90,6 @@ export type ClaudeKeptMode = {
   confirmedMode: string | null | undefined
   /** Launched on the user's own settings and still in the mode its init reported from them. */
   ownSettings: boolean
-  /** Whether its last kept init advertised per-message states; undefined when none was kept. */
-  reportsMessageStates?: boolean
 }
 
 /** Hands the kept mode lines to `observe` in the order Claude wrote them, once; a relay spawned
@@ -117,12 +115,8 @@ export function feedClaudeKeptModeLines(
   }
   let confirmed: string | null | undefined
   let launched: string | null | undefined
-  let reportsMessageStates: boolean | undefined
   for (const line of lines) {
     observe?.(`${line}\n`)
-    if (line.startsWith(INIT)) {
-      reportsMessageStates = line.includes('"msg_lifecycle_v1"')
-    }
     const mode = readKeptMode(line)
     if (mode !== undefined && line.startsWith(INIT)) {
       launched = mode
@@ -132,8 +126,7 @@ export function feedClaudeKeptModeLines(
   const ownLaunch = noteWords(child).includes(OWN_SETTINGS_NOTE)
   return {
     confirmedMode: confirmed,
-    ownSettings: ownLaunch && launched != null && confirmed === launched,
-    reportsMessageStates
+    ownSettings: ownLaunch && launched != null && confirmed === launched
   }
 }
 

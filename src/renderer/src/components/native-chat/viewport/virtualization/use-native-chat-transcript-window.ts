@@ -1,13 +1,13 @@
 // Virtualizer owns row anchoring (the fallback anchor covers rows it drops); scroll hook owns follow intent. Use container coordinates and never reattach a parked reader from geometry alone.
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { useVirtualizer, type Virtualizer } from '@tanstack/react-virtual'
+import { useVirtualizer } from '@tanstack/react-virtual'
 import {
   createLiveScrollToFn,
+  hasUnseenScroll,
+  isLayoutCommitted,
   isRowAboveReader,
-  markLayoutCommitted,
-  noteReaderTravel,
-  readerMovedBeforeCommit
+  markLayoutCommitted
 } from '@/lib/list-interaction/virtualized-scrolling/live-scroll-adjustment'
 import { createProgrammaticScrollMarks } from '@/lib/list-interaction/virtualized-scrolling/programmatic-scroll-marks'
 import {
@@ -108,13 +108,6 @@ export function useNativeChatTranscriptWindow({
       }),
     [programmaticScrollMarks]
   )
-  const virtualizerRef = useRef<Virtualizer<HTMLDivElement, Element> | null>(null)
-  // Declared before the virtualizer's own layout effect, to run before it.
-  useLayoutEffect(() => {
-    if (virtualizerRef.current) {
-      noteReaderTravel(virtualizerRef.current)
-    }
-  })
   // Keep offscreen sizes as estimates through reflows; ResizeObserver refreshes mounted rows.
   const virtualizer = useVirtualizer({
     count: slots.length,
@@ -138,15 +131,12 @@ export function useNativeChatTranscriptWindow({
     // Route measurement/prepend writes through one adapter to track scroll provenance.
     scrollToFn
   })
-  // Right after the virtualizer's landing: the effects below may write a position of their own.
-  useLayoutEffect(() => markLayoutCommitted(virtualizer))
   syncVirtualizerKeptRowSizesOnSwap(virtualizer, transcriptKey, kept)
   const virtualItems = windowRange.items(
     virtualizer,
     isVisible && !unfoldedForFind && revealIndex < 0
   )
   useLayoutEffect(() => {
-    virtualizerRef.current = virtualizer
     virtualizerScrollOffset.current = () => virtualizer.scrollOffset
   }, [virtualizer])
   useNativeChatKeptRowSizesEffects({
@@ -171,8 +161,8 @@ export function useNativeChatTranscriptWindow({
     isAlignPending,
     endAlign,
     isAlignHeld,
-    pinsGrowthAbove,
-    releaseIndexTarget
+    pinsEndGrowth,
+    releaseEndPin
   } = useNativeChatViewportAlign({
     scrollRef,
     virtualizer,
@@ -183,9 +173,6 @@ export function useNativeChatTranscriptWindow({
     isVisible,
     transcriptKey
   })
-  if (swapping) {
-    endAlign() // The hold is the chat's that was here; its row is not worth a search in this one.
-  }
   useNativeChatFallbackAnchor({
     itemKeys,
     scrollRef,
@@ -195,12 +182,13 @@ export function useNativeChatTranscriptWindow({
     endAlign
   })
 
+  useLayoutEffect(() => markLayoutCommitted(virtualizer))
   // Compensate any resize of a row entirely above the reader, in either scroll direction, except a jump target's first measurement; preserve landed jumps.
   virtualizer.shouldAdjustScrollPositionOnItemSizeChange = (item, _delta, instance) => {
-    if (readerMovedBeforeCommit(instance)) {
+    if (!isLayoutCommitted(instance) && hasUnseenScroll(instance)) {
       return false
     }
-    if (pinsGrowthAbove(item.index)) {
+    if (pinsEndGrowth(item.index, instance.measurementsCache)) {
       return true
     }
     return (
@@ -284,15 +272,17 @@ export function useNativeChatTranscriptWindow({
       ) {
         return
       }
-      releaseIndexTarget()
+      endAlign()
+      virtualizer.scrollToOffset(container.scrollTop, { behavior: 'auto' })
       if (readerTakeoverFrameRef.current !== null) {
         return
       }
+      // Rebase applies next frame; replace its target until then so every takeover gesture wins.
       readerTakeoverFrameRef.current = window.requestAnimationFrame(() => {
         readerTakeoverFrameRef.current = null
       })
     },
-    [releaseIndexTarget, scrollRef, virtualizer]
+    [endAlign, scrollRef, virtualizer]
   )
 
   // Release the virtualizer’s held jump target so later measurements cannot undo reader movement.
@@ -327,6 +317,7 @@ export function useNativeChatTranscriptWindow({
     alignToViewportTop,
     isAlignPending,
     cancelAlign,
+    releaseEndPin,
     scrollToEnd,
     restoreScrollOffset,
     markProgrammaticScroll: programmaticScrollMarks.mark,

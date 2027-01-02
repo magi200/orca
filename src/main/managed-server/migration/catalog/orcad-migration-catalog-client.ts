@@ -140,11 +140,7 @@ async function request(
     }
   )
   if (!response.ok) {
-    throw Object.assign(
-      new Error(`orcad_migration_${operation}_failed:${response.error.message}`),
-      // Not `code`: callers read that as this computer's own failure.
-      { hostErrorCode: response.error.code }
-    )
+    throw new Error(`orcad_migration_${operation}_failed:${response.error.message}`)
   }
   return response.result
 }

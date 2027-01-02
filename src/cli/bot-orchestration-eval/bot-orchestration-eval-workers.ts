@@ -163,7 +163,6 @@ export function workerStart(
       id: worktreeId,
       name
     })
-    const now = Date.now()
     ;(state.worktrees ??= []).push({
       workspaceKind: 'git',
       worktreeId,
@@ -175,20 +174,13 @@ export function workerStart(
       displayName: name,
       parentWorktreeId: 'folder:bot-home',
       bot: state.bots.find((bot) => bot.id === EVAL_BOT.id)?.name ?? EVAL_BOT.name,
-      lastActivityAt: now,
+      lastActivityAt: Date.now(),
       isArchived: false,
       liveTerminalCount: 1,
       hasAttachedPty: true,
       unverifiableTerminalCount: 0,
       status: 'active',
-      agents: [
-        {
-          state: 'working',
-          updatedAt: now,
-          agentType: params.agent ?? 'claude',
-          prompt: params.spec
-        }
-      ]
+      agents: [{ state: 'working', agentType: params.agent ?? 'claude', prompt: params.spec }]
     })
   }
   const worker = addWorker(state, {

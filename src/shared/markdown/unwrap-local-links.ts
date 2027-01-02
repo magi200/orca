@@ -59,26 +59,21 @@ function fileNameFromTarget(target: string): string {
   return (slash !== -1 ? normalized.slice(slash + 1) : normalized) || normalized
 }
 
-function shortenedPathLabel(label: string, target: string): string | undefined {
+function isPathLikeLabel(label: string, target: string): boolean {
   const trimmed = trimOuterBackticks(label.trim()).trim()
-  if (!trimmed || FILE_SCHEME_RE.test(trimmed)) {
-    return fileNameFromTarget(target)
+  if (!trimmed) {
+    return true
+  }
+  if (FILE_SCHEME_RE.test(trimmed)) {
+    return true
   }
   const normalizedLabel = canonicalizeWindowsDrive(normalizePath(trimmed))
-  if (!normalizedLabel.includes('/')) {
-    return undefined
-  }
   const normalizedTarget = canonicalizeWindowsDrive(normalizePath(target))
-  const targetPath = parseFileLinkLocation(normalizedTarget)?.pathText
-  if (normalizedLabel === normalizedTarget || normalizedLabel === targetPath) {
-    return fileNameFromTarget(target)
-  }
-  // Why the label's own text: only its folders may go, never a location or words after it.
-  return /^(?:[a-z]:)?\//.test(normalizedLabel) &&
-    stripQueryAndHash(trimmed) === trimmed &&
-    parseFileLinkLocation(normalizedLabel)?.pathText === targetPath
-    ? fileNameFromTarget(trimmed)
-    : undefined
+  return (
+    normalizedLabel.includes('/') &&
+    (normalizedLabel === normalizedTarget ||
+      normalizedLabel === parseFileLinkLocation(normalizedTarget)?.pathText)
+  )
 }
 
 /** Bare Markdown destinations break on whitespace or unbalanced parens; keep `<...>` when needed. */
@@ -124,7 +119,7 @@ function unwrapOutsideFences(segment: string): string {
           return isImage ? stash(restore(raw)) : raw
         }
         const restoredLabel = restore(label)
-        return shortenedPathLabel(restoredLabel, url) ?? label
+        return isPathLikeLabel(restoredLabel, url) ? fileNameFromTarget(url) : label
       },
       { includeImages: true, allowEmptyLabel: true, allowSpacedFileDestinations: true }
     )

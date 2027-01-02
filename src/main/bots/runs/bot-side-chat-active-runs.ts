@@ -170,8 +170,7 @@ export function sideChatOwesNoRunsOrAutomations(
   automations: readonly Automation[],
   botId: string,
   fromIds: readonly OrcaSessionId[],
-  matchIds: ReadonlySet<string>,
-  only?: 'unfinished'
+  matchIds: ReadonlySet<string>
 ): boolean {
   if (db) {
     const directStmt = db.db.prepare(DIRECT_CHAT_DEBT_SQL)
@@ -182,7 +181,7 @@ export function sideChatOwesNoRunsOrAutomations(
     }
   }
   return (
-    readSideChatRuns(db, fromIds, false, only).runIds.length === 0 &&
+    readSideChatRuns(db, fromIds, false).runIds.length === 0 &&
     !sideChatBoundAutomations(automations, botId, matchIds).some((a) => a.enabled)
   )
 }
@@ -190,8 +189,7 @@ export function sideChatOwesNoRunsOrAutomations(
 export function readSideChatRuns(
   db: OrchestrationDb | null,
   from: readonly OrcaSessionId[],
-  includeWorkers = true,
-  only?: 'unfinished'
+  includeWorkers = true
 ): SideChatRuns {
   if (!db) {
     return EMPTY_RUNS
@@ -208,7 +206,7 @@ export function readSideChatRuns(
   if (!bound.length) {
     return EMPTY_RUNS
   }
-  const runIds = activeRunIds(db, bound, only)
+  const runIds = activeRunIds(db, bound)
   const finished = bound.filter((id) => !runIds.includes(id))
   if (!includeWorkers || !runIds.length) {
     return { runIds, finished, workers: [] }

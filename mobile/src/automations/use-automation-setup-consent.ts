@@ -96,7 +96,6 @@ export function useAutomationSetupConsent(
     // Unattended runs can't be asked again, so saving setup needs Always trust.
     allowRunOnce: false,
     busy,
-    holdWhileBusy: true,
     onRunOnce: () => void approve(false),
     onAlwaysTrust: () => void approve(true),
     onDontRun: () => {

@@ -29,13 +29,7 @@ export function acquirePtyDeliveryInterest(ptyId: string): () => void {
 }
 
 /** Re-send still-held delivery interest after main clears per-window gate state on port replacement. */
-export function resyncPtyDeliveryInterest(only?: string): void {
-  if (only !== undefined) {
-    if (ptyDeliveryInterestRefCounts.has(only)) {
-      sendPtyDeliveryInterest(only, true)
-    }
-    return
-  }
+export function resyncPtyDeliveryInterest(): void {
   for (const ptyId of ptyDeliveryInterestRefCounts.keys()) {
     sendPtyDeliveryInterest(ptyId, true)
   }

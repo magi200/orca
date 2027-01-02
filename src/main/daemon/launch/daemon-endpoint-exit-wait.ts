@@ -56,7 +56,7 @@ export async function isDaemonProcessConfirmedExited(
   }
 }
 
-type DaemonEndpointExitWaitStatus = 'exited' | 'replaced' | 'timeout'
+export type DaemonEndpointExitWaitStatus = 'exited' | 'replaced' | 'timeout'
 
 export async function waitForDaemonEndpointAndProcessDeadStatus(
   socketPath: string,

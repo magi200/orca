@@ -2,20 +2,6 @@ import { sleptCursorCount } from '../recovery/slept-agent-terminal-read'
 import type { TerminalIdentitySource } from '../identity/terminal-identity-source'
 import { runtimeLeafKey } from '../records/runtime-leaf-record-projection'
 
-function raiseTailLinesTotal(
-  record: { tailLinesTotal: number; tailCutLineNumbers: readonly number[] },
-  nextTotal: number
-): void {
-  const delta = nextTotal - record.tailLinesTotal
-  if (delta <= 0) {
-    return
-  }
-  record.tailLinesTotal = nextTotal
-  if (record.tailCutLineNumbers.length > 0) {
-    record.tailCutLineNumbers = record.tailCutLineNumbers.map((lineNumber) => lineNumber + delta)
-  }
-}
-
 /** Carries a line count over when a new process takes a terminal over, so older cursors still read. */
 export class TerminalLineCursors {
   constructor(private readonly identity: TerminalIdentitySource) {}
@@ -36,7 +22,7 @@ export class TerminalLineCursors {
       return
     }
     const leaf = this.identity.leaves.get(runtimeLeafKey(record.tabId, record.leafId))
-    raiseTailLinesTotal(next, next.tailLinesTotal + sleptCursorCount(stopped, leaf))
+    next.tailLinesTotal += sleptCursorCount(stopped, leaf)
     next.linesContinuedFrom = record.ptyId
   }
 
@@ -50,7 +36,7 @@ export class TerminalLineCursors {
       leaf?.ptyId === null ? leaf.tailLinesTotal : 0
     )
     if (pty) {
-      raiseTailLinesTotal(pty, linesTotal)
+      pty.tailLinesTotal = linesTotal
     }
     return linesTotal
   }

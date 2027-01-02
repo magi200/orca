@@ -73,8 +73,7 @@ export function useTerminalPaneLifecycleStage({
   const { paneTitlesRef, setPaneTitles } = titles
   const { setRenamingPaneId } = rename
   const { clearedScrollbackLeafIdsRef } = layoutWrites
-  const { onPaneStartedRef, onPtyErrorClearedRef, onPtyErrorRef, onPtyRecoveryStateRef } =
-    ptyCallbacks
+  const { onPtyErrorClearedRef, onPtyErrorRef, onPtyRecoveryStateRef } = ptyCallbacks
   const { getTabWideAgentHintLeafIdRef } = chat
   const {
     consumeTabIssueCommandSplit,
@@ -146,7 +145,6 @@ export function useTerminalPaneLifecycleStage({
     onAgentExitedRef,
     onPtyErrorRef,
     onPtyErrorClearedRef,
-    onPaneStartedRef,
     onPaneProcessDied: handlePaneProcessDied,
     clearPaneProcessExit,
     onPtyRecoveryStateRef,

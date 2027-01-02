@@ -1,4 +1,3 @@
-import { askedModelLabel } from '#shared/agent-session/options/model-catalog/model-id-label'
 import type Database from '../../../sqlite/sync-database'
 import type { AgentJournalCursor } from '#shared/agent-session/journal/agent-session-journal-identity'
 import type { AgentJournalRenderItem } from '#shared/agent-session/journal/agent-session-journal-types'
@@ -36,22 +35,6 @@ export type JournalSqlLifecycleReadResult =
   | { kind: 'restart-progress'; progress: JournalRestartProgress }
   | { kind: 'outgrown-child'; child: JournalOutgrownChild }
   | { kind: 'execution-output-matches'; matchedIndices: readonly number[] }
-
-/** Once per reattached child, which then keeps its own marks: this reads every status row. */
-function readSavedRefusals(
-  db: Database.Database,
-  prefix: readonly [string, string],
-  { fence, launchFence = fence, readSavedRefusals: wanted }: JournalOutgrownChildRead
-) {
-  return wanted && launchFence < fence
-    ? db
-        .prepare(`SELECT DISTINCT json_extract(payload_json,'$.body.failure.cliTooOld.model') AS model
-      FROM journal_items INDEXED BY journal_items_kind
-      WHERE session_id=? AND epoch=? AND hidden=0 AND kind='status' AND root=1
-        AND COALESCE(execution_owner,owner_fence) BETWEEN ? AND ? AND json_extract(payload_json,'$.body.failure.cliTooOld.agent')='claude'`)
-        .all(...prefix, launchFence, fence)
-    : []
-}
 
 /** Runs synchronously in the caller's existing reader snapshot. */
 export function readJournalDomainLifecycle(
@@ -153,26 +136,17 @@ export function readJournalDomainLifecycle(
       : newestTurnItem
   // A live process that hit a usage limit keeps its in-memory login; replacing it on the next
   // send lets it pick up a fresh external login (e.g. `agy` in a terminal).
-  const failure =
+  const limit =
     limitedTurnItem &&
     readAgentJournalTurnOutcome(readAgentJournalTurn(limitedTurnItem.body)) === 'failure' &&
     db
-      .prepare(`SELECT json_extract(payload_json,'$.body.failure.usageLimit.resetsAt') AS resets_at,
-          json_extract(payload_json,'$.body.failure.cliTooOld.model') AS model,
-          (SELECT json_extract(payload_json,'$.options.model') FROM journal_submission_attempts WHERE session_id=?
-            AND epoch=? AND dispatch_state='accepted' ORDER BY accepted_sequence DESC LIMIT 1) AS asked
+      .prepare(`SELECT json_extract(payload_json,'$.body.failure.usageLimit.resetsAt') AS resets_at
         FROM journal_items INDEXED BY journal_items_stop_turn
         WHERE session_id=? AND epoch=? AND hidden=0 AND root=1 AND kind='status' AND turn_item_id=?
           AND COALESCE(execution_owner,owner_fence) BETWEEN ? AND ?
-          AND (json_extract(payload_json,'$.body.failure.kind')='usageLimitReached'
-            OR json_extract(payload_json,'$.body.failure.cliTooOld.agent')='claude')
+          AND json_extract(payload_json,'$.body.failure.kind')='usageLimitReached'
         LIMIT 1`)
-      .get(...prefix, ...prefix, limitedTurnItem.itemId, launchFence, fence)
-  const refusedModels =
-    failure && typeof failure.model === 'string'
-      ? [failure.model, askedModelLabel('claude', failure.asked?.toString())]
-      : []
-  const saved = readSavedRefusals(db, prefix, operation.input)
+      .get(...prefix, limitedTurnItem.itemId, launchFence, fence)
   const next =
     nextClientMessageId === undefined
       ? undefined
@@ -188,15 +162,13 @@ export function readJournalDomainLifecycle(
     kind: 'outgrown-child',
     child: {
       signedOut,
-      ...(failure &&
-        failure.model === null &&
+      ...(limit &&
         limitedTurnItem && {
           limitedTurn: {
             turnItemId: limitedTurnItem.itemId,
-            ...(typeof failure.resets_at === 'number' && { resetsAt: failure.resets_at })
+            ...(typeof limit.resets_at === 'number' && { resetsAt: limit.resets_at })
           }
         }),
-      refusedModels: [...refusedModels, ...saved.map((row) => String(row.model))],
       newestTurnCompletedAt: newestTurn?.completedAt,
       nextMessage: body?.kind === 'message' ? body : null
     }

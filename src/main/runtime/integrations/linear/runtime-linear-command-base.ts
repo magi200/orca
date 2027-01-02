@@ -149,8 +149,7 @@ export class RuntimeLinearCommandBase {
         context: params.context
       },
       (context) => this.linearResolveCurrentIssue(context, signal),
-      signal,
-      'write'
+      signal
     )
     return { issue: result.issue, workspaceId: result.meta.resolved.workspaceId }
   }

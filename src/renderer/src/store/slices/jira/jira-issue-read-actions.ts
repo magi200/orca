@@ -12,6 +12,7 @@ import {
   inflightIssueSummaryRequests,
   isFreshJiraCacheEntry,
   looksLikeJiraAuthError,
+  markJiraConnectionLost,
   scopedJiraCacheKey,
   shouldRefreshJiraStatusAfterRead,
   subscribeToJiraSummaryRequest,
@@ -124,16 +125,27 @@ export function createJiraIssueReadActions(
         .catch((error) => {
           console.warn('[jira] fetchJiraIssue failed:', error)
           if (
-            (isIntegrationCredentialDecryptionError(error) || looksLikeJiraAuthError(error)) &&
+            isIntegrationCredentialDecryptionError(error) &&
             canWriteJiraReadResult(
               scope.contextKey,
               requestMutationGeneration,
               get().settings,
               scope.explicitSource
-            ) &&
-            !shouldRefreshJiraStatusAfterRead(siteId, get().jiraStatus)
+            )
           ) {
-            void get().checkJiraConnection()
+            if (!shouldRefreshJiraStatusAfterRead(siteId, get().jiraStatus)) {
+              void get().checkJiraConnection()
+            }
+          } else if (
+            looksLikeJiraAuthError(error) &&
+            canWriteJiraReadResult(
+              scope.contextKey,
+              requestMutationGeneration,
+              get().settings,
+              scope.explicitSource
+            )
+          ) {
+            markJiraConnectionLost(set, scope)
           }
           return null
         })

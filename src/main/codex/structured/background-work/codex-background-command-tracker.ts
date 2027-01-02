@@ -115,19 +115,14 @@ export class CodexBackgroundCommandTracker {
       }
     }
     if (threadId === this.primaryThreadId) {
-      this.markBackgroundedProcessesUnproven()
+      for (const [key, command] of this.commands) {
+        if (command.backgrounded && command.ranProcess) {
+          this.unproven.add(key)
+        }
+      }
     }
     this.rememberSettled(this.turnKey(threadId, turnId))
     return backgrounded
-  }
-
-  /** Re-marks surviving backgrounded processes so a later list check can settle silent exits. */
-  markBackgroundedProcessesUnproven(): void {
-    for (const [key, command] of this.commands) {
-      if (command.backgrounded && command.ranProcess) {
-        this.unproven.add(key)
-      }
-    }
   }
 
   /** Item IDs of the unproven commands, by thread; each is handed out once until marked again. */

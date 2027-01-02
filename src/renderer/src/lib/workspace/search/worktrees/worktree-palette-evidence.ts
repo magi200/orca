@@ -126,7 +126,7 @@ function resolveLinkedTaskIdentifier(worktree: Worktree): string {
     return item.jiraIdentifier
   }
   if (item && item.number > 0) {
-    return `${item.type === 'mr' ? '!' : '#'}${item.number}`
+    return `#${item.number}`
   }
   return worktree.linkedLinearIssue ?? ''
 }
@@ -152,7 +152,7 @@ export function buildWorktreeLinkedTaskEvidence(
         key: 'identifier',
         text: identifier,
         profile: 'identifier',
-        identifier: { kind: 'key', sigil: identifier.startsWith('!') ? '!' : undefined }
+        identifier: { kind: 'key' }
       },
       { key: 'title', text: title, profile: 'prose' }
     ]

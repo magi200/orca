@@ -35,20 +35,15 @@ export function countSshTargetsBySource(
 }
 
 export function filterSshTargets(targets: readonly SshTarget[], query: string): SshTarget[] {
-  const needles = query
-    .trim()
-    .split(/\s+/)
-    .filter(Boolean)
-    .map((value) => foldSearchText(value))
-  if (needles.length === 0) {
+  const needle = foldSearchText(query.trim())
+  if (!needle) {
     return [...targets]
   }
-  return targets.filter((target) => {
-    const fields = [target.label, target.host, target.username, target.configHost].filter(
-      (value): value is string => typeof value === 'string'
-    )
-    return needles.every((needle) => fields.some((value) => foldSearchText(value).includes(needle)))
-  })
+  return targets.filter((target) =>
+    [target.label, target.host, target.username, target.configHost]
+      .filter((value): value is string => typeof value === 'string')
+      .some((value) => foldSearchText(value).includes(needle))
+  )
 }
 
 /** Shift-click applies the clicked row’s new state across the visible anchored range. */

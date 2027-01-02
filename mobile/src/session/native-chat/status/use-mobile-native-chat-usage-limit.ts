@@ -96,13 +96,6 @@ export function useUsageLimitTimePassed(at: number | undefined, live: boolean): 
   return useSyncExternalStore(subscribe, read, read)
 }
 
-/** Whether a limit stands in the chat's way: not one it goes on from by itself, nor one that reset. */
-export function useMobileNativeChatLimitReached(limit: MobileNativeChatUsageLimit | null): boolean {
-  const passed = useUsageLimitTimePassed(limit?.continueAt, limit !== null)
-  const continues = limit?.autoContinuePending ?? limit?.autoContinue === 'scheduled'
-  return limit !== null && !continues && !passed
-}
-
 export function useMobileNativeChatUsageLimit(
   chat: Pick<
     MobileStructuredAgentSessionArgs,
@@ -166,7 +159,7 @@ export function useMobileNativeChatUsageLimit(
     () =>
       feed && sessionId
         ? usageLimitContinueAtForCut(feed.getSnapshot().get(sessionId)?.usageLimitContinue, cut)
-        : cut?.resetsAt,
+        : undefined,
     [feed, sessionId, cut]
   )
   const continueAt = useSyncExternalStore(subscribe, readContinueAt, readContinueAt)

@@ -3,8 +3,7 @@ import { getMainHttpClient } from '../network/http-client'
 import { withSpan } from '../observability/tracer'
 import type { JiraAuthType, JiraSite } from '#shared/jira/jira-types'
 import { isJiraGatewayBaseUrl } from './gateway-base-url'
-import { isAuthError, JiraApiError, toJiraApiError } from './jira-api-error'
-import { recordAccessVerdict } from './site-credential-store'
+import { JiraApiError, toJiraApiError } from './jira-api-error'
 
 export { JiraApiError } from './jira-api-error'
 import {
@@ -148,16 +147,6 @@ export async function requestWithCredentials(
   return response.json()
 }
 
-// One refused request does not prove the token is dead, so a refusal is only noted, never deletes it.
-async function noteAccessVerdict(client: JiraClientForSite, accepted: boolean): Promise<void> {
-  const { id, email, authType } = client.site
-  await recordAccessVerdict(
-    id,
-    (token) => authHeader(email, token, authType) === client.authorization,
-    accepted
-  )
-}
-
 export async function jiraRequest<T>(
   client: JiraClientForSite,
   path: string,
@@ -176,24 +165,15 @@ export async function jiraRequest<T>(
     ...(isJiraGatewayBaseUrl(apiBaseUrl(client.site)) ? { redirect: 'error' as const } : {})
   })
   if (!response.ok) {
-    const error = await toJiraApiError(response, url, maxResponseBytes)
-    // An aborted read may have lost the body that tells a scope mismatch apart.
-    if (isAuthError(error) && !init?.signal?.aborted) {
-      await noteAccessVerdict(client, false)
-    }
-    throw error
+    throw await toJiraApiError(response, url, maxResponseBytes)
   }
-  const body =
-    response.status === 204
-      ? (null as T)
-      : maxResponseBytes !== undefined
-        ? await readFetchResponseJsonWithinLimit<T>(response, maxResponseBytes)
-        : ((await response.json()) as T)
-  // Jira Cloud can answer a rejected login as an anonymous 200.
-  if (response.headers.get('X-Seraph-LoginReason') !== 'AUTHENTICATED_FAILED') {
-    await noteAccessVerdict(client, true)
+  if (response.status === 204) {
+    return null as T
   }
-  return body
+  if (maxResponseBytes !== undefined) {
+    return readFetchResponseJsonWithinLimit<T>(response, maxResponseBytes)
+  }
+  return (await response.json()) as T
 }
 
 function resolveBinaryRequestUrl(site: JiraSite, pathOrUrl: string): URL {

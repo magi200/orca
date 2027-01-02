@@ -118,34 +118,11 @@ export const WSL_HOST_ADD_REFUSAL_TRANSLATIONS: Record<
       ? null
       : translate('sidebar.wslHosts.addErrors.diskFull', ADD.diskFull, { distro })
   },
-  serverManagedOverSsh: ({ text }) => {
+  sshManaged: ({ text }) => {
     const distro = text('distro')
     const server = text('server')
     return distro === null || server === null
       ? null
-      : translate('sidebar.wslHosts.addErrors.serverManagedOverSsh', ADD.serverManagedOverSsh, {
-          distro,
-          server
-        })
-  },
-  serverPairedByLink: ({ text }) => {
-    const distro = text('distro')
-    const server = text('server')
-    return distro === null || server === null
-      ? null
-      : translate('sidebar.wslHosts.addErrors.serverPairedByLink', ADD.serverPairedByLink, {
-          distro,
-          server
-        })
-  },
-  serverSavedHere: ({ text }) => {
-    const distro = text('distro')
-    const server = text('server')
-    return distro === null || server === null
-      ? null
-      : translate('sidebar.wslHosts.addErrors.serverSavedHere', ADD.serverSavedHere, {
-          distro,
-          server
-        })
+      : translate('sidebar.wslHosts.addErrors.sshManaged', ADD.sshManaged, { distro, server })
   }
 }

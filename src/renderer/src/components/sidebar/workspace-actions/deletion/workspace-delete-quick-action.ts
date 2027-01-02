@@ -21,7 +21,7 @@ function setDeleteModifierPressed(next: boolean): void {
 
 const OTHER_MODIFIER_KEYS = new Set(['Shift', 'Control', 'Meta'])
 
-function deleteModifierPressedAfterKeyDown(
+export function deleteModifierPressedAfterKeyDown(
   event: Pick<KeyboardEvent, 'key' | 'altKey'>,
   pressed: boolean
 ): boolean {

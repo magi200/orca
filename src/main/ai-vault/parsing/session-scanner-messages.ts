@@ -13,8 +13,7 @@ import {
   extractContentText,
   extractPreviewContentText,
   normalizeTitleText,
-  normalizePreviewText,
-  withoutOtherChats
+  normalizePreviewText
 } from './session-scanner-text-normalization'
 import { sliceAtCodeUnitLimit } from '#shared/text/surrogate-safe-text-slice'
 import type { SessionAccumulator } from '../session-scanner-types'
@@ -65,38 +64,19 @@ export function addSessionText(
   addSessionContent(accumulator, args.role, args.text, args.timestamp, args)
 }
 
-export function withPersonsWordsOnly(message: DecodedSessionMessage): DecodedSessionMessage {
-  if (message.role !== 'user') {
-    return message
-  }
-  return {
-    ...message,
-    blocks: message.blocks.flatMap((block) => {
-      if (block.kind !== 'text') {
-        return [block]
-      }
-      const text = withoutOtherChats(block.text)
-      return text || !block.text ? [{ ...block, text }] : []
-    })
-  }
-}
-
 export function addDecodedSessionMessage(
   accumulator: SessionAccumulator,
-  stored: DecodedSessionMessage,
+  message: DecodedSessionMessage,
   options?: SessionMessageOptions,
-  shown: DecodedSessionMessage = stored
+  display: DecodedSessionMessage = message
 ): boolean {
-  const message = withPersonsWordsOnly(stored)
-  const display = shown === stored ? message : withPersonsWordsOnly(shown)
   const textParts = display.blocks.flatMap((block) => (block.kind === 'text' ? [block.text] : []))
   const userPrompt = message.role === 'user' && options?.seedFirstUserPrompt !== false
   if (userPrompt && !accumulator.firstUserPrompt && shouldCaptureFullFirstUserPrompt()) {
     accumulator.firstUserPrompt = extractFullFirstUserPromptText(textParts, accumulator.agent)
   }
   if (accumulator.messages.active) {
-    const sent = accumulator.messages.keepOrcaContext ? stored : message
-    for (const transcript of transcriptMessagesFromDecodedMessage(sent)) {
+    for (const transcript of transcriptMessagesFromDecodedMessage(message)) {
       accumulator.messages.push(transcript)
     }
   }

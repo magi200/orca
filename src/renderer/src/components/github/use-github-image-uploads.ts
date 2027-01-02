@@ -1,13 +1,5 @@
 import { useOsFileDropOwner } from '@/lib/files/drop/use-os-file-drop-owner'
-import {
-  createContext,
-  useCallback,
-  useContext,
-  useLayoutEffect,
-  useRef,
-  useState,
-  type RefObject
-} from 'react'
+import { useCallback, useLayoutEffect, useRef, useState, type RefObject } from 'react'
 import { toast } from 'sonner'
 import { useTranslate } from '@/i18n/use-translate'
 import { readIpcErrorDetail } from '@/runtime/errors/ipc-error'
@@ -19,13 +11,8 @@ export type GitHubImageIntake = {
   enabled?: boolean
 }
 
-export const GitHubImageUploadPendingContext = createContext<
-  ((source: AbortSignal, pending: boolean) => void) | null
->(null)
-
 export function useGitHubImageUploads(options: GitHubImageIntake) {
   const t = useTranslate()
-  const reportPending = useContext(GitHubImageUploadPendingContext)
   const latest = useRef(options)
   const pending = useRef(0)
   const tail = useRef(Promise.resolve())
@@ -38,10 +25,9 @@ export function useGitHubImageUploads(options: GitHubImageIntake) {
     lifetime.current = controller
     return () => {
       controller.abort()
-      reportPending?.(controller.signal, false)
       latest.current.onPending?.(false)
     }
-  }, [reportPending])
+  }, [])
 
   const receive = (files: File[], insert: (file: File) => (url?: string) => void): boolean => {
     const signal = lifetime.current?.signal
@@ -61,7 +47,6 @@ export function useGitHubImageUploads(options: GitHubImageIntake) {
       for (const file of images) {
         const replace = insert(file)
         pending.current++
-        reportPending?.(signal, true)
         latest.current.onPending?.(true)
         tail.current = tail.current
           .then(async () => {
@@ -85,7 +70,6 @@ export function useGitHubImageUploads(options: GitHubImageIntake) {
             } finally {
               pending.current--
               if (!signal.aborted) {
-                reportPending?.(signal, pending.current > 0)
                 latest.current.onPending?.(pending.current > 0)
               }
             }

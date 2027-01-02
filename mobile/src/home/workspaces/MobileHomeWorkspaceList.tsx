@@ -82,7 +82,6 @@ export function MobileHomeWorkspaceList(props: {
         item={row}
         view={isAway(row) ? { ...rowView, dimmed: true } : rowView}
         isReadOnly={false}
-        pairedHostId={computerOf(row)}
         status={!isAway(row) && hasWorktreeAgentState(row) ? getWorktreeDotStatus(row) : null}
         repoColor={
           repoLookById.get(homeRepoKey(computerOf(row) ?? '', row.repoId))?.color ??

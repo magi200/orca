@@ -16,10 +16,8 @@ export function useCommentBoxOverKeyboard(below: number, bottomInset: number) {
   const columnRef = useRef<HostInstance>(null)
   const scrollRef = useRef<ScrollViewInstance>(null)
   const atEnd = useRef(false)
-  // A sent comment, or the word that it was refused, moves the box with the keyboard down too.
-  const justSent = useRef(false)
   const overInset = useMobileSessionKeyboardLift(bottomInset, columnRef)
-  const lift = overInset > 0 ? Math.max(0, overInset - (below - bottomInset)) : 0
+  const lift = Math.max(0, overInset - (below - bottomInset))
   const isUp = lift > 0
   // Ahead of the ride, so the whole box is what rides the keys.
   useLayoutEffect(() => {
@@ -30,24 +28,17 @@ export function useCommentBoxOverKeyboard(below: number, bottomInset: number) {
   }, [isUp])
   const ride = useKeyboardRide(columnRef, { pad: lift, floor: 0, below })
   const holdEnd = () => {
-    if ((isUp || justSent.current) && atEnd.current) {
+    if (isUp && atEnd.current) {
       scrollRef.current?.scrollToEnd({ animated: false })
     }
   }
-  // A comment that joins the page, or goes back in the box, moves the box within the same frame.
-  // A microtask, as the box grows to its words only after this effect.
-  useLayoutEffect(() => queueMicrotask(holdEnd))
+  // A comment that joins the page moves the box within the same frame.
+  useLayoutEffect(holdEnd)
   return {
     column: { ref: columnRef, ride },
     lift,
-    onSend: () => {
-      justSent.current = true
-    },
     scroll: {
       ref: scrollRef,
-      onTouchStart: () => {
-        justSent.current = false
-      },
       onLayout: holdEnd,
       onContentSizeChange: holdEnd,
       scrollEventThrottle: 1,

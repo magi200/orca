@@ -7,7 +7,6 @@ import {
   pairedSenderName,
   savedPairedSender
 } from '../../../../../shared/orchestration/mailbox/paired-sender-name'
-import { chatMailPayload } from './chat-mail-payload'
 import { ORCHESTRATION_LEGACY_RUN_ID } from '../../../../../shared/orchestration/orchestration-rpc-contract'
 import type { OrchestrationCliCommand } from '../../workers/launch/orchestration-cli-command'
 import type { OrchestrationMailContent } from '../../../../../shared/agent-session/journal/agent-session-message-source'
@@ -97,8 +96,6 @@ type MessageFormattingOptions = {
   followUp?: ReportFollowUpAction
   /** The open item a finished worker was started for, read when the report is shown. */
   reportItem?: BotItemReportFact
-  /** Mail put into a chat: leaves out what Orca writes into the payload for itself. */
-  inChat?: true
 }
 
 function resolveAuthority(
@@ -182,14 +179,10 @@ export function formatMessageBannerWithContent(
   }
 
   const body = msg.body ? appendField(msg.body) : undefined
-  const followUp = authority === 'current' ? options.followUp : undefined
-  const shownPayload = options.inChat
-    ? chatMailPayload(msg, followUp?.kind === 'send' ? followUp.dispatchId : undefined)
-    : msg.payload
-  const payload = shownPayload ? appendField(shownPayload, '[Payload: ', ']') : undefined
+  const payload = msg.payload ? appendField(msg.payload, '[Payload: ', ']') : undefined
 
-  if (followUp) {
-    lines.push(`[${formatReportFollowUpLine(followUp, options.cliCommand ?? 'orca')}]`)
+  if (authority === 'current' && options.followUp) {
+    lines.push(`[${formatReportFollowUpLine(options.followUp, options.cliCommand ?? 'orca')}]`)
   } else if (authority === 'current' && offersReplyHint(msg.from_handle, msg.type)) {
     const explicitFrom =
       msg.to_handle.startsWith('run:') || msg.to_handle.startsWith('dispatch:')
@@ -219,11 +212,6 @@ export function orchestrationCheckMailboxFlag(mailboxHandle: string | undefined)
     return ` --dispatch ${mailboxHandle.slice('dispatch:'.length)}`
   }
   return ''
-}
-
-/** Whether a turn's prompt is a notice `formatMessagePointer` wrote. */
-export function isMessagePointer(prompt: string): boolean {
-  return /^\s*You have \d+ (?:new )?orchestration messages?\b/.test(prompt)
 }
 
 export function formatMessagePointer(

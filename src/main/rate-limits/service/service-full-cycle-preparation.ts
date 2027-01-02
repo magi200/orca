@@ -263,7 +263,9 @@ export class FullCyclePreparation {
       codexReadingAccount: codexHome.readingAccount,
       missingWslCodexHome,
       opencodeSkipped,
-      openCodeGoConfig,
+      openCodeGoApiKey: openCodeGoConfig.apiKey,
+      openCodeGoCookie: openCodeGoConfig.sessionCookie,
+      openCodeGoWorkspaceIdOverride: openCodeGoConfig.workspaceIdOverride,
       onOpenCodeGoApiKeyResolved: (r) => {
         if (
           opencodeGeneration === siblings.openCodeGo.generation.current &&

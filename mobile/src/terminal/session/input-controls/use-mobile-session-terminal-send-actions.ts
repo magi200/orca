@@ -3,6 +3,7 @@ import { useCallback, useRef } from 'react'
 import { Keyboard } from 'react-native'
 import { translate } from '../../../i18n/mobile-i18n'
 import { triggerError } from '../../../platform/haptics/haptics'
+import { measuredSoftKeyboardHeight } from '../../../platform/keyboard/keyboard-occlusion'
 import type { createTerminalLiveAccessoryInput } from '../../live-input/terminal-live-accessory-input'
 import { sendTerminalLiveAccessoryRawBytes } from '../../live-input/terminal-live-accessory-raw-send'
 import {
@@ -16,11 +17,9 @@ import {
   TERMINAL_INPUT_SEND_OPTIONS
 } from '../../input-delivery/terminal-send-request'
 import { normalizeTerminalTextInput } from '../../live-input/terminal-text-input-normalization'
-import { encodeTerminalAccessoryInputForModes } from '../../key-input/terminal-key-mode-encoding'
+import { encodeTerminalKeyForModes } from '../../key-input/terminal-key-mode-encoding'
 import { useTerminalTextFieldSubmitBinding } from '../../live-input/use-terminal-text-field-submit-binding'
 import { useAgentSendKeyboardDismissal } from './use-agent-send-keyboard-dismissal'
-import { useNotedTerminalQuestion } from '../accessory-keys/send-agent-smart-key'
-import { touchLandedAt } from '../../../platform/repeat-tap'
 import type { TerminalLiveInputSender } from '../../live-input/terminal-live-input-sender'
 import { useOptionalHostProtocolGates } from '../../../components/host-connection/host-protocol-gates-context'
 import { classifyPredictiveInput } from '#shared/terminal/predictive-echo/policy'
@@ -34,6 +33,7 @@ export function useMobileSessionTerminalSendActions(
     | 'streams'
     | 'selection'
     | 'liveInput'
+    | 'deferredActions'
     | 'feedback'
     | 'nativeChat'
     | 'terminalWebview'
@@ -42,7 +42,7 @@ export function useMobileSessionTerminalSendActions(
 ) {
   const { client } = scope.connection
   const { sendTerminalOrderedInput } = scope.terminalWebview
-  const { terminalRefs, ptyModesRef, terminalResume } = scope.streams
+  const { terminalRefs, ptyModesRef } = scope.streams
   const { activeHandle } = scope.tabState
   const { activeSessionTab, activeHandleRef, activeSessionTabTypeRef } = scope.selection
   const { deviceTokenRef, clientRef, connStateRef } = scope.connectionRefs
@@ -57,12 +57,14 @@ export function useMobileSessionTerminalSendActions(
     handleLiveInputSubmit,
     canSend
   } = scope.liveInput
-  const { getSendCompletionGeneration, showNativeChat } = scope.nativeChat
-  const { showToast, refusesTerminalInput } = scope.feedback
+  const { sessionTabActionSheetKeyboardHideSubRef, sessionTabActionSheetRequestSeqRef } =
+    scope.deferredActions
+  const { getSendCompletionGeneration } = scope.nativeChat
+  const { scheduleDelayedAction, showToast, refusesInputWhileReconnecting } = scope.feedback
   const { terminalScrollOnUserInput } = scope.hostSettings
   const hostPlatform = useOptionalHostProtocolGates()?.hostPlatform
   const predictiveSeqRef = useRef(0)
-  useNotedTerminalQuestion(activeSessionTab, showNativeChat, terminalResume)
+  const TERMINAL_KEYBOARD_DISMISS_ACTION_SHEET_FALLBACK_MS = 450
 
   const dismissSoftwareKeyboard = useCallback(() => {
     dismissTerminalKeyboard({
@@ -115,16 +117,19 @@ export function useMobileSessionTerminalSendActions(
       targetHandle !== activeHandle ||
       !canSend ||
       !isDeliveryTargetCurrent() ||
-      refusesTerminalInput()
+      refusesInputWhileReconnecting()
     ) {
       return false
     }
-    // Encode key combos before live-input commit sees the bytes; literal text shortcuts stay verbatim.
-    const encoded = encodeTerminalAccessoryInputForModes(
-      input,
-      ptyModesRef.current.get(targetHandle),
-      hostPlatform
-    )
+    // Encode first so the live-input commit sees the bytes the PTY will receive.
+    const encoded = {
+      ...input,
+      bytes: encodeTerminalKeyForModes(
+        input.bytes,
+        ptyModesRef.current.get(targetHandle),
+        hostPlatform
+      )
+    }
     const accessoryCommit = await handleLiveInputAccessoryBytes(encoded)
     if (!isDeliveryTargetCurrent() || clientRef.current !== client) {
       return false
@@ -171,7 +176,11 @@ export function useMobileSessionTerminalSendActions(
 
   const sendLiveTerminalInput = useCallback<TerminalLiveInputSender>(
     async (handle, bytes, origin, enqueue): Promise<boolean> => {
-      const text = normalizeTerminalTextInput(bytes)
+      const text = encodeTerminalKeyForModes(
+        normalizeTerminalTextInput(bytes),
+        ptyModesRef.current.get(handle),
+        hostPlatform
+      )
       if (text.length === 0) {
         return false
       }
@@ -218,11 +227,10 @@ export function useMobileSessionTerminalSendActions(
           terminal: handle,
           text,
           enter: false,
-          deviceToken: deviceTokenRef.current,
-          requireInteractivePrompt: enqueue?.requireInteractivePrompt
+          deviceToken: deviceTokenRef.current
         }),
         TERMINAL_INPUT_SEND_OPTIONS,
-        origin === 'pointer' ? { ...enqueue, pressedAt: touchLandedAt() } : enqueue
+        enqueue
       ).then(
         (response) => {
           const accepted = terminalInputSend.interpret(response) === true
@@ -243,13 +251,56 @@ export function useMobileSessionTerminalSendActions(
         }
       )
     },
-    [sendTerminalOrderedInput, showToast, terminalRefs, terminalScrollOnUserInput]
+    [hostPlatform, sendTerminalOrderedInput, showToast, terminalRefs, terminalScrollOnUserInput]
   )
   sendLiveTerminalInputRef.current = sendLiveTerminalInput
+
+  const clearSessionTabActionSheetKeyboardListener = useCallback(() => {
+    sessionTabActionSheetKeyboardHideSubRef.current?.remove()
+    sessionTabActionSheetKeyboardHideSubRef.current = null
+  }, [])
+
+  const openAfterKeyboardDismiss = useCallback(
+    (open: () => void) => {
+      // Wait for keyboard dismissal before opening the sheet or queued refocus can race under it.
+      sessionTabActionSheetRequestSeqRef.current += 1
+      const requestSeq = sessionTabActionSheetRequestSeqRef.current
+      clearSessionTabActionSheetKeyboardListener()
+      let didOpen = false
+      const openAfterDismiss = () => {
+        if (didOpen || requestSeq !== sessionTabActionSheetRequestSeqRef.current) {
+          return
+        }
+        didOpen = true
+        clearSessionTabActionSheetKeyboardListener()
+        open()
+      }
+
+      clearTerminalLiveInputFocusTimer(liveInputFocusTimerRef)
+
+      if ((measuredSoftKeyboardHeight() ?? 0) <= 0) {
+        liveInputRef.current?.blur()
+        Keyboard.dismiss()
+        openAfterDismiss()
+        return
+      }
+
+      sessionTabActionSheetKeyboardHideSubRef.current = Keyboard.addListener(
+        'keyboardDidHide',
+        openAfterDismiss
+      )
+      liveInputRef.current?.blur()
+      Keyboard.dismiss()
+      scheduleDelayedAction(openAfterDismiss, TERMINAL_KEYBOARD_DISMISS_ACTION_SHEET_FALLBACK_MS)
+    },
+    [clearSessionTabActionSheetKeyboardListener, scheduleDelayedAction]
+  )
 
   return {
     handleAccessoryKey,
     sendLiveTerminalInput,
+    clearSessionTabActionSheetKeyboardListener,
+    openAfterKeyboardDismiss,
     dismissSoftwareKeyboard,
     dismissKeyboardAfterAgentSend,
     bindLiveInputField,

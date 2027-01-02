@@ -17,7 +17,7 @@ import {
   saveStructuredAgentSessionListing,
   saveStructuredAgentSessionStartReadbackListing
 } from './structured-agent-session-start-listing'
-import type { StructuredAgentSessionStartupAttempts } from './structured-agent-session-startup-deadlines'
+import type { StructuredAgentSessionStartupAttempts } from './structured-agent-session-startup-attempt'
 import {
   noteStructuredAgentSessionRuntimeOptions,
   noteStructuredAgentSessionReportedOptions
@@ -358,7 +358,7 @@ export async function settleStructuredAgentSessionOptionsReported(
   if (event.catalogListing) {
     void saveStructuredAgentSessionStartReadbackListing(context, event, event.catalogListing)
   }
-  const committed = await noteStructuredAgentSessionReportedOptions(
+  await noteStructuredAgentSessionReportedOptions(
     context,
     event.sessionId,
     event.fence,
@@ -369,8 +369,6 @@ export async function settleStructuredAgentSessionOptionsReported(
     if (context.sessions.get(event.sessionId)?.child === child) {
       context.publishStatus?.(event.sessionId)
     }
-  } else if (committed && context.sessions.get(event.sessionId)?.child === child) {
-    context.publishStatus?.(event.sessionId)
   }
   return undefined
 }

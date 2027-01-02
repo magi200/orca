@@ -1,4 +1,4 @@
-type RendererRecoveryCircuitBreakerOptions = {
+export type RendererRecoveryCircuitBreakerOptions = {
   /** Rolling window in milliseconds. */
   windowMs: number
   maxRecoveries: number

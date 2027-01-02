@@ -18,8 +18,6 @@ export type AgentWorkspaceSet = {
   repoIds: ReadonlySet<string>
   /** The project groups its repos and folders sit in. */
   groupIds: ReadonlySet<string>
-  /** The one its Home sits in. */
-  homeGroupId?: string
 }
 
 /** Null when the bot is not on this host. */
@@ -57,8 +55,7 @@ export function collectAgentWorkspaceSet(
       groupIds.add(repo.projectGroupId)
     }
   }
-  const homeGroupId = store?.getFolderWorkspace?.(bot.folderWorkspaceId)?.projectGroupId
-  return { homeKey, keys, repoIds, groupIds, homeGroupId }
+  return { homeKey, keys, repoIds, groupIds }
 }
 
 /** Whether `id` (a row id, a bare worktree id or a workspace key) is one of the agent's workspaces. */

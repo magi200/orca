@@ -54,8 +54,6 @@ export function normalizeKiroEvent(
     toolName: snapshot.toolName,
     toolInput: snapshot.toolInput,
     lastAssistantMessage: snapshot.lastAssistantMessage,
-    lastAssistantMessageIsToolOutput: snapshot.lastAssistantMessageIsToolOutput,
-    // agentSpawn opens an idle session; stop and SessionEnd are not that boundary.
-    ...(eventName === 'agentSpawn' ? { sessionBoundary: true } : {})
+    lastAssistantMessageIsToolOutput: snapshot.lastAssistantMessageIsToolOutput
   })
 }

@@ -12,7 +12,6 @@ import type {
   ConversationEvent,
   ConversationSnapshot
 } from '../external-conversations/external-conversation-events'
-import { registerConnectorTurnEventsSettled } from '../shutdown-hooks/core-shutdown-hooks'
 import { SIGNED_OUT, type ConnectorFailure } from './connector-cloud-request'
 import { ConnectorOutbox, type ConnectorOutboxHead, type ConnectorStamp } from './connector-outbox'
 import { ConnectorTurnEndFile } from './connector-turn-outbox-file'
@@ -21,10 +20,6 @@ import {
   ConnectorSnapshotTrace,
   type ConnectorSnapshotExpectation
 } from './connector-snapshot-trace'
-import {
-  lateCardOf,
-  withoutShownCard
-} from '../external-conversations/external-conversation-late-cards'
 import { ConnectorPromptPublications } from './connector-prompt-publications'
 import {
   answerFor,
@@ -75,13 +70,12 @@ const isTurnEnded = (event: ConnectorEvent): event is TurnEnded => event.kind ==
 const isLive = (event: ConnectorEvent): boolean =>
   event.kind !== 'turn-ended' && event.kind !== 'snapshot' && event.kind !== 'reply'
 
-/** As many leading events as fit in one request, and at least one. An answer whose question may be
- *  among them goes after they are answered. */
+/** As many leading events as fit in one request, and at least one. */
 function eventsHeadSize(events: readonly ConnectorEvent[]): number {
   let bytes = 0
   for (const [index, event] of events.entries()) {
     bytes += jsonBytes(event) + 1
-    if (bytes > EVENTS_BUDGET_BYTES || (index > 0 && lateCardOf(event))) {
+    if (bytes > EVENTS_BUDGET_BYTES) {
       return Math.max(1, index)
     }
   }
@@ -157,7 +151,6 @@ export class ConnectorTurnEvents {
     })
     this.outbox = new ConnectorOutbox<ConnectorEvent>({
       headSize: eventsHeadSize,
-      settleFirst: withoutShownCard,
       initial: this.stored.read(),
       bound: (queued, sent) => {
         // A superseded activity is no loss, so it owes no snapshot.
@@ -393,5 +386,3 @@ export class ConnectorTurnEvents {
   /** Every queued save of pending turn ends, landed; for quit. */
   static readonly settled = (): Promise<void> => ConnectorTurnEndFile.settled()
 }
-
-registerConnectorTurnEventsSettled(() => ConnectorTurnEvents.settled())

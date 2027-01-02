@@ -17,14 +17,13 @@ import type {
 } from '#shared/window-ownership/window-ownership-contracts'
 import type { RuntimeClientTarget } from '#shared/remote-runtime/host-catalog/runtime-client-target'
 import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
-import { beginWebSessionTerminalUserMove } from '@/runtime/hosted-terminals/placement/web-session-terminal-placement'
 import { claimWindowItem, releaseWindowItem } from './window-ownership-rpc'
 
 const LOCAL_TARGET: RuntimeClientTarget = { kind: 'local' }
 const NO_SPLIT_WINDOWS: readonly WorkspaceSplitWindow[] = []
 
 /** Tab windows holding tabs of this workspace, as main last broadcast them. */
-function splitWindowsOfWorkspace(
+export function splitWindowsOfWorkspace(
   snapshot: WindowOwnershipSnapshot,
   workspace: TabWindowWorkspace
 ): readonly WorkspaceSplitWindow[] {
@@ -35,7 +34,7 @@ function splitWindowsOfWorkspace(
 }
 
 /** The group claims a tab window holds, for Move back and chip placement. */
-function groupClaimsOfWindow(
+export function groupClaimsOfWindow(
   snapshot: WindowOwnershipSnapshot,
   windowKey: string
 ): GroupWindowClaim[] {
@@ -43,7 +42,7 @@ function groupClaimsOfWindow(
   return (entry?.claims ?? []).filter((claim): claim is GroupWindowClaim => claim.kind === 'group')
 }
 
-function groupClaimOf(workspace: TabWindowWorkspace, groupId: string): GroupWindowClaim {
+export function groupClaimOf(workspace: TabWindowWorkspace, groupId: string): GroupWindowClaim {
   return {
     kind: 'group',
     hostId: workspace.hostId,
@@ -57,23 +56,14 @@ export async function moveTabToNewWindow(
   tabId: string,
   dropPoint?: WindowDropPoint
 ): Promise<ClaimResult> {
-  const pendingMove = beginWebSessionTerminalUserMove(workspace.workspaceKey, tabId)
-  try {
-    const item: TabWindowItem = { kind: 'tab', ...workspace, tabId }
-    const result = await callRuntimeRpc(LOCAL_TARGET, 'window.claim', {
-      item,
-      ...(dropPoint ? { dropPoint } : {}),
-      target: 'new-window',
-      cause: 'user',
-      select: true
-    })
-    if (result.ok) {
-      pendingMove.commit()
-    }
-    return result
-  } finally {
-    pendingMove.cancel()
-  }
+  const item: TabWindowItem = { kind: 'tab', ...workspace, tabId }
+  return await callRuntimeRpc(LOCAL_TARGET, 'window.claim', {
+    item,
+    ...(dropPoint ? { dropPoint } : {}),
+    target: 'new-window',
+    cause: 'user',
+    select: true
+  })
 }
 
 export async function moveTabsToWindow(
@@ -81,23 +71,8 @@ export async function moveTabsToWindow(
   tabIds: readonly string[],
   windowKey: string
 ): Promise<ClaimResult> {
-  const pendingMoves = tabIds.map((tabId) =>
-    beginWebSessionTerminalUserMove(workspace.workspaceKey, tabId)
-  )
-  try {
-    const request: WindowMoveTabsRequest = { ...workspace, tabIds, target: { windowKey } }
-    const result = await callRuntimeRpc(LOCAL_TARGET, 'window.moveTabs', request)
-    if (result.ok) {
-      for (const pendingMove of pendingMoves) {
-        pendingMove.commit()
-      }
-    }
-    return result
-  } finally {
-    for (const pendingMove of pendingMoves) {
-      pendingMove.cancel()
-    }
-  }
+  const request: WindowMoveTabsRequest = { ...workspace, tabIds, target: { windowKey } }
+  return await callRuntimeRpc(LOCAL_TARGET, 'window.moveTabs', request)
 }
 
 export async function moveGroupToNewWindow(

@@ -247,9 +247,7 @@ function untrackChildrenForLease(leaseChildren) {
   }
 }
 
-/** What a caller holds: it attaches the compiler processes that use the memory and releases when done.
- *  Without callbacks no host memory is reserved, but signals still stop the attached processes. */
-function createLeaseHandle({ onAttach, onRelease } = {}) {
+function createFailOpenLease() {
   let released = false
   const leaseChildren = new Set()
   return {
@@ -265,7 +263,6 @@ function createLeaseHandle({ onAttach, onRelease } = {}) {
         return
       }
       trackChildForLease(child, leaseChildren)
-      onAttach?.(child, () => !released && !terminationInProgress)
     },
     release() {
       if (released) {
@@ -273,74 +270,7 @@ function createLeaseHandle({ onAttach, onRelease } = {}) {
       }
       released = true
       untrackChildrenForLease(leaseChildren)
-      onRelease?.()
     }
-  }
-}
-
-function newMemoryRecord(suffix, heapGib, budgetGib) {
-  const startedAtMs = Date.now()
-  return {
-    name: `${LEASE_FILE_PREFIX}${String(startedAtMs).padStart(15, '0')}-${process.pid}-${randomUUID().slice(0, 8)}${suffix}`,
-    payload: { schema: LEASE_SCHEMA, pid: process.pid, heapGib, budgetGib, startedAtMs }
-  }
-}
-
-/** Keeps the reservation even after SIGKILL of this process, until the compiler exits. */
-function persistChildPid(leaseDir, { name, payload }, child, isStillActive) {
-  if (!Number.isInteger(child.pid) || child.pid <= 0) {
-    return
-  }
-  const childStartTicks = readProcessStartTicks(child.pid)
-  persistChildPidWithRetry(
-    leaseDir,
-    name,
-    { ...payload, childPid: child.pid, ...(childStartTicks ? { childStartTicks } : {}) },
-    isStillActive
-  )
-}
-
-/** This process's place in the queue: a file that later arrivals let go first. */
-class QueuePlace {
-  name = null
-  path = null
-
-  constructor(leaseDir, heapGib, budgetGib) {
-    this.leaseDir = leaseDir
-    this.heapGib = heapGib
-    this.budgetGib = budgetGib
-  }
-
-  /** Best effort. True if the file was written. */
-  take() {
-    const { name, payload } = newMemoryRecord(WAITER_SUFFIX, this.heapGib, this.budgetGib)
-    const written = writeAtomicRecord(this.leaseDir, name, payload)
-    if (written.status !== 'ok') {
-      return false
-    }
-    this.name = name
-    this.path = written.filePath
-    trackActivePath(this.path)
-    return true
-  }
-
-  /** Another process deleted the file, for example after this machine slept. */
-  noteReaped() {
-    if (this.path) {
-      untrackActivePath(this.path)
-    }
-    this.name = null
-    this.path = null
-  }
-
-  leave() {
-    const { path } = this
-    if (!path) {
-      return
-    }
-    this.name = null
-    this.path = null
-    removeTrackedFile(path)
   }
 }
 
@@ -373,62 +303,68 @@ export async function acquireHostTypecheckLease({
     throw new Error('Typecheck aborted due to termination signal')
   }
   if (!Number.isFinite(heapGib) || heapGib <= 0 || !Number.isFinite(budgetGib) || budgetGib <= 0) {
-    return createLeaseHandle()
+    return createFailOpenLease()
   }
   try {
     mkdirSync(leaseDir, { recursive: true, mode: 0o700 })
   } catch {
-    return createLeaseHandle()
+    return createFailOpenLease()
   }
 
+  let waiterName = null
+  let waiterPath = null
+  let leaseName = null
   let leasePath = null
+  let leasePayload = null
   let scanTransientErrors = 0
   let postClaimTransientErrors = 0
   let writeTransientErrors = 0
-  const queuePlace = new QueuePlace(leaseDir, heapGib, budgetGib)
+  const lastKnownLeases = new Map()
+  const staleSuspectedSince = new Map()
   const scanOptions = {
     releasedPendingUnlinkPaths,
     onReleasedPathUnlinked: untrackActivePath,
-    lastKnownLeases: new Map(),
-    staleSuspectedSince: new Map()
+    lastKnownLeases,
+    staleSuspectedSince
   }
-  const stopHeartbeat = startHeartbeat(() => leasePath ?? queuePlace.path, staleMs)
-  const stopWaiting = () => {
-    queuePlace.leave()
-    stopHeartbeat()
+  const stopHeartbeat = startHeartbeat(() => leasePath ?? waiterPath, staleMs)
+  const removeWaiter = () => {
+    if (!waiterPath) {
+      return
+    }
+    const target = waiterPath
+    waiterPath = null
+    waiterName = null
+    removeTrackedFile(target)
   }
   const failOpen = () => {
-    stopWaiting()
-    return createLeaseHandle()
-  }
-  const throwIfTerminating = () => {
-    if (terminationInProgress) {
-      stopWaiting()
-      throw new Error('Typecheck aborted due to termination signal')
-    }
+    removeWaiter()
+    stopHeartbeat()
+    return createFailOpenLease()
   }
 
   try {
     for (;;) {
-      throwIfTerminating()
-      touchFileBestEffort(queuePlace.path)
+      if (terminationInProgress) {
+        removeWaiter()
+        stopHeartbeat()
+        throw new Error('Typecheck aborted due to termination signal')
+      }
+      touchFileBestEffort(waiterPath)
       const scan = scanLeaseDir(leaseDir, Date.now(), staleMs, scanOptions)
       const position =
-        queuePlace.name && !scan.indeterminate
-          ? waiterPosition(scan.waiters, queuePlace.name)
-          : null
+        waiterName && !scan.indeterminate ? waiterPosition(scan.waiters, waiterName) : null
       if (position === 0) {
-        queuePlace.noteReaped()
+        // Re-register if our waiter was reaped after sleep/suspension.
+        if (waiterPath) {
+          untrackActivePath(waiterPath)
+        }
+        waiterPath = null
+        waiterName = null
       }
       const knownAllowed =
         leasesAllowAdmission(scan.leases, heapGib, budgetGib) &&
-        !earlierWaitersBlockAdmission(
-          scan.leases,
-          scan.waiters,
-          queuePlace.name,
-          heapGib,
-          budgetGib
-        )
+        !earlierWaitersBlockAdmission(scan.leases, scan.waiters, waiterName, heapGib, budgetGib)
 
       if (!knownAllowed && onWait) {
         try {
@@ -440,8 +376,12 @@ export async function acquireHostTypecheckLease({
 
       if (scan.indeterminate) {
         // Never fail-open when known readable leases/waiters already exhaust capacity.
-        scanTransientErrors = knownAllowed ? scanTransientErrors + 1 : 0
-        if (scanTransientErrors >= MAX_TRANSIENT_FS_RETRIES) {
+        if (!knownAllowed) {
+          scanTransientErrors = 0
+          await delay(pollMs)
+          continue
+        }
+        if (++scanTransientErrors >= MAX_TRANSIENT_FS_RETRIES) {
           return failOpen()
         }
         await delay(pollMs)
@@ -450,48 +390,99 @@ export async function acquireHostTypecheckLease({
       scanTransientErrors = 0
 
       if (knownAllowed) {
-        const claim = newMemoryRecord(LEASE_SUFFIX, heapGib, budgetGib)
-        const written = writeAtomicRecord(leaseDir, claim.name, claim.payload)
+        const claimMs = Date.now()
+        const name = `${LEASE_FILE_PREFIX}${String(claimMs).padStart(15, '0')}-${process.pid}-${randomUUID().slice(0, 8)}${LEASE_SUFFIX}`
+        const payload = {
+          schema: LEASE_SCHEMA,
+          pid: process.pid,
+          heapGib,
+          budgetGib,
+          startedAtMs: claimMs
+        }
+        const written = writeAtomicRecord(leaseDir, name, payload)
         if (written.status === 'fatal') {
           return failOpen()
         }
-        if (written.status !== 'ok') {
-          if (
-            written.status === 'transient' &&
-            ++writeTransientErrors >= MAX_TRANSIENT_FS_RETRIES
-          ) {
+        if (written.status === 'transient') {
+          if (++writeTransientErrors >= MAX_TRANSIENT_FS_RETRIES) {
             return failOpen()
           }
+          await delay(pollMs)
+          continue
+        }
+        if (written.status === 'collision') {
           await delay(pollMs)
           continue
         }
         writeTransientErrors = 0
         // Re-verify after atomic rename; respect every active lease's budget and exclusivity.
         const after = scanLeaseDir(leaseDir, Date.now(), staleMs, scanOptions)
-        const hasSelf = after.leases.some((lease) => lease.name === claim.name)
+        const hasSelf = after.leases.some((lease) => lease.name === name)
         if (
           !terminationInProgress &&
           !after.indeterminate &&
           hasSelf &&
           leasesValidAfterClaim(after.leases)
         ) {
+          postClaimTransientErrors = 0
+          leaseName = name
           leasePath = written.filePath
+          leasePayload = payload
           trackActivePath(leasePath)
-          queuePlace.leave()
-          return createLeaseHandle({
-            onAttach: (child, isStillActive) =>
-              persistChildPid(leaseDir, claim, child, isStillActive),
-            onRelease() {
+          removeWaiter()
+          let released = false
+          const leaseChildren = new Set()
+          return {
+            attachChild(child) {
+              if (!child) {
+                return
+              }
+              if (terminationInProgress) {
+                killChildSafe(child, 'SIGKILL')
+                return
+              }
+              if (released) {
+                return
+              }
+              trackChildForLease(child, leaseChildren)
+              if (Number.isInteger(child.pid) && child.pid > 0 && leaseName && leasePayload) {
+                const childStartTicks = readProcessStartTicks(child.pid)
+                // Persist childPid + start ticks with retry so even SIGKILL of the wrapper preserves reservation until tsc exits.
+                persistChildPidWithRetry(
+                  leaseDir,
+                  leaseName,
+                  {
+                    ...leasePayload,
+                    childPid: child.pid,
+                    ...(childStartTicks ? { childStartTicks } : {})
+                  },
+                  () => !released && !terminationInProgress
+                )
+              }
+            },
+            release() {
+              if (released) {
+                return
+              }
+              released = true
               stopHeartbeat()
+              untrackChildrenForLease(leaseChildren)
+              const target = leasePath
               leasePath = null
-              removeTrackedFile(written.filePath)
+              if (target) {
+                removeTrackedFile(target)
+              }
             }
-          })
+          }
         }
         await unlinkBackingOffClaim(written.filePath)
-        throwIfTerminating()
+        if (terminationInProgress) {
+          removeWaiter()
+          stopHeartbeat()
+          throw new Error('Typecheck aborted due to termination signal')
+        }
         if (after.indeterminate) {
-          const otherLeases = after.leases.filter((lease) => lease.name !== claim.name)
+          const otherLeases = after.leases.filter((lease) => lease.name !== name)
           if (!leasesAllowAdmission(otherLeases, heapGib, budgetGib)) {
             postClaimTransientErrors = 0
           } else if (++postClaimTransientErrors >= MAX_TRANSIENT_FS_RETRIES) {
@@ -500,12 +491,28 @@ export async function acquireHostTypecheckLease({
           await delay(pollMs)
           continue
         }
+        postClaimTransientErrors = 0
+      } else {
+        postClaimTransientErrors = 0
       }
-      postClaimTransientErrors = 0
 
-      // Waiter publication is best-effort fairness; never fail-open over known capacity exhaustion.
-      if (!queuePlace.path && queuePlace.take()) {
-        writeTransientErrors = 0
+      if (!waiterPath) {
+        const waitMs = Date.now()
+        const candidateName = `${LEASE_FILE_PREFIX}${String(waitMs).padStart(15, '0')}-${process.pid}-${randomUUID().slice(0, 8)}${WAITER_SUFFIX}`
+        const writtenWaiter = writeAtomicRecord(leaseDir, candidateName, {
+          schema: LEASE_SCHEMA,
+          pid: process.pid,
+          heapGib,
+          budgetGib,
+          startedAtMs: waitMs
+        })
+        if (writtenWaiter.status === 'ok') {
+          writeTransientErrors = 0
+          waiterName = candidateName
+          waiterPath = writtenWaiter.filePath
+          trackActivePath(waiterPath)
+        }
+        // Waiter publication is best-effort fairness; never fail-open over known capacity exhaustion.
       }
       await delay(pollMs)
     }

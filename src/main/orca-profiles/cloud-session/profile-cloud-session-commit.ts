@@ -1,4 +1,3 @@
-import { getSecretStore } from '#shared/secure-storage/secret-store'
 import { runKeyedSerializedOperation } from '#shared/concurrency/keyed-serialized-operations'
 import type {
   OrcaProfileCloudSummary,
@@ -24,7 +23,6 @@ import {
   currentDesktopSession,
   orcaCloudSessionKey,
   pendingSessionSave,
-  readStoredTeamPolicySession,
   captureSessionBeforeSignIn,
   usesDesktopSessionPort,
   type OrcaCloudSession,
@@ -142,17 +140,6 @@ async function installExchangedSession(
       return refusedWith('orcaAccountOrgNotApproved')
     }
     const previousCloud = profileCloud(profileId, userDataPath)
-    const changingAccount = previousCloud?.userId !== exchange.cloud.userId
-    // A temporary sign-in can hide a sealed session that predates identity stamps.
-    if (key && changingAccount && !getSecretStore().isEncryptionAvailable('electron-sync')) {
-      const stored = await readStoredTeamPolicySession(profileId, userDataPath)
-      if (cancelled()) {
-        return { status: 'cancelled' }
-      }
-      if (stored.status === 'unreadable') {
-        return { status: 'refused', error: stored.error }
-      }
-    }
     const checkLinks = () =>
       guards.mayCommit?.({
         profileId,
@@ -164,11 +151,7 @@ async function installExchangedSession(
       return { status: 'refused', error: refusal }
     }
     const replaced = readCloudSession(profileId, userDataPath)
-    if (
-      key &&
-      replaced.status === 'unreadable' &&
-      (!replaced.encryptionUnavailable || getSecretStore().isEncryptionAvailable('electron-sync'))
-    ) {
+    if (key && replaced.status === 'unreadable') {
       return { status: 'refused', error: replaced.error }
     }
     const previous = attributed(replaced, previousCloud)
@@ -233,7 +216,7 @@ async function installExchangedSession(
       revokeInBackground(
         config,
         replaced.session,
-        changingAccount
+        previousCloud?.userId !== exchange.cloud.userId
           ? leaveAccount(userDataPath, config, previousCloud, replaced.session)
           : undefined
       )

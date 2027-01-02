@@ -25,7 +25,7 @@ import { buildAutomationListViewItems, sortAutomationListViewItems } from './aut
 import { usePausedBots } from '@/lib/bot-catalog'
 import { useIntlLocale } from '@/i18n/use-translate'
 import { automationListBotHost, withPausedBots } from './automation-list-bot-host'
-import { unscopedAutomationListRows, type AutomationListRow } from './automation-list-row-identity'
+import { unscopedAutomationListRows } from './automation-list-row-identity'
 import { useAutomationHostCatalog } from '../hosts/use-automation-host-catalog'
 import { useAutomationListSearch } from './use-automation-list-search'
 import { useScopedExternalAutomations } from '../external/use-scoped-external-automations'
@@ -86,12 +86,6 @@ export function useAutomationsPageListState({
     [hostCatalog.desktopAliasEnvironmentId, listedRows, pausedBots]
   )
   const capturedAutomationOwners = hostCatalog.rows.capturedOwners
-  const needsMigration = useCallback(
-    (row: AutomationListRow): boolean =>
-      !!row.catalogRef &&
-      !!hostCatalog.catalog.byStableKey.get(hostStableKey(row.catalogRef))?.servedBy,
-    [hostCatalog.catalog]
-  )
   const botHostId = listFilter.bot?.hostId ?? null
   const botHost = useMemo(
     () =>
@@ -151,8 +145,7 @@ export function useAutomationsPageListState({
     rows: visibleRows,
     externalAutomationEntries,
     repoMap,
-    worktreeMap,
-    needsMigration
+    worktreeMap
   })
   const runTargetFor = useCallback(
     (run: AutomationRun) => {
@@ -239,7 +232,6 @@ export function useAutomationsPageListState({
     unscopedRows,
     visibleRows,
     capturedAutomationOwners,
-    needsMigration,
     externalAutomationEntries,
     externalManagersUnchecked,
     selectedExternal,

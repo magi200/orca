@@ -19,8 +19,7 @@ type Props = {
   className?: string
   compact?: boolean
   reportAsCrash?: boolean
-  resetKey?: string | number | boolean | object | null
-  onError?: () => void
+  resetKey?: string | number | boolean | null
   onReset?: () => void
   retryButtonRef?: React.Ref<HTMLButtonElement>
   title?: string
@@ -49,7 +48,6 @@ export class RecoverableRenderErrorBoundary extends React.Component<Props, State
 
   componentDidCatch(error: Error, errorInfo: React.ErrorInfo): void {
     console.error(`[${this.props.boundaryId}] render crash contained by boundary`, error, errorInfo)
-    this.props.onError?.()
     if (this.props.reportAsCrash === false) {
       return
     }

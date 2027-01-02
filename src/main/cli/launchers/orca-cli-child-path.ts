@@ -7,7 +7,7 @@ import { ensureLinuxTerminalOrcaCliShimDir } from './linux-terminal-orca-cli-shi
 import { getBundledLauncherPath } from '../packaged-assets/bundled-cli-launcher-path'
 import { DEV_COMMAND_NAME } from '../installation/cli-install-constants'
 
-type OrcaCliChildPathOptions = {
+export type OrcaCliChildPathOptions = {
   isPackaged: boolean
   userDataPath: string
   resourcesPath?: string | null

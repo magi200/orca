@@ -63,8 +63,7 @@ export async function deliverToChat(
               chat,
               link,
               delivery.reply?.account,
-              delivery.images?.length ?? 0,
-              delivery.asker?.userId
+              delivery.images?.length ?? 0
             )
           : NOTHING_CARRIED
       if (

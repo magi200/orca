@@ -96,34 +96,26 @@ export function useProjectBoardChoices(
   )
   const pinnedGitHubProjects = useMemo(
     () =>
-      filterGitHubProjectPickerProjects({
-        projects: githubProjectSettings.pinned.map((project) => {
-          const summary = githubProjectsByKey.get(githubProjectKey(project))
-          return { ...project, summary, title: summary?.title ?? `#${project.number}` }
-        }),
-        pinned: [],
-        recent: [],
-        query: githubProjectPickerSearch
-      }),
-    [githubProjectPickerSearch, githubProjectSettings.pinned, githubProjectsByKey]
+      githubProjectSettings.pinned.map((project) => ({
+        ...project,
+        summary: githubProjectsByKey.get(githubProjectKey(project))
+      })),
+    [githubProjectSettings.pinned, githubProjectsByKey]
   )
   const recentGitHubProjects = useMemo(
     () =>
-      filterGitHubProjectPickerProjects({
-        projects: githubProjectSettings.recent.map((project) => {
-          const summary = githubProjectsByKey.get(githubProjectKey(project))
-          return { ...project, summary, title: summary?.title ?? `#${project.number}` }
-        }),
-        pinned: githubProjectSettings.pinned,
-        recent: [],
-        query: githubProjectPickerSearch
-      }),
-    [
-      githubProjectPickerSearch,
-      githubProjectSettings.pinned,
-      githubProjectSettings.recent,
-      githubProjectsByKey
-    ]
+      githubProjectSettings.recent
+        .filter(
+          (recent) =>
+            !githubProjectSettings.pinned.some(
+              (pinned) => githubProjectKey(pinned) === githubProjectKey(recent)
+            )
+        )
+        .map((project) => ({
+          ...project,
+          summary: githubProjectsByKey.get(githubProjectKey(project))
+        })),
+    [githubProjectSettings.pinned, githubProjectSettings.recent, githubProjectsByKey]
   )
   const browseGitHubProjects = useMemo(
     () =>

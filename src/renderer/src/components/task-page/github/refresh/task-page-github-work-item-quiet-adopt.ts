@@ -1,7 +1,10 @@
 import type { GitHubWorkItem } from '../../../../../../shared/github/work-items/work-item-types'
 import type { TaskSourceContext } from '../../../../../../shared/work-items/task-source-context'
 import { parseGitHubIssueOrPRLink } from '../../../../../../shared/github/repositories/links'
-import { loginSetOfUsers } from '../mutations/task-page-github-work-item-mutation-patches'
+import {
+  loginSetOfUsers,
+  loginSetsEqual
+} from '../mutations/task-page-github-work-item-mutation-patches'
 import {
   familiesFromPendingOp,
   freezeTaskPageGitHubUsers
@@ -21,7 +24,6 @@ import {
   taskPageGitHubItemKey
 } from '@/store/github/task-records/task-page-github-work-item-mutation-keys'
 import type { TaskPageGitHubPatchWorkItem } from '../mutations/task-page-github-work-item-mutation-types'
-import { setsEqual } from '#shared/collections/sets-equal'
 
 export const MAX_LAG_TRAILS = 5
 export const LAG_WALL_BUDGET_MS = 90_000
@@ -182,7 +184,7 @@ export function adoptQuietSearchFieldsForItem(args: {
         if (!snapshot) {
           return true
         }
-        return setsEqual(loginSetOfUsers(snapshot), loginSetOfUsers(serverListValue))
+        return loginSetsEqual(loginSetOfUsers(snapshot), loginSetOfUsers(serverListValue))
       },
       () =>
         getConfirmedListSnapshot(args.sourceScope, args.item.repoId, args.item.id, family) !==

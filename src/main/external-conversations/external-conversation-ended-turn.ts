@@ -1,4 +1,3 @@
-import { isNativeChatUsageLimitContinue } from '#shared/native-chat/transcript/continuation/native-chat-usage-limit-cut'
 import { readAgentJournalTurn } from '#shared/agent-session/lifecycle/records/agent-session-turn-record'
 import type { AgentJournalCursor } from '#shared/agent-session/journal/agent-session-journal-identity'
 import type {
@@ -17,11 +16,7 @@ import {
   latestStructuredAgentSessionAssistantMessage,
   latestStructuredAgentSessionFailure
 } from '#shared/agent-session/requests/structured-agent-session-latest-request'
-import {
-  questionAskedWithoutWaiting,
-  structuredAgentSessionTurnReply
-} from '#shared/agent-session/requests/structured-agent-session-turn-reply'
-import { plainReplyText } from '#shared/native-chat/transcript/folding/native-chat-repeated-bot-answer'
+import { structuredAgentSessionTurnReply } from '#shared/agent-session/requests/structured-agent-session-turn-reply'
 import { CODEX_ASYNC_QUESTION_TOOL } from '#shared/native-chat/input/questions/codex-async-question-input'
 import type { AgentJournalTurnOpenerRows } from '#shared/agent-session/journal/agent-session-journal-turn-opener'
 import type { ConversationChat } from './external-conversation-chat'
@@ -38,7 +33,6 @@ import { typedOnAnotherDevice } from '../bots/turns/bot-typed-in-orca'
 
 export type EndedChatTurn = {
   opener?: AgentJournalRenderItem | null
-  continuedMessages?: AgentJournalRenderItem[]
   originOpener?: AgentJournalRenderItem | null
   /** The openers of the other turns whose background work the same reply answers. */
   otherOriginOpeners?: (AgentJournalRenderItem | null | undefined)[]
@@ -80,9 +74,6 @@ export type EndedChatTurn = {
   promptShown?: true
 }
 
-const openingText = ({ body }: AgentJournalRenderItem): string | undefined =>
-  body.kind === 'message' ? plainReplyText(body.blocks.slice(0, 1))?.trim() : undefined
-
 function isTurnAsyncQuestion(item: AgentJournalRenderItem, turnItemId: string): boolean {
   return (
     item.turnScope?.kind === 'turn' &&
@@ -93,35 +84,6 @@ function isTurnAsyncQuestion(item: AgentJournalRenderItem, turnItemId: string): 
       (block) => block.type === 'tool-call' && block.name === CODEX_ASYNC_QUESTION_TOOL
     )
   )
-}
-
-// A host Continue has no new mirror post. Follow only the sends the journal ties to earlier turns.
-async function continuedMessages(
-  journal: ReturnType<ConversationChat['journalReads']>,
-  opener: AgentJournalRenderItem,
-  cursor: AgentJournalCursor
-) {
-  const reads = await journal
-  const seen = new Set<string>()
-  while (true) {
-    const send = await reads.acceptedSendOfRow(opener.itemId)
-    const parent = send?.continuesTurnItemId
-    if (send?.origin !== 'host' || !parent || seen.has(parent)) {
-      return
-    }
-    seen.add(parent)
-    const turn = await reads.turnAttribution(parent, cursor.sequence)
-    if (turn.cursor.epoch !== cursor.epoch || !turn.opener || !turn.messages) {
-      return
-    }
-    if (!isNativeChatUsageLimitContinue(turn.opener.body)) {
-      return turn.messages
-    }
-    if (turn.messages.length !== 1) {
-      return
-    }
-    opener = turn.opener
-  }
 }
 
 export async function endedTurn(
@@ -167,12 +129,6 @@ export async function endedTurn(
     : row && !answered.includes(row.itemId)
       ? answered
       : []
-  const continued =
-    opener?.body.kind === 'message' &&
-    !opener.body.connectorClaim &&
-    isNativeChatUsageLimitContinue(opener.body)
-      ? await continuedMessages(chat.journalReads(sessionId), opener, cursor).catch(() => undefined)
-      : undefined
   const origins = await readOriginTurns(chat, sessionId, journal, openerRows, originIds)
   const [originOpener, ...otherOriginOpeners] = origins.map((origin) => origin.opener)
   const originAttributionSuppressed = origins.some(
@@ -186,7 +142,6 @@ export async function endedTurn(
     ...(failure ? { failure } : {}),
     latestOpener: latestTurnOpener(items),
     ...(opener === undefined ? {} : { opener }),
-    ...(continued ? { continuedMessages: continued } : {}),
     ...(originOpener === undefined ? {} : { originOpener }),
     ...(otherOriginOpeners.length ? { otherOriginOpeners } : {}),
     ...(originAttributionSuppressed ? { originAttributionSuppressed: true } : {}),
@@ -332,23 +287,12 @@ function outboxTurn(
     ...(hasAsync
       ? {
           withoutAsyncQuestions: (shownIds: ReadonlySet<string>) => {
-            const shown = items.filter(
-              (item) => shownIds.has(item.itemId) && isTurnAsyncQuestion(item, turnItemId)
+            const filtered = items.filter(
+              (item) => !(shownIds.has(item.itemId) && isTurnAsyncQuestion(item, turnItemId))
             )
-            if (shown.length === 0) {
+            if (filtered.length === items.length) {
               return null
             }
-            // The card holds word-for-word copies of its question too, with or without its choices.
-            const asked = shown.flatMap((row) => [
-              openingText(row),
-              questionAskedWithoutWaiting(row.body)
-            ])
-            const isCopy = ({ body }: AgentJournalRenderItem) => {
-              const said =
-                body.kind === 'message' && body.role === 'assistant' && plainReplyText(body.blocks)
-              return said && asked.includes(said.trim())
-            }
-            const filtered = items.filter((item) => !shown.includes(item) && !isCopy(item))
             const stripped = structuredAgentSessionTurnReply(filtered, turnItemId)
             return {
               lastAssistantMessage: stripped.prose || undefined,

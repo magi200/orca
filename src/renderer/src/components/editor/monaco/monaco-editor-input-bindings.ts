@@ -13,8 +13,7 @@ import {
   installEditorAddReviewNoteShortcut,
   installEditorSaveShortcut,
   installMonacoEditorFindShortcut,
-  installMonacoEditorHistoryBindings,
-  installMonacoEditorReplaceShortcut
+  installMonacoEditorHistoryBindings
 } from '../commands/editor-shortcuts'
 import {
   getMonacoMarkdownSelectionAnnotationTarget,
@@ -93,11 +92,6 @@ export function installMonacoEditorInputBindings(params: MonacoEditorInputBindin
     setSelectionAnnotationTarget(null)
     return true
   })
-  // Let the other editor shortcuts take precedence over an old displaced Replace chord.
-  const cleanupReplaceShortcut = installMonacoEditorReplaceShortcut(
-    editorInstance,
-    () => !readOnlyRef.current && !passiveMirror
-  )
   const searchInFilesAction = editorInstance.addAction({
     id: 'orca.searchInFiles',
     label: translate('auto.components.editor.MonacoEditor.fd68ae03b3', 'Search in Files'),
@@ -186,7 +180,6 @@ export function installMonacoEditorInputBindings(params: MonacoEditorInputBindin
     disposeInputBindings: () => {
       cleanupSaveShortcut()
       cleanupFindShortcut()
-      cleanupReplaceShortcut()
       cleanupHistoryBindings()
       cleanupAddReviewNoteShortcut()
       pasteCaptureNode.removeEventListener('paste', onLargeTextPaste, { capture: true })

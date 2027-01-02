@@ -18,7 +18,6 @@ export type SortableTabProps = {
   signalTitle?: string
   /** The tab's agent, resolved by the caller from its own source of truth (pane signals or the chat's provider). */
   agent: string | null
-  executionHostId?: string
   unifiedTabId: string
   groupId: string
   tabCount: number
@@ -27,7 +26,7 @@ export type SortableTabProps = {
   isActive: boolean
   isPinned: boolean
   isExpanded: boolean
-  onActivate: (tabId: string, leafId?: string) => void
+  onActivate: (tabId: string) => void
   onClose: (tabId: string) => void
   onCloseOthers: (tabId: string) => void
   onCloseToRight: (tabId: string) => void

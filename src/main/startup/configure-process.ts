@@ -1,5 +1,4 @@
 import { app } from 'electron'
-import { BROWSER_PROXY_HOST } from '../browser/network/tunnels/browser-proxy-host'
 import { installBestEffortSocketTypeOfService } from '../network/best-effort-socket-type-of-service'
 import { guardExternalOpensInE2E } from './testing/e2e-external-open-guard'
 import { quitProcess } from './quit/process-quit-request'
@@ -92,13 +91,7 @@ export function configureElectronNetworkCompatibility(
 
 export function configureDisabledChromiumFeatures(): void {
   const existing = app.commandLine.getSwitchValue('disable-features')
-  const backend = isDesktopCoreOwnerBackend()
-  if (backend) {
-    const rules = app.commandLine.getSwitchValue('host-resolver-rules')
-    const mapping = `MAP ${BROWSER_PROXY_HOST} 127.0.0.1`
-    app.commandLine.appendSwitch('host-resolver-rules', rules ? `${mapping},${rules}` : mapping)
-  }
-  let features = disabledChromiumFeatures(backend)
+  let features = disabledChromiumFeatures(isDesktopCoreOwnerBackend())
   if (existing) {
     const extra = existing
       .split(',')
@@ -180,9 +173,7 @@ export function patchPackagedProcessPath(): void {
         join(home, '.vite-plus/bin'),
         join(home, '.grok/bin'),
         join(home, '.minimax-code/bin'),
-        join(home, '.kimi-code/bin'),
-        join(home, '.kilo/bin'),
-        join(home, '.mimocode/bin')
+        join(home, '.kimi-code/bin')
       )
     }
 

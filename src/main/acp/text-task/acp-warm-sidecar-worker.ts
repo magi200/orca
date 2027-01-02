@@ -3,10 +3,6 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { waitForPromiseWithSignal } from '#shared/concurrency/abort-signal-reason'
 import type { AgentSessionAccountHome } from '#shared/agent-session/lifecycle/accounts/agent-session-account-home'
-import {
-  createPausableDeadline,
-  type PausableDeadline
-} from '../../provider-process/provider-child'
 import { acpConnectionProtocolOptions } from '../launch/acp-client-info'
 import type { AcpStructuredConnection } from '../process/acp-structured-connection'
 import type { AcpStructuredSessionAdapterDeps } from '../session/acp-structured-session-adapter-deps'
@@ -176,7 +172,7 @@ export async function openWarmSidecarWorker(input: {
   }
   let cwd = ''
   let connection: AcpStructuredConnection | undefined
-  let deadline: PausableDeadline | undefined
+  let deadlineTimer: ReturnType<typeof setTimeout> | null = null
   let cleanupPromise: Promise<void> | null = null
   const cleanupCwdAndRelease = (): Promise<void> => {
     cleanupPromise ??= (async () => {
@@ -209,9 +205,10 @@ export async function openWarmSidecarWorker(input: {
         ? ['--include-default-customizations=false', '--disable-telemetry']
         : []
     const failed = new AbortController()
-    deadline = createPausableDeadline(
-      input.requestTimeoutMs,
-      () => new Error('Warm sidecar init timed out')
+    const deadline = new AbortController()
+    deadlineTimer = setTimeout(
+      () => deadline.abort(new Error('Warm sidecar init timed out')),
+      input.requestTimeoutMs
     )
     const initSignal = AbortSignal.any([openSignal, failed.signal, deadline.signal])
     const checkCurrent = (): void => {
@@ -258,7 +255,6 @@ export async function openWarmSidecarWorker(input: {
       })
     }
     const opened = await waitForPromiseWithSignal(openConnection(), initSignal)
-    deadline.hold(opened)
     const initialized = await waitForPromiseWithSignal(opened.initialize(), initSignal)
     const authMethodId = spec.authMethod?.({
       advertised: initialized.authMethods?.map((method) => method.id) ?? [],
@@ -295,7 +291,9 @@ export async function openWarmSidecarWorker(input: {
     await cleanupCwdAndRelease()
     throw error
   } finally {
-    deadline?.dispose()
+    if (deadlineTimer !== null) {
+      clearTimeout(deadlineTimer)
+    }
     gate?.leave()
   }
 }

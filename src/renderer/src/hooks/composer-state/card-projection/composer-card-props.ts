@@ -78,7 +78,7 @@ export function buildComposerCardProps(groups: ComposerGroups) {
   const { detectedAgentIds, groupSetup, sparseCheckout } = groups
   const { onConnectSelectedProjectGroup, onConnectSelectedRepo } = groups.sshConnectActions
   const { handleBranchNameOverrideChange, handleNameValueChange } = groups.sourceIdentityActions
-  const { handleFolderSourceRepoChange, handleHostRepoChange, handleProjectHostSetupChange } =
+  const { handleFolderSourceRepoChange, handleProjectHostSetupChange, handleRepoChange } =
     groups.targetChangeActions
   const { handleProjectChange } = groups.projectTargetActions
   const { handleBaseBranchChange } = groups.branchStartPointActions
@@ -128,7 +128,7 @@ export function buildComposerCardProps(groups: ComposerGroups) {
     projectOptions,
     selectedProjectId,
     selectedRepoIsGit: isProjectGroupTarget ? true : selectedRepoIsGit,
-    onRepoChange: isProjectGroupTarget ? handleFolderSourceRepoChange : handleHostRepoChange,
+    onRepoChange: isProjectGroupTarget ? handleFolderSourceRepoChange : handleRepoChange,
     onProjectChange: handleProjectChange,
     projectHostSetupOptions: isProjectGroupTarget ? [] : projectHostSetupOptions,
     selectedProjectHostSetupId: isProjectGroupTarget ? null : selectedProjectHostSetupId,
@@ -163,7 +163,6 @@ export function buildComposerCardProps(groups: ComposerGroups) {
     smartNameMode,
     smartNameSelection,
     onClearSmartNameSelection: handleClearSmartNameSelection,
-    githubNumberChoice: groups.githubSubmitResolution.numberChoice,
     reuseEligibleBranch: isProjectGroupTarget ? null : reuseEligibleBranch,
     canReuseSelectedBranch:
       !isProjectGroupTarget &&

@@ -52,7 +52,7 @@ export function registerBackendAccountsIpcHandlers(
       void notifyHost({ op: 'openAccountSignInLink', provider: 'claude', signInLink })
     }
   })
-  codexAccounts.setLoginUrlOpener((signInLink) => {
+  codexAccounts.setWslLoginUrlOpener((signInLink) => {
     if (!disposed) {
       void notifyHost({ op: 'openAccountSignInLink', provider: 'codex', signInLink })
     }
@@ -121,7 +121,7 @@ export function registerBackendAccountsIpcHandlers(
     disposed = true
     unsubscribePendingLoginUrl()
     claudeAccounts.setWslSignInLinkOpener(null)
-    codexAccounts.setLoginUrlOpener(null)
+    codexAccounts.setWslLoginUrlOpener(null)
     for (const channel of BACKEND_ACCOUNTS_IPC_INVOKE_CHANNELS) {
       registrar.removeHandler?.(channel)
     }

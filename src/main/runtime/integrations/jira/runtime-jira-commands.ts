@@ -16,14 +16,7 @@ import type {
   JiraSiteSelection
 } from '#shared/jira/jira-types'
 import type { JiraMediaFormat } from '#shared/jira/jira-attachment-image'
-import {
-  connect,
-  disconnect,
-  getStatus,
-  selectSite,
-  testConnection,
-  type JiraStatusOptions
-} from '../../../jira/client'
+import { connect, disconnect, getStatus, selectSite, testConnection } from '../../../jira/client'
 import { listFavouriteFilters } from '../../../jira/favourite-filters'
 import { addIssueComment, createIssue, updateIssue } from '../../../jira/jira-issue-mutations'
 import { getIssue, getIssueSummary } from '../../../jira/jira-issue-read'
@@ -67,19 +60,16 @@ export class RuntimeJiraCommands {
     return { ok: true }
   }
 
-  async jiraSelectSite(
-    siteId: JiraSiteSelection,
-    options?: JiraStatusOptions
-  ): ReturnType<typeof getStatus> {
-    return selectSite(siteId, options)
+  async jiraSelectSite(siteId: JiraSiteSelection): ReturnType<typeof getStatus> {
+    return selectSite(siteId)
   }
 
-  async jiraStatus(options?: JiraStatusOptions): ReturnType<typeof getStatus> {
-    return getStatus(options)
+  async jiraStatus(): ReturnType<typeof getStatus> {
+    return getStatus()
   }
 
-  async jiraReadStatus(options?: JiraStatusOptions): ReturnType<typeof getStatus> {
-    return getStatus(options)
+  async jiraReadStatus(): ReturnType<typeof getStatus> {
+    return getStatus()
   }
 
   async jiraTestConnection(siteId?: string): ReturnType<typeof testConnection> {

@@ -3,18 +3,15 @@ import path from 'node:path'
 import {
   buildCheckpointEnv,
   CHECKPOINT_INDEX_CONFIG,
-  checkpointLongPathsArgs,
   NO_UNTRACKED_CACHE,
   runCheckpointGit,
   type CheckpointGitTarget
 } from './git-checkpoint-env'
-import { readLook, lookDiffersFromHead, type CaptureLook } from './git-checkpoint-capture-look'
 import {
   disableLfsFilterConfigArgs,
   isGitAttributesPath,
   listLfsFilteredPaths
 } from './git-checkpoint-lfs-filters'
-import { resolveCleanHead } from './git-checkpoint-seed'
 import { listUnopenedFolders } from './git-checkpoint-unread-files'
 
 const LIST_MAX_BUFFER = 16 * 1024 * 1024
@@ -122,8 +119,7 @@ export async function isCaptureIndexUnchanged(input: {
   tree: string
   /** The folders Git could not open for the checkpoint that would be used again. */
   readUnopenedFolders: () => Promise<string[]>
-  currentHead: string
-  look: CaptureLook
+  onDiffersFromHead?: () => void
 }): Promise<boolean> {
   try {
     const meta = parseCaptureIndexMeta(
@@ -141,16 +137,7 @@ export async function isCaptureIndexUnchanged(input: {
     if (meta.fingerprint !== fingerprint) {
       return false
     }
-    // As staging compares files, so its result can stand in for staging's own look.
-    const gitArgs = [
-      ...CHECKPOINT_INDEX_CONFIG,
-      ...checkpointLongPathsArgs(),
-      '-c',
-      'core.autocrlf=false',
-      '-c',
-      'core.safecrlf=false',
-      ...disableLfsFilterConfigArgs(lfsFilters)
-    ]
+    const gitArgs = [...CHECKPOINT_INDEX_CONFIG, ...disableLfsFilterConfigArgs(lfsFilters)]
     const env = buildCheckpointEnv({
       GIT_INDEX_FILE: path.join(input.location.directory, `index.${meta.tree}`),
       GIT_OPTIONAL_LOCKS: '0'
@@ -172,21 +159,12 @@ export async function isCaptureIndexUnchanged(input: {
       ],
       { env, maxBuffer: LIST_MAX_BUFFER }
     )
-    if (!status.stdout.endsWith('\0')) {
-      return false
-    }
     const unopened = await listUnopenedFolders({
       target: input.target,
       env,
       gitArgs,
       stderr: status.stderr
     })
-    if (!status.stdout.includes(`# branch.oid ${input.currentHead}\0`)) {
-      delete input.look.repository
-    } else {
-      const looked = readLook(status.stdout, input.prefix === '')
-      input.look.dirty = looked && { ...looked, tree: meta.tree, unopenedFolders: unopened }
-    }
     if (unopened.length > 0) {
       const known = new Set(await input.readUnopenedFolders())
       if (unopened.some((folder) => !known.has(folder))) {
@@ -199,7 +177,7 @@ export async function isCaptureIndexUnchanged(input: {
       /(?:^|\0)1 M\. N/.test(status.stdout) &&
       !/(?:^|\0)1 .. S/.test(status.stdout)
     ) {
-      input.look.differsFromHead = true
+      input.onDiffersFromHead?.()
     }
     let head: string | undefined
     const added: string[] = []
@@ -254,35 +232,26 @@ export async function isCaptureIndexUnchanged(input: {
       }
       added.push(entryPath)
     }
-    if (worktreeDirty.some((entryPath) => isGitAttributesPath(entryPath))) {
+    if (head !== input.head) {
       return false
     }
-    const { look } = input
-    const none = Promise.resolve(new Set<string>())
-    const dropped = added.length ? noLongerStaged(input.target, input.topLevel, added) : none
-    dropped.catch(() => {})
     if (worktreeDirty.length > 0) {
-      const topTarget = { ...input.target, cwd: input.topLevel }
-      // Side by side: the longer staging waits, the older the list it gets.
-      if (look.dirty) {
-        look.dirty.noLongerStaged = dropped
-        look.dirty.lfsPaths = listLfsFilteredPaths(topTarget, worktreeDirty, lfsFilters, {
-          cached: true,
-          env
-        })
-        look.dirty.lfsPaths.catch(() => {})
+      if (worktreeDirty.some((entryPath) => isGitAttributesPath(entryPath))) {
+        return false
       }
-      if (!lookDiffersFromHead(status.stdout, new Set())) {
-        look.clean = resolveCleanHead(input.target, look.config)
-        look.clean.catch(() => {})
-      }
-      const lfsDirty = await listLfsFilteredPaths(topTarget, worktreeDirty, lfsFilters)
+      const lfsDirty = await listLfsFilteredPaths(
+        { ...input.target, cwd: input.topLevel },
+        worktreeDirty,
+        lfsFilters
+      )
       if (worktreeDirty.some((entryPath) => !lfsDirty.has(entryPath))) {
-        look.differsFromHead = lookDiffersFromHead(status.stdout, lfsDirty)
         return false
       }
     }
-    return head === input.head && (await dropped)?.size === 0
+    if (added.length === 0) {
+      return true
+    }
+    return (await noLongerStaged(input.target, input.topLevel, added))?.size === 0
   } catch {
     return false
   }

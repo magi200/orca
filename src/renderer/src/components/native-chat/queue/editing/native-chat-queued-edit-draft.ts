@@ -1,5 +1,4 @@
 import {
-  checkpointNativeChatReplyTarget,
   nativeChatReplyTargetFromSentText,
   readNativeChatReplyTarget,
   releaseNativeChatReplyScope,
@@ -72,8 +71,7 @@ export function createNativeChatQueuedEditDraft(
   destination: string
 ): NativeChatQueuedEditDraft {
   const scopeKey = `queued-edit:${createUuidV4()}`
-  // Ids of their own: the chat box may take the pictures of more than one edited message.
-  const kept = queuedEditKeptImages(body).map(({ block }) => ({ id: createUuidV4(), block }))
+  const kept = queuedEditKeptImages(body)
   // The card's reply quote is edited as a reply strip on this scope and put back on save.
   const { rest, target: reply } = nativeChatReplyTargetFromSentText(
     queuedMessageEditableText(body) ?? ''
@@ -146,22 +144,17 @@ export function nativeChatQueuedEditHeld(
   )
 }
 
-/**
- * Move only draft-owned additions; card-owned images remain with the accepted message, unless the edit `replaces` it.
- * `stored` once the chat box keeps all of it, also through a crash.
- */
+/** Move only draft-owned additions; card-owned images remain with the accepted message. */
 export function handBackNativeChatQueuedEdit(
   edit: NativeChatQueuedEditDraft,
-  { force = false, replaces = false } = {}
-): { moved: boolean; stored: boolean } {
+  force = false
+): boolean {
   const draft = readNativeChatComposerDraft(edit.scopeKey)
   let text = draft.text
   let document = draft.document
-  const kept = replaces
-    ? []
-    : edit.kept.filter((entry) =>
-        draft.images.some((image) => sameQueuedEditImage(entry.image, image))
-      )
+  const kept = edit.kept.filter((entry) =>
+    draft.images.some((image) => sameQueuedEditImage(entry.image, image))
+  )
   for (const { id } of kept) {
     text = withoutImageReference(text, id)
     if (document) {
@@ -179,8 +172,7 @@ export function handBackNativeChatQueuedEdit(
   // The edited words still answer the same message: the main box takes the reply, or the quote if
   // it already answers another.
   const reply = dirty ? readNativeChatReplyTarget(edit.scopeKey) : null
-  const replyMoved = reply !== null && restoreNativeChatReplyTarget(edit.destination, reply)
-  if (reply && !replyMoved) {
+  if (reply && !restoreNativeChatReplyTarget(edit.destination, reply)) {
     // The editor shows the rich document, so the quote goes into both or typing would drop it.
     const quoted = withNativeChatReplyContext(text, reply, 'the agent')
     document = nativeChatQuotedPromptDocument(document, text, quoted)
@@ -188,7 +180,7 @@ export function handBackNativeChatQueuedEdit(
   }
   releaseNativeChatReplyScope(edit.scopeKey)
   const pending = nativeChatPendingAttachmentSnapshot(edit.scopeKey)
-  const stored = appendToNativeChatComposerDraft(edit.destination, {
+  appendToNativeChatComposerDraft(edit.destination, {
     text,
     document,
     images,
@@ -203,20 +195,7 @@ export function handBackNativeChatQueuedEdit(
       operation.scopeKey = edit.destination
     }
   }
-  const replyStored = !replyMoved || checkpointNativeChatReplyTarget(edit.destination)
-  const moved = text !== '' || images.length > 0 || pending.length > 0
-  return { moved, stored: moved && stored && replyStored && pending.length === 0 }
-}
-
-/** Whether the chat box could hold all there is: the changed text, its own pictures and the message's. */
-export function nativeChatQueuedEditReplacesMessage(edit: NativeChatQueuedEditDraft): boolean {
-  const { text, images } = readNativeChatComposerDraft(edit.scopeKey)
-  return (
-    (text.trim() !== '' || images.length > 0) &&
-    nativeChatQueuedEditDirty(edit) &&
-    !nativeChatQueuedEditHeld(edit, true) &&
-    edit.kept.every(({ block }) => block.path !== undefined)
-  )
+  return text !== '' || images.length > 0 || pending.length > 0
 }
 
 export function discardNativeChatQueuedEdit(edit: NativeChatQueuedEditDraft): void {

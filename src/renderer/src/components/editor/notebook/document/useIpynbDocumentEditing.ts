@@ -1,5 +1,12 @@
 import type { EditorDiscardGeneration } from '../../save/flush/editor-discard-epoch'
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type MutableRefObject
+} from 'react'
 import { registerPendingEditorFlush } from '@/store/slices/editor/buffers/editor-pending-flush'
 import {
   focusLeftView,
@@ -16,7 +23,6 @@ import {
   updateIpynbCellSources,
   type DeletedIpynbCell
 } from './ipynb-cell-mutations'
-import { cancelTrackedFrames, requestTrackedFrame } from '@/lib/dom/tracked-animation-frames'
 import { useIpynbDeletedCellUndo } from './useIpynbDeletedCellUndo'
 import { parseIpynb, type IpynbCellKind, type ParsedIpynb } from '@/lib/editor/notebook/ipynb-parse'
 import {
@@ -29,6 +35,31 @@ const NOTEBOOK_SOURCE_COMMIT_DELAY_MS = 400
 
 export function hasIpynbSourceDraft(drafts: Record<string, string>, key: string): boolean {
   return Object.hasOwn(drafts, key)
+}
+
+function cancelStructuralFrames(frameIds: MutableRefObject<number[]>): void {
+  for (const frameId of frameIds.current) {
+    cancelAnimationFrame(frameId)
+  }
+  frameIds.current = []
+}
+
+function requestStructuralFrame(
+  frameIds: MutableRefObject<number[]>,
+  callback: FrameRequestCallback
+): void {
+  let completed = false
+  let frameId: number | undefined
+  frameId = requestAnimationFrame((timestamp) => {
+    completed = true
+    if (frameId !== undefined) {
+      frameIds.current = frameIds.current.filter((pendingFrameId) => pendingFrameId !== frameId)
+    }
+    callback(timestamp)
+  })
+  if (!completed) {
+    frameIds.current.push(frameId)
+  }
 }
 
 /** Null leaves the notebook as it is. */
@@ -184,7 +215,7 @@ export function useIpynbDocumentEditing({
         return
       }
       void flushSourceDrafts()
-      cancelTrackedFrames(structuralFrameIdsRef)
+      cancelStructuralFrames(structuralFrameIdsRef)
     },
     [flushSourceDrafts]
   )
@@ -235,7 +266,7 @@ export function useIpynbDocumentEditing({
     (getNextContent: StructuralChange): void => {
       const text = flushSourceDrafts()
       onEditCell(null)
-      requestTrackedFrame(structuralFrameIdsRef, () => {
+      requestStructuralFrame(structuralFrameIdsRef, () => {
         // Why: read in the frame, or this edit would overwrite an earlier one in the same frame.
         const latest = latestNotebook()
         const nextContent = latest && getNextContent(latest, latest.sourceText !== text)

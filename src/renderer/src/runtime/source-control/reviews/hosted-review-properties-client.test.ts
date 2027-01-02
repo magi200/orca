@@ -7,8 +7,7 @@ import { createCompatibleRuntimeStatusResponse } from '../../rpc/testing/runtime
 import {
   markGitHubHostedReviewDraft,
   readHostedReviewLabelCandidates,
-  readHostedReviewProperties,
-  readHostedReviewReviewerCandidates
+  readHostedReviewProperties
 } from './hosted-review-properties-client'
 
 afterEach(() => {
@@ -52,9 +51,6 @@ it('refuses older servers and reprobes the capability after an in-place upgrade'
   await expect(readHostedReviewLabelCandidates(repo, target)).rejects.toThrow(
     'requires a newer Orca server'
   )
-  await expect(readHostedReviewReviewerCandidates(repo, target)).rejects.toThrow(
-    'requires a newer Orca server'
-  )
 
   const gitlab = gitLabApiFor({
     repoPath: repo.path,
@@ -76,13 +72,12 @@ it('refuses older servers and reprobes the capability after an in-place upgrade'
     'status.get',
     'status.get',
     'status.get',
-    'status.get',
     'status.get'
   ])
 
   status = upgraded
   await expect(markGitHubHostedReviewDraft(repo, target)).resolves.toEqual({ ok: true })
-  expect(remoteCall.mock.calls.slice(5).map(([request]) => request.method)).toEqual([
+  expect(remoteCall.mock.calls.slice(4).map(([request]) => request.method)).toEqual([
     'status.get',
     'github.markPRDraft'
   ])

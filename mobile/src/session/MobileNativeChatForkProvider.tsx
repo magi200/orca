@@ -54,10 +54,7 @@ async function prepareMessageDraft(
     return null
   }
   const chat = controller.nativeChat.nativeChatController
-  const { turnJournal } = chat.nativeChatStreamedReply?.read() ?? {
-    turnJournal: chat.nativeChatTurnJournal
-  }
-  const item = turnJournal?.items.find((entry) => entry.itemId === message.id)
+  const item = chat.nativeChatTurnJournal?.items.find((entry) => entry.itemId === message.id)
   const needsFull =
     !(item?.body.kind === 'message' && !item.shortened) &&
     Boolean(item?.shortened || message.shortened)

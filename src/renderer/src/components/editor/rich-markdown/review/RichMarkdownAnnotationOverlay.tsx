@@ -69,7 +69,6 @@ export function RichMarkdownAnnotationOverlay({
           )}
           quote={formatMarkdownReviewCardQuote(popover.selectedText)}
           initialBody={popover.body}
-          takesFocusBack={popover.inUse}
           onBodyChange={onBodyChange}
           onCancel={onCancelPopover}
           onSubmit={onSubmit}

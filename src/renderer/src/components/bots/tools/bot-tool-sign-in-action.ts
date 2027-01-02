@@ -2,11 +2,8 @@
 // tool-added card): one status, one line and one action, whether Orca signs in or the agent's CLI.
 import { isPairedWebClientWindow } from '@/app-shell/chrome/desktop-window-chrome'
 import type { BotRef } from '@/lib/bot-hosts'
-import { openBotHostPageOrSay } from '@/lib/bots/hosts/bot-host-page'
-import {
-  connectorBrowserChoices,
-  type ConnectorBrowser
-} from '@/lib/bots/connectors/connector-page-browser-policy'
+import { openBotHostPageOrSay } from '@/lib/bot-host-page'
+import { connectorBrowserChoices, type ConnectorBrowser } from '@/lib/connector-page-browser-policy'
 import { isWindowsDesktopClient } from '@/lib/files/os-open/windows-path-access'
 import { useState } from 'react'
 import { toast } from 'sonner'
@@ -30,33 +27,43 @@ import {
 } from './bot-tools-client'
 import { useNativeChatViewGuard } from '../../native-chat/pane/ownership/native-chat-view-memory'
 
-/** A sign-in face in words, for every surface; null with no face. Never signed in asks for a first
- *  sign-in; only a lost one asks to sign in again. */
-export function botToolSignInLine(
+/**
+ * A sign-in face in words, one mapping for every surface: `line` for a row (Connectors, Settings ›
+ * Tools, the chat card) and `need` for Needs you. Never signed in asks for a first sign-in; only a
+ * lost one asks to sign in again. Null `need`: the face is not a sign-in to ask for.
+ */
+export function botToolSignInWords(
   face: BotToolSignInFace | null,
   t: Translate,
+  name: string,
   /** The computer the bot runs on, for "Update Orca on …". */
   hostName: string | null = null
-): string | null {
+): { line: string | null; need: string | null } {
   switch (face) {
     case 'signed-in':
-      return t('bots.toolApp.signedIn', 'Signed in')
+      return { line: t('bots.toolApp.signedIn', 'Signed in'), need: null }
     case 'needs-sign-in':
-      return t('bots.toolApp.needsSignIn', 'Needs sign-in')
+      return {
+        line: t('bots.toolApp.needsSignIn', 'Needs sign-in'),
+        need: t('bots.needs.signIn', '{{name}} needs you to sign in.', { name })
+      }
     case 'sign-in-again':
-      return t('bots.toolApp.signInAgain', 'Sign in again')
+      return {
+        line: t('bots.toolApp.signInAgain', 'Sign in again'),
+        need: t('bots.needs.signInAgain', '{{name}} needs you to sign in again.', { name })
+      }
     case 'waiting':
-      return t('bots.toolApp.finishInBrowser', 'Finish in browser')
+      return { line: t('bots.toolApp.finishInBrowser', 'Finish in browser'), need: null }
     case 'finishing':
-      return t('bots.toolApp.finishing', 'Finishing sign-in…')
+      return { line: t('bots.toolApp.finishing', 'Finishing sign-in…'), need: null }
     case 'update-needed':
-      return updateRowLine(t, hostName)
+      return { line: updateRowLine(t, hostName), need: null }
     case 'unreachable':
-      return t('bots.toolApp.cantReach', 'Can’t reach')
+      return { line: t('bots.toolApp.cantReach', 'Can’t reach'), need: null }
     case 'unsupported':
-      return t('bots.apps.unsupported', 'This app isn’t supported yet')
+      return { line: t('bots.apps.unsupported', 'This app isn’t supported yet'), need: null }
     case null:
-      return null
+      return { line: null, need: null }
   }
 }
 
@@ -174,7 +181,7 @@ export function useBotToolSignInAction(
         agent: bot.agent
       })
     : undefined
-  const line = botToolSignInLine(face, t, hostName)
+  const { line } = botToolSignInWords(face, t, tool.name, hostName)
   // On a single-browser paste row (web/phone), the page opens again beside its paste field; keep
   // the picker when the user can switch to another browser (e.g. paired Orca browser).
   const hideForPaste = face === 'waiting' && hostedUrl !== null && (choices?.length ?? 0) <= 1

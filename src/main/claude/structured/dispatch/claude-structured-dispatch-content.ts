@@ -36,7 +36,7 @@ export class ClaudeDispatchContentError extends Error {
 function attachmentError(message: string, attachment: AgentSessionAttachmentProblem): Error {
   return new ClaudeDispatchContentError(
     message,
-    agentSessionFailureFact('attachmentInvalid', { attachment, neverReachedAgent: true })
+    agentSessionFailureFact('attachmentInvalid', { attachment })
   )
 }
 
@@ -56,9 +56,7 @@ export function claudeDispatchContentRejection(error: unknown): AgentJournalDisp
     return claudeDispatchRejection(error.failure)
   }
   console.warn('[claude-dispatch] attachment could not be read:', error)
-  return claudeDispatchRejection(
-    agentSessionFailureFact('attachmentUnreadable', { neverReachedAgent: true })
-  )
+  return claudeDispatchRejection(agentSessionFailureFact('attachmentUnreadable'))
 }
 
 const MAX_REPLAY_CONTENT_KEY_BYTES = 256

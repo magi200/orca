@@ -172,14 +172,7 @@ export class RuntimeFileWatches {
       sshTargetId,
       initial.rootPaths,
       initial.unsubscribe,
-      async () => {
-        const { unsubscribe } = await open()
-        // Changes made while the watcher was closed for removal were never reported.
-        if (!signal?.aborted) {
-          callback([{ kind: 'overflow', absolutePath: target.path }])
-        }
-        return unsubscribe
-      },
+      async () => (await open()).unsubscribe,
       onTerminalError
     )
   }

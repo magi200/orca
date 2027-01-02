@@ -1,7 +1,6 @@
 import type { ProjectExecutionRuntimeResolution } from '#shared/execution-host/project-execution-runtime'
 import { isFolderRepo } from '#shared/repository/repo-kind'
 import type { ProjectLaunchContext } from '#shared/rpc-contract/preflight/preflight-params'
-import type { CustomCliAgentConfig } from '#shared/agent-launch/custom-cli-agents'
 import { isTuiAgent } from '#shared/agent-launch/catalog/tui-agent-config'
 import type { TuiAgent } from '#shared/agent-launch/catalog/tui-agent'
 import { WORKSPACE_ON_OTHER_RUNTIME } from '#shared/remote-runtime/protocol/preflight-runtime-capabilities'
@@ -37,10 +36,7 @@ import {
   detectInstalledAgentsWithShellPathHydration,
   refreshShellPathAndDetectAgents
 } from './agent-detection'
-import type {
-  InstalledCustomCliAgent,
-  RefreshAgentsResult
-} from '#shared/rpc-contract/preflight/preflight-rpc-results'
+import type { RefreshAgentsResult } from '#shared/rpc-contract/preflight/preflight-rpc-results'
 import {
   beginExplicitNativeAgentRefresh,
   recordExplicitNativeAgentRefresh,
@@ -48,7 +44,6 @@ import {
 } from './background-agent-revalidation'
 import {
   agentCommandOverrideDetectionOptions,
-  detectInstalledAgentsAndCustomCliWithShellPathHydration,
   type InstalledAgentDetectionOptions
 } from './installed-agent-detection'
 import {
@@ -211,21 +206,6 @@ export async function detectAgentsOnHost(
   return detectInstalledAgentsWithShellPathHydration(host.context, options)
 }
 
-export async function detectAgentsAndCustomCliOnHost(
-  host: AgentDetectionHost,
-  options: InstalledAgentDetectionOptions | undefined,
-  customCliEntries: readonly CustomCliAgentConfig[]
-): Promise<{ agents: TuiAgent[]; customCliAgents: InstalledCustomCliAgent[] }> {
-  if (host.kind === 'ssh') {
-    throw new SshHostNotServedError(host.connectionId)
-  }
-  return detectInstalledAgentsAndCustomCliWithShellPathHydration(
-    host.context,
-    options,
-    customCliEntries
-  )
-}
-
 /** Background detection in a WSL runtime refuses a stopped distro; a user act for it passes. */
 export async function assertAgentDetectionHostRunning(
   host: AgentDetectionHost,
@@ -274,12 +254,8 @@ export async function refreshAgentsOnHost(
       recordExplicitNativeAgentRefresh(generation, options, result)
     }
     const modelCatalogsExpired = userInitiated && !wsl
-    const availabilityRevision = notifyAgentsRefreshedOnHost(modelCatalogsExpired)
-    return {
-      ...result,
-      ...(userInitiated ? { modelCatalogsExpired } : {}),
-      ...(availabilityRevision !== undefined ? { availabilityRevision } : {})
-    }
+    notifyAgentsRefreshedOnHost(modelCatalogsExpired)
+    return userInitiated ? { ...result, modelCatalogsExpired } : result
   }
   return wsl ? refresh() : refreshAtRestCommandContext(refresh)
 }

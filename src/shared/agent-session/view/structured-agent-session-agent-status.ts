@@ -38,7 +38,7 @@ function structuredAgentSessionLeadState(
 export function structuredAgentSessionAgentStatus(
   summary: Pick<
     AgentSessionStatusSummary,
-    'turnOutcome' | 'stopping' | 'retrying' | 'awaitsAnswer' | 'attentionAsksOnlyQuestions'
+    'turnOutcome' | 'stopping' | 'awaitsAnswer' | 'attentionAsksOnlyQuestions'
   > & {
     status: StructuredAgentSessionProjectedStatus
     childWork?: readonly AgentChildWorkLivenessCandidate[]
@@ -59,8 +59,7 @@ export function structuredAgentSessionAgentStatus(
     mainAgent: {
       state: leadState,
       ...(leadState === 'done' && summary.turnOutcome ? { outcome: summary.turnOutcome } : {}),
-      ...(leadState === 'working' && summary.stopping ? { stopping: true as const } : {}),
-      ...(leadState === 'working' && summary.retrying ? { retrying: summary.retrying } : {})
+      ...(leadState === 'working' && summary.stopping ? { stopping: true as const } : {})
     }
   }
 }

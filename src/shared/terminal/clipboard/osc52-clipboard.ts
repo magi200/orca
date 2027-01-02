@@ -1,5 +1,4 @@
 import { SupersededClipboardWriteError } from '../../clipboard/clipboard-text'
-import { decodeBase64Bytes } from '../../text/base64-bytes'
 
 // OSC 52 — "Manipulate Selection Data". xterm.js does not implement this
 // handler itself; applications register it to let TUIs (Zellij, tmux, Neovim,
@@ -186,7 +185,11 @@ function decodeBase64Utf8(b64: string): string | null {
     return null
   }
   try {
-    const bytes = decodeBase64Bytes(stripped)
+    const binary = atob(stripped)
+    const bytes = new Uint8Array(binary.length)
+    for (let i = 0; i < binary.length; i++) {
+      bytes[i] = binary.charCodeAt(i)
+    }
     return new TextDecoder('utf-8', { fatal: false }).decode(bytes)
   } catch {
     return null

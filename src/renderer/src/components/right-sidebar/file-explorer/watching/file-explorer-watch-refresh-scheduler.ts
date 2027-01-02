@@ -14,8 +14,6 @@ type FileExplorerWatchRefreshScheduler = {
   requestDirRefresh: (dirPath: string, grouped?: boolean) => void
   /** Drops dir reads under these roots that are queued or waiting in a running wave. */
   cancelSubtrees: (roots: ReadonlySet<string>) => void
-  /** Halts queued or in-flight waves without disposing; true when work was interrupted. */
-  pause: () => boolean
   /** True when cancellation discarded a received refresh or interrupted one in flight. */
   cancel: () => boolean
 }
@@ -60,7 +58,6 @@ export function createFileExplorerWatchRefreshScheduler({
   let timer: ReturnType<typeof setTimeout> | null = null
   let inFlight: Promise<void> | null = null
   let disposed = false
-  let pauseEpoch = 0
   let activeWaveWaitingDirs: Set<string> | null = null
 
   function arm(): void {
@@ -88,14 +85,10 @@ export function createFileExplorerWatchRefreshScheduler({
       return
     }
     const waveSession = drainedSession
-    const wavePauseEpoch = pauseEpoch
     const waveToken = getWaveToken()
-    // One fence for every read this wave starts: same session and pause epoch, not disposed, tree still owned.
+    // One fence for every read this wave starts: same session, not disposed, tree still owned.
     const canStartRead = (): boolean =>
-      !disposed &&
-      pauseEpoch === wavePauseEpoch &&
-      getLoadSession() === waveSession &&
-      isAdmissible()
+      !disposed && getLoadSession() === waveSession && isAdmissible()
     if (!canStartRead()) {
       if (full) {
         onFullRefreshSettled('dropped', waveSession, false, waveToken)
@@ -176,24 +169,6 @@ export function createFileExplorerWatchRefreshScheduler({
     return true
   }
 
-  function clearPending(): boolean {
-    const hadWork = pendingFull || pendingDirs.size > 0 || timer !== null || inFlight !== null
-    // A queued full wave that never starts still settles once; a running one settles in its finally.
-    const droppedFullSession = pendingFull ? pendingSession : null
-    if (timer !== null) {
-      clearTimeout(timer)
-      timer = null
-    }
-    pendingFull = false
-    pendingDirs.clear()
-    pendingSession = null
-    activeWaveWaitingDirs?.clear()
-    if (droppedFullSession !== null) {
-      onFullRefreshSettled('dropped', droppedFullSession, false, getWaveToken())
-    }
-    return hadWork
-  }
-
   return {
     requestFullRefresh: () => {
       if (!admit()) {
@@ -230,13 +205,24 @@ export function createFileExplorerWatchRefreshScheduler({
       pendingDirs.set(normalizeRuntimePathForComparison(dirPath), { dirPath, grouped })
       arm()
     },
-    pause: () => {
-      pauseEpoch++
-      return clearPending()
-    },
     cancel: () => {
+      const discardedWork =
+        pendingFull || pendingDirs.size > 0 || timer !== null || inFlight !== null
+      // A queued full wave that never starts still settles once; a running one settles in its finally.
+      const droppedFullSession = pendingFull ? pendingSession : null
       disposed = true
-      return clearPending()
+      if (timer !== null) {
+        clearTimeout(timer)
+        timer = null
+      }
+      pendingFull = false
+      pendingDirs.clear()
+      pendingSession = null
+      activeWaveWaitingDirs?.clear()
+      if (droppedFullSession !== null) {
+        onFullRefreshSettled('dropped', droppedFullSession, false, getWaveToken())
+      }
+      return discardedWork
     }
   }
 }

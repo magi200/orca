@@ -85,8 +85,6 @@ function reasonCopy(error: GitHubProjectViewError, t: Translate = translate): st
         'Unexpected REST response: {{detail}}',
         { detail }
       )
-    case 'assignees_not_changed':
-      return t('auto.components.TaskPage.ca63694b4c', 'Failed to update assignees.')
     case undefined:
       return undefined
   }

@@ -21,8 +21,10 @@ import {
 import { getWslHostsPausedShortLabel } from '@/runtime/hosts/wsl/wsl-host-row-status'
 import { WslDistroSubmenuRow } from './WslDistroSubmenuRow'
 import { stepSubmenuOptionFocus } from './submenu-option-focus'
-import { useWslSubmenu } from './use-wsl-submenu'
+import { pointerHeadsFor, useDelayedSubmenuClose } from './use-delayed-submenu-close'
 
+/** How long a pointer may cross other Add host rows on its way into the WSL list. */
+const WSL_CLOSE_DELAY_MS = 200
 const SUBMENU_CONTENT = cn('w-72 p-1', COMBOBOX_POPOVER_SURFACE)
 
 /** The "Per-Workspace Environment" row and its nested recipe list. */
@@ -129,20 +131,36 @@ export function AddHostSubmenuRow({
   const wslAcceptsNewWork = useWslHostsAcceptNewWork()
   const wslPaused = useWslHostsPaused()
   const showWsl = Boolean(onAddWslDistro) && wslAcceptsNewWork
-  const {
-    open: wslOpen,
-    openedByKeyboard: wslOpenedByKeyboard,
-    setOpen: setWslOpen,
-    openByPointer: openWslByPointer,
-    openByKeyboard: openWslByKeyboard,
-    keepOpen: keepWslOpen,
-    trackPointer,
-    onOtherRow: leaveWslRow
-  } = useWslSubmenu({ parentOpen: open, available: showWsl })
+  // Its own state, not the highlight: crossing the gap to the nested list leaves this list's rows.
+  const [wslOpenedBy, setWslOpenedBy] = React.useState<'pointer' | 'keyboard' | null>(null)
+  if (!open && wslOpenedBy !== null) {
+    setWslOpenedBy(null)
+  }
+  const wslOpen = open && showWsl && wslOpenedBy !== null
   const listRef = React.useRef<HTMLDivElement>(null)
+  // A pointer heading diagonally for a lower distro crosses SSH and Remote; close only if it stays.
+  const closeWsl = React.useCallback(() => setWslOpenedBy(null), [])
+  const { schedule: scheduleWslClose, cancel: keepWslOpen } = useDelayedSubmenuClose(
+    closeWsl,
+    WSL_CLOSE_DELAY_MS
+  )
+  // While the pointer keeps closing in on the open list, its close waits (a light safe triangle).
+  const lastPointer = React.useRef<{ x: number; y: number } | null>(null)
+  const headingForWsl = React.useRef(false)
+  const trackPointer = (event: React.MouseEvent): void => {
+    const to = { x: event.clientX, y: event.clientY }
+    const list = document.querySelector('[data-wsl-distro-menu]')?.getBoundingClientRect()
+    headingForWsl.current = Boolean(
+      list && lastPointer.current && pointerHeadsFor(list, lastPointer.current, to)
+    )
+    lastPointer.current = to
+  }
   const armOther = (key: string): void => {
     setHoveredKey(key)
-    leaveWslRow()
+    if (headingForWsl.current) {
+      keepWslOpen()
+    }
+    scheduleWslClose()
   }
   React.useEffect(() => {
     if (open && focusOnOpen) {
@@ -217,15 +235,19 @@ export function AddHostSubmenuRow({
           {showWsl && onAddWslDistro ? (
             <WslDistroSubmenuRow
               open={wslOpen}
-              focusOnOpen={wslOpenedByKeyboard}
-              onOpenChange={setWslOpen}
+              focusOnOpen={wslOpenedBy === 'keyboard'}
+              onOpenChange={(next) => setWslOpenedBy(next ? (wslOpenedBy ?? 'pointer') : null)}
               armed={hoveredKey === 'wsl' || wslOpen}
               onArm={() => setHoveredKey('wsl')}
               onHoverOpen={() => {
+                keepWslOpen()
                 setHoveredKey('wsl')
-                openWslByPointer()
+                setWslOpenedBy((current) => current ?? 'pointer')
               }}
-              onKeyboardOpen={openWslByKeyboard}
+              onKeyboardOpen={() => {
+                keepWslOpen()
+                setWslOpenedBy('keyboard')
+              }}
               onPointerEnterList={keepWslOpen}
               onReturnFocus={() =>
                 listRef.current

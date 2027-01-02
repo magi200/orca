@@ -23,10 +23,7 @@ import {
   endSignInWithAccess,
   requireStillFullAccess
 } from '../../../../../bots/team-share/bot-share-chats'
-import {
-  botShareScopedView,
-  onlyOwnerConnects
-} from '../../../../../bots/team-share/bot-share-scoped-view'
+import { botShareScopedView } from '../../../../../bots/team-share/bot-share-scoped-view'
 import { createLocalConnectorRpc } from '../../../../../connector-cloud/local-connector-host-rpc'
 import {
   TelegramCredentialStore,
@@ -64,13 +61,8 @@ const updateBot =
   (ctx: RpcContext) =>
   async (id: string, u: Parameters<typeof ctx.runtime.parts.bots.records.update>[1]) => {
     // Asked in its turn, as the edit is made: it may have waited.
-    const { records } = ctx.runtime.parts.bots
-    return await records.update(id, (saved) => {
+    return await ctx.runtime.parts.bots.records.update(id, (saved) => {
       requireStillFullAccess(ctx)
-      const scope = botShareScopeOf(ctx)
-      if (scope && onlyOwnerConnects(records.shareRoles, scope)) {
-        throw new Error('denied')
-      }
       return typeof u === 'function' ? u(saved) : u
     })
   }
@@ -131,7 +123,6 @@ export const BOT_TELEGRAM_METHODS = [
         if (started.ok) {
           const { pairingId } = started.value
           endSignInWithAccess(ctx, {
-            ownerConnects: true,
             isOpen: () => telegramPairingBotId(pairingId) !== undefined,
             end: () => cancelTelegramPairing(pairingId)
           })

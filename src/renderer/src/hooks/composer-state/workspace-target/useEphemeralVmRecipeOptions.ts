@@ -7,7 +7,7 @@ import type { OrcaVmRecipe } from '#shared/workspace-setup/orca-yaml-hook-types'
 import type { EphemeralVmFailure } from '#shared/remote-runtime/ephemeral-vm-recipes/ephemeral-vm-failure-copy'
 import { errorMessage } from '#shared/errors/error-message'
 import { ephemeralVmErrorText } from '@/runtime/ephemeral-vm/ephemeral-vm-error-copy'
-import { useTranslate } from '@/i18n/use-translate'
+import { useUiLanguageRevision } from '@/i18n/use-ui-language-revision'
 
 type EphemeralVmRecipeOptionsArgs = {
   enabled: boolean
@@ -32,7 +32,6 @@ export function useEphemeralVmRecipeOptions(args: EphemeralVmRecipeOptionsArgs):
   restoringRecipe: boolean
   error: string | null
 } {
-  const t = useTranslate()
   const [recipes, setRecipes] = useState<OrcaVmRecipe[]>([])
   const [selectedRecipeId, setSelectedRecipeId] = useState<string | null>(null)
   const [listed, setListed] = useState(false)
@@ -76,7 +75,7 @@ export function useEphemeralVmRecipeOptions(args: EphemeralVmRecipeOptionsArgs):
           }
           const nextRecipes = result.recipes ?? []
           setRecipes(nextRecipes)
-          setListed(result.status !== 'error' || result.messageCode === 'orcaYamlParseFailed')
+          setListed(result.status !== 'error')
           setSettled(true)
           setSelectedRecipeId((current) => {
             if (resetSelection) {
@@ -144,11 +143,8 @@ export function useEphemeralVmRecipeOptions(args: EphemeralVmRecipeOptionsArgs):
     })
   }, [canLoad, load])
 
-  const error =
-    errors
-      .map((failure) => ephemeralVmErrorText(failure, t))
-      .filter(Boolean)
-      .join('\n') || null
+  useUiLanguageRevision(canLoad && errors.length > 0)
+  const error = errors.map(ephemeralVmErrorText).filter(Boolean).join('\n') || null
   const unlistedRecipeId =
     !listed && canLoad && args.isRestoredTarget && !userChangedSelection
       ? (args.initialRecipeId ?? null)

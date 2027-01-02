@@ -38,7 +38,7 @@ export function installVisibleReviewCardScrollListener(
   }
 }
 
-function visibleReviewCardIds(args: {
+export function visibleReviewCardIds(args: {
   renderRows: RenderRow[]
   virtualItems: readonly VirtualItem[]
   viewportTop: number

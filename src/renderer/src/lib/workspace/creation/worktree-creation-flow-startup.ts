@@ -3,7 +3,6 @@ import { useAppStore } from '@/store/index'
 import { ipcOrRuntimeTargetForHostId } from '@/runtime/rpc/targets/runtime-client-target'
 import { runtimeTargetForRepoOwner } from '@/lib/workspace/ownership/repo-runtime-owner'
 import type { WorktreeStartupPayload } from '@/lib/workspace/creation/worktree-startup-payload'
-import { isTuiAgent } from '#shared/agent-launch/catalog/tui-agent-config'
 import type {
   WorktreeCreationPhase,
   WorktreeCreationRequest
@@ -19,8 +18,7 @@ export function buildWorktreeCreationStartupOpt(
     return { command: request.startup.command }
   }
   const plan = request.startupPlan
-  const agent = request.agent
-  if ((!plan && !request.creationStartup) || !agent || !isTuiAgent(agent) || backendSpawned) {
+  if ((!plan && !request.creationStartup) || !request.agent || backendSpawned) {
     return undefined
   }
   const intent = request.creationStartup
@@ -45,15 +43,15 @@ export function buildWorktreeCreationStartupOpt(
     ...(plan?.env ? { env: plan?.env } : {}),
     launchConfig: plan?.launchConfig,
     ...(launchToken ? { launchToken } : {}),
-    launchAgent: agent,
+    ...(request.agent ? { launchAgent: request.agent } : {}),
     ...(plan?.draftPrompt ? { draftPrompt: plan?.draftPrompt } : {}),
     // This view-only marker identifies unsent TUI context even for argv-prefill plans without draftPrompt.
     ...(plan?.startupCommandDelivery
       ? { startupCommandDelivery: plan?.startupCommandDelivery }
       : {}),
     // Command Code needs prompt status before its first hook; carry it through startup.
-    ...(agent === 'command-code' && request.quickPrompt.trim().length > 0
-      ? { initialAgentStatus: { agent, prompt: request.quickPrompt.trim() } }
+    ...(request.agent === 'command-code' && request.quickPrompt.trim().length > 0
+      ? { initialAgentStatus: { agent: request.agent, prompt: request.quickPrompt.trim() } }
       : {}),
     ...(request.quickTelemetry ? { telemetry: request.quickTelemetry } : {})
   }

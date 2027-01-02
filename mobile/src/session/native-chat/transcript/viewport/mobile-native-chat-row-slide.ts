@@ -1,6 +1,5 @@
 import { Component, useCallback, useEffect, useState, type RefObject } from 'react'
 import type { ScrollViewInstance } from 'react-native'
-import { KEYBOARD_RIDE_FIT } from '../../../../components/motion/keyboard-ride-laid'
 import { MOTION_ROLES } from '../../../../components/motion/motion-roles'
 import {
   CONTENT_RESIZE_MS,
@@ -307,11 +306,7 @@ function createMobileNativeChatRowSlide(deps: {
 export function useMobileNativeChatRowSlide(
   scroll: RefObject<ScrollViewInstance | null>,
   rowsBox: RefObject<HTMLElement | null>,
-  sendPin: {
-    easing: () => boolean
-    placing: () => boolean
-    fitRoom: (scroller: HTMLElement) => void
-  },
+  sendPin: { easing: () => boolean; placing: () => boolean },
   isFollowing: () => boolean
 ): MobileNativeChatRowSlide {
   const scroller = useCallback((): HTMLElement | null => {
@@ -330,20 +325,12 @@ export function useMobileNativeChatRowSlide(
     const node = scroller()
     const [down, up] = [() => slide.touch(true), () => slide.touch(false)]
     const contact = node && connectMobileNativeChatScrollContact(node, down, up, { capture: true })
-    // The room is measured from a row, and one still sliding is not where it is laid out.
-    const fit = () => {
-      if (node && sendPin.placing()) {
-        slide.still(() => sendPin.fitRoom(node))
-      }
-    }
-    node?.addEventListener(KEYBOARD_RIDE_FIT, fit)
     return () => {
       contact?.dispose()
-      node?.removeEventListener(KEYBOARD_RIDE_FIT, fit)
       up()
       slide.stop()
     }
-  }, [scroller, sendPin, slide])
+  }, [scroller, slide])
   return slide
 }
 
@@ -351,7 +338,7 @@ export function useMobileNativeChatRowSlide(
 export class MobileNativeChatTurnEndMark extends Component<{
   scope: string
   turnEnds: number
-  mark: () => unknown
+  mark: () => void
 }> {
   getSnapshotBeforeUpdate(previous: { scope: string; turnEnds: number }): null {
     if (previous.scope === this.props.scope && previous.turnEnds !== this.props.turnEnds) {

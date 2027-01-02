@@ -16,7 +16,7 @@ const NO_TEAMS: LinearTeam[] = []
 export function useTaskPageProviderMetadata(
   groups: Pick<
     TaskPageGroups,
-    'providerStatus' | 'accountScope' | 'sourceState' | 'sourceHosts' | 'resumeState' | 'jiraLoad'
+    'providerStatus' | 'accountScope' | 'sourceState' | 'sourceHosts' | 'resumeState'
   >
 ) {
   const { providerRuntimeContextKey, linearConnected, jiraConnected, jiraStatus } =
@@ -25,7 +25,6 @@ export function useTaskPageProviderMetadata(
   const { taskSource } = groups.sourceState
   const { linearTaskSourceContext, jiraTaskSourceContext } = groups.sourceHosts
   const { taskResumeApplied } = groups.resumeState
-  const { jiraRefreshNonce } = groups.jiraLoad
   const { listLinearTeams } = appStoreActions
   // Fetch all teams; the current issue window may contain only a subset.
   const [loadedTeams, setLoadedTeams] = useState<{ cacheKey: string; teams: LinearTeam[] } | null>(
@@ -94,12 +93,11 @@ export function useTaskPageProviderMetadata(
   const [jiraProjectsRetryNonce, setJiraProjectsRetryNonce] = useState(0)
   const jiraCredentialReadable = jiraStatus.credentialError === undefined
   useEffect(() => {
-    // Only a failed list reloads on Refresh or once the login is readable again; a loaded one may back an open issue form.
+    // Only a failed list reloads once the login is readable again; a loaded one may back an open issue form.
     if (jiraCredentialReadable && jiraProjectsFailedRef.current) {
-      jiraProjectsFailedRef.current = false
       setJiraProjectsRetryNonce((nonce) => nonce + 1)
     }
-  }, [jiraCredentialReadable, jiraRefreshNonce])
+  }, [jiraCredentialReadable])
   useEffect(() => {
     if (!taskResumeApplied) {
       return

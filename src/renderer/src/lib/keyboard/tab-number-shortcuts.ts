@@ -112,7 +112,6 @@ function selectTabNumberTarget(
         worktreeId,
         tabId: target.entityId,
         environmentId: runtimeEnvironmentId,
-        expectedCurrentLocalTabId: target.id,
         leafId: activeLeafId
       })
     }
@@ -127,8 +126,7 @@ function selectTabNumberTarget(
       void activateWebRuntimeSessionTab({
         worktreeId,
         tabId: target.id,
-        environmentId: runtimeEnvironmentId,
-        expectedCurrentLocalTabId: target.id
+        environmentId: runtimeEnvironmentId
       })
     }
     store.setActiveBrowserTab(target.entityId, worktreeId)

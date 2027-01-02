@@ -5,7 +5,7 @@ import {
   type Editor
 } from '@tiptap/core'
 import { RichMarkdownTrailingParagraph } from './rich-markdown-trailing-paragraph'
-import { RichMarkdownLink, startsInCode } from '../links/rich-markdown-link-mark'
+import { RichMarkdownLink } from '../links/rich-markdown-link-mark'
 import { Code } from '@tiptap/extension-code'
 import { RichMarkdownImage } from '../links/rich-markdown-linked-image'
 import { RichMarkdownPlaceholder } from './rich-markdown-placeholder'
@@ -64,25 +64,12 @@ const RichMarkdownCode = Code.extend({
   // A mark excluded here is lost as soon as its paragraph is typed in.
   excludes: 'code underline',
   // prepareMarkdownCodeSpans adds the rest of the fence, and Tiptap's own fence would double it.
-  renderMarkdown: (node, helpers) => `\`${helpers.renderChildren(node.content ?? [])}\``,
-  addPasteRules() {
-    const rules = this.parent?.() ?? []
-    for (const rule of rules) {
-      const { handler } = rule
-      // A backtick inside pasted code is part of the code, not a delimiter to remove.
-      rule.handler = (props) =>
-        startsInCode(props.state, props.range.from) || startsInCode(props.state, props.range.to - 1)
-          ? undefined
-          : handler(props)
-    }
-    return rules
-  }
+  renderMarkdown: (node, helpers) => `\`${helpers.renderChildren(node.content ?? [])}\``
 })
 
 export function createRichMarkdownExtensions({
   codec,
   includePlaceholder = false,
-  pageTitleMode = false,
   allowBase64Images = true,
   imageErrorLink = false,
   hidesIndentation = false,
@@ -92,7 +79,6 @@ export function createRichMarkdownExtensions({
 }: {
   codec: RichMarkdownEditorCodec
   includePlaceholder?: boolean
-  pageTitleMode?: boolean
   allowBase64Images?: boolean
   imageErrorLink?: boolean
   hidesIndentation?: boolean
@@ -325,9 +311,7 @@ export function createRichMarkdownExtensions({
   ]
 
   if (includePlaceholder) {
-    extensions.push(
-      RichMarkdownPlaceholder.configure({ placeholder: getRichMarkdownPlaceholder, pageTitleMode })
-    )
+    extensions.push(RichMarkdownPlaceholder.configure({ placeholder: getRichMarkdownPlaceholder }))
   }
 
   return extensions

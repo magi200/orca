@@ -34,7 +34,7 @@ type OutstandingCorrection = {
   stamped: StructuredAgentSessionItemAppendOptions
 }
 
-type ClaudeProvisionalRowCorrectionsDeps = ClaudeSubagentLinkageSource & {
+export type ClaudeProvisionalRowCorrectionsDeps = ClaudeSubagentLinkageSource & {
   turnScope: () => AgentJournalTurnScope
   /** Revise in place; false means backpressure refused the correction and it still needs retrying. */
   rewrite: (

@@ -9,7 +9,7 @@ import { OrchestrationError } from '../runtime/orchestration/orchestration-error
 import { hashCanonical } from '../runtime/rpc/orchestration/mutations/orchestration-mutation-receipt'
 import { refused, type ConversationKey, type Delivery } from './external-conversation-types'
 
-type DeliveryReceiptDb = OrchestrationDb
+export type DeliveryReceiptDb = OrchestrationDb
 
 const RecordedDelivery = lazyZodSchema(() =>
   z.discriminatedUnion('outcome', [

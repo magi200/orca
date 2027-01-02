@@ -3,8 +3,9 @@ import {
   isWslHostIdleStopped,
   withWslHostIdleStop
 } from '../../wsl/host-lifecycle/wsl-host-idle-stop'
-import { WSL_HOST_HANDLER_CHANNELS } from '#shared/backend/backend-wsl-ipc-channels'
-import type { AgentHookIpcRegistrar } from '../agent-hooks/agent-hooks'
+import { WSL_HOST_HANDLER_CHANNELS } from './wsl-host-handler-channels'
+import { ipcMain } from 'electron'
+import { abortWhenRendererGone } from '../renderer-requests/renderer-lifetime-abort'
 import { noteWslHostUserAction } from '../../wsl/host-lifecycle/wsl-host-user-actions'
 import type {
   WslHostAddResult,
@@ -19,11 +20,11 @@ import {
 import {
   createFakeWslHostConnector,
   readFakeWslHostsConfig
-} from '../../wsl/host-lifecycle/connecting/wsl-host-e2e-fake-connector'
+} from '../../wsl/host-lifecycle/wsl-host-e2e-fake-connector'
 import { hasOrcadTemplate } from '../../orcad/artifact-slots/orcad-artifact-materializer'
 import { WslHostService } from '../../wsl/host-lifecycle/wsl-host-service'
 import { WslHostVisibleWorkByWindow } from './wsl-host-visible-work-windows'
-import type { WslHostAutomationWake } from '../../wsl/host-lifecycle/automations/wsl-host-automation-wake'
+import type { WslHostAutomationWake } from '../../wsl/host-lifecycle/wsl-host-automation-wake'
 import { lookForLegacyWslAuthLater } from './wsl-legacy-auth-look-wiring'
 import { createWslHostAutomationWake } from './wsl-host-automation-wake-wiring'
 import { retryWslMoveRewriteOnHostReady } from '../../persistence/moving-wsl-projects/cutover-recovery/wsl-move-rewrite-retry'
@@ -33,14 +34,14 @@ import {
   pushWslHostCapabilityOnNewWorkChange,
   wslHostWindowPublishers
 } from './wsl-host-window-broadcast'
-import { wslHostAddRefusal } from '../../wsl/host-lifecycle/add-and-remove/wsl-host-add-admission'
+import { wslHostAddRefusal } from '../../wsl/host-lifecycle/wsl-host-add-admission'
 import {
   getWslHostService,
   setWslHostPhoneGate,
   setWslHostService
 } from '../../wsl/host-lifecycle/wsl-host-service-instance'
-import { WslHostPhoneGate } from '../../wsl/host-lifecycle/connecting/wsl-host-phone-reach'
-import { readWslHostRecordsQuietly } from '../../wsl/host-lifecycle/connecting/wsl-host-connection-record'
+import { WslHostPhoneGate } from '../../wsl/host-lifecycle/wsl-host-phone-reach'
+import { readWslHostRecordsQuietly } from '../../wsl/host-lifecycle/wsl-host-connection-record'
 import { retireRemovedRuntimeEnvironment } from '../../runtime/environments/catalog/runtime-environment-removal-cleanup'
 import { getRuntimeEnvironmentStatus } from '../../runtime/environments/status/runtime-environment-status-probe'
 import { reconcileWslHostBridgePorts } from '#shared/remote-runtime/host-store/runtime-environment-wsl-host-store'
@@ -52,7 +53,7 @@ import {
   pushHostChatAutoName,
   seedHostPermission
 } from './wsl-host-desktop-settings-push'
-import { wslHostConnectOptions } from '../../wsl/host-lifecycle/connecting/wsl-host-connect-request'
+import { wslHostConnectOptions } from '../../wsl/host-lifecycle/wsl-host-connect-request'
 import { wireWslNodeRuntimePrefetch } from '../../wsl/execution/wsl-node-runtime-prefetch'
 import { isWslHostsSettingOn } from '#shared/remote-runtime/wsl-hosts/wsl-hosts-setting'
 import { wslHostRuntimeAccess } from './wsl-host-runtime-access'
@@ -62,10 +63,6 @@ import {
 } from './wsl-host-launch-wiring'
 
 type WslHostHandlerArgs = {
-  registrar: Pick<AgentHookIpcRegistrar, 'handle' | 'removeHandler'>
-  broadcast?: (channel: string, payload: unknown) => void
-  onFocus?: (recheck: () => Promise<void>) => void
-  afterPaint: (task: () => void) => void
   hostInitialization?: Promise<void>
   store: Store
   getUserDataPath: () => string
@@ -93,13 +90,13 @@ async function createService(args: WslHostHandlerArgs): Promise<WslHostService |
   const created = new WslHostService({
     userDataPath: args.getUserDataPath,
     ...runGate,
-    ...wslHostWindowPublishers(args.broadcast),
+    ...wslHostWindowPublishers,
     pairingChanged: (environmentId) => void args.invalidateTransport(environmentId),
     ready: (environmentId, distro) => {
       void getRuntimeEnvironmentStatus(args.getUserDataPath(), environmentId, undefined, {
         reconnect: true
       }).catch(() => {})
-      pushHostAccounts(args.getUserDataPath, environmentId, distro, true)
+      pushHostAccounts(args.getUserDataPath, environmentId, distro)
       pushHostChatAutoName(args.getUserDataPath, environmentId, args.store)
       void automationWake?.learn(environmentId)
       void retryWslMoveRewriteOnHostReady(args.getUserDataPath(), environmentId).catch(() => {})
@@ -194,7 +191,7 @@ async function startService(args: WslHostHandlerArgs): Promise<WslHostService | 
       })
     }
   })
-  startWslHostServiceThenLaunchConnect(created, args.afterPaint, args.onFocus)
+  startWslHostServiceThenLaunchConnect(created)
   return created
 }
 
@@ -219,9 +216,8 @@ function releaseHoldersWhileGatedOff(userDataPath: string): void {
 }
 
 export async function registerWslHostHandlers(args: WslHostHandlerArgs): Promise<void> {
-  const { registrar } = args
   for (const channel of WSL_HOST_HANDLER_CHANNELS) {
-    registrar.removeHandler?.(channel)
+    ipcMain.removeHandler(channel)
   }
   // Install no API without a service, matching the preload gate.
   if (!canCreateWslHostService()) {
@@ -237,8 +233,8 @@ export async function registerWslHostHandlers(args: WslHostHandlerArgs): Promise
     }
     wsl = service
   })()
-  const handle: AgentHookIpcRegistrar['handle'] = (channel, listener) =>
-    registrar.handle(channel, async (...params) => {
+  const handle: typeof ipcMain.handle = (channel, listener) =>
+    ipcMain.handle(channel, async (...params) => {
       await ready
       return listener(...params)
     })
@@ -288,17 +284,23 @@ export async function registerWslHostHandlers(args: WslHostHandlerArgs): Promise
   )
   const capability = (): WslHostCapability => wslHostCapability(wsl, args.store)
   handle('wslHosts:getCapability', capability)
-  void ready
-    .then(() => pushWslHostCapabilityOnNewWorkChange(capability, args.broadcast))
-    .catch(() => {})
+  void ready.then(() => pushWslHostCapabilityOnNewWorkChange(capability)).catch(() => {})
   handle('wslHosts:getStatuses', () => wsl.getStatuses())
   registerWslHostLaunchHandlers(handle, args.getUserDataPath)
-  const visibleWork = new WslHostVisibleWorkByWindow((ids) => wsl.setVisibleWork(ids))
+  const visibleWork = new WslHostVisibleWorkByWindow()
   handle('wslHosts:setVisibleWork', (event, request: { environmentIds: string[] }) => {
-    visibleWork.report(
-      event.sender,
-      Array.isArray(request.environmentIds) ? request.environmentIds : []
-    )
+    const sender = event.sender
+    const windowId = sender.id
+    const ids = Array.isArray(request.environmentIds) ? request.environmentIds : []
+    if (!visibleWork.has(windowId)) {
+      const lifetime = abortWhenRendererGone(sender)
+      lifetime.signal.addEventListener(
+        'abort',
+        () => wsl.setVisibleWork(visibleWork.forget(windowId)),
+        { once: true }
+      )
+    }
+    wsl.setVisibleWork(visibleWork.report(windowId, ids))
   })
   // A workspace on this host became active: connects a running distro, never boots it.
   handle(

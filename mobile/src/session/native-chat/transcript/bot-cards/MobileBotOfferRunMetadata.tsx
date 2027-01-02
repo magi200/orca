@@ -8,7 +8,7 @@ import type { BotOfferDestination, BotProposal } from '#shared/bots/create/bot-p
 import { botInitial } from '#shared/bots/avatars/bot-avatar-fallback'
 import { BOTS_REMOTE_OFFER_ACCEPT_RUNTIME_CAPABILITY } from '#shared/bot-runtime-capabilities'
 import { MobileBotAvatar } from '../../../../bots/avatars/MobileBotAvatar'
-import { useBotAgentLabels } from '../../../../bots/core/mobile-bot-sheet-copy'
+import { botAgentLabel } from '../../../../bots/core/mobile-bot-sheet-copy'
 import { useMobileTranslation } from '../../../../i18n/use-mobile-translation'
 import { useRouteCapability } from '../../../../worktree/execution-hosts/use-route-capability'
 import { MobileAgentIcon } from '../../../../components/icons/MobileAgentIcon'
@@ -72,12 +72,11 @@ export function MobileRemoteBotOfferCard({
   const styles = useThemedStyles(stylesSheet)
   const t = useMobileTranslation()
   const canAccept = useRouteCapability(BOTS_REMOTE_OFFER_ACCEPT_RUNTIME_CAPABILITY)
-  const agentLabel = useBotAgentLabels()
   const runs = botCreateOfferAgent(
     proposal,
     null,
     { kind: 'ready' },
-    agentLabel,
+    botAgentLabel,
     mobileBotCreateOfferSay(t),
     undefined,
     mobileNativeChatSessionOptionSay(t)

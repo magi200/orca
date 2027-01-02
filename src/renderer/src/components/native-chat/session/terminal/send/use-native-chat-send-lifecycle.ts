@@ -15,8 +15,6 @@ export function useNativeChatSendLifecycle(
     inputOwnedByCard: boolean
     /** Settles the echo of a send the card retired; it keeps the user's text visible. */
     onPendingSendRetired?: (pendingId: string) => void
-    /** The same for a send whose Enter left before the card opened: the agent may have it. */
-    onPendingSendUncertain?: (pendingId: string) => void
     /** Settles the echo of a send its composer or terminal left behind, or the user stopped before its Enter; it returns the user's text to the draft. */
     onPendingSendAbandoned?: (pendingId: string) => void
   }
@@ -90,16 +88,12 @@ export function useNativeChatSendLifecycle(
 
   const inputOwnedByCard = cardOwnership?.inputOwnedByCard === true
   const onPendingSendRetired = cardOwnership?.onPendingSendRetired ?? onPendingSendCanceled
-  const onPendingSendUncertain = cardOwnership?.onPendingSendUncertain ?? onPendingSendRetired
   // Card ownership makes a pending Enter an answer; retire it without typing a line-clear under the dialog.
   useLayoutEffect(() => {
     if (inputOwnedByCard) {
-      settlePendingSends(
-        (handle) => (handle.enterSent?.() ? onPendingSendUncertain : onPendingSendRetired),
-        true
-      )
+      settlePendingSends(() => onPendingSendRetired, true)
     }
-  }, [inputOwnedByCard, onPendingSendRetired, onPendingSendUncertain, settlePendingSends])
+  }, [inputOwnedByCard, onPendingSendRetired, settlePendingSends])
 
   return { cancelPendingSends, trackPendingSend }
 }

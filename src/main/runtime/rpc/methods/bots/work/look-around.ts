@@ -23,7 +23,6 @@ import {
 import { botOfSession } from '../../../../../bots/chats/bot-session-tabs'
 import { runtimeLookAroundRunner } from '../../../../../bots/look-around/bot-look-around-runtime'
 import { noteInChat } from '../../../../../bots/chats/bot-chat-status-line'
-import { FULL_ACCESS_SCOPED } from '../../../callers/rpc-method-callers'
 import { defineMethod, InvalidArgumentError, type RpcContext } from '../../../core'
 import { botById } from '../access/caller-bot'
 
@@ -144,7 +143,7 @@ export const BOT_LOOK_AROUND_METHODS = [
     name: 'bots.lookAround.lookNow',
     permission: 'workspace',
     share: 'not-shared',
-    callers: { phone: 'execution-host', teammate: FULL_ACCESS_SCOPED },
+    callers: { phone: 'execution-host', teammate: 'refused' },
     params: BotLookNow,
     handler: (params, context) => {
       context.runtime.parts.bots.records.assertEnabled()

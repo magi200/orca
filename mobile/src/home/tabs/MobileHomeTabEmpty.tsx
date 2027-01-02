@@ -1,7 +1,6 @@
 import type { LucideIcon } from 'lucide-react-native'
 import { View } from 'react-native'
 import { MobileStateView } from '../../components/feedback/MobileStateView'
-import { useMobileTranslation } from '../../i18n/use-mobile-translation'
 import { spacing } from '../../theme/mobile-theme'
 import { themedStyleSheet, useThemedStyles } from '../../theme/themed-styles'
 
@@ -24,21 +23,6 @@ export function MobileHomeTabEmpty(props: {
         action={props.action}
       />
     </View>
-  )
-}
-
-/** A tab with nothing kept from before, while no paired computer answers. */
-export function MobileHomeTabOffline({ icon }: { icon: LucideIcon }) {
-  const t = useMobileTranslation()
-  return (
-    <MobileHomeTabEmpty
-      icon={icon}
-      title={t('common.offline.waiting', 'Waiting for your computer')}
-      message={t(
-        'worktree.hostWorkspaceListStates.checkHost',
-        'Check that your computer is awake and Orca is running'
-      )}
-    />
   )
 }
 

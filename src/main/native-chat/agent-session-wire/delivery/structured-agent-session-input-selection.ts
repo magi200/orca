@@ -6,9 +6,6 @@ import { orchestrationMailNotice } from '#shared/agent-session/journal/agent-ses
 import { agentJournalSubmissionKey } from '#shared/agent-session/journal/agent-session-journal-item-key'
 import { isWithheldOpeningMessage } from '../acquisition/structured-agent-session-opening-withdrawal'
 
-// A failed final save leaves the queue head pending for recovery, never for another provider call.
-export const unsavedHandover = new WeakMap<AgentSessionJournal, string>()
-
 export async function selectedStructuredSubmission(
   journal: AgentSessionJournal
 ): Promise<AgentJournalSubmission | undefined> {
@@ -31,10 +28,7 @@ export async function selectableStructuredSubmission(
   }
   const unanswerable = work !== null && pendingPromptsAllUnanswerableHere(work.actionablePrompts())
   // Refused by its caller at delivery: never handed over, even if the refusal wasn't saved.
-  if (
-    isWithheldOpeningMessage(submission.clientMessageId) ||
-    unsavedHandover.get(journal) === submission.clientMessageId
-  ) {
+  if (isWithheldOpeningMessage(submission.clientMessageId)) {
     return undefined
   }
   const body = await journal.reads.itemBody(agentJournalSubmissionKey(submission.clientMessageId))

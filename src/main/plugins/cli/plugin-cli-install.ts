@@ -43,7 +43,6 @@ export type PluginCliInstallService = PluginCliApprovalService & {
     PluginPolicySource & { userDataPath: string; hostVersion: string }
   refresh: () => Promise<void>
   isBeingRemoved: PluginService['isBeingRemoved']
-  findApprovedPlugin: PluginService['findApprovedPlugin']
   replaceVersion: PluginService['replaceVersion']
 }
 

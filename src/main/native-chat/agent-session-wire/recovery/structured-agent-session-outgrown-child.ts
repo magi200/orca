@@ -34,15 +34,6 @@ type OutgrownChildReading = Pick<
   journal: Pick<AgentSessionJournal, 'reads' | 'cursor' | 'physicalCursor'>
 }
 
-/** The saved refusals join the agent's own marks, which outlast the turn that was refused. */
-export function noteRefusedModels(
-  child: NonNullable<OutgrownChildReading['child']>,
-  refused: readonly string[] | undefined
-): void {
-  const all = refused && [...(child.refusedModels ?? []), ...refused]
-  child.refusedModels = all ? [...new Set(all)] : child.refusedModels
-}
-
 /** Wait for the lead’s wake-up after child completion; unlike idle sweep, immediate restart has no window. */
 export function structuredAgentSessionChildOwesWakeUp(
   ended: number | undefined,
@@ -101,13 +92,13 @@ export async function launchedUnderOtherAccount(
   child: OutgrownChildReading['child'],
   current: (() => Promise<AgentSessionAccountHome | null>) | undefined,
   currentKey: (() => string | null) | undefined,
-  authRetired?: () => boolean | Promise<boolean>,
+  authRetired?: () => boolean,
   keepChild?: boolean
 ): Promise<boolean> {
   if (!child || child.phase === 'starting' || child.close) {
     return false
   }
-  if ((await authRetired?.()) === true) {
+  if (authRetired?.() === true) {
     return true
   }
   if (keepChild) {
@@ -181,9 +172,8 @@ export async function retireOutgrownStructuredAgentSessionChild(
     keepChild?: boolean
     accountReplaced?: (override?: 'spent') => void
     launchAuthRetired?: () => boolean
-    launchAuthSwitched?: () => boolean | Promise<boolean>
+    launchAuthSwitched?: () => boolean
     launchToolsChanged?: () => Promise<boolean>
-    refusedCliRefresh?: () => Promise<'due' | 'not-due' | 'pending'>
     launchCliOutdated?: () => Promise<boolean>
     runLaunchFence?: number
     /** The send about to be handed over; a new model pick may need the requested approval mode. */
@@ -253,45 +243,36 @@ export async function retireOutgrownStructuredAgentSessionChild(
   const facts = await session.journal.reads.outgrownChild({
     fence: child.fence,
     launchFence: deps.runLaunchFence,
-    readSavedRefusals: !child.refusedModels,
     ...(deps.next ? { nextClientMessageId: deps.next.clientMessageId } : {})
   })
-  const running = child.phase !== 'starting' && !child.close
-  noteRefusedModels(child, facts.refusedModels)
-  const refusedCli = running ? await deps.refusedCliRefresh?.() : 'not-due'
-  if (refusedCli === 'pending') {
-    return 'deferred'
-  }
   const reason =
-    refusedCli === 'due'
-      ? 'cli-upgrade'
-      : running && facts.signedOut
-        ? 'signed-out'
-        : running && facts.limitedTurn
-          ? 'usage-limit'
-          : picksNewLaunchModel(facts.nextMessage, deps.next, deps.requiresModelTransitionRestart)
-            ? 'model'
-            : childHasResetLaunchOptions(child)
-              ? 'options-reset'
-              : (await launchedWithOtherPermissionMode(
+    child.phase !== 'starting' && !child.close && facts.signedOut
+      ? 'signed-out'
+      : child.phase !== 'starting' && !child.close && facts.limitedTurn
+        ? 'usage-limit'
+        : picksNewLaunchModel(facts.nextMessage, deps.next, deps.requiresModelTransitionRestart)
+          ? 'model'
+          : childHasResetLaunchOptions(child)
+            ? 'options-reset'
+            : (await launchedWithOtherPermissionMode(
+                  session.child,
+                  deps.launchPermission,
+                  deps.permissionRequiresAcquisition
+                ))
+              ? 'permission-mode'
+              : (await launchedUnderOtherAccount(
                     session.child,
-                    deps.launchPermission,
-                    deps.permissionRequiresAcquisition
+                    deps.launchAccountHome,
+                    deps.launchAccountKey,
+                    deps.launchAuthRetired,
+                    deps.keepChild
                   ))
-                ? 'permission-mode'
-                : (await launchedUnderOtherAccount(
-                      session.child,
-                      deps.launchAccountHome,
-                      deps.launchAccountKey,
-                      deps.launchAuthRetired,
-                      deps.keepChild
-                    ))
-                  ? 'account'
-                  : (await launchedWithOtherTools(session.child, deps.launchToolsChanged))
-                    ? 'tools'
-                    : (await launchedWithOutdatedCli(session.child, deps.launchCliOutdated))
-                      ? 'cli-upgrade'
-                      : null
+                ? 'account'
+                : (await launchedWithOtherTools(session.child, deps.launchToolsChanged))
+                  ? 'tools'
+                  : (await launchedWithOutdatedCli(session.child, deps.launchCliOutdated))
+                    ? 'cli-upgrade'
+                    : null
   if (reason === null) {
     return 'current'
   }

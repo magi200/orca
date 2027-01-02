@@ -104,16 +104,11 @@ class EditorNavigationHistory {
     state.forward = []
   }
 
-  // Each Back/Forward visit has a distinct identity, even when revisiting the same line.
-  isCurrentVisit(target: Readonly<EditorNavigationLocation>): boolean {
-    return this.byWorktree.get(target.worktreeId)?.current === target
-  }
-
   /** Steps backward in the worktree's history, returning the target location to reveal. */
   back(
     worktreeId: string,
     liveCurrent?: EditorNavigationLocation | null
-  ): Readonly<EditorNavigationLocation> | null {
+  ): EditorNavigationLocation | null {
     const state = this.byWorktree.get(worktreeId)
     if (!state) {
       return null
@@ -126,7 +121,7 @@ class EditorNavigationHistory {
         state.forward.shift()
       }
       state.current = { ...target }
-      return state.current
+      return { ...target }
     }
     if (state.back.length === 0) {
       return null
@@ -140,14 +135,14 @@ class EditorNavigationHistory {
       }
     }
     state.current = { ...target }
-    return state.current
+    return { ...target }
   }
 
   /** Steps forward in the worktree's history, returning the target location to reveal. */
   forward(
     worktreeId: string,
     liveCurrent?: EditorNavigationLocation | null
-  ): Readonly<EditorNavigationLocation> | null {
+  ): EditorNavigationLocation | null {
     const state = this.byWorktree.get(worktreeId)
     if (!state || state.forward.length === 0) {
       return null
@@ -161,7 +156,7 @@ class EditorNavigationHistory {
       }
     }
     state.current = { ...target }
-    return state.current
+    return { ...target }
   }
 
   rekeyOpenFiles(byId: ReadonlyMap<string, OpenFile>, rekeys: readonly OpenFilePathRekey[]): void {

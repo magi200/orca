@@ -58,8 +58,6 @@ const combineRelayedGroups = (results: QueryObserverResult<HomeRelayedBotGroups>
 /** Home's bots: one read per paired computer, each computer's last answers kept, and the rows. */
 export function useHomeBots(args: {
   homeHosts: readonly { hostId: string; client: RpcClient | null }[]
-  /** The phone is still connecting to its first computer, so an empty list says nothing. */
-  connecting: boolean
   /** Paired computers in Home's order. */
   hosts: readonly { id: string; name: string }[]
   hostStates: Readonly<Record<string, ConnectionState>>
@@ -331,11 +329,11 @@ export function useHomeBots(args: {
     () => ({
       ...bots,
       rows: shared.length === 0 ? bots.rows : [...bots.rows, ...shared].sort(compareHomeBotRows),
-      firstListed: firstListed && !args.connecting,
-      settled: settled && !args.connecting,
+      firstListed,
+      settled,
       scope
     }),
-    [bots, shared, firstListed, settled, args.connecting, scope]
+    [bots, shared, firstListed, settled, scope]
   )
   return listed
 }

@@ -6,8 +6,6 @@ import { sourceControlConnectionId, useSourceControlScope } from '../panel/workt
 import { basename } from '@/lib/path'
 import { discardStagedRuntimeGitPaths } from '@/runtime/source-control/git/runtime-git-working-tree-client'
 import { translate } from '@/i18n/i18n'
-import { failureToastText } from '@/runtime/errors/ipc-error'
-import { isBackendOutcomeUnknown } from '#shared/backend/backend-document-ipc'
 import type { GitStatusEntry } from '#shared/git/status/git-status-types'
 import {
   getDiscardAllPaths,
@@ -75,9 +73,6 @@ export function useSourceControlDiscardConfirmation({
           worktreeId: activeWorktreeId,
           worktreeName: worktreePath ? basename(worktreePath) : null
         })
-        if (isBackendOutcomeUnknown(error)) {
-          await refreshActiveGitStatusAfterMutation()
-        }
         return
       }
       dismissSourceControlEntryFailureToast(earlierFailure)
@@ -129,41 +124,34 @@ export function useSourceControlDiscardConfirmation({
           })
           if (result.aborted) {
             toast.error(
-              ...failureToastText(
-                isBackendOutcomeUnknown(errors[0]),
-                translate(
-                  'auto.components.right.sidebar.SourceControl.discardStagedFailed',
-                  'Could not discard staged changes'
-                ),
-                readGitCommandFailureMessage(errors[0])
-              )
+              translate(
+                'auto.components.right.sidebar.SourceControl.discardStagedFailed',
+                'Could not discard staged changes'
+              ),
+              { description: readGitCommandFailureMessage(errors[0]) }
             )
           } else if (result.failed.length > 0) {
             // Limit bulk failures to the first error and sample paths so the toast stays readable.
-            const ordinaryError = errors.find((error) => !isBackendOutcomeUnknown(error))
-            const firstMsg = ordinaryError && readGitCommandFailureMessage(ordinaryError)
+            const firstMsg = readGitCommandFailureMessage(errors[0])
             const samplePaths = formatSamplePaths(result.failed)
-            const description = firstMsg
-              ? translate(
-                  'auto.components.right.sidebar.SourceControl.discardFailedWithSample',
-                  '{{error}} (e.g. {{paths}})',
-                  { error: firstMsg, paths: samplePaths }
-                )
-              : samplePaths
             toast.error(
-              ...failureToastText(
-                errors.some(isBackendOutcomeUnknown),
-                translate(
-                  'auto.components.right.sidebar.SourceControl.discardFailed',
-                  'Failed to discard {{count}} files',
-                  {
-                    count: result.failed.length,
-                    defaultValue_one: 'Failed to discard {{count}} file'
-                  }
-                ),
-                description,
-                description
-              )
+              translate(
+                'auto.components.right.sidebar.SourceControl.discardFailed',
+                'Failed to discard {{count}} files',
+                {
+                  count: result.failed.length,
+                  defaultValue_one: 'Failed to discard {{count}} file'
+                }
+              ),
+              {
+                description: firstMsg
+                  ? translate(
+                      'auto.components.right.sidebar.SourceControl.discardFailedWithSample',
+                      '{{error}} (e.g. {{paths}})',
+                      { error: firstMsg, paths: samplePaths }
+                    )
+                  : samplePaths
+              }
             )
           }
           if (result.kept.length > 0) {
@@ -204,33 +192,18 @@ export function useSourceControlDiscardConfirmation({
     ]
   )
 
-  const askToDiscardPaths = useCallback(
-    (area: DiscardAllArea, paths: readonly string[]): void => {
-      // A staged rename discards two paths, but it is one file in the list.
-      const renamedFrom = new Set(
-        area === 'staged'
-          ? grouped.staged
-              .filter(({ status }) => status === 'renamed')
-              .map(({ oldPath }) => oldPath)
-          : []
-      )
-      const fileCount = paths.filter((path) => !renamedFrom.has(path)).length
-      setPendingDiscard({ kind: 'area', area, paths: [...paths], fileCount })
-    },
-    [grouped]
-  )
   const requestDiscardAllInArea = useCallback(
     (area: DiscardAllArea, confirmedPaths?: readonly string[]): void => {
       if (!worktreePath || !activeWorktreeId || isExecutingBulk) {
         return
       }
-      const paths = confirmedPaths ?? getDiscardAllPaths(grouped[area], area)
+      const paths = confirmedPaths ? [...confirmedPaths] : getDiscardAllPaths(grouped[area], area)
       if (paths.length === 0) {
         return
       }
-      askToDiscardPaths(area, paths)
+      setPendingDiscard({ kind: 'area', area, paths })
     },
-    [activeWorktreeId, askToDiscardPaths, grouped, isExecutingBulk, worktreePath]
+    [activeWorktreeId, grouped, isExecutingBulk, worktreePath]
   )
   const requestDiscardEntry = useCallback(
     (entry: GitStatusEntry): void => {
@@ -247,9 +220,9 @@ export function useSourceControlDiscardConfirmation({
       if (!worktreePath || !activeWorktreeId || isExecutingBulk || paths.length === 0) {
         return
       }
-      askToDiscardPaths(area, paths)
+      setPendingDiscard({ kind: 'area', area, paths: [...paths] })
     },
-    [activeWorktreeId, askToDiscardPaths, isExecutingBulk, worktreePath]
+    [activeWorktreeId, isExecutingBulk, worktreePath]
   )
   const cancelPendingDiscard = useCallback(() => setPendingDiscard(null), [])
   const confirmPendingDiscard = useCallback((): void => {

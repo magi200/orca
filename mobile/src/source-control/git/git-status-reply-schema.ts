@@ -83,7 +83,6 @@ type MobileGitStatusProjection = {
   head: string | undefined
   upstreamStatus: MobileProjectedUpstreamStatus | undefined
   didHitLimit: boolean | undefined
-  readError: string | undefined
 }
 
 // Preserve projected keys with undefined values; optional-key omission changes the established projection.
@@ -97,8 +96,7 @@ const projectedUpstreamStatusSchema = z
     behindCommitsArePatchEquivalent: salvagedOptional(
       'behindCommitsArePatchEquivalent',
       z.boolean()
-    ),
-    upstreamOid: salvagedOptional('upstreamOid', z.string())
+    )
   })
   .transform((value) => ({
     hasUpstream: value.hasUpstream,
@@ -106,8 +104,7 @@ const projectedUpstreamStatusSchema = z
     ahead: value.ahead,
     behind: value.behind,
     hasConfiguredPushTarget: value.hasConfiguredPushTarget,
-    behindCommitsArePatchEquivalent: value.behindCommitsArePatchEquivalent,
-    upstreamOid: value.upstreamOid
+    behindCommitsArePatchEquivalent: value.behindCommitsArePatchEquivalent
   }))
 
 const projectedEntrySchema = z.object({
@@ -132,8 +129,7 @@ export const gitStatusProjectionSchema: z.ZodType<MobileGitStatusProjection | nu
     branch: salvagedOptional('branch', z.string()),
     head: salvagedOptional('head', z.string()),
     upstreamStatus: salvagedOptional('upstreamStatus', projectedUpstreamStatusSchema),
-    didHitLimit: salvagedOptional('didHitLimit', z.boolean()),
-    readError: salvagedOptional('readError', z.string())
+    didHitLimit: salvagedOptional('didHitLimit', z.boolean())
   })
   .transform((value): MobileGitStatusProjection => ({
     entries: value.entries.map((entry) => ({
@@ -154,8 +150,7 @@ export const gitStatusProjectionSchema: z.ZodType<MobileGitStatusProjection | nu
     branch: value.branch,
     head: value.head,
     upstreamStatus: value.upstreamStatus,
-    didHitLimit: value.didHitLimit,
-    readError: value.readError
+    didHitLimit: value.didHitLimit
   }))
   .nullable()
   .catch(null)

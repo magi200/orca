@@ -18,8 +18,6 @@ import {
 } from './locale-glossary-checks.mjs'
 import {
   interpolationVariablesMatch,
-  localeCoverageLine,
-  missingLocaleKeys,
   pluralFamilyDefaults,
   resolveLocaleSourceKey,
   syncLocalePluralForms
@@ -259,7 +257,7 @@ function setCatalogEntry(catalog, key, value) {
 
 function collectLocaleParityIssues(enEntries, localeCatalog, localeName) {
   const localeEntries = flattenCatalogEntries(localeCatalog)
-  const missingInLocale = missingLocaleKeys(enEntries, localeEntries, localeName)
+  const missingInLocale = [...enEntries.keys()].filter((key) => !localeEntries.has(key))
   const extraInLocale = []
   const interpolationMismatches = []
 
@@ -393,7 +391,9 @@ function verifyLocaleCatalog(enEntries, localeName, localeCatalog) {
   const glossaryViolations = collectGlossaryViolations(localeEntries, localeName)
 
   // Feature PRs own English declarations; missing target translations use i18next fallback until localization supplies them.
-  console.log(localeCoverageLine(enEntries, localeEntries, localeName, missingInLocale))
+  console.log(
+    `${localeName}.json coverage: ${enEntries.size - missingInLocale.length}/${enEntries.size} translated, ${missingInLocale.length} missing.`
+  )
 
   if (
     extraInLocale.length > 0 ||

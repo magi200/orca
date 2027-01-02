@@ -8,7 +8,6 @@ export type StarNagPromptContext = Omit<
 >
 
 export type StarNagPromptSession = StarNagPromptContext & {
-  shownTracked?: boolean
   openedRepoTracked?: boolean
   starAttemptPromise?: Promise<boolean>
 }
@@ -25,7 +24,6 @@ export function trackStarNagSessionOutcome(
   options: StarNagOutcomeOptions = {}
 ): void {
   const {
-    shownTracked: _shownTracked,
     openedRepoTracked: _openedRepoTracked,
     starAttemptPromise: _starAttemptPromise,
     ...context

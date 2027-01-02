@@ -35,8 +35,7 @@ export function replayAcceptedSend(
   const notice = peerQuestionNotice(params, context)
   if (notice) {
     const dispatch = db.dispatches.getDispatchContextById(notice.dispatchId)
-    const active = dispatch?.status === 'pending' || dispatch?.status === 'dispatched'
-    if (!active && db.questions.getQuestionRaw(notice.questionId)?.status !== 'pending') {
+    if (dispatch?.status !== 'pending' && dispatch?.status !== 'dispatched') {
       return { receipt }
     }
   }

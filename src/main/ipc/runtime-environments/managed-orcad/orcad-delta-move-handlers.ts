@@ -7,7 +7,6 @@ import type {
 import { listEnvironments } from '#shared/remote-runtime/host-store/runtime-environment-store'
 import { requireManagedOrcadInfrastructure } from '../../../managed-server/lifecycle/orcad-managed-runtime-context'
 import { ensureOrcadManagedTunnel } from '../../../managed-server/lifecycle/orcad-managed-tunnel'
-import { answeringManagedOrcadServer } from '../../../managed-server/lifecycle/orcad-managed-tunnel-identity'
 import {
   keepOrcadServerVersion,
   runOrcadDeltaMove
@@ -55,9 +54,7 @@ export function registerOrcadDeltaMoveHandlers(
         environment,
         connectDestination: async () =>
           orcadMigrationDestinationFor(
-            await answeringManagedOrcadServer(
-              await ensureOrcadManagedTunnel(userDataPath, environment.id)
-            )
+            await ensureOrcadManagedTunnel(userDataPath, environment.id)
           ),
         censusHost: censusHostRelayTerminalsFor(target),
         runTargetLifecycle

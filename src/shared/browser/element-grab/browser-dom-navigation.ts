@@ -63,7 +63,7 @@ function findFirstSelectableChild(element: Element): Element | null {
   } catch {
     // Page code may shadow shadowRoot; fall back to light children.
   }
-  roots.push(BrowserPickerFrameDom.children(element))
+  roots.push(element.children)
 
   let fallback: Element | null = null
   for (const collection of roots) {

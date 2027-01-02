@@ -23,7 +23,7 @@ export function scrcpyServerJarPath(): string {
   )
 }
 
-function isScrcpyServerJarReady(): boolean {
+export function isScrcpyServerJarReady(): boolean {
   try {
     const path = scrcpyServerJarPath()
     return existsSync(path) && statSync(path).size >= MIN_VALID_BYTES

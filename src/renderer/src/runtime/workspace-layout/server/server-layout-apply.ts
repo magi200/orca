@@ -2,11 +2,7 @@
 
 import { isWebTerminalSurfaceTabId } from '#shared/workspace-layout/terminal-surface-id'
 import { toRemoteRuntimePtyId } from '#shared/remote-runtime/remote-runtime-pty-id'
-import {
-  canonicalExecutionHostId,
-  LOCAL_EXECUTION_HOST_ID,
-  toRuntimeExecutionHostId
-} from '#shared/execution-host/execution-host'
+import { toRuntimeExecutionHostId } from '#shared/execution-host/execution-host'
 import { composeWorktreeHostIdentity } from '#shared/worktree/host-qualified-identity'
 import { translateDrawnGroupRatios } from '../commands/layout-apply-group-ratios'
 
@@ -108,7 +104,7 @@ type ServerLayoutApply = {
 export type ServerMoveDrawnTabs = Partial<Pick<AppState, 'groupsByWorktree'>> &
   ServerRemoteClientDrawn
 
-/** Null when the change is not sent to the paired server, e.g. a command it does not take, a workspace no server frames draw, or a
+/** Null when the intent keeps today's path: off the list, a workspace no server frames draw, or a
  *  tab the server's frames do not hold. */
 export function serverLayoutApplyFor(
   environmentId: string,
@@ -127,7 +123,7 @@ export function serverLayoutApplyFor(
   }
   if (!route.holdsEmptyGroups && namesWindowEmptyGroup(command, drawn, worktreeId)) {
     // An older server holds none of the window's empty groups and would refuse, redrawing the pane
-    // away: they stay the window's.
+    // away: they stay the window's, as today.
     return null
   }
   if (routesSplitCommandThroughDesktopMain(environmentId, worktreeId, command)) {
@@ -210,18 +206,6 @@ export function serverLayoutApplyFor(
     return {
       route,
       command: order ? serverMove(command, tabId, route, order) : anchored(command, tabId, route)
-    }
-  }
-  if (command.type === 'renameTab' && command.kind !== 'aiVault' && command.expected) {
-    // Paired servers store their own workspaces under 'local'; mismatched hosts fail closed to ''.
-    const routedHostId = toRuntimeExecutionHostId(environmentId)
-    const executionHostId =
-      canonicalExecutionHostId(command.expected.executionHostId) === routedHostId
-        ? LOCAL_EXECUTION_HOST_ID
-        : ''
-    return {
-      route,
-      command: { ...command, tabId, expected: { ...command.expected, executionHostId } }
     }
   }
   // The desktop's terminal id is not the server's; that main names the moved terminal itself.

@@ -43,10 +43,15 @@ export function useNativeChatGeneratedImageAttach(
         return null
       }
       return settleNativeChatImageOnlyPending(pendingId, async () =>
-        (await saveClipboardImage(owner, pendingId, false, undefined, undefined, {
+        (await saveClipboardImage(
+          owner,
+          pendingId,
+          false,
+          undefined,
+          undefined,
           png,
-          fileName: generated?.fileName
-        }))
+          generated?.fileName
+        ))
           ? pendingId
           : null
       )

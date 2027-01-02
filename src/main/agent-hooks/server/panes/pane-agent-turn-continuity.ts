@@ -53,10 +53,7 @@ export function resumedAcceptedTurn(
         previousSession.transcriptPath !== undefined
           ? { transcriptPath: previousSession.transcriptPath }
           : {}),
-        // A resumed Claude runs its command's model, which already names an earlier switch.
-        ...(incoming.payload.agentType !== 'claude' &&
-        incoming.providerSession.model === undefined &&
-        previousSession.model !== undefined
+        ...(incoming.providerSession.model === undefined && previousSession.model !== undefined
           ? { model: previousSession.model }
           : {})
       }

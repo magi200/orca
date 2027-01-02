@@ -30,7 +30,7 @@ type App = {
 const fresh = vi.hoisted(() => (): App => ({
   signInKey: 'me',
   account: { account: { email: 'alex@example.com' } },
-  computers: { list: null, known: null, problem: null, connecting: false },
+  computers: { list: null, known: null, problem: null },
   path: 'lan',
   rejected: false,
   refusedByRelay: false,
@@ -142,8 +142,7 @@ const list = (...computers: ReturnType<typeof listed>[]): PhoneComputersState =>
     settled: true
   },
   known: null,
-  problem: null,
-  connecting: false
+  problem: null
 })
 const scanned: HomeComputer = {
   id: 'host-1',

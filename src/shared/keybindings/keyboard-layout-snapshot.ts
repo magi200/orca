@@ -1,8 +1,6 @@
 export type KeyboardLayoutKeyCharacters = {
   unmodified: string | null
   shifted: string | null
-  command: string | null
-  commandShifted: string | null
 }
 
 export type KeyboardLayoutSnapshot = {

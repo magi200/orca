@@ -3,7 +3,9 @@ import type { ExecutionHostId } from '#shared/execution-host/execution-host'
 import { aiVaultTitleRequestKey } from './ai-vault-tab-title-freshness'
 import type { AiVaultTitleRequest } from './ai-vault-tab-title-requests'
 
-function batchAiVaultTitleRequests(requests: AiVaultTitleRequest[]): AiVaultTitleRequest[][] {
+export function batchAiVaultTitleRequests(
+  requests: AiVaultTitleRequest[]
+): AiVaultTitleRequest[][] {
   const byHost = new Map<ExecutionHostId, AiVaultTitleRequest[]>()
   for (const request of requests) {
     const hostRequests = byHost.get(request.executionHostId)

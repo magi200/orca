@@ -18,6 +18,7 @@ import { sessionBrowserTabCreate } from '../../browser/tab-navigation/mobile-ses
 import { openConnectorLink } from './connector-link'
 import { signInHere } from './connect-in-phone-browser'
 import type { RpcClient } from '../../transport/rpc/rpc-client-contract'
+import { connectCancel } from './bot-connector-account-operations'
 import {
   beginConnect,
   beginGoogle,
@@ -46,7 +47,7 @@ export const CONNECT_NOT_ROUTED = 'not_routed'
 type PhoneConnectTrips = {
   current: { source: ConnectSource; trip: PhoneConnectTrip } | null
   start: (ask: ConnectAsk) => void
-  cancel: () => void
+  cancel: (source: ConnectSource) => void
   /** A setup page left: its ended trip goes, so the next setup starts fresh. */
   release: (source: ConnectSource) => void
   /** The shown setup page: its account is read again once the trip linked, before it shows. */
@@ -81,8 +82,6 @@ export function usePhoneConnectTrips(
   const [current, setCurrent] = useState<PhoneConnectTrips['current']>(null)
   // The newest start; a cancel or unmount bumps it, and an older wait stops.
   const latest = useRef(0)
-  // The last start and whether it was cancelled; the same source started again replaces it on the host.
-  const newest = useRef<{ source: ConnectSource; cancelled: boolean } | null>(null)
   // The current trip's side on the host, once it answered.
   const running = useRef<HostTripCancel | null>(null)
   // The last Google start: the next waits for it, so it never resumes a flow that one is ending.
@@ -114,13 +113,6 @@ export function usePhoneConnectTrips(
       const { source } = ask
       const request = ++latest.current
       const current = () => request === latest.current
-      if (newest.current?.source === source) {
-        // An older host would end this start by the late cancel of the last one.
-        newest.current.cancelled = false
-      }
-      const mine = { source, cancelled: false }
-      newest.current = mine
-      const cancelled = () => mine.cancelled
       away.current = null
       // A newer start ends any sign-in this phone owns (Google, or a phone-browser trip).
       if (running.current?.own) {
@@ -169,9 +161,6 @@ export function usePhoneConnectTrips(
         }
         // Cancelled or replaced while the host answered: no page for a trip nobody waits on.
         if (!current()) {
-          if (cancelled()) {
-            started.trip.cancel()
-          }
           return
         }
         let host = started.trip
@@ -190,7 +179,7 @@ export function usePhoneConnectTrips(
           if (!current()) {
             return
           }
-          const here = await signInHere(client, ask, host, current, cancelled)
+          const here = await signInHere(client, ask, host, current)
           if (!current()) {
             return
           }
@@ -236,18 +225,22 @@ export function usePhoneConnectTrips(
     [client, worktreeId]
   )
 
-  const cancel = useCallback(() => {
-    if (newest.current) {
-      newest.current.cancelled = true
-    }
-    latest.current += 1
-    away.current = null
-    const host = running.current
-    running.current = null
-    setCurrent(null)
-    // Before the host answered, the start ends its own trip once it does.
-    host?.cancel()
-  }, [])
+  const cancel = useCallback(
+    (source: ConnectSource) => {
+      latest.current += 1
+      away.current = null
+      const host = running.current
+      running.current = null
+      setCurrent(null)
+      if (host) {
+        host.cancel()
+      } else if (client && source !== 'google') {
+        // Before the host answered: Google's start ends its own flow once it answers.
+        void connectCancel.request(client, { source }).catch(() => {})
+      }
+    },
+    [client]
+  )
 
   const release = useCallback((source: ConnectSource) => {
     setCurrent((shown) =>
@@ -262,7 +255,7 @@ export function usePhoneConnectTrips(
       return
     }
     if (current) {
-      cancel()
+      cancel(current.source)
     }
     callbacks.current.reopen(beforeSignIn(back))
   }, [cancel, current])
@@ -321,7 +314,7 @@ export function usePhoneConnectTrip(
           ? { source, ...(typeof ask === 'object' ? ask : {}) }
           : { source, switchAccount: ask === true }
       ),
-    cancel: () => trips?.cancel(),
+    cancel: () => trips?.cancel(source),
     showSignIn: mine.status === 'waiting' ? (trips?.showSignIn ?? null) : null,
     here: mine.status === 'waiting' && mine.here !== undefined,
     finish: mine.status === 'waiting' ? (trips?.finish ?? null) : null

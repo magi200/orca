@@ -85,31 +85,12 @@ export function trimmedBotTarget(target: AutomationBotTarget): AutomationBotTarg
     : target
 }
 
-export function isSameBotResultsTarget(
-  left: AutomationBotTarget,
-  right: AutomationBotTarget
-): boolean {
-  const a = left.resultsTo
-  const b = right.resultsTo
-  if (typeof a !== 'object' || typeof b !== 'object') {
-    return a === b
+function resultsKey(target: AutomationBotTarget): string {
+  const { resultsTo } = target
+  if (typeof resultsTo !== 'object') {
+    return resultsTo
   }
-  if (a.ref !== undefined && b.ref !== undefined) {
-    return a.ref === b.ref
-  }
-  return 'channel' in a
-    ? 'channel' in b && a.channel === b.channel
-    : 'linearIssue' in b && a.linearIssue === b.linearIssue
-}
-
-/** A chat belongs to its bot and supplies its own agent. */
-export function isSameBotRun(left: AutomationBotTarget, right: AutomationBotTarget): boolean {
-  return (
-    left.botId === right.botId &&
-    left.runsIn === right.runsIn &&
-    left.chat?.sessionId === right.chat?.sessionId &&
-    sameBotAgentSetup(left.agentSetup, right.agentSetup)
-  )
+  return 'channel' in resultsTo ? `channel:${resultsTo.channel}` : `linear:${resultsTo.linearIssue}`
 }
 
 /** Unchanged targets are left out of an edit. */
@@ -119,9 +100,12 @@ export function isSameBotTarget(
 ): boolean {
   return (
     left !== undefined &&
-    isSameBotResultsTarget(left, right) &&
+    left.botId === right.botId &&
+    left.runsIn === right.runsIn &&
+    left.chat?.sessionId === right.chat?.sessionId &&
+    resultsKey(left) === resultsKey(right) &&
     Boolean(left.letBotReact) === Boolean(right.letBotReact) &&
-    isSameBotRun(left, right)
+    sameBotAgentSetup(left.agentSetup, right.agentSetup)
   )
 }
 

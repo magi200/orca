@@ -11,10 +11,8 @@ import {
   getNestedWorktreeRemovalPlan,
   assertNestedWorktreeRemovalApproval,
   removeNestedWorktreePlanChildren,
-  withReviewedCheckoutIds,
   type NestedWorktreeChildrenRemovalResult
 } from '../nested-worktree-removal-plan'
-import { assertNoOtherProjectInsideWorktree } from '../other-project-inside-worktree'
 import type { RemoveWorktreeArgs, WorktreeRemovalContext } from './worktree-removal-request'
 import { assertLocalWorktreeRemovalServed } from '../local-worktree-removal-admission'
 
@@ -32,7 +30,6 @@ export async function previewNestedWorktreeRemoval(
     repo.path,
     getWorktreeRemovalGitOptions(context.store, repo, worktreePath)
   )
-  await assertNoOtherProjectInsideWorktree(context.store, repo.id, worktreePath)
   return getNestedWorktreeRemovalPlan({
     repoPath: repo.path,
     worktreePath,
@@ -59,14 +56,12 @@ export async function removeApprovedNestedWorktrees(args: {
     plan.map((entry) => composeWorktreeId(repo.id, entry.path)),
     hostId
   )
-  const reviewed = withReviewedCheckoutIds(plan, removalArgs.approvedNestedWorktrees)
-  return removeNestedWorktreePlanChildren(repo.id, reviewed, (worktreeId, child) =>
+  return removeNestedWorktreePlanChildren(repo.id, plan, (worktreeId, child) =>
     remove({
       ...removalArgs,
       hostId,
       worktreeId,
       approvedNestedWorktrees: undefined,
-      shownCheckoutId: child.checkoutId,
       expectedCheckout: child
     })
   )

@@ -54,9 +54,7 @@ it('does not look up Dispatch ownership for each streaming tool commit', async (
     ])
   const watch = new ChatWorkerModelWait(
     { getDb: () => db, notify: () => {}, isWaitingForMail: () => false },
-    journal,
-    undefined,
-    Date.now
+    journal
   )
   watch.observe(SESSION, 'working')
   const ownershipReads = vi.spyOn(db.dispatchLookup, 'getActiveDispatchForTerminal')
@@ -109,9 +107,7 @@ it.each(['stopping', 'stop_unknown'])('parks a quiet tool while its owner is %s'
         feed.onItems = listener
         return () => {}
       }
-    },
-    undefined,
-    Date.now
+    }
   )
   onTestFinished(() => {
     watch.dispose()

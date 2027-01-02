@@ -1,9 +1,7 @@
-import { beginPress } from '../concurrency/newest-press'
 import { slackMirrorMayPost } from './slack-mirror-state'
 
-/** Sends a change of the chat's Slack switch; false only when it surely did not take and no later press chose the opposite. */
+/** Sends a change of the chat's Slack switch; false only when it surely did not take. */
 export async function setSlackMirrorSwitch(args: {
-  chat: { hostId: string; botId: string; sessionId: string }
   on: boolean
   /** The host's answer: whether it took the change. */
   send: () => Promise<boolean>
@@ -12,11 +10,6 @@ export async function setSlackMirrorSwitch(args: {
   /** `lost`: the host may have run it. */
   failureOf: (error: unknown) => 'unsent' | 'refused' | 'lost'
 }): Promise<boolean> {
-  const { hostId, botId, sessionId } = args.chat
-  const isStillWanted = beginPress(
-    JSON.stringify(['slackMirror', hostId, botId, sessionId]),
-    args.on
-  )
   let lost = false
   try {
     if (await args.send()) {
@@ -28,14 +21,14 @@ export async function setSlackMirrorSwitch(args: {
     if (failure === 'unsent') {
       // Offline this read waits for the reconnect, so the answer doesn't.
       void args.readBack().catch(() => {})
-      return !isStillWanted()
+      return false
     }
   }
   // A lost reply may have saved the change all the same, so the host's link decides.
   try {
     const link = await args.readBack()
-    return (link !== null && slackMirrorMayPost(link) === args.on) || !isStillWanted()
+    return link !== null && slackMirrorMayPost(link) === args.on
   } catch {
-    return lost || !isStillWanted()
+    return lost
   }
 }

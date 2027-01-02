@@ -11,7 +11,7 @@ export type PaneSpawnReservation = {
   outcome?: PtySpawnOutcome
   operation?: PaneSpawnOperation
 }
-type PaneSpawnReservationResult = {
+export type PaneSpawnReservationResult = {
   id: string
   launchConfig?: SleepingAgentLaunchConfig
   stablePaneOwner?: {
@@ -23,7 +23,7 @@ type PaneSpawnReservationResult = {
 
 // Pane coordinates belong to independent owners across worktrees and execution hosts.
 export const paneSpawnReservationsByOwnerKey = new Map<string, PaneSpawnReservation>()
-type PendingRuntimePaneCreate = {
+export type PendingRuntimePaneCreate = {
   count: number
   promise: Promise<PaneSpawnReservationResult | undefined>
   resolve: () => void
@@ -129,7 +129,7 @@ function runtimePaneCreateRelease(ownerKey: string, claim: PendingRuntimePaneCre
   })
 }
 
-function releaseRuntimePaneCreate(ownerKey: string, claim: PendingRuntimePaneCreate): void {
+export function releaseRuntimePaneCreate(ownerKey: string, claim: PendingRuntimePaneCreate): void {
   if (pendingRuntimePaneCreatesByOwnerKey.get(ownerKey) !== claim) {
     return
   }

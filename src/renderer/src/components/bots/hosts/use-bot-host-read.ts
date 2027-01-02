@@ -26,7 +26,7 @@ import {
   onBotDocumentVisibilityChange,
   onBotSystemResumed,
   onBotWindowFocus
-} from '@/lib/bots/hosts/bot-visibility-listener'
+} from '@/lib/bot-visibility-listener'
 
 export {
   createBotHostRead,

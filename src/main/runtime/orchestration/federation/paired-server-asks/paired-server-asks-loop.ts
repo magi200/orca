@@ -28,24 +28,15 @@ import {
   type PairedServerAsks,
   type ServerAsksSupport
 } from './paired-server-asks-pull'
+import { admitPairedServerAsks } from './paired-server-ask-admission'
 import { listensForPairedServerAsks } from './paired-server-ask-listening'
 import { flushPairedServerReturns } from './paired-server-ask-returns'
-import type { PulledItem } from './paired-server-ask-import'
+import {
+  importPairedServerItem,
+  PAIRED_SERVER_ITEM_KINDS,
+  type PulledItem
+} from './paired-server-ask-import'
 import { lazyZodSchema } from '#shared/schema/lazy-zod-schema'
-
-const PAIRED_SERVER_ITEM_KINDS: ReadonlySet<string> = new Set([
-  'client_ask',
-  'client_reply',
-  'client_ask_withdraw'
-])
-
-function runAdmitPairedServerAsks(runtime: OrcaRuntimeService, environmentId?: string): void {
-  void import('./paired-server-ask-admission')
-    .then(({ admitPairedServerAsks }) => admitPairedServerAsks(runtime, environmentId))
-    .catch((error: unknown) => {
-      console.warn('[orchestration] Admitting paired server asks failed:', error)
-    })
-}
 
 const Answered = lazyZodSchema(() =>
   z.object({ clientAsks: z.object({ seenAs: z.string() }).optional() })
@@ -237,18 +228,21 @@ export function afterPairedServerPull(
   asks: PairedServerAsks | null | undefined
 ): void {
   if (asks) {
-    runAdmitPairedServerAsks(runtime, asks.environmentId)
+    void admitPairedServerAsks(runtime, asks.environmentId)
     void flushPairedServerReturns(runtime, asks)
   }
 }
 
 /** An approved card is admitted now, connected or not. */
 export function admitPairedServerAsksNow(runtime: OrcaRuntimeService, environmentId: string): void {
-  runAdmitPairedServerAsks(runtime, environmentId)
+  void admitPairedServerAsks(runtime, environmentId)
 }
 
 /** Starts a server's pull loop: `forceOnce` pulls once even with nothing to do, to announce. */
-type EnsurePairedServerLoop = (environmentId: string, options: { forceOnce: boolean }) => void
+export type EnsurePairedServerLoop = (
+  environmentId: string,
+  options: { forceOnce: boolean }
+) => void
 
 /** At startup, and when a pairing is verified: a capable server this computer hasn't announced
  *  itself to under its current pairing gets one pull, so the server can end the pairing it replaced,
@@ -286,7 +280,7 @@ export function watchPairedServers(
   ensureLoop: EnsurePairedServerLoop
 ): () => void {
   // Approved before a restart: admitted now, not at the server's next answer.
-  runAdmitPairedServerAsks(runtime)
+  void admitPairedServerAsks(runtime)
   // A prompt kept across a restart: rows read before the database opened say so now.
   if (listPairedServerPromptBotIds(runtime.parts.orchestration.getOrchestrationDb()).length > 0) {
     notifyPairedServerCardsChanged(runtime)
@@ -334,7 +328,6 @@ export async function importAsk(
   if (!asks || !PAIRED_SERVER_ITEM_KINDS.has(item.kind ?? '')) {
     return false
   }
-  const { importPairedServerItem } = await import('./paired-server-ask-import')
   await importPairedServerItem(runtime, db, asks, item)
   return true
 }

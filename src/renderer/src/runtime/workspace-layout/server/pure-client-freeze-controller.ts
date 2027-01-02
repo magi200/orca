@@ -94,10 +94,7 @@ export function onOverlayBackendConnection(connected: boolean, getState: () => A
   void flushRecovering()
 }
 
-registerPureClientOverlayFlush(
-  () => flushRecovering?.() ?? Promise.resolve(false),
-  (environmentId) => !!flushRecovering && recoveringTexts.has(environmentId)
-)
+registerPureClientOverlayFlush(() => flushRecovering?.() ?? Promise.resolve(false))
 
 export function createPureClientFreezeController(
   environmentId: string,
@@ -134,10 +131,7 @@ export function createPureClientFreezeController(
   })
   const flushOverlay = (): Promise<boolean> =>
     frozen ? overlaySync.flush(getState()) : Promise.resolve(true)
-  const stopFlushing = registerPureClientOverlayFlush(
-    flushOverlay,
-    (id) => frozen && id === environmentId
-  )
+  const stopFlushing = registerPureClientOverlayFlush(flushOverlay)
   const redrawRelisted = redrawRelistedWorkspaces(environmentId, flushOverlay)
   const activateLocalFreeze = (): void => {
     if (closed || !handoverReported || frozen) {

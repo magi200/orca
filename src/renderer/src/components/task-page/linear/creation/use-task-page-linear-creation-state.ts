@@ -1,5 +1,5 @@
 import type { TaskPageGroups } from '../../task-page-groups'
-import { useState, useMemo, useEffect, useSyncExternalStore, type SetStateAction } from 'react'
+import { useState, useMemo, useEffect, type SetStateAction } from 'react'
 import {
   useTeamMembers,
   useTeamLabels,
@@ -11,8 +11,6 @@ import { useNewLinearIssueProjects } from './use-new-linear-issue-projects'
 import { useContextualTour } from '@/components/contextual-tours/use-contextual-tour'
 import { writeNewLinearProjectDraft } from '../../task-page-draft-storage'
 import { defaultScopeSource } from '@/runtime/hosts/selection/default-creation-host'
-import { getLinearSourceScope } from '@/store/slices/linear/linear-slice-scope'
-import { subscribeProviderRuntimeSessionGeneration } from '@/runtime/hosts/observations/provider-runtime-context'
 
 export function useTaskPageLinearCreationState(
   groups: Pick<
@@ -33,14 +31,6 @@ export function useTaskPageLinearCreationState(
   const { linearConnected } = groups.providerStatus
   const { selectedLinearWorkspaceId } = groups.accountScope
   const { linearTaskSourceContext } = groups.sourceHosts
-  const source = useMemo(
-    () => linearTaskSourceContext ?? defaultScopeSource(settings),
-    [linearTaskSourceContext, settings]
-  )
-  const sourceKey = useSyncExternalStore(
-    subscribeProviderRuntimeSessionGeneration,
-    () => getLinearSourceScope(source).contextKey
-  )
   const { gitlabDialogItem } = groups.gitlabPage
   const { dialogWorkItem } = groups.codeHostDetail
   const { newIssueOpen } = groups.newGitHubIssue
@@ -65,12 +55,12 @@ export function useTaskPageLinearCreationState(
   )
   const newLinearProjectMembers = useTeamMembers(
     newLinearProjectOpen ? (newLinearProjectTargetTeam?.id ?? null) : null,
-    source,
+    defaultScopeSource(settings),
     newLinearProjectTargetTeam?.workspaceId
   )
   const newLinearProjectLabels = useTeamLabels(
     newLinearProjectOpen ? (newLinearProjectTargetTeam?.id ?? null) : null,
-    source,
+    defaultScopeSource(settings),
     newLinearProjectTargetTeam?.workspaceId
   )
   const setNewLinearProjectTeamId = (id: string | null): void => {
@@ -96,14 +86,19 @@ export function useTaskPageLinearCreationState(
     () => availableTeams.find((t) => t.id === newLinearIssueTeamId) ?? availableTeams[0] ?? null,
     [availableTeams, newLinearIssueTeamId]
   )
-  const { newLinearIssueProjects, newLinearIssueProjectsLoading, newLinearIssueProjectsFailed } =
-    useNewLinearIssueProjects({
-      open: newLinearIssueOpen && linearConnected,
-      targetTeam: newLinearIssueTargetTeam,
-      selectedLinearWorkspaceId,
-      source,
-      sourceKey
-    })
+  const {
+    newLinearIssueProjects,
+    setNewLinearIssueProjects,
+    newLinearIssueProjectsLoading,
+    setNewLinearIssueProjectsLoading,
+    newLinearIssueProjectsFailed
+  } = useNewLinearIssueProjects({
+    open: newLinearIssueOpen && linearConnected,
+    targetTeam: newLinearIssueTargetTeam,
+    selectedLinearWorkspaceId,
+    linearTaskSourceContext,
+    settings
+  })
   const setNewLinearIssueTeamId = (value: SetStateAction<string | null>): void => {
     const id = typeof value === 'function' ? value(newLinearIssueTeamId) : value
     setNewLinearIssueTeamIdState(id)
@@ -119,17 +114,17 @@ export function useTaskPageLinearCreationState(
   }
   const newLinearStates = useTeamStates(
     linearConnected ? newLinearIssueTargetTeam?.id || null : null,
-    source,
+    defaultScopeSource(settings),
     newLinearIssueTargetTeam?.workspaceId
   )
   const newLinearMembers = useTeamMembers(
     linearConnected ? newLinearIssueTargetTeam?.id || null : null,
-    source,
+    defaultScopeSource(settings),
     newLinearIssueTargetTeam?.workspaceId
   )
   const newLinearLabels = useTeamLabels(
     linearConnected ? newLinearIssueTargetTeam?.id || null : null,
-    source,
+    defaultScopeSource(settings),
     newLinearIssueTargetTeam?.workspaceId
   )
   useEffect(() => {
@@ -167,8 +162,6 @@ export function useTaskPageLinearCreationState(
       setJiraConnectOpen
     },
     newLinearProject: {
-      source,
-      sourceKey,
       newLinearProjectOpen,
       setNewLinearProjectOpen,
       newLinearProjectName,
@@ -209,7 +202,9 @@ export function useTaskPageLinearCreationState(
       setNewLinearIssueTeamId,
       newLinearIssueTargetTeam,
       newLinearIssueProjects,
+      setNewLinearIssueProjects,
       newLinearIssueProjectsLoading,
+      setNewLinearIssueProjectsLoading,
       newLinearIssueProjectsFailed,
       newLinearStates,
       newLinearMembers,

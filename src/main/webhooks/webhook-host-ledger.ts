@@ -9,8 +9,7 @@ import {
   WebhookCallEnd,
   type LedgerCall,
   type LedgerCallState,
-  type LedgerIntent,
-  type MovedWebhooks
+  type LedgerIntent
 } from './webhook-host-ledger-schemas'
 import { isFileMissing } from '#shared/errors/errno-code'
 
@@ -33,15 +32,12 @@ export class WebhookHostLedger {
   private stored: StoredLedger | null = null
   // The last write failed: memory holds what disk lacks, so the next save writes even if unchanged.
   private unsaved = false
-  private unreadable = false
   private readonly newerAgentHooks: NewerAgentHooks<LedgerHook>
 
   constructor(
     private readonly userDataPath: string,
     private readonly account: () => string | null,
-    newerAgentBotIds: () => ReadonlySet<string>,
-    /** Bots on their way here: what came along for them is kept, and nothing acts on it yet. */
-    private readonly comingBotIds: () => ReadonlySet<string> = () => new Set()
+    newerAgentBotIds: () => ReadonlySet<string>
   ) {
     this.newerAgentHooks = new NewerAgentHooks(userDataPath, newerAgentBotIds, LedgerHook)
   }
@@ -73,20 +69,12 @@ export class WebhookHostLedger {
     }
   }
 
-  /** Signed in, and what the file had was read. */
-  isWhole(): boolean {
-    return this.ledger() !== null && !this.unreadable && !this.newerAgentHooks.unreadable
-  }
-
   private read(): StoredLedger | null {
-    this.unreadable = false
     try {
       const parsed = StoredLedger.safeParse(JSON.parse(readFileSync(this.path, 'utf8')))
-      this.unreadable = !parsed.success
       return parsed.success ? parsed.data : null
     } catch (error) {
       if (!isFileMissing(error)) {
-        this.unreadable = true
         console.warn('[webhooks] the host ledger was unreadable; starting a new one')
       }
       return null
@@ -141,8 +129,7 @@ export class WebhookHostLedger {
   }
 
   hooks(): readonly LedgerHook[] {
-    const coming = this.comingBotIds()
-    return (this.ledger()?.hooks ?? []).filter(({ botId }) => !coming.has(botId))
+    return this.ledger()?.hooks ?? []
   }
 
   hook(hookId: string): LedgerHook | undefined {
@@ -176,18 +163,6 @@ export class WebhookHostLedger {
     this.write()
   }
 
-  /** Keeps the hooks of a bot on its way here, with their calls, in place of an earlier copy. */
-  putMoved({ hooks, calls }: MovedWebhooks): void {
-    if (!this.isWhole()) {
-      throw new Error('webhooks_unreadable')
-    }
-    const ids = new Set(hooks.map(({ hookId }) => hookId))
-    this.commit((ledger) => {
-      ledger.hooks = [...ledger.hooks.filter(({ hookId }) => !ids.has(hookId)), ...hooks]
-      ledger.calls = [...ledger.calls.filter(({ hookId }) => !ids.has(hookId)), ...calls]
-    })
-  }
-
   /** Forgets a hook, its calls and their files, and any create that minted it. */
   dropHook(hookId: string): void {
     const ledger = this.ledger()
@@ -211,10 +186,7 @@ export class WebhookHostLedger {
   }
 
   calls(): readonly LedgerCall[] {
-    const { calls, hooks } = this.ledger() ?? { calls: [], hooks: [] }
-    const coming = this.comingBotIds()
-    const waiting = new Set(hooks.flatMap((hook) => (coming.has(hook.botId) ? hook.hookId : [])))
-    return waiting.size ? calls.filter(({ hookId }) => !waiting.has(hookId)) : calls
+    return this.ledger()?.calls ?? []
   }
 
   call(callId: string): LedgerCall | undefined {

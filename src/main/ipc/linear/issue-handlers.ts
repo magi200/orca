@@ -1,4 +1,3 @@
-import { commentBodyKeepingBlockIndent } from '#shared/github/comments/comment-body-indent'
 import type { IpcHandleRegistrar } from '../lazy-ipc-handle-group'
 import { getIssue, searchIssues } from '../../linear/issues/linear-issue-lookups'
 import { listIssues, type LinearListFilter } from '../../linear/issues/linear-issue-listing'
@@ -193,7 +192,7 @@ export function registerLinearIssueHandlers(ipc: IpcHandleRegistrar): void {
       }
       return addIssueComment(
         args.issueId.trim(),
-        commentBodyKeepingBlockIndent(args.body),
+        args.body.trim(),
         normalizeWorkspaceId(args.workspaceId)
       )
     }

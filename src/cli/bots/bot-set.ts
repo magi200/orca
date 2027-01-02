@@ -1,19 +1,17 @@
 import type { RpcResultByMethod } from '#shared/rpc-contract/rpc-result-by-method'
 import type { RpcSendParamsExcept } from '#shared/rpc-contract/rpc-send-params'
-import { BOT_AGENTS } from '../../shared/bot-types'
+import { BOT_AGENTS, BOT_HELD_BACK_AGENTS, isBotAgent } from '../../shared/bot-types'
 import { readInjectedBotToken } from '../../shared/agent-session/lifecycle/launch/agent-session-caller-env'
 import {
   BOT_WORK_CHOICE_NAMES,
   type BotWorkChoicesEdit,
   BotWorkChoicesEditSchema
 } from '#shared/bots/settings/bot-work-choices'
-import { codexModelProviderKey } from '#shared/agent-session/options/model-catalog/codex-provider-model'
 import { BotSetupEditSchema, type BotSetupEdit } from '../../shared/rpc-contract/bots-params'
 import { getPresentNonBlankStringFlag, getRequiredStringFlag } from '../arguments/flags'
 import type { CommandHandler, HandlerContext } from '../dispatch/dispatch'
 import { printResult } from '../output/command-result-output'
 import { RuntimeClientError } from '../runtime/connection/types'
-import { resolveBotAgentId } from './bot-agent-id'
 import { callBots, findBot } from './bot-client'
 import { readCallerBot } from './caller-bot'
 
@@ -22,10 +20,7 @@ function invalid(message: string): never {
   throw new RuntimeClientError('invalid_argument', message)
 }
 
-async function parseBotSetSetupEdit({
-  flags,
-  client
-}: Pick<HandlerContext, 'flags' | 'client'>): Promise<BotSetupEdit> {
+function parseBotSetSetupEdit(flags: Map<string, string | boolean>): BotSetupEdit {
   const rawAgent = getPresentNonBlankStringFlag(flags, 'agent')
   const rawModel = getPresentNonBlankStringFlag(flags, 'model')
   const rawEffort = getPresentNonBlankStringFlag(flags, 'effort')
@@ -35,8 +30,17 @@ async function parseBotSetSetupEdit({
   if (rawAgent === 'bot') {
     invalid(`--agent bot is only for bot automations; pass one of: ${BOT_AGENTS.join(', ')}.`)
   }
+  if (rawAgent !== undefined) {
+    const agentLabel: string = rawAgent
+    if (!isBotAgent(rawAgent)) {
+      const heldBack = BOT_HELD_BACK_AGENTS.some((entry) => entry === agentLabel)
+      invalid(
+        `Bots can't run on ${agentLabel}${heldBack ? ' yet' : ''}; use one of: ${BOT_AGENTS.join(', ')}.`
+      )
+    }
+  }
   const parsed = BotSetupEditSchema.safeParse({
-    ...(rawAgent !== undefined ? { agent: await resolveBotAgentId(client, rawAgent) } : {}),
+    ...(rawAgent !== undefined ? { agent: rawAgent } : {}),
     ...(rawModel !== undefined ? { model: defaultToNull(rawModel) } : {}),
     ...(rawEffort !== undefined ? { effort: defaultToNull(rawEffort) } : {})
   })
@@ -135,10 +139,7 @@ export const BOT_SET_HANDLERS: Record<string, CommandHandler> = {
       await onNewEnoughHost(setWorkChoices(ctx, choices))
       return
     }
-    if (flags.has('all-bots')) {
-      invalid('--all-bots only goes with --code-work or --questions.')
-    }
-    const setupEdit = await parseBotSetSetupEdit(ctx)
+    const setupEdit = parseBotSetSetupEdit(flags)
     const bot = await findBot(client, getRequiredStringFlag(flags, 'bot'))
     const botToken = !client.isRemote ? readInjectedBotToken() : undefined
     const result = await onNewEnoughHost(
@@ -151,14 +152,7 @@ export const BOT_SET_HANDLERS: Record<string, CommandHandler> = {
     printResult(result, json, ({ bot: updated }) => {
       const model = updated.launch?.model ?? 'the default model'
       const effort = updated.launch?.options?.effort
-      const codexProviderChanged =
-        bot.agent === 'codex' &&
-        updated.agent === 'codex' &&
-        codexModelProviderKey(bot.launch?.model) !== codexModelProviderKey(updated.launch?.model)
-      const openChats = codexProviderChanged
-        ? 'Chats already started on another Codex provider stay on it; start a new chat to use this one.'
-        : 'On hosts that sync bot settings to open chats, chats using its defaults switch on their next turn.'
-      return `Updated ${updated.name}'s default for future chats and automations to ${updated.agent} with ${model}${effort ? ` (effort ${effort})` : ''}. ${openChats}`
+      return `Updated ${updated.name}'s default for future chats and automations to ${updated.agent} with ${model}${effort ? ` (effort ${effort})` : ''}. On hosts that sync bot settings to open chats, chats using its defaults switch on their next turn.`
     })
   }
 }

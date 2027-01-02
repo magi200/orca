@@ -9,11 +9,11 @@ export function isTerminalHistoryContentError(error: unknown): boolean {
   return error instanceof SyntaxError || error instanceof NodeFileReadTooLargeError
 }
 
-function readTerminalHistoryBuffer(filePath: string, maxBytes: number): Buffer {
+export function readTerminalHistoryBuffer(filePath: string, maxBytes: number): Buffer {
   return readNodeFileSyncWithinLimit(filePath, maxBytes).buffer
 }
 
-function readTerminalHistoryText(filePath: string, maxBytes: number): string {
+export function readTerminalHistoryText(filePath: string, maxBytes: number): string {
   return readTerminalHistoryBuffer(filePath, maxBytes).toString('utf8')
 }
 

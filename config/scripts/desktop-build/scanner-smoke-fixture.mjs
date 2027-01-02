@@ -1,16 +1,14 @@
 import { mkdirSync } from 'node:fs'
-import { basename, join } from 'node:path'
-import { writeRecordedCodexSession } from './recorded-codex-session.mjs'
+import { join } from 'node:path'
 
 export async function createScannerSmokeFixture(home, recordOrder) {
   const roots = {
     claudeProjectsDir: join(home, 'claude-projects'),
     claudeProfileProjectsDirs: [],
-    codexSessionsDir: join(home, 'codex-sessions'),
+    codexSessionsDir: join(home, 'empty-codex'),
     wslHomeDirs: []
   }
   let expectedFiles = 0
-  const recordedRequests = []
   if (recordOrder) {
     // Cross the scanner's initial import threshold before profiling the first search.
     const { writeToolHeavyCorpus } =
@@ -21,23 +19,7 @@ export async function createScannerSmokeFixture(home, recordOrder) {
       targetBytes: 4 * 1024 * 1024,
       toolShare: 0.5
     })
-    writeRecordedCodexSession(roots.codexSessionsDir)
-    expectedFiles = corpus.files.length + 1
-    const [filePath] = corpus.files
-    const sessionId = basename(filePath, '.jsonl')
-    recordedRequests.push(
-      { operation: 'scan', options: { ...roots, limit: 100, executionHostId: 'local' } },
-      ...['"stale session"', 'terminl reatach', 'sha256 chunk'].map((query) => ({
-        operation: 'searchSessions',
-        request: { query, limit: 5 }
-      })),
-      {
-        operation: 'titles',
-        requests: [{ agent: 'claude', sessionId, transcriptPath: filePath }]
-      },
-      { operation: 'firstPrompt', request: { agent: 'claude', filePath, sessionId } },
-      { operation: 'subagents', request: { agent: 'claude', parentFilePath: filePath } }
-    )
+    expectedFiles = corpus.files.length
   }
   // Provider-specific environment overrides could point outside the isolated home.
   const env = {
@@ -54,7 +36,6 @@ export async function createScannerSmokeFixture(home, recordOrder) {
   return {
     roots,
     env,
-    recordedRequests,
     isComplete: (status) =>
       !recordOrder ||
       (status?.phase === 'current' &&

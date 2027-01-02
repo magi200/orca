@@ -1,4 +1,3 @@
-import { UNKNOWN_WORKSPACE_PATH_MESSAGE } from '#shared/file-listing/markdown-document-listing-limits'
 import { resolve } from 'node:path'
 import {
   findRegisteredWorktreeRoot,
@@ -106,7 +105,7 @@ export function invalidateAuthorizedRootsCache(): void {
 }
 
 /** `onlyDirty` is the ensure path; an explicit rebuild still re-lists every repo. */
-async function rebuildAuthorizedRootsCache(store: Store, onlyDirty = false): Promise<void> {
+export async function rebuildAuthorizedRootsCache(store: Store, onlyDirty = false): Promise<void> {
   synchronizeOwners(store)
   const generation = invalidationGeneration
   const pending = [...currentOwners]
@@ -273,7 +272,7 @@ export async function resolveRegisteredWorktreePath(
   if (registeredWorktreeRoots.has(normalizedTarget)) {
     return normalizedTarget
   }
-  throw new Error(UNKNOWN_WORKSPACE_PATH_MESSAGE)
+  throw new Error('Access denied: unknown repository or worktree path')
 }
 
 function refreshRegisteredWorktreeRoots(): void {

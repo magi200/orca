@@ -64,7 +64,7 @@ export function AccountUsageUnavailable({ reason }: { reason?: string }): React.
     </span>
   )
   return (
-    <UsageReadingTooltip read={() => why} title={why}>
+    <UsageReadingTooltip account read={() => why} title={why}>
       {line}
     </UsageReadingTooltip>
   )
@@ -93,7 +93,7 @@ export function AccountUsageNotChecked({
     </span>
   )
   return (
-    <UsageReadingTooltip read={() => description} title={description}>
+    <UsageReadingTooltip account read={() => description} title={description}>
       {line}
     </UsageReadingTooltip>
   )
@@ -246,6 +246,7 @@ export function AccountUsageGauge({
   )
   return (
     <UsageReadingTooltip
+      account
       read={() =>
         formatUsageRowReading(limits, display, now, t, fullUsageSection(limits, headline, t))
       }

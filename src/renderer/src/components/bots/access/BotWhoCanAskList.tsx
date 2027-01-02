@@ -57,12 +57,6 @@ export type BotWhoCanAskService = {
   /** Its picture there, when the connector sent one. */
   ownerAvatarUrl?: string | null
   kind: BotAccessConnector
-  /** The service, e.g. "Linear", while the bot works there under its own name, not as the owner. */
-  ownNameIn?: string
-  /** The account the bot works as on GitHub, where its host says. */
-  gitHubAs?: string | null
-  /** Its state is still being read, so `ownNameIn` isn't known yet: a review waits. */
-  loading?: boolean
   /** Named in the access confirmation, e.g. "Slack" and its workspace. */
   connector: string
   workspace: string | null
@@ -79,12 +73,10 @@ export type BotWhoCanAskService = {
 /** People who pressed Request access, as their connector vouched for them; the owner decides each. */
 function AccessRequestRows({
   requests,
-  loading,
   onReview,
   onDecline
 }: {
   requests: readonly HostAccessRequest[]
-  loading: boolean | undefined
   onReview: (request: HostAccessRequest) => void
   onDecline: (request: HostAccessRequest) => void
 }): React.JSX.Element {
@@ -105,7 +97,7 @@ function AccessRequestRows({
             <Button size="xs" variant="ghost" onClick={() => onDecline(request)}>
               {t('bots.accessRequest.decline', BOT_ACCESS_COPY.decline)}
             </Button>
-            <Button size="xs" disabled={loading} onClick={() => onReview(request)}>
+            <Button size="xs" onClick={() => onReview(request)}>
               {t('bots.accessRequest.reviewButton', BOT_ACCESS_COPY.review)}
             </Button>
           </li>
@@ -219,12 +211,7 @@ export function BotWhoCanAskList({
   return (
     <>
       {requests.length > 0 ? (
-        <AccessRequestRows
-          requests={requests}
-          loading={service.loading}
-          onReview={review}
-          onDecline={decline}
-        />
+        <AccessRequestRows requests={requests} onReview={review} onDecline={decline} />
       ) : null}
       {/* Requests come through Orca Cloud: signed out, nobody's shows, so say why. */}
       {requestsWaitOnSignIn ? (
@@ -280,8 +267,6 @@ export function BotWhoCanAskList({
           others={others}
           brief
           outsiders={service.outsiders}
-          gitHubAs={service.gitHubAs}
-          ownNameIn={service.ownNameIn}
           className="mt-2 text-xs leading-5 text-muted-foreground"
         />
       )}
@@ -307,8 +292,6 @@ export function BotWhoCanAskList({
           others={listed.length}
           connector={service.kind}
           approvers={approvers}
-          ownNameIn={service.ownNameIn}
-          gitHubAs={service.gitHubAs}
         />
       ) : null}
       {canChange ? <NotYetReachable service={service} compact={compact} /> : null}

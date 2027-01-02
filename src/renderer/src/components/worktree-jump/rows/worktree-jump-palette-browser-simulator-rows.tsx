@@ -16,8 +16,11 @@ import { resolvePaletteRepoForWorktree } from '@/lib/workspace/search/palette-re
 import { BrowserFavicon } from '@/components/browser-pane/describe-page/browser-favicon'
 import { getRepoExecutionHostId } from '#shared/execution-host/execution-host'
 import { WindowMarkerBadge } from '@/components/window-ownership/WindowMarkerBadge'
-import { useWindowOwnershipIndex } from '@/lib/workspace/ownership/window-ownership-index'
-import { getJumpTabWindowKey } from '../selection/worktree-jump-ownership-routing'
+import { currentWindowKey } from '@/lib/workspace/ownership/window-ownership-client'
+import {
+  getWorkspaceMarkerWindowKey,
+  useWindowOwnershipIndex
+} from '@/lib/workspace/ownership/window-ownership-index'
 
 export function WorktreeJumpPaletteSimulatorRow({
   entry,
@@ -47,11 +50,11 @@ export function WorktreeJumpPaletteSimulatorRow({
     controller.hostFilterActive
   )
   const ownershipIndex = useWindowOwnershipIndex()
-  const simulatorMarkerWindowKey = getJumpTabWindowKey(
-    result,
-    simulatorExecutionHostId,
-    ownershipIndex
-  )
+  const simulatorMarkerWindowKey =
+    (result.ownerWindowKey && result.ownerWindowKey !== currentWindowKey()
+      ? result.ownerWindowKey
+      : null) ??
+    getWorkspaceMarkerWindowKey(result.worktreeId, simulatorExecutionHostId, ownershipIndex)
   const simulatorSessionAge = formatPaletteSessionAge(
     result.lastActiveAt ?? null,
     controller.paletteNowMs,
@@ -149,7 +152,11 @@ export function WorktreeJumpPaletteBrowserRow({
     controller.hostFilterActive
   )
   const ownershipIndex = useWindowOwnershipIndex()
-  const browserMarkerWindowKey = getJumpTabWindowKey(result, browserExecutionHostId, ownershipIndex)
+  const browserMarkerWindowKey =
+    (result.ownerWindowKey && result.ownerWindowKey !== currentWindowKey()
+      ? result.ownerWindowKey
+      : null) ??
+    getWorkspaceMarkerWindowKey(result.worktreeId, browserExecutionHostId, ownershipIndex)
   const browserSessionAge = formatPaletteSessionAge(
     result.lastActiveAt ?? null,
     controller.paletteNowMs,

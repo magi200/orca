@@ -1,11 +1,14 @@
+import { structuredLaunchSlotIds } from '@/lib/agent-session/launch/structured-agent-session-launch-persistence'
 import type { AppState } from '../../types'
 import { TAB_CONTENT_TRAITS, type Tab } from '#shared/workspace-layout/tab-groups/tab-types'
-import { dropStaleTabsFromGroups } from './stale-tab-group-cleanup'
-import { findUnlistedLiveTerminals, relistTerminalTabs } from './unlisted-terminal-tabs'
+import { dedupeTabOrder } from '#shared/workspace-layout/tab-groups/tab-order'
+import { ensureWorktreeGroup, updateGroup } from './tab-group-state'
+import { sanitizeRecentTabIds } from './tab-selection-history'
 import { pruneTabGroupLayoutForGroups } from './tabs-hydration'
 import {
   buildOrphanTerminalCleanupPatch,
-  getOrphanTerminalIds
+  getOrphanTerminalIds,
+  terminalTabHasReconnectablePty
 } from '../../terminals/retirement/terminal-orphan-cleanup'
 import {
   createReconciliationDrafts,
@@ -40,7 +43,19 @@ export function projectWorktreeTabModelReconciliation(
   const storedActiveGroupId = drafts.activeGroups.get(worktreeId)
   const storedLayout = drafts.layout.get(worktreeId)
   const runtimeTerminalTabs = state.tabsByWorktree[worktreeId] ?? []
-  const unlistedTerminals = findUnlistedLiveTerminals(state, worktreeId, unifiedTabs)
+  const unifiedTerminalEntityIds = new Set(
+    unifiedTabs.filter((tab) => tab.contentType === 'terminal').map((tab) => tab.entityId)
+  )
+  const legacyRuntimeTerminalTabs = runtimeTerminalTabs.filter((tab) => {
+    if (unifiedTerminalEntityIds.has(tab.id)) {
+      return false
+    }
+    // Reconnect or unverified host-loss evidence keeps legacy tabs live until replacement binds or user closes them.
+    return (
+      terminalTabHasReconnectablePty(state, tab.id, tab.ptyId) ||
+      state.unverifiedPtyLossTabIds[tab.id] === true
+    )
+  })
   const orphanTerminalIds = getOrphanTerminalIds(
     {
       tabsByWorktree: state.tabsByWorktree,
@@ -53,14 +68,53 @@ export function projectWorktreeTabModelReconciliation(
     },
     worktreeId
   )
-  const relisted = relistTerminalTabs(
-    state,
-    worktreeId,
-    unifiedTabs,
-    unlistedTerminals,
-    storedGroups,
-    storedActiveGroupId
-  )
+  const ensuredGroup =
+    legacyRuntimeTerminalTabs.length > 0
+      ? ensureWorktreeGroup(storedGroups, worktreeId, storedActiveGroupId)
+      : null
+  const reconciliationGroup = ensuredGroup?.group ?? groups[0] ?? null
+  const restoredLegacyTabs =
+    reconciliationGroup == null
+      ? []
+      : legacyRuntimeTerminalTabs
+          .sort((a, b) => a.sortOrder - b.sortOrder || a.createdAt - b.createdAt)
+          .map((tab) => ({
+            id: tab.id,
+            entityId: tab.id,
+            groupId: reconciliationGroup.id,
+            worktreeId,
+            contentType: 'terminal' as const,
+            label: tab.title,
+            ...(tab.quickCommandLabel?.trim()
+              ? { quickCommandLabel: tab.quickCommandLabel.trim() }
+              : {}),
+            ...(tab.generatedTitle?.trim() ? { generatedLabel: tab.generatedTitle.trim() } : {}),
+            ...(tab.aiVaultTitle ? { aiVaultTitle: tab.aiVaultTitle } : {}),
+            customLabel: tab.customTitle,
+            color: tab.color,
+            sortOrder: tab.sortOrder,
+            createdAt: tab.createdAt
+          }))
+  const reconciledUnifiedTabs =
+    restoredLegacyTabs.length > 0 ? [...unifiedTabs, ...restoredLegacyTabs] : unifiedTabs
+  const rememberedLegacyActiveTabId = state.activeTabIdByWorktree[worktreeId]
+  const restoredLegacyTabIds = new Set(restoredLegacyTabs.map((tab) => tab.id))
+  const legacyFallbackActiveTabId =
+    rememberedLegacyActiveTabId && restoredLegacyTabIds.has(rememberedLegacyActiveTabId)
+      ? rememberedLegacyActiveTabId
+      : (restoredLegacyTabs[0]?.id ?? null)
+  const reconciledGroups =
+    restoredLegacyTabs.length > 0 && reconciliationGroup
+      ? updateGroup(ensuredGroup?.created ? [ensuredGroup.group] : groups, {
+          ...reconciliationGroup,
+          // Why: restore runtime tabs into the active/root group so reattach cannot spawn a duplicate.
+          activeTabId: reconciliationGroup.activeTabId ?? legacyFallbackActiveTabId,
+          tabOrder: dedupeTabOrder([
+            ...reconciliationGroup.tabOrder,
+            ...restoredLegacyTabs.map((tab) => tab.id)
+          ])
+        })
+      : groups
   const liveTerminalIds = new Set(
     runtimeTerminalTabs.filter((tab) => !orphanTerminalIds.has(tab.id)).map((tab) => tab.id)
   )
@@ -82,26 +136,60 @@ export function projectWorktreeTabModelReconciliation(
     )
   }
 
-  const renderableTabs = relisted.tabs.filter(isRenderableTab)
+  const renderableTabs = reconciledUnifiedTabs.filter(isRenderableTab)
   // No filtering must preserve tab-array identity even if orphan/layout state changed.
-  const validTabs = renderableTabs.length === relisted.tabs.length ? relisted.tabs : renderableTabs
+  const validTabs =
+    renderableTabs.length === reconciledUnifiedTabs.length ? reconciledUnifiedTabs : renderableTabs
   const validTabIds = new Set(validTabs.map((tab) => tab.id))
-  const prunedGroups = dropStaleTabsFromGroups(relisted.groups, worktreeId, validTabIds)
+  const nextGroupsWithEmpty = reconciledGroups.map((group) => {
+    let slots: Set<string> | undefined
+    const tabOrder = group.tabOrder.filter(
+      (tabId) =>
+        validTabIds.has(tabId) ||
+        (slots ??= structuredLaunchSlotIds(worktreeId, group.id)).has(tabId)
+    )
+    const realOrder = tabOrder.filter((id) => validTabIds.has(id))
+    const activeTabId =
+      group.activeTabId && validTabIds.has(group.activeTabId)
+        ? group.activeTabId
+        : (realOrder[0] ?? null)
+    const tabOrderUnchanged =
+      tabOrder.length === group.tabOrder.length &&
+      tabOrder.every((tabId, index) => tabId === group.tabOrder[index])
+    const recentTabIds = sanitizeRecentTabIds(group.recentTabIds, realOrder)
+    const recentUnchanged =
+      recentTabIds.length === (group.recentTabIds ?? []).length &&
+      recentTabIds.every((id, index) => id === (group.recentTabIds ?? [])[index])
+    return tabOrderUnchanged && activeTabId === group.activeTabId && recentUnchanged
+      ? group
+      : { ...group, tabOrder, activeTabId, recentTabIds }
+  })
+  const prunedGroups =
+    validTabs.length > 0
+      ? nextGroupsWithEmpty.filter(
+          // Preserve intentional empty panes; only collapse groups emptied by stale-tab cleanup.
+          (group, index) =>
+            group.tabOrder.length > 0 || reconciledGroups[index].tabOrder.length === 0
+        )
+      : nextGroupsWithEmpty
   const groupsChanged =
     prunedGroups.length !== groups.length ||
     prunedGroups.some((group, index) => group !== groups[index])
   const nextGroups = groupsChanged ? prunedGroups : groups
-  const activeGroupStillExists = nextGroups.some((group) => group.id === storedActiveGroupId)
+  const currentActiveGroupId =
+    storedActiveGroupId ?? (ensuredGroup?.created ? ensuredGroup.group.id : undefined)
+  const activeGroupStillExists = nextGroups.some((group) => group.id === currentActiveGroupId)
   const nextActiveGroupId = activeGroupStillExists
-    ? storedActiveGroupId
+    ? currentActiveGroupId
     : (nextGroups.find((group) => group.activeTabId !== null)?.id ??
       nextGroups[0]?.id ??
-      storedActiveGroupId)
+      currentActiveGroupId)
   const tabsChanged = validTabs !== unifiedTabs
-  const activeGroupChanged = nextActiveGroupId !== storedActiveGroupId
+  const activeGroupChanged = nextActiveGroupId !== currentActiveGroupId
   const baseNextLayout =
-    storedLayout ??
-    (relisted.joinedGroupId ? { type: 'leaf', groupId: relisted.joinedGroupId } : undefined)
+    restoredLegacyTabs.length > 0 && reconciliationGroup
+      ? (storedLayout ?? { type: 'leaf', groupId: reconciliationGroup.id })
+      : storedLayout
   const validGroupIds = new Set(nextGroups.map((group) => group.id))
   const prunedNextLayout =
     baseNextLayout && validGroupIds.size > 0

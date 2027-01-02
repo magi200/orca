@@ -134,17 +134,9 @@ function formatInstall(
 }
 
 function formatUpdate(result: PluginCliUpdateOutcome): string {
-  if (result.status === 'updated') {
-    return formatInstall(result, 'Updated')
-  }
-  const line = `${result.pluginKey} ${result.version} is ${result.status}: ${result.reason}`
-  if (!result.approval) {
-    return line
-  }
-  // Older hosts omit it.
-  const copy = result.approvedCopy
-  const named = copy?.isDev ? `, for the development copy ${copy.version}` : ''
-  return `${line}\nApproval: ${approvalText(result.approval)}${named}.${copy?.enabled ? ' It is enabled.' : ''}`
+  return result.status === 'updated'
+    ? formatInstall(result, 'Updated')
+    : `${result.pluginKey} ${result.version} is ${result.status}: ${result.reason}${result.approval ? `\nApproval: ${approvalText(result.approval)}.` : ''}`
 }
 
 function formatFailedUpdates(failed: UpdateFailure[]): string[] {
@@ -215,7 +207,7 @@ export const PLUGIN_INSTALL_HANDLERS: Record<string, CommandHandler> = {
   },
   'plugin update': async (ctx) => {
     const all = ctx.flags.get('all') === true
-    if (all === (getPresentNonBlankStringFlag(ctx.flags, 'plugin') !== undefined)) {
+    if (all === (stringFlag(ctx, 'plugin') !== undefined)) {
       throw new RuntimeClientError('invalid_argument', 'Pass a plugin key or --all, not both.')
     }
     if (all) {

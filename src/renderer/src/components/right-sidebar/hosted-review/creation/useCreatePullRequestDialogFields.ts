@@ -1,4 +1,3 @@
-import { getRepoExecutionHostId } from '#shared/execution-host/execution-host'
 import { hostedReviewBaseNeedsExactRefSupport } from '#shared/source-control/hosted-review/hosted-review-refs'
 import { useGitHubImagePending } from '@/components/github/use-github-image-uploads'
 import { getWorkspaceJiraIssueKey, prefixJiraReviewTitle } from '#shared/jira/jira-review-title'
@@ -85,11 +84,8 @@ export function useCreatePullRequestDialogFields({
   const [generating, setGenerating] = useState(false)
   const [generateError, setGenerateError] = useState<string | null>(null)
   const hasExternalGeneration = Boolean(generation)
-  const repoHostId = repo ? getRepoExecutionHostId(repo) : null
   const currentEligibilityKey =
-    open && eligibility
-      ? `${repoHostId ?? ''}:${repoId}:${worktreeId ?? worktreePath}:${branch}`
-      : null
+    open && eligibility ? `${repoId}:${worktreeId ?? worktreePath}:${branch}` : null
   const initializedFromEligibility =
     currentEligibilityKey !== null && initializedEligibilityKey === currentEligibilityKey
   const jiraIssueKey =
@@ -226,7 +222,6 @@ export function useCreatePullRequestDialogFields({
   const repoDefaultBaseRef = useCreatePullRequestBaseRefDiscovery({
     open,
     repoId,
-    repoHostId,
     base,
     baseQuery,
     setBase,

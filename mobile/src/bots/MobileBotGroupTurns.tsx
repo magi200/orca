@@ -21,7 +21,7 @@ import { useMobileColors } from '../theme/use-mobile-color-scheme'
 import { groupStylesSheet } from './mobile-bot-group-styles'
 import { mobileBotAvatarSource } from './host-bot-row-facts'
 import { MobileNativeChatNoticeContext } from '../session/native-chat/transcript/notices/mobile-native-chat-notice-context'
-import { useMobileTuiAgentLabel } from '../agents/use-mobile-tui-agent-label'
+import { mobileTuiAgentLabel } from '../agents/mobile-tui-agents'
 import type { RpcClient } from '../transport/rpc/rpc-client-contract'
 import { MobileNativeChatBotIdentityContext } from '../session/native-chat/mobile-native-chat-bot-identity'
 import { MobileNativeChatTurnStatus } from '../session/native-chat/transcript/messages/MobileNativeChatTurnStatus'
@@ -36,7 +36,6 @@ import {
   nativeChatTurnFold,
   nativeChatTurnFoldRow
 } from '../../../src/shared/native-chat/transcript/folding/native-chat-turn-fold'
-import { isNativeChatTurnStopped } from '#shared/native-chat/transcript/turns/native-chat-turn-status'
 import { isAgentSessionReplyBoundary } from '../../../src/shared/agent-session/journal/agent-session-reply-boundary'
 import { isTaskListControlFrameMessage } from '../../../src/shared/native-chat/input/task-lists/native-chat-task-list-frames'
 import { createStructuredQuestionProjection } from '../../../src/shared/native-chat/transcript/messages/structured-agent-question-projection'
@@ -50,13 +49,6 @@ import {
   isBotGroupLimitRow
 } from '../../../src/shared/bots/groups/bot-group-limit-line'
 import { isQuietBotGroupWake } from '../../../src/shared/bots/groups/bot-group-quiet-wake'
-import { withLatestBotGroupReconnects } from '#shared/bots/groups/bot-group-reconnects'
-import {
-  botGroupRefusalParts,
-  botGroupTurnRefusal
-} from '#shared/bots/groups/bot-group-refused-turn'
-import { agentSessionFailureStatedByRow } from '#shared/agent-session/failures/agent-session-visible-failures'
-import { mobileAgentSessionWriteNoticeText } from '../session/native-chat/agent-session/agent-session-write-notice-copy'
 import type { MobileBotGroupSession } from './MobileBotGroupReader'
 import { MobileBotGroupLimitLine } from './MobileBotGroupLimitLine'
 import {
@@ -88,8 +80,9 @@ type MobileBotGroupTurnProps = {
   hostKey?: string
   visible?: boolean
   folderId?: string
-  session?: Pick<MobileBotGroupSession, 'groupTurnItems' | 'submissions' | 'startFailureFacts'> & {
-    queued: Pick<MobileBotGroupSession['queued'], 'holds' | 'cards'>
+  session?: {
+    groupTurnItems: MobileBotGroupSession['groupTurnItems']
+    queued: Pick<MobileBotGroupSession['queued'], 'holds'>
   }
   fontScale: number
   onStop: (botId: string) => void
@@ -103,27 +96,8 @@ export const MobileBotGroupTurn = memo(function MobileBotGroupTurn({
 }: MobileBotGroupTurnProps) {
   const readTurn = session?.groupTurnItems
   const display = useMemo(() => readBotGroupDisplayTurn(savedTurn, readTurn), [savedTurn, readTurn])
-  const { operationId } = display.turn
-  const queued = session?.queued.holds(operationId)
-  const refused = session
-    ? botGroupTurnRefusal(
-        operationId,
-        session.groupTurnItems.readOperation(operationId).submission,
-        session.queued
-      )
-    : null
-  return (
-    <MobileBotGroupTurnBody
-      {...props}
-      {...display}
-      queued={queued}
-      refused={refused}
-      refusalInComposer={
-        session !== undefined &&
-        agentSessionFailureStatedByRow(refused?.rejection, session.startFailureFacts)
-      }
-    />
-  )
+  const queued = session?.queued.holds(display.turn.operationId)
+  return <MobileBotGroupTurnBody {...props} {...display} queued={queued} />
 })
 
 // The journal index keeps an unchanged turn's rows stable while its session streams other replies.
@@ -140,8 +114,6 @@ const MobileBotGroupTurnBody = memo(function MobileBotGroupTurnBody({
   faces,
   jump,
   queued,
-  refused,
-  refusalInComposer,
   fontScale,
   onStop,
   onReply,
@@ -150,12 +122,7 @@ const MobileBotGroupTurnBody = memo(function MobileBotGroupTurnBody({
   visible = true,
   folderId
 }: Omit<MobileBotGroupTurnProps, 'turn' | 'session'> &
-  ReturnType<typeof readBotGroupDisplayTurn> & {
-    queued: boolean | undefined
-    refused: MobileBotGroupSession['submissions'][number] | null
-    /** The composer says why the bot could not start, so its turns only say they did not. */
-    refusalInComposer: boolean
-  }) {
+  ReturnType<typeof readBotGroupDisplayTurn> & { queued: boolean | undefined }) {
   const styles = useThemedStyles(groupStylesSheet)
   const messageStyles = useThemedStyles(stylesSheet)
   const colors = useMobileColors()
@@ -181,31 +148,17 @@ const MobileBotGroupTurnBody = memo(function MobileBotGroupTurnBody({
   )
   const lifecycle = items.find((item) => item.body.kind === 'turn')?.body
   const clock = lifecycle?.kind === 'turn' ? lifecycle : null
-  const header = deriveMobileBotGroupTurnHeader({
-    turn,
-    clock,
-    queued,
-    refused: refused !== null,
-    t
-  })
-  const { working, settled, notStarted } = header
-  const turnAgentName = useMobileTuiAgentLabel(turn.agent, hostKey)
-  const refusalText = turn.error
-    ? botCodedText(turn.error, turn.failure, t)
-    : refused && !refusalInComposer
-      ? mobileAgentSessionWriteNoticeText(botGroupRefusalParts(refused, turnAgentName), t)
-      : null
-  const stopped = isNativeChatTurnStopped(header.verdict)
+  const header = deriveMobileBotGroupTurnHeader({ turn, clock, queued, t })
+  const { working, settled } = header
   const limit = botGroupLimitTurn(items)
   const source = useMemo(() => ({ client, sessionId: turn.sessionId }), [client, turn.sessionId])
-  const rawMessages = useMemo(() => {
-    const shownItems = items.filter((item) => !isBotGroupLimitRow(item))
-    return withLatestBotGroupReconnects(
-      transcript.messages(shownItems),
-      shownItems,
-      turn.agent
-    ).filter((message) => message.role !== 'user')
-  }, [items, turn.agent])
+  const rawMessages = useMemo(
+    () =>
+      transcript
+        .messages(items.filter((item) => !isBotGroupLimitRow(item)))
+        .filter((message) => message.role !== 'user'),
+    [items]
+  )
   const fullContent = useMobileNativeChatMessageDetail(rawMessages, source)
   const messages = useMemo(
     () => foldMobileNativeChatMessages(fullContent.messages, turn.agent),
@@ -225,13 +178,8 @@ const MobileBotGroupTurnBody = memo(function MobileBotGroupTurnBody({
     [turn.operationId, turn.sessionId]
   )
   const notices = useMemo(
-    () => ({
-      hostName: null,
-      ...(turn.agent ? { agent: turn.agent } : {}),
-      agentName: turnAgentName,
-      view: 'group' as const
-    }),
-    [turn.agent, turnAgentName]
+    () => ({ hostName: null, agentName: mobileTuiAgentLabel(turn.agent), view: 'group' as const }),
+    [turn.agent]
   )
   const { avatar, avatarColor, avatarOutfit } = turn
   const identity = useMemo(
@@ -260,10 +208,9 @@ const MobileBotGroupTurnBody = memo(function MobileBotGroupTurnBody({
           nativeChatTurnFoldRow(message, turn.operationId, undefined, true)
         ),
         settledTurnKeys: new Set(settled ? [turn.operationId] : []),
-        stoppedTurnKeys: new Set(stopped ? [turn.operationId] : []),
         expandedTurnKeys: new Set(expanded ? [turn.operationId] : [])
       }),
-    [messages, turn.operationId, settled, stopped, expanded]
+    [messages, turn.operationId, settled, expanded]
   )
   // The saved reply and the answer a member asked for close what shows; the unfolded messages are the
   // journal, so prose that folding hid is not drawn again.
@@ -285,7 +232,6 @@ const MobileBotGroupTurnBody = memo(function MobileBotGroupTurnBody({
   const noReplyLabel = deriveMobileBotGroupTurnNoReply({
     turn,
     clock,
-    notStarted,
     shownCount: shown.length,
     t
   })
@@ -337,7 +283,7 @@ const MobileBotGroupTurnBody = memo(function MobileBotGroupTurnBody({
                 fontScale={fontScale}
                 onToggleExpanded={canExpand ? toggleExpanded : undefined}
                 trailing={
-                  !settled && !turn.revoked && !notStarted ? (
+                  !settled && !turn.revoked && !turn.error ? (
                     // The chat's Stop glyph, in the time line's 24pt box.
                     <Pressable
                       accessibilityRole="button"
@@ -358,7 +304,7 @@ const MobileBotGroupTurnBody = memo(function MobileBotGroupTurnBody({
                   ) : undefined
                 }
               />
-              {refusalText ? (
+              {turn.error ? (
                 <Text
                   style={[
                     styles.notice,
@@ -366,7 +312,7 @@ const MobileBotGroupTurnBody = memo(function MobileBotGroupTurnBody({
                     scaledType(typography.metaSize, fontScale, 4)
                   ]}
                 >
-                  {refusalText}
+                  {botCodedText(turn.error, turn.failure, t)}
                 </Text>
               ) : null}
               {noReplyLabel ? (
@@ -400,7 +346,7 @@ const MobileBotGroupTurnBody = memo(function MobileBotGroupTurnBody({
                   fontScale={fontScale}
                 />
               ) : null}
-              {!working && (settled || notStarted || shown.length > 0) ? (
+              {!working && (settled || turn.error || shown.length > 0) ? (
                 <View
                   style={[
                     messageStyles.meta,

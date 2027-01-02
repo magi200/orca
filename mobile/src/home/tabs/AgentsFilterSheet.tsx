@@ -30,7 +30,6 @@ import {
   SwitchRow
 } from '../../host-screen/workspace-options/workspace-option-rows'
 import { useMobileTranslation } from '../../i18n/use-mobile-translation'
-import { SettingsEmptyRow } from '../../settings/settings-screen-frame'
 import { spacing } from '../../theme/mobile-theme'
 import { homeComputerTitle } from '../workspaces/use-home-workspace-sections'
 
@@ -204,9 +203,6 @@ function ProjectChoices(props: {
   const { picked, onPick } = props
   const [query, setQuery] = useState('')
   const needle = toComposedSearchQuery(foldSearchText(query.trim()))
-  const shown = props.projects.filter(
-    ({ name }) => !needle.lower || includesComposedSearchText(foldSearchText(name), needle)
-  )
   const computerOf = new Map(props.hosts.map((host) => [host.id, homeComputerTitle(host)]))
   return (
     <>
@@ -231,27 +227,28 @@ function ProjectChoices(props: {
           checked={picked.length === 0}
           onPress={() => onPick([])}
         />
-        {shown.map((project) => {
-          const { key, name, hostId, server } = project
-          const detail = [hostId ? computerOf.get(hostId) : null, server].filter(Boolean)
-          const checked = picked.some((other) => other.key === key)
-          return (
-            <CheckRow
-              key={key}
-              label={name}
-              detail={detail.join(' · ') || undefined}
-              checked={checked}
-              onPress={() =>
-                onPick(checked ? picked.filter((other) => other.key !== key) : [...picked, project])
-              }
-            />
+        {props.projects
+          .filter(
+            ({ name }) => !needle.lower || includesComposedSearchText(foldSearchText(name), needle)
           )
-        })}
-        {needle.lower && shown.length === 0 ? (
-          <SettingsEmptyRow>
-            {t('bots.skills.noMatch', 'No projects match your search.')}
-          </SettingsEmptyRow>
-        ) : null}
+          .map((project) => {
+            const { key, name, hostId, server } = project
+            const detail = [hostId ? computerOf.get(hostId) : null, server].filter(Boolean)
+            const checked = picked.some((other) => other.key === key)
+            return (
+              <CheckRow
+                key={key}
+                label={name}
+                detail={detail.join(' · ') || undefined}
+                checked={checked}
+                onPress={() =>
+                  onPick(
+                    checked ? picked.filter((other) => other.key !== key) : [...picked, project]
+                  )
+                }
+              />
+            )
+          })}
       </ListGroup>
     </>
   )

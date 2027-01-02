@@ -98,7 +98,7 @@ export function recordLocalWorktreeListingForPruneGate(
   return true
 }
 
-function forgetLocalWorktreeMetadataPruneGate(repoId: string): void {
+export function forgetLocalWorktreeMetadataPruneGate(repoId: string): void {
   observedGenerationByRepo.delete(repoId)
   listingFingerprintByRepo.delete(repoId)
 }

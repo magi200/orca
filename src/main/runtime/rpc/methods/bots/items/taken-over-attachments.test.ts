@@ -150,7 +150,6 @@ beforeEach(async () => {
         },
         records: {
           list: () => [MAKER, FIXER],
-          enabled: () => true,
           assertEnabled: () => {},
           setHome: async () => MAKER,
           workChoices: () => BOT_WORK_CHOICE_DEFAULTS

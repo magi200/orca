@@ -76,8 +76,6 @@ export type WslMoveManifestExportRequest = {
   /** plan.repoIds: the exact scope. */
   repoIds: readonly string[]
   folderWorkspaceIds: readonly string[]
-  /** Groups the host already has; they stay out of the manifest. */
-  hostProjectGroupIds?: readonly string[]
   /** Slept panes' daemon history: their only copy of the scrollback. */
   daemonHistoryLeaf?: (tabId: string, leafId: string) => boolean
   /** Only for the exports of one check, never one that is journaled or sent. */
@@ -182,11 +180,7 @@ export function exportWslMoveManifest(
   }
   const catalog: OrcadMigrationCatalogPayload = {
     repositories: repos,
-    projectGroups: referencedGroups(
-      allGroups,
-      [...repos, ...folderWorkspaces],
-      new Set(request.hostProjectGroupIds)
-    ),
+    projectGroups: referencedGroups(allGroups, [...repos, ...folderWorkspaces]),
     folderWorkspaces
   }
   const source: OrcadMigrationLocalWslManifestSource = {
@@ -349,17 +343,16 @@ function pickLocalRows<T extends { id: string }>(
   return picked.map((row) => structuredClone(row))
 }
 
-/** Groups the moved rows sit in, with their ancestors, up to the first the host has; copied, so rows left here keep theirs. */
+/** Groups the moved rows sit in, with their ancestors; copied, so rows left here keep theirs. */
 function referencedGroups(
   groups: readonly ProjectGroup[],
-  rows: readonly (Pick<Repo, 'projectGroupId'> | Pick<FolderWorkspace, 'projectGroupId'>)[],
-  onHost: ReadonlySet<string>
+  rows: readonly (Pick<Repo, 'projectGroupId'> | Pick<FolderWorkspace, 'projectGroupId'>)[]
 ): ProjectGroup[] {
   const byId = new Map(groups.map((group) => [group.id, group]))
   const taken = new Set<string>()
   for (const row of rows) {
     let id: string | null | undefined = row.projectGroupId
-    while (id && !taken.has(id) && !onHost.has(id) && byId.has(id)) {
+    while (id && !taken.has(id) && byId.has(id)) {
       taken.add(id)
       id = byId.get(id)?.parentGroupId
     }

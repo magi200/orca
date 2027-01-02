@@ -1,5 +1,3 @@
-import { useContext } from 'react'
-import { ProviderDirectory } from '../account-provider'
 import type { CodexRateLimitAccountsState } from '#shared/agent-accounts/managed-account-types'
 import { getCodexAccountAuthWarning } from '#shared/agent-accounts/codex/codex-account-auth-warning'
 import { getObservedAccountUsage } from '#shared/agent-usage/rate-limits/account-usage-observations'
@@ -88,19 +86,13 @@ export function CodexSignInAgain({
   problem: AccountProblem
   model: AccountsPaneSectionModel
 }): React.JSX.Element {
-  const directory = useContext(ProviderDirectory)
   return (
     <SignInAgainButton
       identity={identity}
       problem={problem}
       pending={model.codexAction === `reauth:${account.id}`}
-      disabled={
-        model.codexAction !== 'idle' || !!model.codexLoginUrl || model.accountRuntimeUnavailable
-      }
-      onSignIn={() => {
-        directory?.reveal('accounts-codex')
-        reauthenticateCodexAccount(account, model)
-      }}
+      disabled={model.codexAction !== 'idle' || model.accountRuntimeUnavailable}
+      onSignIn={() => reauthenticateCodexAccount(account, model)}
     />
   )
 }

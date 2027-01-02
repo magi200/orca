@@ -3,15 +3,7 @@
 // depends on the macOS release. Pinned to the version Electron bundles, with Electron's options.
 import { spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
-import {
-  chmodSync,
-  existsSync,
-  mkdirSync,
-  mkdtempSync,
-  readFileSync,
-  rmSync,
-  writeFileSync
-} from 'node:fs'
+import { chmodSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { basename, dirname, join } from 'node:path'
 import { MACOS_DEPLOYMENT_TARGET } from '../posix/build-provider-exec.mjs'
@@ -47,26 +39,6 @@ function run(command, args) {
   return result.stdout
 }
 
-const sha256 = (data) => createHash('sha256').update(data).digest('hex')
-
-async function readPinnedArchive() {
-  const cacheDir = process.env.ORCA_SQLITE_ARCHIVE_DIR
-  const cached = cacheDir && join(cacheDir, basename(SQLITE_MACOS_PIN.url))
-  if (cached && existsSync(cached)) {
-    const archive = readFileSync(cached)
-    if (sha256(archive) === SQLITE_MACOS_PIN.sha256) {
-      console.log(`[build-sqlite-macos] Using the kept ${basename(cached)}`)
-      return archive
-    }
-  }
-  const archive = await downloadPinnedArchive()
-  if (cached) {
-    mkdirSync(cacheDir, { recursive: true })
-    writeFileSync(cached, archive)
-  }
-  return archive
-}
-
 async function downloadPinnedArchive() {
   let lastError
   for (let attempt = 1; attempt <= DOWNLOAD_ATTEMPTS; attempt += 1) {
@@ -76,7 +48,7 @@ async function downloadPinnedArchive() {
         throw new Error(`HTTP ${response.status} downloading ${SQLITE_MACOS_PIN.url}`)
       }
       const archive = Buffer.from(await response.arrayBuffer())
-      const actual = sha256(archive)
+      const actual = createHash('sha256').update(archive).digest('hex')
       if (actual !== SQLITE_MACOS_PIN.sha256) {
         throw new Error(
           `SQLite archive checksum mismatch: expected ${SQLITE_MACOS_PIN.sha256}, got ${actual}`
@@ -98,7 +70,7 @@ export async function buildSqliteMacos({ arch, output }) {
   const workDir = mkdtempSync(join(tmpdir(), 'orca-sqlite-macos-'))
   try {
     const archive = join(workDir, 'sqlite.zip')
-    writeFileSync(archive, await readPinnedArchive())
+    writeFileSync(archive, await downloadPinnedArchive())
     run('unzip', ['-q', archive, '-d', workDir])
     mkdirSync(dirname(output), { recursive: true })
     const machoArch = arch === 'x64' ? 'x86_64' : 'arm64'

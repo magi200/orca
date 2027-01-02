@@ -55,7 +55,12 @@ async function hasGitEntry(hostDirPath: string): Promise<boolean> {
   )
 }
 
-type PreflightInput = {
+/**
+ * Validate path safety (including WSL host-path aliasing) and refuse before mutation if any
+ * checkpoint file path is currently occupied by a directory holding files that were ignored at the
+ * checkpoint or are now, nested repos, or LFS files.
+ */
+export async function preflightRestoreTargets(input: {
   target: CheckpointGitTarget
   topLevel: string
   relPaths: readonly string[]
@@ -69,12 +74,8 @@ type PreflightInput = {
   gitInfoExcludePath?: string | null
   extraPolicyFiles?: readonly string[]
   findOlderFiles?: FindOlderFiles
-}
-
-/** Finds checkpoint file paths that a folder now occupies, and those a file may block further up. */
-async function findObstructedPaths(
-  input: PreflightInput
-): Promise<{ collidingDirs: CollidingDirectory[]; possiblyBlockedPaths: string[] }> {
+}): Promise<Map<string, ApprovedDirectorySnapshot>> {
+  const approvedDirs = new Map<string, ApprovedDirectorySnapshot>()
   const collidingDirs: CollidingDirectory[] = []
   const possiblyBlockedPaths: string[] = []
   const seen = new Set<string>()
@@ -128,31 +129,22 @@ async function findObstructedPaths(
       })
     }
   }
-  return { collidingDirs, possiblyBlockedPaths }
-}
-
-function listLfsPaths(
-  input: PreflightInput,
-  target: CheckpointGitTarget,
-  paths: readonly string[]
-): Promise<Set<string>> {
-  return listUnionLfsFilteredPaths({
-    target,
-    paths,
-    lfsFilters: input.lfsFilters,
-    env: input.scratchEnv,
-    liveAttrsEnv: input.liveAttrsEnv,
-    liveAttrsGitArgs: input.liveAttrsGitArgs,
-    syncLiveAttributes: input.syncLiveAttributes
-  })
-}
-
-/** Refuses when a file standing where the checkpoint needs a folder could not be brought back. */
-async function refuseUnrecoverableBlockingFiles(
-  input: PreflightInput,
-  topTarget: CheckpointGitTarget,
-  possiblyBlockedPaths: readonly string[]
-): Promise<void> {
+  const topTarget: CheckpointGitTarget = {
+    ...input.target,
+    cwd: input.topLevel,
+    ...(input.wslDistro ? { wslDistro: input.wslDistro } : {})
+  }
+  const checkLfs = (paths: readonly string[]) =>
+    listUnionLfsFilteredPaths({
+      target: topTarget,
+      paths,
+      lfsFilters: input.lfsFilters,
+      env: input.scratchEnv,
+      liveAttrsEnv: input.liveAttrsEnv,
+      liveAttrsGitArgs: input.liveAttrsGitArgs,
+      syncLiveAttributes: input.syncLiveAttributes
+    })
+  // Look up ancestors after the snapshot loop so the refusal sees their current kinds.
   const findBlockingAncestor = createBlockingAncestorFinder(
     input.topLevel,
     input.wslDistro,
@@ -172,7 +164,7 @@ async function refuseUnrecoverableBlockingFiles(
       input.findOlderFiles
     )
     if (input.lfsFilters.length > 0 && deletableAncestors.length > 0) {
-      const firstLfsAnc = [...(await listLfsPaths(input, topTarget, deletableAncestors))][0]
+      const firstLfsAnc = [...(await checkLfs(deletableAncestors))][0]
       if (firstLfsAnc) {
         throw new Error(
           `Cannot restore checkpoint: Git LFS file "${firstLfsAnc}" blocks a checkpoint directory and would be permanently deleted.`
@@ -180,14 +172,9 @@ async function refuseUnrecoverableBlockingFiles(
       }
     }
   }
-}
-
-/** Refuses when a folder in the way holds anything the restore could not bring back. */
-async function refuseUnrecoverableDirectories(
-  input: PreflightInput,
-  topTarget: CheckpointGitTarget,
-  collidingDirs: readonly CollidingDirectory[]
-): Promise<void> {
+  if (collidingDirs.length === 0) {
+    return approvedDirs
+  }
   for (const dir of collidingDirs) {
     if (await hasGitEntry(dir.hostPath)) {
       throw new Error(
@@ -244,7 +231,7 @@ async function refuseUnrecoverableDirectories(
       )
     }
     if (untrackedEntries.length > 0 && input.lfsFilters.length > 0) {
-      const firstLfs = [...(await listLfsPaths(input, topTarget, untrackedEntries))][0]
+      const firstLfs = [...(await checkLfs(untrackedEntries))][0]
       if (firstLfs) {
         const owner = findOwnerDirectory(collidingDirs, firstLfs)
         throw new Error(
@@ -253,14 +240,6 @@ async function refuseUnrecoverableDirectories(
       }
     }
   }
-}
-
-/** Approves the folders for removal, as long as none changed since the first look. */
-async function approveUnchangedDirectories(
-  input: PreflightInput,
-  collidingDirs: readonly CollidingDirectory[]
-): Promise<Map<string, ApprovedDirectorySnapshot>> {
-  const approvedDirs = new Map<string, ApprovedDirectorySnapshot>()
   for (const dir of collidingDirs) {
     const [afterSnapshot, afterPolicy] = await Promise.all([
       snapshotDirectoryTree(dir.hostPath),
@@ -290,28 +269,6 @@ async function approveUnchangedDirectories(
     })
   }
   return approvedDirs
-}
-
-/**
- * Validate path safety (including WSL host-path aliasing) and refuse before mutation if any
- * checkpoint file path is currently occupied by a directory holding files that were ignored at the
- * checkpoint or are now, nested repos, or LFS files.
- */
-export async function preflightRestoreTargets(
-  input: PreflightInput
-): Promise<Map<string, ApprovedDirectorySnapshot>> {
-  const { collidingDirs, possiblyBlockedPaths } = await findObstructedPaths(input)
-  const topTarget: CheckpointGitTarget = {
-    ...input.target,
-    cwd: input.topLevel,
-    ...(input.wslDistro ? { wslDistro: input.wslDistro } : {})
-  }
-  // Look up ancestors after the snapshot loop so the refusal sees their current kinds.
-  await refuseUnrecoverableBlockingFiles(input, topTarget, possiblyBlockedPaths)
-  if (collidingDirs.length > 0) {
-    await refuseUnrecoverableDirectories(input, topTarget, collidingDirs)
-  }
-  return approveUnchangedDirectories(input, collidingDirs)
 }
 
 /** Preflight every expected submodule checkpoint ref and WSL path safety before mutating any parent files. */

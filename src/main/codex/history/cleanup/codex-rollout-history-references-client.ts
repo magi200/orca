@@ -163,10 +163,9 @@ export function createCodexRolloutHistoryReferencesClient(
   }
 
   return {
-    scan: async (homes, imported = []) => {
+    scan: async (homes) => {
       signal.throwIfAborted()
-      const roots = [...homes, ...imported]
-      const key = roots.join('\0')
+      const key = homes.join('\0')
       const cached = scannedHomes.get(key)
       if (cached !== undefined) {
         if (cached.absentRoots.length === 0 || !(await anyRootAppeared(cached.absentRoots))) {
@@ -174,13 +173,13 @@ export function createCodexRolloutHistoryReferencesClient(
         }
         scannedHomes.delete(key)
       }
-      const absentBefore = await findAbsentRoots(roots)
+      const absentBefore = await findAbsentRoots(homes)
       cachedReasons = null
-      let complete = (await call({ op: 'scan', homes, imported })) === true
-      const absentAfter = await findAbsentRoots(roots)
+      let complete = (await call({ op: 'scan', homes })) === true
+      const absentAfter = await findAbsentRoots(homes)
       // If a root was absent before scan and appeared during scan, re-scan once so the worker walks it.
       if (absentBefore.some((root) => !absentAfter.includes(root))) {
-        complete = (await call({ op: 'scan', homes, imported })) === true && complete
+        complete = (await call({ op: 'scan', homes })) === true && complete
       }
       scannedHomes.set(key, { complete, absentRoots: absentAfter })
       return complete

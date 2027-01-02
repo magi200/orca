@@ -5,17 +5,15 @@ import process from 'node:process'
 import { pathToFileURL } from 'node:url'
 import {
   createFileCache,
+  DESIGN_SYSTEM_CONFIG,
+  REACT_DOCTOR_CONFIG,
   readCachedBuffer,
-  readCachedLines
+  readCachedLines,
+  selectDesignSystemFiles,
+  selectReactDoctorFiles
 } from './changed-code-quality-scan-files.mjs'
-import {
-  isVendoredSource,
-  VENDORED_SOURCE_PREFIXES
-} from '../../static-analysis/repository-layout/vendored-source.mjs'
-import {
-  AST_GREP_SCAN_PATHS,
-  scanAddedLineRules
-} from '../../static-analysis/structural-scan/ast-grep-scan.mjs'
+import { VENDORED_SOURCE_PREFIXES } from '../../static-analysis/repository-layout/vendored-source.mjs'
+import { scanAddedLineRules } from '../../static-analysis/structural-scan/ast-grep-scan.mjs'
 import {
   isRegularFile,
   listChangedFiles,
@@ -30,12 +28,11 @@ import { typeAwareScanGroups } from '../../static-analysis/type-aware-lint/narro
 import { createExistingTypeAssertionMatcher } from '../../static-analysis/type-assertion-budget/existing-type-assertions.mjs'
 import { scanClassChainGrowth } from './class-chain-growth.mjs'
 import { isCodeQualityInput, LINTABLE, MODEL_LIST } from './code-quality-inputs.mjs'
-import { ADDED_LINES_ONLY, EMPTY_BLOCK_CODE, OXLINT_SCANS } from './changed-code-quality-scans.mjs'
 import { scanFunctionGrowth } from './function-growth.mjs'
 import { ENFORCED_FROM, isGrowthEnforced } from './growth-rule-scope.mjs'
-import { isMovedEmptyBlock, normalizeSourceLine } from './moved-source-lines.mjs'
 import { scanUpwardImportGrowth } from './upward-import-growth.mjs'
 import {
+  JS_PLUGINS_CONFIG,
   JS_PLUGIN_DISABLE_PATTERN,
   SECONDARY_SCAN_DISABLE_PATTERN
 } from './secondary-scan-directive-pattern.mjs'
@@ -53,13 +50,45 @@ const CASTING_SUPPRESSION_FORM = `// oxlint-disable-next-line ${CASTING_RULE} --
 const CASTING_HINT = `Use a type annotation, \`satisfies\`, or a type guard instead (\`as const\` is allowed). If a cast is unavoidable, put \`${CASTING_SUPPRESSION_FORM}\` on the line above it.`
 const SIDE_EFFECT_IMPORTS_CONFIG = 'config/oxlint-side-effect-imports.json'
 const DIAGNOSTIC_HINTS = {
-  [EMPTY_BLOCK_CODE]: '(say in a short comment inside the block why it is empty).',
   'typescript(consistent-type-assertions)': CASTING_HINT,
   'import(no-unassigned-import)': `or deleted, because this line uses nothing from it. If loading it does something, add it to "allow" in ${SIDE_EFFECT_IMPORTS_CONFIG} instead.`
 }
 const REACT_DOCTOR_DISABLE_PATTERN =
   /^\s*\/[/*]\s*(?:oxlint|eslint)-disable(?:-next-line|-line)?\s+react-doctor\/[\w-]+(?:\s*,\s*react-doctor\/[\w-]+)*\s*(?:--(?:(?!\*\/).)*)?(?:\*\/)?\s*$/
 const EXPLICIT_DISABLE_RULE_PATTERN = /(?:-disable(?:-next-line|-line)?\s+|^)[\w-]+(?:\/[\w-]+)?/
+
+export const OXLINT_SCANS = [
+  {
+    // Leave config discovery enabled so mobile’s nested config can disable root rules.
+    label: 'code quality',
+    args: ['--report-unused-disable-directives-severity', 'warn']
+  },
+  {
+    // Keep JS plugins in gates: transferring every AST to Node slows the default native scan.
+    label: 'JS plugins',
+    args: ['--config', JS_PLUGINS_CONFIG]
+  },
+  {
+    // CI audits before mobile install, when its cycles are invisible.
+    label: 'casts, imports and focused plugins',
+    args: ['--config', 'config/oxlint-changed-plugins.json', '--allow', 'import/no-cycle']
+  },
+  {
+    label: 'type-aware code quality',
+    args: ['--type-aware', '--config', 'config/oxlint-code-quality-type-aware.json']
+  },
+  {
+    label: 'React Doctor',
+    selectFiles: selectReactDoctorFiles,
+    args: ['--config', REACT_DOCTOR_CONFIG, '--report-unused-disable-directives-severity', 'warn']
+  },
+  {
+    // The design-system config enables rules only for non-test renderer TSX files.
+    label: 'design system',
+    selectFiles: selectDesignSystemFiles,
+    args: ['--config', DESIGN_SYSTEM_CONFIG]
+  }
+]
 
 const SUPPRESSED_REACT_DOCTOR_DIAGNOSTICS = new Map([
   [
@@ -229,6 +258,10 @@ function diagnosticLineRange(root, filename, span, fileCache) {
 }
 
 // Split files mark moved code added; exempt diagnostic blocks already verbatim/contiguous in touched base files to avoid demanding unrelated edits.
+function normalizeSourceLine(line) {
+  return line.replace(/\s+/g, ' ').trim()
+}
+
 export function isMovedCode(highlightedLines, baseBlocks) {
   return createMovedCodeMatcher(baseBlocks)(highlightedLines)
 }
@@ -275,14 +308,14 @@ function matchMovedCode(highlightedLines, baseBlocks, normalizedBlocks) {
   })
 }
 
-function diagnosticHighlightedLines(root, filename, span, fileCache, linesAbove = 0) {
+function diagnosticHighlightedLines(root, filename, span, fileCache) {
   const absolutePath = path.isAbsolute(filename) ? filename : path.join(root, filename)
   const source = readCachedLines(absolutePath, fileCache)
   const range = diagnosticLineRange(root, filename, span, fileCache)
   if (range === null) {
     return []
   }
-  return source.slice(Math.max(0, range.start - 1 - linesAbove), range.end)
+  return source.slice(range.start - 1, range.end)
 }
 
 export function diagnosticTouchesAddedLines(
@@ -319,10 +352,8 @@ export function diagnosticTouchesAddedLines(
         }
       }
     }
-    const isEmptyBlock = diagnostic.code === EMPTY_BLOCK_CODE
-    const linesAbove = isEmptyBlock ? 1 : 0
-    return !(isEmptyBlock ? isMovedEmptyBlock : movedCodeMatcher)(
-      diagnosticHighlightedLines(root, diagnostic.filename, label.span, fileCache, linesAbove),
+    return !movedCodeMatcher(
+      diagnosticHighlightedLines(root, diagnostic.filename, label.span, fileCache),
       baseBlocks
     )
   })
@@ -432,19 +463,6 @@ function isSuppressedDiagnostic(diagnostic, root) {
 }
 
 function runOxlintScan(root, scan, files, cwd = root, env = process.env) {
-  const batches = groupByPathLength(files.map((file) => ({ paths: [file] })))
-  // Only where the command line needs it: every run loads the type-aware program again.
-  if (process.platform === 'win32' && batches.length > 1) {
-    return batches.flatMap((batch) =>
-      runOxlintScan(
-        root,
-        scan,
-        batch.flatMap(({ paths }) => paths),
-        cwd,
-        env
-      )
-    )
-  }
   const { command, prefixArgs } = resolveOxlintInvocation(root)
   const result = spawnSync(
     command,
@@ -463,19 +481,9 @@ function runOxlintScan(root, scan, files, cwd = root, env = process.env) {
 
 /** ast-grep matches as Oxlint-shaped diagnostics. */
 export function runAstGrepScan(root, files) {
-  const batches = groupByPathLength(files.map((file) => ({ paths: [file] })))
-  const matches = batches.flatMap((batch) =>
-    scanAddedLineRules(
-      root,
-      batch.flatMap(({ paths }) => paths)
-    )
-  )
-  return matches.map((match) => ({
+  return scanAddedLineRules(root, files).map((match) => ({
     filename: match.file,
     code: `ast-grep(${match.ruleId})`,
-    // CI allows no match of the other rules in these folders.
-    wholeFile:
-      match.severity !== 'hint' && AST_GREP_SCAN_PATHS.includes(match.file.split(/[\\/]/, 1)[0]),
     message: match.message,
     labels: [
       {
@@ -545,6 +553,14 @@ export function main(
   const listOrSource = readChangedSources(root, comparisonBase, isCodeQualityInput, changedFiles)
   const changes = listOrSource.filter(({ file, basePath }) => (file ?? basePath) !== MODEL_LIST)
   let failures = modelListDateFailures(listOrSource.find(({ file }) => file === MODEL_LIST))
+  if (files.length === 0) {
+    // A pure move adds no line, yet it can put an unchanged import on the wrong side of a layer.
+    failures += reportGrowth(root, comparisonBase, scanUpwardImportGrowth(changes), changes.length)
+    console.log(
+      `Changed-code quality gate: no added JavaScript or TypeScript lines since ${comparisonBase.slice(0, 12)}.`
+    )
+    return failures > 0 ? 1 : 0
+  }
 
   // Includes deletions and rename sources; split code may no longer exist under current paths.
   const baseSources = changes.flatMap(({ basePath, baseSource }) =>
@@ -560,12 +576,8 @@ export function main(
     changes.flatMap(({ file, source }) => (file && source !== null ? [[file, source]] : []))
   )
 
-  const ownFiles = [...sourceByFile.keys()].filter((file) => !isVendoredSource(file))
-
   for (const scan of OXLINT_SCANS) {
-    const wholeFiles = ownFiles.filter((file) => scan.wholeFileIn?.test(file))
-    const candidates = [...new Set([...files, ...wholeFiles])]
-    const scanFiles = scan.selectFiles?.(candidates, { root, sourceByFile }) ?? candidates
+    const scanFiles = scan.selectFiles ? scan.selectFiles(files, { root, sourceByFile }) : files
     if (scanFiles.length === 0) {
       continue
     }
@@ -578,42 +590,38 @@ export function main(
         !isSuppressedDiagnostic(diagnostic, root) &&
         !isCastingDirectiveUnusedWarning(diagnostic, root, fileCache) &&
         !isUnloadedPluginDirectiveUnusedWarning(diagnostic, root, scan.label, fileCache) &&
-        ((wholeFiles.includes(normalizedDiagnosticPath(root, diagnostic.filename)) &&
-          !ADDED_LINES_ONLY.has(diagnostic.code)) ||
-          diagnosticTouchesAddedLines(
-            diagnostic,
-            rangesByFile,
-            root,
-            baseBlocks,
-            movedCodeMatcher,
-            existingAssertionMatcher,
-            fileCache
-          ))
+        diagnosticTouchesAddedLines(
+          diagnostic,
+          rangesByFile,
+          root,
+          baseBlocks,
+          movedCodeMatcher,
+          existingAssertionMatcher,
+          fileCache
+        )
     )
     for (const diagnostic of diagnostics) {
       printDiagnostic(diagnostic, root)
     }
     failures += diagnostics.length
     console.log(
-      `${scan.label}: ${diagnostics.length} finding(s) across ${scanFiles.length} changed file(s).`
+      `${scan.label}: ${diagnostics.length} new finding(s) across ${files.length} changed file(s).`
     )
   }
 
   // Lazy, so one scan that throws cannot hide what an earlier one found.
   const otherScans = {
     'ast-grep': () =>
-      runAstGrepScan(root, ownFiles).filter(
-        (diagnostic) =>
-          diagnostic.wholeFile ||
-          diagnosticTouchesAddedLines(
-            diagnostic,
-            rangesByFile,
-            root,
-            baseBlocks,
-            movedCodeMatcher,
-            undefined,
-            fileCache
-          )
+      runAstGrepScan(root, files).filter((diagnostic) =>
+        diagnosticTouchesAddedLines(
+          diagnostic,
+          rangesByFile,
+          root,
+          baseBlocks,
+          movedCodeMatcher,
+          undefined,
+          fileCache
+        )
       ),
     'casting SAFETY: rationale': () =>
       findCastingDirectivesMissingSafety(root, rangesByFile, fileCache)
@@ -625,17 +633,8 @@ export function main(
     }
     failures += diagnostics.length
     console.log(
-      `${label}: ${diagnostics.length} finding(s) across ${ownFiles.length} changed file(s).`
+      `${label}: ${diagnostics.length} new finding(s) across ${files.length} changed file(s).`
     )
-  }
-
-  if (files.length === 0) {
-    // A pure move adds no line, yet it can put an unchanged import on the wrong side of a layer.
-    failures += reportGrowth(root, comparisonBase, scanUpwardImportGrowth(changes), changes.length)
-    console.log(
-      `Changed-code quality gate: no added JavaScript or TypeScript lines since ${comparisonBase.slice(0, 12)}.`
-    )
-    return failures > 0 ? 1 : 0
   }
 
   const growth = [

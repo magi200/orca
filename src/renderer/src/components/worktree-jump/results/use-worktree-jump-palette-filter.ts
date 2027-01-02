@@ -1,17 +1,13 @@
 import { useMemo } from 'react'
-import { useShallow } from '@/store/shallow'
 import { getProjectGroupingSettings } from '../../../../../shared/project/grouping/project-grouping-settings'
 import { buildSidebarHostOptions } from '@/components/sidebar/worktree-list/controls/sidebar-host-options'
 import { getProjectGroupExecutionHostIdForRows } from '../../../../../shared/sidebar-list/hosts/host-filtering'
 import {
   buildPaletteFilterModel,
-  buildPaletteProjectCatalog,
-  listedPaletteRepos,
   buildPaletteSettingsFilterIndex
 } from '@/components/cmd-j/palette-filter-options'
 import {
   buildPaletteFilterPredicate,
-  resolvePaletteSelection,
   buildPaletteSettingsFilterPredicate,
   expandPaletteFilterHostIds,
   isPaletteFilterActive
@@ -49,8 +45,9 @@ export function useWorktreeJumpPaletteFilter({
   projects,
   projectHostSetups,
   projectGroups,
-  filterSelection
+  filterSelection: filter
 }: WorktreeJumpPaletteFilterInput) {
+  const repoMap = useMemo(() => new Map(repos.map((repo) => [repo.id, repo])), [repos])
   const repoByHostIdentity = useMemo(
     () => new Map(repos.map((repo) => [getRepoHostIdentity(repo), repo])),
     [repos]
@@ -86,32 +83,28 @@ export function useWorktreeJumpPaletteFilter({
   const canCreateWorktree = repos.length > 0
   const defaultHostId = useMemo(() => getSettingsFocusedExecutionHostId(settings), [settings])
   const groupingSettings = getProjectGroupingSettings(settings)
-  const listed = listedPaletteRepos(repos)
-  const catalog = useMemo(
-    () =>
-      buildPaletteProjectCatalog(repos, listed, { projects, projectHostSetups, groupingSettings }),
-    [repos, projects, projectHostSetups, groupingSettings, listed]
-  )
-  const picker = useMemo(
-    () => resolvePaletteSelection(filterSelection, catalog),
-    [catalog, filterSelection]
-  )
   const filterModel = useMemo(
     () =>
       buildPaletteFilterModel({
         repos,
         worktrees: workspaces,
         hostOptions,
-        catalog,
+        projects,
+        projectHostSetups,
         projectGroups,
+        groupingSettings,
         defaultHostId
       }),
-    [repos, workspaces, hostOptions, catalog, projectGroups, defaultHostId]
-  )
-  const repoIds = useShallow((ids: readonly string[] | null) => ids)(picker.repoIds)
-  const filter = useMemo(
-    () => ({ hostIds: filterSelection.hostIds, repoIds }),
-    [filterSelection.hostIds, repoIds]
+    [
+      workspaces,
+      defaultHostId,
+      hostOptions,
+      projectHostSetups,
+      projectGroups,
+      groupingSettings,
+      projects,
+      repos
+    ]
   )
   const filterActive = isPaletteFilterActive(filter)
   const hostFilterActive = filter.hostIds.length > 0
@@ -152,13 +145,12 @@ export function useWorktreeJumpPaletteFilter({
   )
 
   return {
-    repoMap: catalog.repoById,
+    repoMap,
     repoByHostIdentity,
     hostOptions,
     canCreateWorktree,
     defaultHostId,
     filterModel,
-    picker,
     filter,
     filterActive,
     hostFilterActive,

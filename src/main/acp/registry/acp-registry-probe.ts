@@ -10,7 +10,6 @@ import type {
   AcpRegistryProbeAuthMethod,
   AcpRegistryProbeResult
 } from '#shared/acp/acp-registry-types'
-import { createPausableDeadline } from '../../provider-process/provider-child'
 import { resolveStructuredAgentCommandAsync } from '../../native-chat/agent-launch/structured-agent-command-resolution'
 import { GENERIC_ACP_DIALECT } from '../acp-dialects/acp-dialect'
 import type { AuthMethod, SessionNotification } from '../generated/acp-protocol.generated'
@@ -133,11 +132,8 @@ export async function probeCustomAcpAgent(input: {
   signal?: AbortSignal
 }): Promise<AcpRegistryProbeResult> {
   const tempDir = await mkdtemp(join(tmpdir(), 'orca-acp-probe-'))
-  const deadline = createPausableDeadline(
-    PROBE_TIMEOUT_MS,
-    () => new Error('The operation was aborted due to timeout')
-  )
-  const signal = input.signal ? AbortSignal.any([input.signal, deadline.signal]) : deadline.signal
+  const timeout = AbortSignal.timeout(PROBE_TIMEOUT_MS)
+  const signal = input.signal ? AbortSignal.any([input.signal, timeout]) : timeout
   const options = new AcpStructuredOptions(GENERIC_ACP_DIALECT)
   let resolveDelayedModels: (() => void) | null = null
   let sessionStarted = false
@@ -218,18 +214,12 @@ export async function probeCustomAcpAgent(input: {
       }
     })
 
-    deadline.hold(activeConnection)
     const onAbort = (): void => {
       void activeConnection.close().catch(() => undefined)
     }
-    if (signal.aborted) {
-      onAbort()
-    } else {
-      signal.addEventListener('abort', onAbort, { once: true })
-    }
+    signal.addEventListener('abort', onAbort, { once: true })
 
     try {
-      signal.throwIfAborted()
       const initialized = await activeConnection.initialize()
       const authMethods = normalizeAcpProbeAuthMethods(initialized.authMethods, {
         command: input.command,
@@ -318,7 +308,6 @@ export async function probeCustomAcpAgent(input: {
       error: errorMessage(error)
     }
   } finally {
-    deadline.dispose()
     const active = connection
     if (active && sessionStarted && sessionId && canDelete) {
       await Promise.race([

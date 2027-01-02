@@ -11,7 +11,6 @@ import {
   type BotRequestCardReading
 } from '#shared/bots/requests/bot-request-card'
 import type { OrchestrationDb } from '../../../../orchestration/db/orchestration-db'
-import { botRequestNoticePayload } from '../../../../orchestration/db/bot-requests/bot-request-outcomes'
 import { clientAskReplies } from '../../../../orchestration/federation/client-asks/client-ask-replies'
 import { OrchestrationError } from '../../../../orchestration/orchestration-error'
 import { sliceAtCodeUnitLimit } from '#shared/text/surrogate-safe-text-slice'
@@ -88,7 +87,7 @@ export function readClientAskOutcome(
   db: OrchestrationDb,
   messageId: string
 ): BotRequestCardReading {
-  const { question, delivered, replies } = clientAskReplies(db, messageId)
+  const { question, replies } = clientAskReplies(db, messageId)
   const mailIds = replies.map((reply) => reply.id)
   const named = replies.findLast((reply) => isBotAnswer(reply, messageId))
   const botName = named ? answerSenderName(named.payload) : null
@@ -97,7 +96,6 @@ export function readClientAskOutcome(
     answer: answer ?? null,
     mailIds,
     chatId: null,
-    ...(delivered ? { delivered } : {}),
     ...(botName ? { botName } : {})
   })
   const declined = replies.find((reply) => reply.id === `${messageId}_declined`)
@@ -111,11 +109,9 @@ export function readClientAskOutcome(
   // The newest answer: a result can follow the acceptance.
   const answer = question
     ? replies.findLast((reply) => isBotAnswer(reply, messageId))
-    : replies.findLast((reply) => reply.payload !== botRequestNoticePayload(messageId))
+    : replies.at(-1)
   if (answer) {
     return reading('answered', answer.body)
   }
-  return (question ? !question.open : replies.length > 0)
-    ? reading('unanswered', replies.at(-1)?.body)
-    : reading(null)
+  return question && !question.open ? reading('unanswered', replies.at(-1)?.body) : reading(null)
 }

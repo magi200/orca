@@ -90,8 +90,6 @@ export type PhoneAccessGrant = {
   /** What the connector goes by there, e.g. Feishu for a Lark app of that region. */
   service?: string
   connector: BotAccessConnector
-  /** The account the bot works as on GitHub, where its host says. */
-  gitHubAs?: string | null
   workspace: string | null
   /** A person already on the list, or a teammate, can approve too. */
   invited?: boolean
@@ -143,7 +141,7 @@ export function accessDecisionCopy(
   const scope = botAccessScope(grant.people)
   const { tone, rows } = botAccessConfirm({
     permission: botStartingPermission(bot, null),
-    connector: grant.gitHubAs === null ? null : grant.connector,
+    connector: grant.connector,
     // Unknown counts, as on the desktop: the phone can't read which Google areas are on.
     google: bot.google === true
   })
@@ -194,10 +192,7 @@ export function accessDecisionCopy(
           return {
             kind: row.kind,
             connector: row.connector,
-            text:
-              row.connector === 'github' && grant.gitHubAs
-                ? mobileBotAccessCopy(t, 'reachGitHubAs', { account: grant.gitHubAs })
-                : mobileBotAccessCopy(t, CONNECTOR_CONFIRM_COPY[row.connector], { name: bot.name })
+            text: mobileBotAccessCopy(t, CONNECTOR_CONFIRM_COPY[row.connector], { name: bot.name })
           }
       }
     })

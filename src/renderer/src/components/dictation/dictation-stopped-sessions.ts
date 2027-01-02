@@ -3,7 +3,7 @@ type RefLike<T> = { current: T }
 const STOPPED_SESSION_WAIT_MS = 1000
 const MAX_EARLY_STOPPED_SESSION_IDS = 16
 
-function recordStoppedSession(
+export function recordStoppedSession(
   sessionId: string,
   stoppedSessionIdsRef: RefLike<Set<string>>,
   stoppedResolversRef: RefLike<Map<string, () => void>>
@@ -27,7 +27,7 @@ function recordStoppedSession(
   }
 }
 
-function waitForStoppedSession(
+export function waitForStoppedSession(
   sessionId: string,
   stoppedSessionIdsRef: RefLike<Set<string>>,
   stoppedResolversRef: RefLike<Map<string, () => void>>
@@ -48,7 +48,7 @@ function waitForStoppedSession(
   })
 }
 
-type DictationStoppedSessions = {
+export type DictationStoppedSessions = {
   record: (sessionId: string) => void
   cancel: (sessionId: string) => Promise<void>
   /** True only when the session's stopped event arrives before the timeout. */

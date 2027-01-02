@@ -1,4 +1,3 @@
-import { JOURNAL_CHAT_NEEDS_CONVERSION_MESSAGE } from '../journal-sql-failure'
 import type { JournalSqlReaderPool } from '../journal-sql-reader-pool'
 
 type Chat = { sessionId: string; openedAt: number | null }
@@ -20,7 +19,7 @@ export class JournalTurnOverlapBatch {
     }
     const ran = (await batch.result)[index]
     if (ran === null || ran === undefined) {
-      throw new Error(JOURNAL_CHAT_NEEDS_CONVERSION_MESSAGE)
+      throw new Error('chat needs conversion before reading')
     }
     return { kind: 'turn-ran-since' as const, ran }
   }

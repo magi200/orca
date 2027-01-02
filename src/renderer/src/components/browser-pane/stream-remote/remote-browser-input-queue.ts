@@ -16,17 +16,15 @@ type LatestLane = {
 export class RemoteBrowserInputQueue {
   private tail: Promise<unknown> = Promise.resolve()
   private readonly lanes = new Set<LatestLane>()
-  private unanswered = new Set<Promise<void>>()
 
   enqueue(operation: () => Promise<void>): Promise<void> {
     this.sealLanes(null)
-    return this.append(undefined, operation)
+    return this.append(operation)
   }
 
   /** Abandons queued work after a stream reset; operations already running finish on their own. */
   reset(): void {
     this.tail = Promise.resolve()
-    this.unanswered = new Set()
   }
 
   /** Drops input not yet sent, e.g. when the stream it was aimed at closes. */
@@ -39,15 +37,12 @@ export class RemoteBrowserInputQueue {
   latest<T>({
     merge,
     send,
-    perFrame = false,
-    mayOverlap
+    perFrame = false
   }: {
     merge: (pending: T | null, next: T) => T
     send: (value: T) => Promise<void>
     /** Batches to one turn per animation frame (wheel); otherwise a turn is queued at once (hover). */
     perFrame?: boolean
-    /** Lets a turn go out before this lane's earlier ones are answered; other input still waits for them all. */
-    mayOverlap?: (value: T) => boolean
   }): LatestRemoteBrowserInput<T> {
     // Each turn owns a slot; the open one still absorbs newer input until it is sent or sealed.
     type Slot = { value: T; queued: boolean; dropped: boolean }
@@ -59,7 +54,7 @@ export class RemoteBrowserInputQueue {
         return
       }
       slot.queued = true
-      void this.append(mayOverlap && (() => mayOverlap(slot.value)), async () => {
+      void this.append(async () => {
         unsent.delete(slot)
         if (open === slot) {
           open = null
@@ -129,24 +124,8 @@ export class RemoteBrowserInputQueue {
     }
   }
 
-  private append(
-    mayOverlap: (() => boolean) | undefined,
-    operation: () => Promise<void>
-  ): Promise<void> {
-    const { unanswered } = this
-    const next = this.tail.then(async () => {
-      while (unanswered.size > 0 && !mayOverlap?.()) {
-        await Promise.race(unanswered)
-      }
-      const sent = operation()
-      if (!mayOverlap) {
-        return sent
-      }
-      const answered: Promise<void> = sent
-        .catch(() => {})
-        .finally(() => unanswered.delete(answered))
-      unanswered.add(answered)
-    })
+  private append(operation: () => Promise<void>): Promise<void> {
+    const next = this.tail.catch(() => {}).then(operation)
     this.tail = next.catch(() => {})
     return next
   }

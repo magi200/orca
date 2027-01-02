@@ -16,7 +16,7 @@ import {
   systemPowerGeneration
 } from '../power/system-power-lifecycle'
 import { isHostStoppingOrShuttingDown } from '../host/host-shutdown-state'
-import { isRoutineCleanupFilteringActive, track } from './client'
+import { track } from './client'
 import { HEALTH_SAMPLE_RATE } from './event-sampling'
 
 type CleanupRunProps = EventProps<'chat_history_cleanup_run'>
@@ -114,13 +114,8 @@ export function reportChatHistoryCleanupRun(run: {
   const codex = agents?.codex ?? EMPTY_AGENT_TOTALS
   const otherAgents = agents?.otherAgents ?? EMPTY_AGENT_TOTALS
   const deleted = orcaChats.deleted + claude.deleted + codex.deleted + otherAgents.deleted
-  const hasFailure =
-    orcaChats.failed > 0 || claude.failed > 0 || codex.failed > 0 || otherAgents.failed > 0
-  if (
-    run.outcome === 'completed' &&
-    !hasFailure &&
-    (deleted <= 0 || isRoutineCleanupFilteringActive())
-  ) {
+  const failed = orcaChats.failed + claude.failed + codex.failed + otherAgents.failed
+  if (run.outcome === 'completed' && deleted <= 0 && failed <= 0) {
     return
   }
   track('chat_history_cleanup_run', {

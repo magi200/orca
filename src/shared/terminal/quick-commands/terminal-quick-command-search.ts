@@ -2,7 +2,6 @@ import { getTerminalQuickCommandBody, isTerminalAgentQuickCommand } from './term
 import { isClipboardTextByteLengthOverLimit } from '../../clipboard/clipboard-text'
 import type { TerminalQuickCommand } from './terminal-quick-command-types'
 import { isWhitespaceCode } from '../../text/whitespace-code'
-import { foldSearchText } from '../../locale-lowercase-index'
 import {
   composeQuickOpenText,
   NON_ASCII,
@@ -37,7 +36,7 @@ export function searchTerminalQuickCommands(
   if (!normalizedQuery) {
     return [...commands]
   }
-  // Why: candidates fold with foldSearchText; derive the composed query from the same text so both sides agree.
+  // Why: candidates lowercase per code unit; derive the composed query from the same text so both sides agree.
   const query: ComposedSearchQuery = {
     lower: normalizedQuery,
     composed: NON_ASCII.test(normalizedQuery) ? composeQuickOpenText(normalizedQuery) : null
@@ -157,7 +156,7 @@ function normalizeSearchText(value: string): string {
       normalized += ' '
       pendingWhitespace = false
     }
-    normalized += value.charAt(index)
+    normalized += value.charAt(index).toLowerCase()
   }
-  return foldSearchText(normalized)
+  return normalized
 }

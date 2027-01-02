@@ -55,15 +55,12 @@ export async function openRuntimeFileWithDefaultApp(
     return true
   }
   if (!download) {
-    return (await window.api.shell.openFilePath(source.filePath, LOCAL_EXECUTION_HOST_ID)) === true
+    return window.api.shell.openFilePath(source.filePath, LOCAL_EXECUTION_HOST_ID)
   }
   if (download.canceled) {
     return true
   }
-  return (
-    (await window.api.shell.openFilePath(download.destinationPath, LOCAL_EXECUTION_HOST_ID)) ===
-    true
-  )
+  return window.api.shell.openFilePath(download.destinationPath, LOCAL_EXECUTION_HOST_ID)
 }
 
 async function downloadPairedHostFile(

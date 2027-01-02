@@ -1,13 +1,12 @@
 import type { AppState } from '@/store/types'
 import type { OpenFile } from '@/store/slices/editor/types/open-file'
 import { editorBufferIdOfView } from '@/store/slices/editor/buffers/editor-buffer-views'
-import { hasAutosavePendingEditorBufferChange } from '@/store/slices/editor/buffers/editor-pending-flush'
 import {
   canAutoSaveOpenFile,
   isAutosaveSuspendedForFile
 } from '@/lib/editor/autosave/editor-autosave'
 
-type EditorAutoSaveDue = { file: OpenFile; draft: string; hasPendingAutosave: boolean }
+type EditorAutoSaveDue = { file: OpenFile; draft: string }
 
 /** Choose the first autosave-capable view per record; read-only/preview siblings must not cancel that record’s timer. */
 export function editorAutoSaveDueRecords(
@@ -26,15 +25,14 @@ export function editorAutoSaveDueRecords(
     }
     decided.add(key)
     const draft = state.editorDrafts[file.id]
-    const hasPendingAutosave = hasAutosavePendingEditorBufferChange(state, file.id)
     if (
       file.isDirty &&
-      (draft !== undefined || hasPendingAutosave) &&
+      draft !== undefined &&
       // Why: suspension holds until the user picks a side via the banner (or saves manually).
       !isAutosaveSuspendedForFile(file, state) &&
       !isHeld(state, file)
     ) {
-      due.set(key, { file, draft: draft ?? '', hasPendingAutosave })
+      due.set(key, { file, draft })
     }
   }
   return due

@@ -1,5 +1,5 @@
 import { isBotGroupMemberSession } from '../../../../shared/bots/groups/bot-group'
-import { assertChatTakesSend } from '../termination/structured-agent-session-update-admission'
+import { assertUpdateAllowsSend } from '../termination/structured-agent-session-update-admission'
 import type { AgentJournalMessageItem } from '../../../../shared/agent-session/journal/agent-session-journal-types'
 import type { AgentSessionSendResult } from '../../../../shared/agent-session/agent-session-wire'
 import type { StructuredAgentId } from '../../../../shared/agent-session/lifecycle/provider-handles/agent-session-provider-handle'
@@ -56,7 +56,6 @@ export type StructuredSendAdmissionParams = {
   envelope: { clientOperationId: string; expectedRuntimeFence?: number | null }
   body: AgentJournalMessageItem
   delivery?: 'queue-if-active'
-  writtenBehindTurn?: true
   queuedImageCards?: boolean
   options?: Readonly<Record<string, string>>
   selection?: Readonly<Record<string, string>>
@@ -216,7 +215,7 @@ export async function admitStructuredAgentSessionSend(
         )
       : requested
   // Refuse before invalidating a restart check. Recheck inside the writer if admission changes.
-  assertChatTakesSend(context, ctx.sessionId, switchesAgent)
+  assertUpdateAllowsSend(context, ctx.sessionId, switchesAgent)
   let refused: { error: unknown } | undefined
   try {
     const commit = await ctx.journal.write(
@@ -229,9 +228,6 @@ export async function admitStructuredAgentSessionSend(
           fence: ctx.fence,
           handoverRecorded: true,
           origin: params.userSend ? 'client' : roomOpener ? undefined : 'host',
-          ...(params.usageLimitContinuationOfTurnItemId
-            ? { continuesTurnItemId: params.usageLimitContinuationOfTurnItemId }
-            : {}),
           ...(params.usageLimitContinuation
             ? { usageLimitContinuation: params.usageLimitContinuation }
             : {}),
@@ -245,9 +241,7 @@ export async function admitStructuredAgentSessionSend(
         ...(params.steerIntoTurnItemId ? { steerIntoTurnItemId: params.steerIntoTurnItemId } : {}),
         ...(params.steerWithRunningTurnOptions ? { steerWithRunningTurnOptions: true } : {}),
         ...(switchOwesWork ? { owesWork: true as const } : {}),
-        ...(params.queueBehindFailure || params.writtenBehindTurn
-          ? { queueBehindFailure: true as const }
-          : {}),
+        ...(params.queueBehindFailure ? { queueBehindFailure: true } : {}),
         ...(queueOnly ? { queueOnly: true } : {}),
         ...(!fromPerson && !params.options && !params.selection ? { followsChatModel: true } : {}),
         ...(params.usageLimitContinuationOfTurnItemId !== undefined
@@ -265,7 +259,7 @@ export async function admitStructuredAgentSessionSend(
       },
       () => {
         try {
-          assertChatTakesSend(context, ctx.sessionId, switchesAgent)
+          assertUpdateAllowsSend(context, ctx.sessionId, switchesAgent)
           params.admitting?.()
         } catch (error) {
           refused = { error }

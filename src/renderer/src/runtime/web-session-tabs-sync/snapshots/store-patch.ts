@@ -1,4 +1,3 @@
-import { applyTabListsWatched } from './applied-tab-lists'
 import { retireRemovedNativeChatTabs } from '@/runtime/native-chat/tab-retirement/native-chat-removed-tab-retirement'
 import {
   markStructuredAgentSessionLaunchesPublished,
@@ -245,9 +244,7 @@ export function applyWebSessionTabsStorePatch(
     return patch
   }
 
-  applyTabListsWatched(hostMirrorVerdict.frames, () =>
-    useAppStore.getState().updateAgentStatusState(runStorePatch)
-  )
+  useAppStore.getState().updateAgentStatusState(runStorePatch)
 
   for (const { environmentId, source, decision } of hostMirrorVerdict.frames) {
     if (decision.apply && source) {

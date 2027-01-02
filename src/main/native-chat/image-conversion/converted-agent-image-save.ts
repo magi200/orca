@@ -16,7 +16,7 @@ import {
 // Temp copies an upload or staging read once; only these may be discarded.
 const temporaryCopies = new Set<string>()
 
-async function saveConvertedAgentImage(args: {
+export async function saveConvertedAgentImage(args: {
   name: string
   bytes: Uint8Array
   destination: ConvertedImageDestination

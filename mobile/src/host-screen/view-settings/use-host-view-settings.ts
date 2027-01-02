@@ -1,7 +1,6 @@
 import { useCallback, useRef } from 'react'
 import type { RpcClient } from '../../transport/rpc/rpc-client-contract'
 import type { ConnectionState } from '../../transport/connection/connection-state'
-import { toggleProjectFilter } from '../../../../src/shared/sidebar-list/sections/project-filter-entries'
 import { getMobileWorkspaceLineageGroupKey } from '../../worktree/agent-lineage/mobile-workspace-lineage'
 import {
   applyDesktopViewSettings,
@@ -183,12 +182,14 @@ export function useHostViewSettings(args: {
     [persistViewSettings]
   )
 
-  const toggleProject = useCallback(
-    (repoIds: readonly string[]) =>
+  const toggleRepoFilter = useCallback(
+    (repoId: string) => {
+      const current = viewRef.current.filters.filterRepoIds
       setFilter(
         'filterRepoIds',
-        toggleProjectFilter(viewRef.current.filters.filterRepoIds, repoIds)
-      ),
+        current.includes(repoId) ? current.filter((id) => id !== repoId) : [...current, repoId]
+      )
+    },
     [setFilter]
   )
 
@@ -315,7 +316,7 @@ export function useHostViewSettings(args: {
     syncViewSettingsFromDesktop,
     toggleCollapsed,
     setFilter,
-    toggleProjectFilter: toggleProject,
+    toggleRepoFilter,
     toggleWorktreeLineage
   }
 }

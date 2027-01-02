@@ -10,10 +10,7 @@ import {
 } from './opencode-go-api-key-source'
 import { makeOpenCodeGoZenBalance, type OpenCodeGoUsageWindows } from './opencode-go-status-parsing'
 import type { OpenCodeConsoleLogin } from '../../../foreign-sqlite-readers/opencode-go-credential-result'
-import type {
-  OpenCodeAgentEnabled,
-  OpenCodeCredentialBackend
-} from '../../../opencode/accounts/opencode-credential-backend'
+import type { OpenCodeCredentialBackend } from '../../../opencode/accounts/opencode-credential-backend'
 import {
   fetchOpenCodeGoUsageWithApiKey,
   type OpenCodeGoUsageApiOutcome
@@ -25,7 +22,6 @@ export type OpenCodeGoUsageSourceInput = {
   settingsApiKey?: string
   environment?: NodeJS.ProcessEnv
   backend?: OpenCodeCredentialBackend
-  isAgentEnabled?: OpenCodeAgentEnabled
   cwd?: string
   cookie: string
   workspaceIdOverride?: string
@@ -204,7 +200,6 @@ export async function fetchOpenCodeGoUsage(
       }
   const apiKeyResolution = await resolveOpenCodeGoApiKey({
     settingsOverride: input.settingsApiKey,
-    isAgentEnabled: input.isAgentEnabled,
     ...context
   })
   if (input.signal?.aborted) {
@@ -226,7 +221,7 @@ export async function fetchOpenCodeGoUsage(
     return fetchWithoutApiKey(input)
   }
 
-  const { key, tier, alternate, consoleLogin } = apiKeyResolution
+  const { key, tier, consoleLogin } = apiKeyResolution
   const outcome = await fetchOpenCodeGoUsageWithApiKey(key, input.signal)
   if (input.signal?.aborted) {
     return emptyResult('OpenCode Go usage request cancelled', 'unavailable')
@@ -234,18 +229,9 @@ export async function fetchOpenCodeGoUsage(
   if (outcome.kind === 'ok') {
     return usageResult(outcome.windows, tier)
   }
-  const refused = outcome.kind === 'unauthorized' || outcome.kind === 'no-subscription'
-  if (refused && alternate) {
-    const alternateOutcome = await fetchOpenCodeGoUsageWithApiKey(alternate.key, input.signal)
-    if (input.signal?.aborted) {
-      return emptyResult('OpenCode Go usage request cancelled', 'unavailable')
-    }
-    if (alternateOutcome.kind === 'ok') {
-      return usageResult(alternateOutcome.windows, alternate.tier)
-    }
-  }
   if (!hasCookie) {
     // The Go key can be one OpenCode 2 imported long ago, while its own sign-in is the live one.
+    const refused = outcome.kind === 'unauthorized' || outcome.kind === 'no-subscription'
     const consoleResult =
       refused && consoleLogin ? await fetchProvenConsoleUsage(input, consoleLogin) : null
     return consoleResult ?? apiFailureResult(outcome, tier)

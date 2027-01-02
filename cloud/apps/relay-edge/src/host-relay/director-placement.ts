@@ -13,7 +13,6 @@ import type { ControlSockets } from './control-sockets'
 import type { FrontDoorHold } from './front-door-hold'
 import type { HostDatabase } from './host-database'
 import type { HostErasure } from './host-erasure'
-import type { HostOwnership } from './host-ownership'
 import type { ObjectAlarm } from './object-alarm'
 import type { UserIndexQueue } from './user-index-queue'
 
@@ -37,7 +36,6 @@ type PlacementNeeds = {
   database: Pick<HostDatabase, 'store' | 'pushed' | 'assignmentWritten'>
   userIndex: Pick<UserIndexQueue, 'indexedOwner' | 'queue'>
   frontDoor: Pick<FrontDoorHold, 'answers' | 'release'>
-  ownership: Pick<HostOwnership, 'claim'>
   erasure: Pick<HostErasure, 'marked'>
   alarm: Pick<ObjectAlarm, 'reschedule'>
 }
@@ -55,7 +53,7 @@ export class DirectorPlacement {
   }
 
   async assign(ask: DirectorAsk): Promise<DirectorAssignAnswer> {
-    const { sockets, database, userIndex, frontDoor, ownership, alarm } = this.needs
+    const { sockets, database, userIndex, frontDoor, alarm } = this.needs
     const { backend, cellId, silenceTimeoutMs } = edgeConfig(this.env)
     if (backend !== 'object') {
       return { outcome: 'unavailable' }
@@ -87,11 +85,6 @@ export class DirectorPlacement {
       updatedAt,
       now
     })
-    if (plan.outcome === 'claim') {
-      const { cellUrl } = plan
-      metric(this.env, 'director', 1, 'assign:owner_claim')
-      return { outcome: 'assigned', cellUrl, assignmentEpoch: await ownership.claim(ask, now) }
-    }
     if (plan.outcome !== 'assign') {
       if (plan.outcome === 'elsewhere') {
         metric(this.env, 'director', 1, 'assign:elsewhere')
@@ -100,18 +93,27 @@ export class DirectorPlacement {
     }
     const takingBack = current !== null && current.cellId !== cellId
     // Erasure index (user-index.ts): the first director-native answer for this host (a new
-    // object, or a row a legacy push left); an account switch is queued with its transfer
-    // (HostOwnership.settle), so a mere ask never unlists the owner. Queued before the assignment
+    // object, or a row a legacy push left) and an account switch. Queued before the assignment
     // is written, so an interrupted assign can leave an extra entry but never a missing one; the
     // alarm sends it, never this request.
     // A take-back too: the row may have changed hands while the host was away, and an add is idempotent.
-    // The user this object last indexed is kept apart from the row and removed when it is not the
-    // asker (a remove of a user the index never held changes nothing).
+    // A legacy write changes the row's user without passing here, so the user this object last
+    // indexed is kept apart from the row; both are removed when they are not the asker (a remove
+    // of a user the index never held changes nothing).
     // Off unless the director endpoints are configured: production reads and writes nothing.
     if (director) {
       const indexedOwner = await userIndex.indexedOwner()
-      if (handedUrl === undefined || takingBack || indexedOwner !== ask.userId) {
-        await userIndex.queue(ask.relayHostId, ask.userId, userIndexOps(ask.userId, [indexedOwner]))
+      if (
+        handedUrl === undefined ||
+        takingBack ||
+        current?.userId !== ask.userId ||
+        indexedOwner !== ask.userId
+      ) {
+        await userIndex.queue(
+          ask.relayHostId,
+          ask.userId,
+          userIndexOps(ask.userId, [indexedOwner, current?.userId])
+        )
       }
     }
     if (plan.write) {

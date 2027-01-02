@@ -7,7 +7,6 @@ import {
   BrowserPageContextMenuItems,
   type BrowserPageContextMenuActions
 } from '../assemble-chrome/context-menu/browser-page-context-menu-items'
-import { placeMenuAtPoint } from '../assemble-chrome/context-menu/place-menu-at-point'
 import { isRemoteBrowserPageMissingError } from './stream/remote-browser-stream-errors'
 import type { RemoteBrowserStreamLifecycle } from './stream/remote-browser-stream-lifecycle'
 import type { RemoteBrowserOperationToken } from './stream/remote-browser-stream-tokens'
@@ -122,7 +121,7 @@ export function useRemoteBrowserPageContextMenu({
     event.preventDefault()
     imageRef.current?.focus()
     setPaneNotice(null)
-    const opened: RemoteBrowserPageContextMenuState = {
+    setContextMenu({
       x: event.clientX,
       y: event.clientY,
       pagePoint: point,
@@ -133,8 +132,7 @@ export function useRemoteBrowserPageContextMenu({
       editable: null,
       image: null,
       fromHost: false
-    }
-    setContextMenu(opened)
+    })
     enqueueRemoteInput(async () => {
       const operationToken = createRemoteOperationToken(pageId)
       if (!operationToken || !isCurrentRemoteOperationToken(operationToken)) {
@@ -153,9 +151,8 @@ export function useRemoteBrowserPageContextMenu({
         )
         const parsed = readRemoteContextMenuResult(result)
         if (parsed && mountedRef.current && isCurrentRemoteOperationToken(operationToken)) {
-          // Why: a newer menu, or the host's own report, must not take this probe's elements.
           setContextMenu((current) =>
-            current === opened
+            current
               ? { ...current, ...parsed, pageUrl: redactKagiSessionToken(parsed.pageUrl) }
               : current
           )
@@ -194,10 +191,25 @@ export function RemoteBrowserPageContextMenu({
   const contextMenuRef = useRef<HTMLDivElement>(null)
 
   useLayoutEffect(() => {
-    const menu = contextMenuRef.current
-    if (menu) {
-      placeMenuAtPoint(menu, contextMenu)
+    const el = contextMenuRef.current
+    if (!el) {
+      return
     }
+    el.style.left = `${contextMenu.x}px`
+    el.style.top = `${contextMenu.y}px`
+    const rect = el.getBoundingClientRect()
+    const offsetX = contextMenu.x - rect.left
+    const offsetY = contextMenu.y - rect.top
+    let renderX = contextMenu.x
+    let renderY = contextMenu.y
+    if (rect.right > window.innerWidth) {
+      renderX = contextMenu.x - rect.width
+    }
+    if (rect.bottom > window.innerHeight) {
+      renderY = contextMenu.y - rect.height
+    }
+    el.style.left = `${Math.max(0, renderX) + offsetX}px`
+    el.style.top = `${Math.max(0, renderY) + offsetY}px`
   }, [contextMenu])
 
   return createPortal(

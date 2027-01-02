@@ -1,6 +1,5 @@
-import { useEffect, useId, useState } from 'react'
+import { useId, useState } from 'react'
 import { AlertTriangle, Loader2 } from 'lucide-react'
-import { toast } from 'sonner'
 import {
   formatAcpRegistryLaunchPreview,
   preferredAcpRegistryDistribution,
@@ -19,7 +18,6 @@ import { Button } from '@/components/ui/button'
 import { DialogError } from '@/components/ui/dialog-parts'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
-import { useMountedRef } from '@/hooks/useMountedRef'
 import { useTranslate, type Translate } from '@/i18n/use-translate'
 import { installAcpRegistryAgent } from '@/runtime/native-chat/agent-catalogs/acp-registry-client'
 import { AcpRegistryAgentMark } from './AcpRegistryAgentMark'
@@ -84,7 +82,7 @@ function AcpRegistryTrustNotice({
         {distribution === 'binary'
           ? t(
               'settings.chat.acpRegistry.checksumSidecarNotice',
-              'This publisher does not list an inline SHA-256 in the registry. Orca will check for a .sha256 file or a GitHub release digest before adding and cancel if neither is published.'
+              'This publisher does not list an inline SHA-256 in the registry. Orca will check for a .sha256 sidecar before adding and cancel if none is published.'
             )
           : t(
               'settings.chat.acpRegistry.managedPackageTrustNotice',
@@ -100,7 +98,6 @@ export function AcpRegistryInstallStep({
   entry,
   target,
   hostLabel,
-  onDirtyChange,
   onBack,
   onClose,
   onInstalled
@@ -108,7 +105,6 @@ export function AcpRegistryInstallStep({
   entry: AcpRegistryCatalogEntry
   target: RuntimeClientTarget
   hostLabel: string
-  onDirtyChange: (dirty: boolean) => void
   onBack: () => void
   onClose: () => void
   onInstalled: (agent: CustomAcpAgentConfig) => Promise<void>
@@ -121,13 +117,6 @@ export function AcpRegistryInstallStep({
   const [envText, setEnvText] = useState(() => defaultEnvForDistribution(entry, initialDist))
   const [installing, setInstalling] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  const mountedRef = useMountedRef()
-
-  const dirty = envText !== defaultEnvForDistribution(entry, distribution)
-  useEffect(() => {
-    onDirtyChange(dirty)
-    return () => onDirtyChange(false)
-  }, [dirty, onDirtyChange])
 
   const launchPreview = formatAcpRegistryLaunchPreview(entry, distribution)
   const binary = distribution === 'binary' ? entry.binary : undefined
@@ -165,15 +154,13 @@ export function AcpRegistryInstallStep({
     })
       .then((result) => onInstalled(result.agent))
       .catch((installError: unknown) => {
-        const failed = t('settings.chat.acpRegistry.addFailed', 'Could not add {{name}}.', {
-          name: entry.name
-        })
-        const reason = installError instanceof Error ? installError.message : undefined
-        if (mountedRef.current) {
-          setError(reason ?? failed)
-        } else {
-          toast.error(failed, { description: reason })
-        }
+        setError(
+          installError instanceof Error
+            ? installError.message
+            : t('settings.chat.acpRegistry.addFailed', 'Could not add {{name}}.', {
+                name: entry.name
+              })
+        )
       })
       .finally(() => {
         setInstalling(false)
@@ -240,10 +227,7 @@ export function AcpRegistryInstallStep({
               <span className="truncate font-mono">
                 {binary.sha256
                   ? `${binary.sha256.slice(0, 14)}…${binary.sha256.slice(-8)}`
-                  : t(
-                      'settings.chat.acpRegistry.checksumSidecar',
-                      'Verified from .sha256 file or GitHub release'
-                    )}
+                  : t('settings.chat.acpRegistry.checksumSidecar', 'Verified from .sha256 sidecar')}
               </span>
             </div>
           ) : packageName ? (

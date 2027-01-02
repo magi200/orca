@@ -1,3 +1,4 @@
+import { registerAgentCliConsent } from '../../runtime/host-runtime-capabilities'
 import {
   agentCliAutoUpdate,
   disposeAgentCliAutoUpdate
@@ -20,28 +21,16 @@ export function startOrcadSchedulers(
   store: Store,
   usage: OrcadUsageClients,
   registerCleanup: (cleanup: () => void) => void,
-  host?: {
-    desktopProfile?: boolean
-    windowRestoresTerminals?: boolean
-    getAutomationTelemetryTick?: () => (() => unknown) | undefined
-  }
+  onTelemetryTick?: () => unknown
 ): { automations: AutomationService } {
-  const automations = startOrcadAutomations(
-    runtime,
-    store,
-    usage,
-    registerCleanup,
-    !host?.desktopProfile,
-    host?.getAutomationTelemetryTick?.()
-  )
+  const automations = startOrcadAutomations(runtime, store, usage, registerCleanup, onTelemetryTick)
   const cleanupRunner = startWorkspaceCleanupRunner(runtime, store)
   registerCleanup(() => cleanupRunner?.stop())
+  registerAgentCliConsent(runtime, store)
   void store.parts.metadata.gcStaleWorktreeMeta().catch((error) => {
     console.warn('[worktrees] Failed to collect stale worktree metadata:', error)
   })
-  agentCliAutoUpdate(runtime).activate(
-    Boolean(host?.desktopProfile) && !host?.windowRestoresTerminals
-  )
+  agentCliAutoUpdate(runtime).activate()
   registerCleanup(() => disposeAgentCliAutoUpdate(runtime))
   return { automations }
 }

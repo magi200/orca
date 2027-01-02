@@ -1,7 +1,4 @@
-import type {
-  ComputerOpenAnswer,
-  PendingComputerOpen
-} from '#shared/connectors/connector-computer-contract'
+import type { ComputerOpenAnswer, PendingComputerOpen } from '#shared/connector-computer-contract'
 import { sealComputerCode } from '#shared/bots/sharing/bot-team-share-seal'
 import { NODE_PAIRED_E2EE_PRIMITIVES } from '#shared/remote-runtime/e2ee/node/paired-e2ee-node-primitives'
 import type { PhoneAccountAccessDeps } from './phone-account-access'

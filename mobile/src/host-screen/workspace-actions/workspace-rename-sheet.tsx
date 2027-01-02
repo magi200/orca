@@ -17,8 +17,7 @@ export function WorkspaceRenameSheet({
   row,
   rename,
   blockedOffline,
-  onClose,
-  onUnsavedChange
+  onClose
 }: {
   hostId: string
   hostName: string
@@ -30,7 +29,6 @@ export function WorkspaceRenameSheet({
   ) => Promise<void>
   blockedOffline: boolean
   onClose: () => void
-  onUnsavedChange: (unsaved: boolean) => void
 }) {
   const t = useMobileTranslation()
   const sheet = useDraftRenameSheet({
@@ -43,8 +41,7 @@ export function WorkspaceRenameSheet({
         reason
       }),
     rename: (displayName, onPhase) => rename(row, displayName, onPhase),
-    onRenamed: onClose,
-    onUnsavedChange
+    onRenamed: onClose
   })
 
   const automaticName = automaticWorktreeDisplayName({

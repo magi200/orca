@@ -9,8 +9,6 @@ import {
 } from './chat-move-paths'
 import { MoveQueue, type MovedQueue } from './chat-move-queue'
 import type { IncomingAssets } from './chat-move-assets'
-import type { MovedItemIds } from '../../../bots/items/bot-moved-items'
-import { moveItemIds } from './chat-move-items'
 // Runs in the journal's workers only: a row can be tens of megabytes, so main never holds one.
 import { closeSync, fstatSync, fsyncSync, openSync, readSync, writeFileSync } from 'node:fs'
 import { z } from 'zod'
@@ -22,7 +20,7 @@ import {
 } from '#shared/agent-session/journal/agent-session-journal-item-key'
 import { readAgentJournalItemBody } from '#shared/agent-session/journal/agent-session-journal-body-admission'
 import {
-  agentJournalProducerLinkageFields,
+  AgentJournalProducerLinkageFields,
   AgentJournalTurnScopeSchema
 } from '#shared/agent-session/journal/agent-session-journal-schemas'
 import type { AgentJournalSubmission } from '#shared/agent-session/journal/agent-session-journal-types'
@@ -35,14 +33,9 @@ const BLOCK = 64 * 1024
 
 export type MovedChatSource = {
   movedFrom: NonNullable<AgentSessionRecord['movedFrom']>
-  localCopy?: true
   file: ChatMoveFile
   path: string
   assets: IncomingAssets
-  /** What its bot's items are called here. */
-  items?: MovedItemIds
-  /** The move of its bot, if it comes with one. */
-  botMove?: string
 }
 export type MovedChatRow = JournalReplacementItem & { submission?: AgentJournalSubmission }
 /** Where a stage page takes its rows from. */
@@ -64,20 +57,14 @@ export class ChatMoveWriter {
   private readonly fd: number
   private byteLength = 0
 
-  private readonly refs: MoveReferences
+  private readonly refs: MoveReferences = { uploads: new Set(), visuals: new Set() }
   private readonly root: string
   constructor(
-    private readonly source: {
-      path: string
-      sessionId: string
-      installationId: string
-      uploads: readonly string[]
-    },
+    private readonly source: { path: string; sessionId: string; installationId: string },
     private readonly queue: MovedQueue,
     private readonly db: Database.Database
   ) {
     this.root = agentSessionAttachmentStoreRoot(dirname(dirname(source.path)))
-    this.refs = { uploads: new Set(source.uploads), visuals: new Set() }
     this.fd = openSync(source.path, 'wx', 0o600)
     try {
       this.line({ version: 1, sessionId: source.sessionId, installationId: source.installationId })
@@ -172,12 +159,12 @@ export class ChatMoveReader implements JournalForkStageRows {
       }
       if (value && typeof value === 'object' && 'itemId' in value) {
         const row = decodeRow(value)
-        this.moveBody(row.body)
+        moveBody(row.body, this.source.assets.paths, this.here)
         return row
       }
       z.strictObject({ rows: z.literal(this.place.rows) }).parse(value)
       this.accept()
-      const { rowBytes } = this.source.assets
+      const { paths, rowBytes } = this.source.assets
       const queue = MoveQueue.parse(this.line(CHAT_MOVE_LIMIT))
       this.accept()
       for (const { card } of queue.cards) {
@@ -188,7 +175,7 @@ export class ChatMoveReader implements JournalForkStageRows {
         ) {
           throw new Error('chat_move_invalid_card')
         }
-        this.moveBody(card.body)
+        moveBody(card.body, paths, this.here)
       }
       this.place.queue = queue
       if (
@@ -215,14 +202,6 @@ export class ChatMoveReader implements JournalForkStageRows {
 
   close(): void {
     closeSync(this.fd)
-  }
-
-  private moveBody(body: MovedChatRow['body']): void {
-    const { assets, items } = this.source
-    moveBody(body, assets.paths, this.here)
-    if (items) {
-      moveItemIds(body, items)
-    }
   }
 
   private accept(): void {
@@ -273,7 +252,7 @@ const Row = lazyZodSchema(() =>
     observedAt: z.number(),
     ownerFence: z.literal(0),
     turnScope: AgentJournalTurnScopeSchema.optional(),
-    ...agentJournalProducerLinkageFields(),
+    ...AgentJournalProducerLinkageFields,
     submission: z.unknown().optional()
   })
 )

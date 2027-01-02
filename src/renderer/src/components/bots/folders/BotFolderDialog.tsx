@@ -129,13 +129,7 @@ export function BotFolderDialog({
         size="confirm"
         scrollable
         busy={saving}
-        onInteractOutside={preventOutsideDismissWhenDirty(
-          () =>
-            (adding && chosen.length > 0) ||
-            name !== (folder?.name ?? '') ||
-            appearance.icon !== (folder?.icon ?? 'Layers') ||
-            appearance.color !== folder?.color
-        )}
+        onInteractOutside={preventOutsideDismissWhenDirty(() => adding && chosen.length > 0)}
         onOpenAutoFocus={(event) => {
           // The closing menu takes the name's autofocus back; the first control here is the icon button.
           const nameField =

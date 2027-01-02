@@ -1,4 +1,3 @@
-import { isRepoHiddenFromProjects } from '#shared/project/catalog/hidden-projects'
 import { isCmdJPaletteQueryTooLarge } from './palette-results'
 import type { ProjectGroupingSettings } from '../../../../shared/project/grouping/project-grouping-settings'
 import {
@@ -101,23 +100,17 @@ function buildCmdJProjectSearchCandidates(
     })
   })
 
-  const projectsByRowKey = new Map<string, CmdJProjectResult>()
+  const seenRowKeys = new Set<string>()
   repos.forEach((repo, repoIndex) => {
     if (renderableRepoIds && !renderableRepoIds.has(repo.id)) {
       return
     }
     const target = getProjectHeaderRevealTarget(repo.id, repoMap, projectGrouping)
-    if (!target.repo) {
+    if (!target.repo || seenRowKeys.has(target.key)) {
       return
     }
-    const existing = projectsByRowKey.get(target.key)
-    if (existing) {
-      if (!isRepoHiddenFromProjects(repo)) {
-        existing.keywords.push(repo.displayName)
-      }
-      return
-    }
-    projectsByRowKey.set(target.key, {
+    seenRowKeys.add(target.key)
+    candidates.push({
       id: `project:${target.key}`,
       kind: 'project',
       title: target.label,
@@ -125,16 +118,14 @@ function buildCmdJProjectSearchCandidates(
       rowKey: target.key,
       repo: target.repo,
       order: projectGroups.length + repoIndex,
-      keywords: isRepoHiddenFromProjects(repo)
-        ? [target.label, ...PROJECT_ALIASES]
-        : [target.label, repo.displayName, ...PROJECT_ALIASES]
+      keywords: uniqueNormalizedCmdJPaletteKeywords([
+        target.label,
+        repo.displayName,
+        ...PROJECT_ALIASES
+      ])
     })
   })
 
-  for (const project of projectsByRowKey.values()) {
-    project.keywords = uniqueNormalizedCmdJPaletteKeywords(project.keywords)
-    candidates.push(project)
-  }
   return candidates
 }
 

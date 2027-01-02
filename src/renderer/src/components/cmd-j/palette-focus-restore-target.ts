@@ -1,5 +1,4 @@
 import { useCallback, useEffect, type MutableRefObject } from 'react'
-import { returnFocusAfterCancel } from '@/components/dismiss/use-cancelled-dialog-focus'
 import { takesTyping } from '@/lib/text-input/focus/takes-typing'
 
 /** Whether the user was typing outside the browser tab; an inline rename is gone once search takes focus. */
@@ -10,7 +9,22 @@ export function returnsToFieldOutsideBrowser(
   return browserTarget === 'webview' && focused?.isConnected === true && takesTyping(focused)
 }
 
-/** Gives the keyboard back to where it was; when that is gone, to the tab in front and not to any other. */
+// Prefer the exact pre-palette focus target; querySelector fallbacks may pick a retained background terminal.
+export function resolvePaletteFocusRestoreTarget(
+  preferredTarget: HTMLElement | null,
+  doc: Document = document
+): HTMLElement | null {
+  if (preferredTarget && preferredTarget.isConnected) {
+    return preferredTarget
+  }
+  const xterm = doc.querySelector('.xterm-helper-textarea')
+  if (xterm instanceof HTMLElement) {
+    return xterm
+  }
+  const monaco = doc.querySelector('.monaco-editor textarea')
+  return monaco instanceof HTMLElement ? monaco : null
+}
+
 export function usePaletteFallbackFocus(
   outerFrameRef: MutableRefObject<number | null>,
   innerFrameRef: MutableRefObject<number | null>
@@ -35,7 +49,7 @@ export function usePaletteFallbackFocus(
         outerFrameRef.current = null
         innerFrameRef.current = requestAnimationFrame(() => {
           innerFrameRef.current = null
-          returnFocusAfterCancel(preferredTarget)
+          resolvePaletteFocusRestoreTarget(preferredTarget ?? null)?.focus({ preventScroll: true })
         })
       })
     },

@@ -6,8 +6,6 @@ import * as RelayStatus from '#shared/remote-runtime/relay/mobile-relay-status'
 import { errorMessage } from '#shared/errors/error-message'
 import type { RelayAccessTokenRefresh } from '../session-lifecycle/relay-session-broker-contract'
 
-import { RelayHostProofTeamChangedError } from '../control-channel/relay-host-proof'
-import { RetryAfterFloor } from '../../../network/retry-after-floor'
 import { recordRelayHistory } from '../../../observability/relay-history'
 import { shouldRetryRelayConnectionError } from '../director/relay-http-client'
 import * as relayReadiness from './relay-readiness'
@@ -15,9 +13,6 @@ import { RelayRetrySchedule, RelaySuspendGate } from './relay-retry-schedule'
 import { RelayLingerTimer } from './relay-linger-timer'
 import type { CoordinatedRelayBroker, RelayReadiness } from './relay-coordinated-broker'
 import * as relayIdentity from './relay-auth-identity'
-import { sameRelayAccount } from './same-relay-account'
-
-const TEAM_ASK_INTERVAL_MS = 5 * 60_000
 
 type RelayAuthCoordinatorOptions = {
   /** `rejectedAccessToken`: the server refused it, so it must not be answered again if avoidable. */
@@ -51,10 +46,6 @@ export class RelayAuthCoordinator {
   }
   private readonly readinessWaiters = new relayReadiness.RelayReadinessWaiters()
   private activeReconcileEpoch: number | null = null
-  /** Its account answer named a team Relay no longer has for it, so the next read asks the server. */
-  private outdatedAccessToken: string | undefined
-  // Everybody in a changed team finds out at once: each asks once per window, whatever the answer.
-  private readonly nextTeamAsk = new RetryAfterFloor()
   private readonly suspendGate: RelaySuspendGate
   private stopped = false
 
@@ -126,8 +117,7 @@ export class RelayAuthCoordinator {
     this.options.onStatus(
       status,
       RelayStatus.relayStatusCellUrl(status, this.ownership?.broker?.endpoint?.cellUrl),
-      status === 'offline' || status === 'connecting' ? this.unavailable.clockOffsetMs : undefined,
-      status === 'offline' ? this.unavailable.reason : undefined
+      status === 'offline' || status === 'connecting' ? this.unavailable.clockOffsetMs : undefined
     )
   }
 
@@ -187,18 +177,11 @@ export class RelayAuthCoordinator {
   ): Promise<void> {
     this.activeReconcileEpoch = epoch
     let retryIdentityKey: string | undefined
-    let accessToken: string | undefined
     try {
-      const outdated = this.nextTeamAsk.remainingMs() > 0 ? undefined : this.outdatedAccessToken
-      if (outdated) {
-        this.nextTeamAsk.set(TEAM_ASK_INTERVAL_MS)
-      }
-      const context = await this.options.readContext(outdated)
+      const context = await this.options.readContext()
       if (!this.isEpochCurrent(epoch)) {
         return
       }
-      this.outdatedAccessToken = undefined
-      accessToken = context?.accessToken
       if (!context || !context.relayEntitled) {
         this.linger.cancel()
         this.retry.reset()
@@ -208,7 +191,7 @@ export class RelayAuthCoordinator {
         return
       }
       const nextIdentityKey = relayIdentity.relayIdentityKey(context.identity)
-      if (expectedIdentityKey && !sameRelayAccount(nextIdentityKey, expectedIdentityKey)) {
+      if (expectedIdentityKey && nextIdentityKey !== expectedIdentityKey) {
         this.retry.reset()
         this.unavailable = { reason: 'identity_changed' }
         this.publish('offline')
@@ -291,9 +274,6 @@ export class RelayAuthCoordinator {
     } catch (error) {
       if (!this.isEpochCurrent(epoch)) {
         return
-      }
-      if (error instanceof RelayHostProofTeamChangedError) {
-        this.outdatedAccessToken = accessToken
       }
       const floorMs = relayReadiness.relayRetryFloorMs(error, this.retry.attempts)
       const hasWaiters = () => this.readinessWaiters.hasWaiters()

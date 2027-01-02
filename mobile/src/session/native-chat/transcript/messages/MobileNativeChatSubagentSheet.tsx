@@ -1,8 +1,6 @@
-import { useRef } from 'react'
-import { ScrollView, type ScrollViewInstance, Text, View } from 'react-native'
+import { ScrollView, Text, View } from 'react-native'
 import { BottomDrawer } from '../../../../components/bottom-drawer/BottomDrawer'
 import { MobileNativeChatSheetLinks } from '../message-actions/MobileNativeChatSheetLinks'
-import { SheetTopFade } from '../../../../components/bottom-drawer/sheet-top-fade'
 import { SheetHeader } from '../../../../components/nav-bar/SheetHeader'
 import { spacing, type } from '../../../../theme/mobile-theme'
 import { themedStyleSheet, useThemedStyles } from '../../../../theme/themed-styles'
@@ -33,14 +31,12 @@ export function MobileNativeChatSubagentSheet({
   fontScale: number
 }): React.JSX.Element {
   const styles = useThemedStyles(stylesSheet)
-  const list = useRef<ScrollViewInstance>(null)
   const prose = useNativeChatProseText(fontScale)
   return (
     <MobileNativeChatSheetLinks onClose={onClose}>
       <BottomDrawer visible={visible} onClose={onClose} onAfterClose={onAfterClose}>
         <SheetHeader title={title} subtitle={subtitle || undefined} onClose={onClose} />
-        <SheetTopFade list={list} />
-        <ScrollView ref={list} style={styles.scroll} contentContainerStyle={styles.body}>
+        <ScrollView style={styles.scroll} contentContainerStyle={styles.body}>
           {text && markdown ? (
             <MobileNativeChatMarkdown {...prose} content={text} tone="reply" rangeSelectable />
           ) : text ? (

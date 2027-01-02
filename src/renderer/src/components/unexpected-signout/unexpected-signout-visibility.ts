@@ -1,6 +1,6 @@
 import type { OrcaProfileAuthStatus } from '#shared/orca-profiles/orca-profiles'
 
-type UnexpectedSignoutGate = {
+export type UnexpectedSignoutGate = {
   authStatus: OrcaProfileAuthStatus | null
   persistedUIReady: boolean
   dismissedEventIds: readonly string[]

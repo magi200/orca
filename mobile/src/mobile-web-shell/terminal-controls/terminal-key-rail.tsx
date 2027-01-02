@@ -103,9 +103,7 @@ export function TerminalKeyRail({
   const padRef = useRef<TerminalDirectionPadHandle | null>(null)
   const strip = useSideRailStrip()
   const padAvailable = useSideRailDirectionPadAvailable()
-  // The screen's own buttons take the top of the strip, so what is left is measured.
-  const [room, setRoom] = useState(0)
-  const pinPad = hasTerminalDirectionPadSpace(strip && { ...strip, height: room })
+  const pinPad = hasTerminalDirectionPadSpace(strip)
   const showPad =
     strip !== null && padAvailable && toolbar !== undefined && toolbar.directionPadEnabled !== false
   const gesture = useRef({ x: 0, y: 0, cancelled: false, repeated: false })
@@ -241,7 +239,7 @@ export function TerminalKeyRail({
       />
     ) : null
   return (
-    <View style={styles.viewport} onLayout={(event) => setRoom(event.nativeEvent.layout.height)}>
+    <View style={styles.viewport}>
       <ScrollView
         style={styles.viewport}
         contentContainerStyle={styles.rail}

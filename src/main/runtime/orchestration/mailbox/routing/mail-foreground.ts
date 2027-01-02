@@ -8,8 +8,7 @@ import { launchedAgentHostOf } from '../../../terminal/wait/launched-agent-foreg
 import { isTuiAgent } from '#shared/agent-launch/catalog/tui-agent-config'
 import {
   readLocalPtyRootPid,
-  readNamedAgentForeground,
-  type ExactAgentName
+  readNamedAgentForeground
 } from '../../../terminal/wait/launched-agent-foreground'
 import type { LaunchedAgentForeground } from '../../../terminal/wait/launched-agent-foreground-verdict'
 import {
@@ -44,11 +43,8 @@ type MailForegroundHost = {
   getPaneAgent(ptyId: string): TerminalAgent | null
   readLaunchedAgentForeground(
     ptyId: string,
-    agent: TuiAgent | null,
-    seen?: ExactAgentName
+    agent: TuiAgent | null
   ): Promise<LaunchedAgentForeground>
-  /** Whether a person writes in an editor the pane's agent opened, which mail would be typed into. */
-  readEditorOpen(ptyId: string, front?: ExactAgentName): Promise<boolean>
   getDeliveryRecheck(): TerminalDeliveryRecheck
 }
 
@@ -110,8 +106,7 @@ export class MailForeground {
     )
   }
 
-  /** Mail waits while a shell is in front, or an editor the agent opened: the pane's agent status
-   *  outlives the agent's exit and stays at rest under its editor.
+  /** Mail waits while a shell is in front: the pane's agent status outlives the agent's exit.
    *  A local daemon without per-terminal foreground observation would list every session per read. */
   shellProbe(ptyId: string): ForegroundShellProbe | null {
     const pty = this.host.getPty(ptyId)
@@ -132,24 +127,20 @@ export class MailForeground {
       return null
     }
     const tuiAgent = isTuiAgent(agent) ? agent : null
-    let editorOpen = false
     return {
       incarnationId: this.host.getPty(ptyId)?.incarnationId ?? null,
       read: async () => {
         const outputSequence = this.host.getOutputSequence(ptyId)
-        const seen: ExactAgentName = { named: false }
-        const shell =
-          (await this.host.readLaunchedAgentForeground(ptyId, tuiAgent, seen)) === 'shell'
+        const shell = (await this.host.readLaunchedAgentForeground(ptyId, tuiAgent)) === 'shell'
         if (!pty || !hookOwner) {
-          editorOpen = !shell && (await this.host.readEditorOpen(ptyId, seen))
-          return shell || editorOpen
+          return shell
         }
         const front = shell
           ? 'unproven'
           : await this.readHookOwnerFront(ptyId, pty.incarnationId ?? undefined, hookOwner)
         if (front === 'in-front') {
           this.unprovenHookOwners.delete(pty)
-          return this.host.readEditorOpen(ptyId, seen)
+          return false
         }
         this.unprovenHookOwners.set(pty, {
           owner: hookOwner,
@@ -158,12 +149,9 @@ export class MailForeground {
         })
         return true
       },
-      onHeld: (reserved) => {
-        // An agent back from a shell reports; one back from its editor only paints.
-        if (hookOwner || editorOpen) {
-          this.host.getDeliveryRecheck().arm(ptyId, reserved)
-        }
-      }
+      ...(hookOwner
+        ? { onHeld: (reserved) => this.host.getDeliveryRecheck().arm(ptyId, reserved) }
+        : {})
     }
   }
 
@@ -239,7 +227,7 @@ export class MailForeground {
       read: async () => {
         const named = (await this.readScreenIdleForeground(pty)) === 'agent'
         pty.screenIdleRefusals = named ? 0 : (pty.screenIdleRefusals ?? 0) + 1
-        return !named || this.host.readEditorOpen(ptyId)
+        return !named
       },
       onHeld: (mailboxes) => {
         this.screenIdle.withdraw(ptyId)

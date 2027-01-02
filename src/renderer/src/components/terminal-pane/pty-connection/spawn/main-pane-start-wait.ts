@@ -47,20 +47,11 @@ export function waitsForMainPaneStart(
   }
   const joined = waiting.get(session)
   if (joined) {
-    // The first waiter may use this same connect, and it must stay to attach the pane.
-    const addsConnect = !joined.connects.has(connect)
     joined.connects.add(connect)
     if (onFailed) {
-      const leaveOnFailure = (reason?: string): void => {
-        joined.failed.delete(leaveOnFailure)
-        if (addsConnect) {
-          joined.connects.delete(connect)
-        }
-        onFailed(reason)
-      }
-      joined.failed.add(leaveOnFailure)
+      joined.failed.add(onFailed)
       if (start.status === 'failed') {
-        leaveOnFailure(start.reason)
+        onFailed(start.reason)
       }
     }
     return true
@@ -193,14 +184,13 @@ function startFailureMessage(reason: string | undefined): string {
 export function joinsLateMainPaneStart(
   session: MainPaneStartWaitSession,
   reason: string | undefined,
-  connect: () => void,
-  onFailed: (reason?: string) => void
+  connect: () => void
 ): boolean {
   if (!gated(useAppStore.getState().terminalPaneStartsByPaneKey[session.cacheKey]?.status)) {
     return false
   }
   clearOfflineStartFailure(session, reason)
-  return waitsForMainPaneStart(session, connect, onFailed)
+  return waitsForMainPaneStart(session, connect)
 }
 
 /** The project is back online: what refused the pane is no longer true. */
@@ -237,11 +227,10 @@ export function clearPaneStartFailure(session: PaneSessionBase, reason: string):
 
 /** Main's start of the pane ran its course and its terminal ended: the pane offers Restart and Close. */
 export function showPaneTerminalEnded(session: PaneSessionBase): void {
-  if (session.disposed) {
-    return
-  }
-  session.deps.onPaneStartedRef?.current?.(session.pane.id)
-  if (useAppStore.getState().terminalPaneStartsByPaneKey[session.cacheKey]?.status !== 'exited') {
+  if (
+    !session.disposed &&
+    useAppStore.getState().terminalPaneStartsByPaneKey[session.cacheKey]?.status !== 'exited'
+  ) {
     session.deps.onPaneProcessDied?.({
       paneId: session.pane.id,
       reason: 'ended',

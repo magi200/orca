@@ -1,6 +1,5 @@
-import { defineFixture } from '@/component-fixtures/component-fixture'
-import { waitForCard } from '@/component-fixtures/wait-for-card'
-import { NotificationCardStack } from '@/components/notifications/NotificationCardStack'
+import { defineFixture } from '../../../component-fixtures/component-fixture'
+import { NotificationCardStack } from '../../notifications/NotificationCardStack'
 import { UpdateCard } from './UpdateCard'
 
 export const available = defineFixture({
@@ -12,8 +11,6 @@ export const available = defineFixture({
     dismissedUpdateVersion: null,
     updateReassuranceSeen: true
   },
-  // A card gets its turn, and its chunk, just after the first paint.
-  interact: waitForCard,
   render: () => (
     <div className="h-[868px]">
       <NotificationCardStack>

@@ -39,11 +39,14 @@ import { hostOrcaUpdateRowValue } from './host-orca-update-row-value'
 import {
   checkHostOrcaUpdate,
   discardHostOrcaUpdate,
+  downloadHostOrcaUpdate,
+  prepareHostOrcaUpdateSheet,
   readHostOrcaUpdate,
+  recheckHostOrcaUpdate,
+  restartHostOrcaUpdate,
   settleHostOrcaUpdate
 } from './host-orca-update'
-import { hostOrcaUpdateSheetActions, openHostOrcaUpdate } from './host-orca-update-run'
-import { useHostOrcaUpdate, useHostOrcaUpdateWaiting } from './use-host-orca-update'
+import { useHostOrcaUpdate } from './use-host-orca-update'
 import { useServerAutomaticUpdates } from './use-server-automatic-updates'
 import {
   checkHostAgentCliUpdates,
@@ -82,7 +85,6 @@ export function HostUpdatesSection(props: {
   const connections = useRpcClientContext()
   const orcaUpdates = hostCapabilities.includes(REMOTE_SERVER_UPDATE_MOBILE_CAPABILITY)
   const orca = useHostOrcaUpdate(hostId)
-  const waiting = useHostOrcaUpdateWaiting(hostId)
   const [sheetOpen, setSheetOpen] = useState(false)
   const installed = orca.snapshot?.appVersion ?? desktopAppVersion
   const offered = offeredOrcaVersion(orca.snapshot)
@@ -208,13 +210,13 @@ export function HostUpdatesSection(props: {
   const sheet = (
     <HostOrcaUpdateSheet
       visible={sheetOpen}
-      hostId={hostId}
       hostName={props.hostName}
       update={orca}
       online={online}
       onClose={closeSheet}
-      waiting={waiting}
-      {...hostOrcaUpdateSheetActions(connections, hostId, props.hostName)}
+      onDownload={() => void downloadHostOrcaUpdate(connections, hostId, props.hostName)}
+      onRecheck={() => void recheckHostOrcaUpdate(connections, hostId, props.hostName)}
+      onRestart={() => void restartHostOrcaUpdate(connections, hostId)}
     />
   )
   const openSheet = () => {
@@ -223,7 +225,7 @@ export function HostUpdatesSection(props: {
       discardHostOrcaUpdate(hostId)
     }
     setSheetOpen(true)
-    openHostOrcaUpdate(connections, hostId, props.hostName)
+    prepareHostOrcaUpdateSheet(connections, hostId, props.hostName)
   }
 
   const nothingDue = listed.length === 0 && !orcaDue && !servers.anyDue
@@ -336,7 +338,7 @@ export function HostUpdatesSection(props: {
             }
             {...(orcaDue && automatic
               ? {
-                  ...hostOrcaUpdateRowValue(orca, t, colors, waiting),
+                  ...hostOrcaUpdateRowValue(orca, t, colors),
                   onPress: openSheet
                 }
               : {})}

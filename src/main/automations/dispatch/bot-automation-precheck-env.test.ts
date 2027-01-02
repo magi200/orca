@@ -126,7 +126,7 @@ describe('the chat a bot automation precheck runs as', () => {
       const runtime = {
         parts: {
           bots: {
-            records: { shareRoles: { accessOf: () => access, roleNow: () => access } }
+            records: { shareRoles: { accessOf: () => access, teamRoleNow: () => access } }
           }
         }
       } as unknown as OrcaRuntimeService

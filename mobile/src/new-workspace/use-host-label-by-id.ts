@@ -13,15 +13,14 @@ const NO_HOST_LABELS: ReadonlyMap<ExecutionHostId, string> = new Map()
 // The host list's labels: the drawer shows the stored ones at once and the read refreshes them.
 export function useHostLabelById(
   client: RpcClient | null,
-  enabled: boolean,
+  connected: boolean,
   hostId: string
 ): ReadonlyMap<ExecutionHostId, string> {
   const { data } = useHostQuery(
     hostRepoLabelsQuery,
-    { hostId, client },
+    { hostId, client: connected ? client : null },
     HOST_LIST_TARGET,
-    NO_HOST_LIST_INPUT,
-    { enabled }
+    NO_HOST_LIST_INPUT
   )
   return useMemo(() => (data ? new Map(data.hostLabels) : NO_HOST_LABELS), [data])
 }

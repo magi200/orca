@@ -81,8 +81,7 @@ function EgressIndicatorButton({
               aria-label={description}
               data-testid="ssh-egress-indicator"
               data-egress={egress}
-              // Why: the address bar form focuses its input on any press/click inside it.
-              onMouseDown={(event) => event.stopPropagation()}
+              // Why: the address bar form focuses its input on any click inside it.
               onClick={(event) => event.stopPropagation()}
             >
               {icon}
@@ -98,7 +97,6 @@ function EgressIndicatorButton({
         align="start"
         sideOffset={8}
         className="w-72 p-3"
-        onMouseDown={(event) => event.stopPropagation()}
         onClick={(event) => event.stopPropagation()}
       >
         <div className="text-sm font-medium break-words text-foreground">{description}</div>

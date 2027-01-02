@@ -11,6 +11,7 @@ import { themedStyleSheet, useThemedStyles } from '../../theme/themed-styles'
 import { useMobileTranslation, useMobileUiLocale } from '../../i18n/use-mobile-translation'
 import { intlLocaleFor } from '../../i18n/ui-intl-locale'
 import { useClipboardWriter } from '../../platform/clipboard/clipboard'
+import { triggerError } from '../../platform/haptics/haptics'
 import { openExternalLink } from '../../platform/external-links/external-link'
 import type { RpcClient } from '../../transport/rpc/rpc-client-contract'
 import type { ConnectionState } from '../../transport/connection/connection-state'
@@ -19,8 +20,6 @@ import { buildMobileCommitDetail } from './mobile-git-history'
 import { useMobileCommitReads } from './use-mobile-commit-reads'
 import { CommitLineStat } from './MobileCommitListRows'
 import { GitFileRow } from '../changes/MobileSourceControlFileRows'
-import { failToast } from '../../components/feedback/fail-toast'
-import { TransientToast, useTransientToast } from '../../components/feedback/TransientToast'
 import { WaitSpinner } from '../../components/feedback/WaitSpinner'
 
 type Props = {
@@ -59,7 +58,6 @@ export function MobileCommitDetailPage({
   const styles = useThemedStyles(stylesSheet)
   const t = useMobileTranslation()
   const clipboard = useClipboardWriter()
-  const { message: toast, showToast } = useTransientToast()
   const moreRef = useRef<HostInstance>(null)
   const [menuOpen, setMenuOpen] = useState(false)
   const locale = useMobileUiLocale()
@@ -81,10 +79,7 @@ export function MobileCommitDetailPage({
       label: t('sourceControl.commitDetail.copySha', 'Copy SHA'),
       icon: Copy,
       onPress: () => {
-        void clipboard.writeText(commit.id).then(
-          () => showToast(t('common.copied', 'Copied')),
-          () => failToast(showToast, t('components.sourceCopyButton.couldNotCopy', "Couldn't copy"))
-        )
+        void clipboard.writeText(commit.id).catch(triggerError)
       }
     },
     ...(webUrl
@@ -233,7 +228,6 @@ export function MobileCommitDetailPage({
                 key={file.path}
                 status={file.status ?? 'modified'}
                 path={file.path}
-                oldPath={file.oldPath}
                 added={file.added}
                 removed={file.removed}
                 disabled={!onOpenFile}
@@ -246,7 +240,6 @@ export function MobileCommitDetailPage({
           </View>
         )}
       </ScrollView>
-      <TransientToast message={toast} bottomInset={bottomInset} />
     </View>
   )
 }

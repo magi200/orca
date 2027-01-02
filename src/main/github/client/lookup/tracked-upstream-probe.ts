@@ -51,13 +51,13 @@ export async function probeTrackedUpstreamSnapshot(
     }
     return !routeChanged
   }
-  const startingConfig = await readTrackedUpstreamConfigSignature(repoPath, route)
+  const startingGitConfigSignature = await readTrackedUpstreamConfigSignature(repoPath, route)
   if (!routeIsCurrent()) {
     return TRACKED_UPSTREAM_ROUTE_CHANGED
   }
   if (
     route.signed &&
-    startingConfig === undefined &&
+    startingGitConfigSignature === undefined &&
     (await isNonGitHostDirectory({ repoPath, connectionId: null }))
   ) {
     return {
@@ -101,20 +101,19 @@ export async function probeTrackedUpstreamSnapshot(
       probeFailed = true
     }
   }
-  const endingConfig = routeIsCurrent()
+  const endingGitConfigSignature = routeIsCurrent()
     ? await readTrackedUpstreamConfigSignature(repoPath, route)
     : undefined
-  const torn = startingConfig?.signature !== endingConfig?.signature
+  const torn = startingGitConfigSignature !== endingGitConfigSignature
   const coherent = routeIsCurrent() && !torn
-  const signedConfig = torn ? undefined : endingConfig
   return {
     // Joined callers and the published entry share the deadline from probe completion.
-    expiresAt: Date.now() + (signedConfig?.ttlMs ?? TRACKED_UPSTREAM_SNAPSHOT_CACHE_TTL_MS),
+    expiresAt: Date.now() + TRACKED_UPSTREAM_SNAPSHOT_CACHE_TTL_MS,
     // Do not cache failed or incoherent snapshots; later lookups must be able to retry.
     cacheable: coherent && !probeFailed,
     coherent,
     probeFailed,
-    ...(signedConfig ? { gitConfigSignature: signedConfig.signature } : {}),
+    ...(!torn && endingGitConfigSignature ? { gitConfigSignature: endingGitConfigSignature } : {}),
     upstreamsByBranchName: EMPTY_UPSTREAMS_MAP,
     rawUpstreamsByBranchName,
     ...(reviewSourceResolver ? { reviewSourceResolver } : {})

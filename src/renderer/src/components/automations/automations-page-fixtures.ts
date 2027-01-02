@@ -39,7 +39,7 @@ export function makeAutomation(overrides: Partial<Automation> = {}): Automation 
   }
 }
 
-const FIXTURE_BOT_ID = 'bot-ops'
+export const FIXTURE_BOT_ID = 'bot-ops'
 
 /** A bot with nothing connected, on this computer. */
 export function makeBot(overrides: Partial<Bot> = {}): Bot {

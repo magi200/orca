@@ -216,7 +216,7 @@ function lastCharacter(value: string): string {
 }
 
 function needsFlankingBoundary(char: string, cjkAttention: boolean): boolean {
-  // `~~` keeps the strict word boundary, as older desktop apps read it without the CJK grammar.
+  // Only attention delimiters get the shared CJK grammar's relaxed word boundary.
   return (
     !!char &&
     !/[\s\p{P}\p{S}]/u.test(char) &&

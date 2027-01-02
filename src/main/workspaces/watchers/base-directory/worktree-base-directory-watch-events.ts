@@ -4,8 +4,6 @@ import {
 } from './worktree-base-directory-change-collector'
 import { pathRelativeToWorktreeWatchRoot } from './worktree-base-directory-event-filter'
 import {
-  isWindowlessWatchDirtyRepo,
-  recordWindowlessWatchDirty,
   scheduleWorktreeBaseNotification,
   type WorktreeBaseNotificationWatch
 } from './worktree-base-directory-notifications'
@@ -47,20 +45,8 @@ export function isLiveNativeGitCommonWatchRepo(repoId: string): boolean {
     watch !== undefined &&
     !watch.disposed &&
     watch.subscription.isNativeLive?.() === true &&
-    !isWindowlessWatchDirtyRepo(repoId) &&
     hasLiveFullWindowOrFallback(watch.mainWindow)
   )
-}
-
-function recordWindowlessEventLoss(
-  watch: ActiveWatch,
-  getActiveWatches: () => Iterable<ActiveWatch>
-): void {
-  invalidateActiveGitStatusRefResolution(watch, getActiveWatches)
-  for (const repoId of watch.repos.keys()) {
-    invalidateSparseCheckoutCacheForRepoId(repoId)
-  }
-  recordWindowlessWatchDirty(watch.repos.keys(), true)
 }
 
 export function handleLocalWatchEvents(
@@ -69,16 +55,11 @@ export function handleLocalWatchEvents(
   events: { type: 'create' | 'update' | 'delete'; path: string }[],
   getActiveWatches: () => Iterable<ActiveWatch>
 ): void {
-  if (watch.disposed) {
+  if (watch.disposed || !hasLiveFullWindowOrFallback(watch.mainWindow)) {
     return
   }
-  const hasLiveWindow = hasLiveFullWindowOrFallback(watch.mainWindow)
   if (error) {
     console.warn(`[worktree-base-watcher] watcher failed for ${watch.path}:`, error)
-    if (!hasLiveWindow) {
-      recordWindowlessEventLoss(watch, getActiveWatches)
-      return
-    }
     invalidateActiveGitStatusRefResolution(watch, getActiveWatches)
     // Events were lost: no reader may reuse rows observed before the gap, even while notification is paced.
     for (const repoId of watch.repos.keys()) {
@@ -103,7 +84,7 @@ export function handleLocalWatchEvents(
       invalidateSparseCheckoutCacheForRepoId(repoId)
     }
   }
-  if (hasLiveWindow && hasSharedGitConfigEvent(watch, events)) {
+  if (hasSharedGitConfigEvent(watch, events)) {
     for (const repoId of watch.repos.keys()) {
       recheckWatchedRepoGitRemote(repoId)
     }
@@ -124,11 +105,7 @@ export function handleWatchOverflow(
   watch: ActiveWatch,
   getActiveWatches: () => Iterable<ActiveWatch>
 ): void {
-  if (watch.disposed) {
-    return
-  }
-  if (!hasLiveFullWindowOrFallback(watch.mainWindow)) {
-    recordWindowlessEventLoss(watch, getActiveWatches)
+  if (watch.disposed || !hasLiveFullWindowOrFallback(watch.mainWindow)) {
     return
   }
   invalidateActiveGitStatusRefResolution(watch, getActiveWatches)

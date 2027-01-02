@@ -13,7 +13,6 @@ export function normalizeAgentStatusEvent(
     workingMode: data.workingMode,
     prompt: data.prompt,
     agentType: data.agentType,
-    harness: data.harness,
     model: data.model,
     modelSwitchCommand: data.modelSwitchCommand,
     toolName: data.toolName,

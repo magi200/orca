@@ -2,8 +2,7 @@ import {
   AGENT_LAUNCH_PI_MODEL_RUNTIME_CAPABILITY,
   AGENT_LAUNCH_DSH_MODEL_RUNTIME_CAPABILITY,
   AGENT_LAUNCH_OPENCODE2_MODEL_RUNTIME_CAPABILITY,
-  AGENT_LAUNCH_ANTIGRAVITY_LISTED_EFFORT_RUNTIME_CAPABILITY,
-  AGENT_LAUNCH_LAST_PICK_RUNTIME_CAPABILITY
+  AGENT_LAUNCH_ANTIGRAVITY_LISTED_EFFORT_RUNTIME_CAPABILITY
 } from '../../../../src/shared/agent-launch/contracts/agent-launch-runtime-capability'
 import { nativeChatPreferenceFor } from '../../../../src/shared/agent-launch/choices/structured-native-chat-launch-route'
 import { getAgentSessionOptionLaunchCatalog } from '../../../../src/shared/agent-session/options/agent-session-option-catalog'
@@ -13,7 +12,7 @@ import {
 } from '../../../../src/shared/execution-host/execution-host'
 import { loadPhoneAgentSurface } from '../../storage/session-view-preferences'
 import { nativeChatDefaultsOf } from '../../session/agent-launch/mobile-agent-launch-queries'
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { readAgentChoice, type LauncherAgentChoice } from './launcher-last-choice'
 import type { useLauncherDraft } from './use-launcher-draft'
 import type { AgentSessionModelCatalogResult } from '../../../../src/shared/agent-session/agent-session-wire'
@@ -25,7 +24,6 @@ import type { TuiAgent } from '../../../../src/shared/agent-launch/catalog/tui-a
 import type { SessionOptionDescriptor } from '../../../../src/shared/native-chat/input/native-chat-session-options'
 import { useMobileTranslation } from '../../i18n/use-mobile-translation'
 import { useHostModelCatalogs } from '../../session/native-chat/input/session-options/mobile-host-model-catalog-query'
-import { useNewChatSeed } from '../../session/native-chat/input/session-options/mobile-new-chat-seed-query'
 import { buildTargetSessionOptions } from '../../session/native-chat/input/session-options/target-session-options'
 import type { RpcClient } from '../../transport/rpc/rpc-client-contract'
 import type { NewWorktreeAgentOption } from '../creation/runtime/new-worktree-agent-selection'
@@ -50,8 +48,7 @@ function pickerEntry(
     terminal: {},
     structured: {},
     catalog: keptSetupCatalog(agent, catalog),
-    coherentCatalog: true,
-    ownProviders: true
+    coherentCatalog: true
   }
 }
 
@@ -83,8 +80,6 @@ export function useLauncherModels(args: {
   agents: readonly NewWorktreeAgentOption[]
   selectedAgent: NewWorktreeAgentOption
   createsWorktree: boolean
-  /** The workspace, or the project a new one is made in. */
-  startsIn: string | undefined
   /** Every agent's models are read while the picker is open, and the picked agent's from then on. */
   browsing: boolean
 }) {
@@ -119,21 +114,13 @@ export function useLauncherModels(args: {
       current = false
     }
   }, [])
-  const opensChat = useCallback(
-    (agent: TuiAgent) => {
-      const defaults = nativeChatDefaultsOf(hostSettings)
-      return surface === null
-        ? defaults === null || nativeChatPreferenceFor(defaults, agent)
-        : surface === 'chat'
-    },
-    [hostSettings, surface]
-  )
   const listed = useMemo(() => {
     const host = parseExecutionHostId(executionHostId)
     // A desktop's account catalog says nothing about a CLI installed on its SSH target.
     if (host?.kind !== 'local' && host?.kind !== 'runtime') {
       return []
     }
+    const defaults = nativeChatDefaultsOf(hostSettings)
     const offersOptions = (agent: TuiAgent) => {
       if (createsWorktree && agent === 'opencode') {
         return false
@@ -144,7 +131,12 @@ export function useLauncherModels(args: {
       }
       const catalog = getAgentSessionOptionLaunchCatalog(agent)
       const chatOnly = catalog?.supportsWorkerLaunchPreferences && !catalog.modelApply.launchArgs
-      return !chatOnly || opensChat(agent)
+      return (
+        !chatOnly ||
+        (surface === null
+          ? defaults === null || nativeChatPreferenceFor(defaults, agent)
+          : surface === 'chat')
+      )
     }
     return (
       // While another project's agents are still being found, the picked one is missing from them.
@@ -166,7 +158,8 @@ export function useLauncherModels(args: {
     selectedAgent,
     capabilities,
     executionHostId,
-    opensChat
+    hostSettings,
+    surface
   ])
   const ids = useMemo(() => listed.map(({ id }) => id), [listed])
   const demandAgent =
@@ -207,17 +200,6 @@ export function useLauncherModels(args: {
       list?.pending === true ||
       (!list && (surface === undefined || (surface === null && args.settingsPending))))
   const catalog = list?.entry.catalog
-  const startsOnSeed =
-    capabilities?.includes(AGENT_LAUNCH_LAST_PICK_RUNTIME_CAPABILITY) &&
-    list !== undefined &&
-    opensChat(list.entry.agent)
-  const seed = useNewChatSeed({
-    hostId: args.hostId,
-    client: args.client,
-    exec: executionHostId,
-    agent: startsOnSeed ? list.entry.agent : undefined,
-    worktree: args.startsIn
-  })
   const modelRowLabel = t('chat.sessionOptionCopy.model', 'Model')
   const options = useMemo<readonly SessionOptionDescriptor[]>(
     () =>
@@ -231,7 +213,7 @@ export function useLauncherModels(args: {
                 : {}),
               effort: picked?.effort
             },
-            host: { catalog, seed },
+            host: { catalog, seed: undefined },
             disabled: false,
             modelRowLabel
           })
@@ -242,16 +224,7 @@ export function useLauncherModels(args: {
             )
             .map(withoutGuessedEffort)
         : [],
-    [
-      antigravityEffort,
-      catalog,
-      confirming,
-      listsModel,
-      modelRowLabel,
-      picked,
-      seed,
-      selectedAgent.id
-    ]
+    [antigravityEffort, catalog, confirming, listsModel, modelRowLabel, picked, selectedAgent.id]
   )
   const applied = (id: string) => {
     const option = options.find((candidate) => candidate.id === id)

@@ -10,7 +10,6 @@ import {
 import { useShallow } from '@/store/shallow'
 import { animateListFold } from '@/components/ui/list-fold-transition'
 import { useNativeChatExpandedTurns } from '../../messages/disclosure/use-native-chat-expanded-turns'
-import type { NativeChatExpandedKeyAliases } from '../../messages/disclosure/native-chat-expanded-keys'
 import type { NativeChatTranscriptSlotsInput } from '../slots/native-chat-transcript-input'
 
 // A queued turn can already own the activity line when its predecessor settles.
@@ -46,14 +45,13 @@ export function useNativeChatTurnFoldMotion({
   NativeChatTranscriptSlotsInput,
   'liveTurnKey' | 'turnKeys' | 'turnStatuses' | 'isWorking'
 >) {
-  const [expanded, toggle, expandTurn, reconcileExpandedTurn] =
-    useNativeChatExpandedTurns(transcriptKey)
+  const [expanded, toggle, expandTurn] = useNativeChatExpandedTurns(transcriptKey)
   // Find also expands turns, but its history hold must survive until navigation lands.
   const [turnToggleRevision, noteTurnToggle] = useReducer((value: number) => value + 1, 0)
   const onToggleExpandedTurn = useCallback(
-    (key: string, aliases?: NativeChatExpandedKeyAliases) =>
+    (key: string) =>
       animateTurnFold(scrollRef.current, () => {
-        toggle(key, aliases)
+        toggle(key)
         noteTurnToggle()
       }),
     [scrollRef, toggle]
@@ -115,12 +113,9 @@ export function useNativeChatTurnFoldMotion({
     !expanded.has(liveTurnKey) &&
     (settled.includes(liveTurnKey) || turnStatuses.active?.workedSeconds === null)
   return {
-    turnDisclosure: {
-      expandedTurnKeys: expandedTurnIds,
-      onToggleExpandedTurn,
-      onReconcileExpandedTurn: reconcileExpandedTurn
-    },
+    expandedTurnIds,
     expandTurn,
+    onToggleExpandedTurn,
     turnToggleRevision,
     holdingWork,
     turnChange: { live, seen, settled, watching: watched.keys.length, changeTurns }

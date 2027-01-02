@@ -1,8 +1,7 @@
 // Legacy NaCl framing prefixes ciphertext with a 24-byte nonce; text messages base64-encode that bundle.
 import nacl from 'tweetnacl'
 import * as ExpoCrypto from 'expo-crypto'
-import { encodeBase64Bytes } from './base64-byte-codec'
-import { decodeBase64Bytes } from '#shared/text/base64-bytes'
+import { decodeBase64Bytes, encodeBase64Bytes } from './base64-byte-codec'
 
 // Provide native secure randomness for Hermes environments without crypto.getRandomValues.
 nacl.setPRNG((_x: Uint8Array, n: number) => {

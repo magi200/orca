@@ -60,10 +60,7 @@ function pauseDispatchForFreshAdmission(current: QueuedMessageTestRig): Promise<
       }
       signal?.addEventListener('abort', () => resolve(), { once: true })
     })
-    await admitFreshInput!(
-      () => ({ kind: 'write' as const, send: () => Promise.resolve() }),
-      signal
-    )
+    await admitFreshInput!(() => ({ kind: 'sent' as const, response: Promise.resolve() }), signal)
     return { state: 'admitted' as const }
   })
   return entered

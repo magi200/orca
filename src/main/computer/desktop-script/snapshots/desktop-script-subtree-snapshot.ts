@@ -50,15 +50,19 @@ export async function readSubtreeSnapshot(
 // Two maximal provider walks: both providers stop at 1200 elements.
 const MAX_CACHED_SUBTREE_SNAPSHOT_ELEMENTS = 2400
 
-/** One element per runtime id, or its duplicates by signature with the first one last. */
-type ElementsByRuntimeId = Map<string, BridgeElement | Map<string, BridgeElement[]>>
-
-function readCachedElements(
+/**
+ * Gives a subtree read the indexes the window's cached snapshot already uses: elements it showed
+ * keep theirs, new ones get never-used indexes. Returns what to show and what to cache, where the
+ * cache keeps earlier elements so their indexes still resolve for actions, except those an earlier
+ * read of this root returned and this one did not, and the least recently returned beyond the cap.
+ */
+function indexSubtreeSnapshot(
   base: BridgeSnapshot,
+  subtree: BridgeSnapshot,
   rootElementIndex: number
-): { byRuntimeId: ElementsByRuntimeId; nextIndex: number; requestedRoot?: BridgeElement } {
+): { shown: BridgeSnapshot; cached: BridgeSnapshot } {
   const baseElements = base.elements ?? []
-  const byRuntimeId: ElementsByRuntimeId = new Map()
+  const baseByRuntimeId = new Map<string, BridgeElement | Map<string, BridgeElement[]>>()
   let nextIndex = base.nextElementIndex ?? 0
   let requestedRoot: BridgeElement | undefined
   // Build backwards so duplicate candidates pop in their original order.
@@ -72,9 +76,9 @@ function readCachedElements(
     if (key === null) {
       continue
     }
-    const known = byRuntimeId.get(key)
+    const known = baseByRuntimeId.get(key)
     if (!known) {
-      byRuntimeId.set(key, element)
+      baseByRuntimeId.set(key, element)
       continue
     }
     const signatures =
@@ -87,78 +91,9 @@ function readCachedElements(
       signatures.set(signature, [element])
     }
     if (signatures !== known) {
-      byRuntimeId.set(key, signatures)
+      baseByRuntimeId.set(key, signatures)
     }
   }
-  return { byRuntimeId, nextIndex, requestedRoot }
-}
-
-/** The cached element this one was before, unless another element of this read already took it. */
-function takeCachedElement(
-  cached: BridgeElement | Map<string, BridgeElement[]> | undefined,
-  element: BridgeElement,
-  claimed: ReadonlySet<number>
-): BridgeElement | undefined {
-  if (cached instanceof Map) {
-    const candidates = cached.get(elementSignatureKey(element))
-    let known = candidates?.pop()
-    while (known && claimed.has(known.index)) {
-      known = candidates?.pop()
-    }
-    return known
-  }
-  return cached && !claimed.has(cached.index) && sameElementSignature(cached, element)
-    ? cached
-    : undefined
-}
-
-/** The newest cached elements up to `budget` that neither this read nor an earlier one of this root returned. */
-function keepEarlierElements(
-  base: BridgeSnapshot,
-  rootElementIndex: number,
-  claimed: ReadonlySet<number>,
-  budget: number,
-  subtreeReadRoots: Map<number, number>
-): BridgeElement[] {
-  const baseElements = base.elements ?? []
-  const readRoots = base.subtreeReadRoots
-  const retained: BridgeElement[] = []
-  for (
-    let position = baseElements.length - 1;
-    position >= 0 && retained.length < budget;
-    position--
-  ) {
-    const element = baseElements[position]
-    const readRoot = readRoots?.get(element.index)
-    if (
-      element.index !== rootElementIndex &&
-      !claimed.has(element.index) &&
-      readRoot !== rootElementIndex
-    ) {
-      retained.push(element)
-      if (readRoot !== undefined) {
-        subtreeReadRoots.set(element.index, readRoot)
-      }
-    }
-  }
-  retained.reverse()
-  return retained
-}
-
-/**
- * Gives a subtree read the indexes the window's cached snapshot already uses: elements it showed
- * keep theirs, new ones get never-used indexes. Returns what to show and what to cache, where the
- * cache keeps earlier elements so their indexes still resolve for actions, except those an earlier
- * read of this root returned and this one did not, and the least recently returned beyond the cap.
- */
-function indexSubtreeSnapshot(
-  base: BridgeSnapshot,
-  subtree: BridgeSnapshot,
-  rootElementIndex: number
-): { shown: BridgeSnapshot; cached: BridgeSnapshot } {
-  const cachedElements = readCachedElements(base, rootElementIndex)
-  const { byRuntimeId, requestedRoot } = cachedElements
-  let { nextIndex } = cachedElements
   const requestedRootKey = requestedRoot ? runtimeIdKey(requestedRoot) : null
   const indexes: number[] = []
   const claimed = new Set<number>()
@@ -172,9 +107,23 @@ function indexSubtreeSnapshot(
     // Why: the provider resolved the rendered root from the requested handle, so it is that element
     // even if its name changed; Windows resolves index 0 only as the window, never by runtime id.
     const isRequestedRoot = position === 0 && key !== null && key === requestedRootKey
-    const known = isRequestedRoot
-      ? requestedRoot
-      : takeCachedElement(key === null ? undefined : byRuntimeId.get(key), element, claimed)
+    let known = isRequestedRoot ? requestedRoot : undefined
+    if (!isRequestedRoot) {
+      const candidate = key === null ? undefined : baseByRuntimeId.get(key)
+      if (candidate instanceof Map) {
+        const candidates = candidate.get(elementSignatureKey(element))
+        known = candidates?.pop()
+        while (known && claimed.has(known.index)) {
+          known = candidates?.pop()
+        }
+      } else if (
+        candidate &&
+        !claimed.has(candidate.index) &&
+        sameElementSignature(candidate, element)
+      ) {
+        known = candidate
+      }
+    }
     const index = known?.index ?? nextIndex++
     claimed.add(index)
     indexes[element.index] = index
@@ -195,23 +144,38 @@ function indexSubtreeSnapshot(
     elements: walked,
     rootElementIndex
   }
+  const baseReadRoots = base.subtreeReadRoots
   const elidedRoot = requestedRoot && !claimed.has(rootElementIndex) ? requestedRoot : undefined
   const retentionBudget = Math.max(
     0,
     MAX_CACHED_SUBTREE_SNAPSHOT_ELEMENTS - walked.length - (elidedRoot ? 1 : 0)
   )
-  const retained = keepEarlierElements(
-    base,
-    rootElementIndex,
-    claimed,
-    retentionBudget,
-    subtreeReadRoots
-  )
+  const retained: BridgeElement[] = []
+  // Start at the newest cached elements and stop once the remaining budget is full.
+  for (
+    let position = baseElements.length - 1;
+    position >= 0 && retained.length < retentionBudget;
+    position--
+  ) {
+    const element = baseElements[position]
+    const readRoot = baseReadRoots?.get(element.index)
+    if (
+      element.index !== rootElementIndex &&
+      !claimed.has(element.index) &&
+      readRoot !== rootElementIndex
+    ) {
+      retained.push(element)
+      if (readRoot !== undefined) {
+        subtreeReadRoots.set(element.index, readRoot)
+      }
+    }
+  }
+  retained.reverse()
   const elements = retained.concat(walked)
   if (elidedRoot) {
     elements.push(elidedRoot)
   }
-  const requestedReadRoot = base.subtreeReadRoots?.get(rootElementIndex)
+  const requestedReadRoot = baseReadRoots?.get(rootElementIndex)
   if (requestedReadRoot !== undefined) {
     subtreeReadRoots.set(rootElementIndex, requestedReadRoot)
   }

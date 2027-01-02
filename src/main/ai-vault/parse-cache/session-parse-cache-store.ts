@@ -7,9 +7,9 @@ import type { TranscriptMessageChannel } from '../transcripts/session-transcript
 import type { SkippedTranscriptRecord } from '../transcripts/session-transcript-record-budget'
 
 // Keep listed rows hot: unlimited scans must not evict their own next hits; only unlisted rows are count-bounded.
-const MAX_UNLISTED_ENTRIES = 512
+export const MAX_UNLISTED_ENTRIES = 512
 // Dropping heavy parser state rereads only changed files; persisted session rows survive in cold tier.
-const MAX_RESUME_ENTRIES = 128
+export const MAX_RESUME_ENTRIES = 128
 const IDLE_UNLISTED_ENTRIES = 64
 const IDLE_RESUME_ENTRIES = 32
 
@@ -21,7 +21,7 @@ export type ChunkSeriesResumeFile = {
   ino: number
 }
 
-type ChunkSeriesResumePoint = {
+export type ChunkSeriesResumePoint = {
   /** Verified regular chunk files covered through the resume offset, in natural order. */
   chunks: readonly ChunkSeriesResumeFile[]
   /** Byte offset within the last entry of `chunks`. */
@@ -82,7 +82,7 @@ export type SessionScopeCwdRead = {
 }
 
 // Evicted hot rows reload from this tier instead of reparsing transcripts.
-type SessionParseCacheColdTier = {
+export type SessionParseCacheColdTier = {
   read(path: string): PersistedSessionParseCacheEntry | undefined
   stored(path: string, entry: PersistedSessionParseCacheEntry): void
   deleted(path: string): void

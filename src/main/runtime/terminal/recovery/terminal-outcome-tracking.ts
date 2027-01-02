@@ -84,7 +84,6 @@ export const isManagedQuota = (pending: ActiveTerminalOnward) =>
 export type TerminalOutcomeEntry = {
   // Retry an unopened database (undefined) on hydration. Keep a confirmed absence (null).
   dispatchId?: string | null
-  liveFailureAt?: number
   onward?: ActiveTerminalOnward | null
   stateStartedAt: number
   turnEndedAt: number
@@ -98,8 +97,7 @@ type OutcomeByPane = Map<string, TerminalOutcomeEntry>
 
 type OutcomeRow = Turn & {
   stateStartedAt: number
-  state?: string
-  mainAgent?: { stateStartedAt?: number; outcome?: string }
+  mainAgent?: { stateStartedAt?: number }
 }
 
 export const terminalRowTurnEndedAt = (row: OutcomeRow): number =>
@@ -157,10 +155,7 @@ export const isTerminalOutcomeHandled = (
   if (!entry || !row) {
     return false
   }
-  const end =
-    row.state === 'working' && row.mainAgent?.outcome === 'failure'
-      ? terminalRowTurnEndedAt(row)
-      : claudeLimitTurnEnd(row)
+  const end = claudeLimitTurnEnd(row)
   if (end !== undefined && end !== entry.turnEndedAt) {
     return false
   }
@@ -177,16 +172,14 @@ export const isTerminalOutcomeHandled = (
 export const canRetryTerminalWarm = (
   current: TerminalOutcomeEntry | undefined,
   retry: TerminalOutcomeEntry,
-  row: OutcomeRow | null,
-  atRest: boolean
+  row: { stateStartedAt: number } | null,
+  phase: AgentPhase
 ): boolean =>
   current === retry &&
   retry.unhydrated === true &&
   !retry.superseded &&
-  row !== null &&
-  (row.stateStartedAt === retry.stateStartedAt || row.state === 'done') &&
-  terminalRowTurnEndedAt(row) === retry.turnEndedAt &&
-  atRest
+  row?.stateStartedAt === retry.stateStartedAt &&
+  (phase === 'rest' || phase === 'done')
 
 export const seededLocalPaneChange = (paneKey: string, phase: AgentPhase, at: number) => ({
   kind: 'seeded' as const,

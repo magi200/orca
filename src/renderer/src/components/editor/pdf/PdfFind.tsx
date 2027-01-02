@@ -2,7 +2,7 @@ import { ImeInput } from '@/lib/text-input/ime/ime-text-field'
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { ChevronUp, ChevronDown, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { FindState, type EventBus } from 'pdfjs-dist/web/pdf_viewer.mjs'
+import type { EventBus } from 'pdfjs-dist/web/pdf_viewer.mjs'
 import { useTranslate } from '@/i18n/use-translate'
 import { getFindRequestQuery } from '@/lib/text-search/find-query-bounds'
 
@@ -23,7 +23,6 @@ export default function PdfFind({
   const [query, setQuery] = useState('')
   const [activeMatch, setActiveMatch] = useState(0)
   const [totalMatches, setTotalMatches] = useState(0)
-  const [searching, setSearching] = useState(false)
   const requestQuery = getFindRequestQuery(query)
 
   const dispatchFind = useCallback(
@@ -74,18 +73,12 @@ export default function PdfFind({
       setActiveMatch(evt.matchesCount.current)
       setTotalMatches(evt.matchesCount.total)
     }
-    // Navigation and zero-result searches report counts on the control-state event.
-    const handleControlState = (
-      evt: Parameters<typeof handleMatchesCount>[0] & { state: number }
-    ): void => {
-      setSearching(evt.state === FindState.PENDING)
-      handleMatchesCount(evt)
-    }
     eventBus.on('updatefindmatchescount', handleMatchesCount)
-    eventBus.on('updatefindcontrolstate', handleControlState)
+    // Navigation and zero-result searches report counts on the control-state event.
+    eventBus.on('updatefindcontrolstate', handleMatchesCount)
     return () => {
       eventBus.off('updatefindmatchescount', handleMatchesCount)
-      eventBus.off('updatefindcontrolstate', handleControlState)
+      eventBus.off('updatefindcontrolstate', handleMatchesCount)
     }
   }, [eventBus, isOpen])
 
@@ -129,10 +122,9 @@ export default function PdfFind({
   )
 
   // Reset before the next commit so reopening the same query cannot flash stale counts.
-  if ((!isOpen || !requestQuery) && (activeMatch !== 0 || totalMatches !== 0 || searching)) {
+  if ((!isOpen || !requestQuery) && (activeMatch !== 0 || totalMatches !== 0)) {
     setActiveMatch(0)
     setTotalMatches(0)
-    setSearching(false)
   }
 
   if (!isOpen) {
@@ -161,9 +153,7 @@ export default function PdfFind({
                 value0: activeMatch,
                 value1: totalMatches
               })
-            : searching
-              ? t('editor.markdownPreview.searching', 'Searching…')
-              : t('auto.components.editor.PdfFind.d080ab37d6', 'No matches')}
+            : t('auto.components.editor.PdfFind.d080ab37d6', 'No matches')}
         </span>
       ) : null}
       <div className="mx-0.5 h-4 w-px bg-border" />

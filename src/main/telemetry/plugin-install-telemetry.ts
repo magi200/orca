@@ -10,12 +10,12 @@ import {
 import type { EventProps } from '#shared/telemetry/telemetry-event-classification'
 import { track } from './client'
 
-type PluginInstallTelemetryProps = EventProps<'plugin_installed'>
+export type PluginInstallTelemetryProps = EventProps<'plugin_installed'>
 export type PluginInstallTrigger = PluginInstallTelemetryProps['trigger']
 type Catalog = PluginInstallTelemetryProps['catalog']
 
 /** The public catalog a marketplace URL names, or null for any other catalog. */
-function pluginTelemetryCatalog(marketplaceUrl: string): Catalog | null {
+export function pluginTelemetryCatalog(marketplaceUrl: string): Catalog | null {
   if (isOfficialMarketplaceGitSource(marketplaceUrl)) {
     return 'official'
   }

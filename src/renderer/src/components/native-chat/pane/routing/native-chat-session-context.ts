@@ -10,8 +10,7 @@ export type NativeChatSessionContextSource = {
   sessionId: string
   worktreeId: string
   epoch: string
-  /** Read at the press: the reply may have grown since the pane last drew. */
-  readMessages: () => readonly NativeChatMessage[]
+  messages: readonly NativeChatMessage[]
 }
 
 export async function resolveNativeChatSessionContext({
@@ -19,12 +18,11 @@ export async function resolveNativeChatSessionContext({
   sessionId,
   worktreeId,
   epoch,
-  readMessages
+  messages
 }: NativeChatSessionContextSource): Promise<{
   capturedText: string
   transcriptPath?: string
 } | null> {
-  const messages = readMessages()
   const context = await withTimeout(
     (async () => {
       if (!(await supportsStructuredAgentSessionContinuationContext(target))) {

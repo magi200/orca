@@ -72,12 +72,11 @@ export type BotRunNoteDependencies = {
   homeOf(bot: Bot, target: AutomationBotTarget | undefined): BotHomeOf
 }
 
-/** A run in its own conversation leaves a note in the Chat, unless the bot is to react to its words. */
+/** A run in its own conversation leaves a note in the Chat, unless the bot is to react to it. */
 export function takesNote(
-  target: Pick<AutomationBotTarget, 'runsIn' | 'resultsTo' | 'letBotReact'>,
-  words: string
+  target: Pick<AutomationBotTarget, 'runsIn' | 'resultsTo' | 'letBotReact'>
 ): boolean {
-  return target.resultsTo === 'chat' && target.runsIn === 'new' && (!target.letBotReact || !words)
+  return target.resultsTo === 'chat' && target.runsIn === 'new' && !target.letBotReact
 }
 
 /** Finished notes go only where the target takes a note; couldn't-finish notes go to Home Chat for
@@ -87,11 +86,10 @@ export async function leave(
   deps: BotRunNoteDependencies,
   result: BotRunResult,
   outcome: AutomationResultNote['outcome'],
-  text: string,
-  resultWithPages?: string
+  text: string
 ): Promise<{ error?: string }> {
   const shouldLeave =
-    outcome === 'couldNotFinish' ? result.target.runsIn === 'new' : takesNote(result.target, text)
+    outcome === 'couldNotFinish' ? result.target.runsIn === 'new' : takesNote(result.target)
   if (!shouldLeave) {
     return {}
   }
@@ -99,7 +97,7 @@ export async function leave(
     await deps.noteToChat(
       result.bot,
       deps.homeOf(result.bot, result.automation.bot),
-      botRunResultNote(result, outcome, text, resultWithPages)
+      botRunResultNote(result, outcome, text)
     )
     return {}
   } catch (error) {
@@ -111,8 +109,7 @@ export async function leave(
 function botRunResultNote(
   { automation, bot, run, sessionId }: BotRunResult,
   outcome: AutomationResultNote['outcome'],
-  result: string,
-  resultWithPages?: string
+  result: string
 ): AutomationResultNote {
   return makeAutomationResultNote({
     automationId: automation.id,
@@ -123,7 +120,6 @@ function botRunResultNote(
     trigger: hasAutomationSchedule(automation) ? 'schedule' : 'event',
     outcome,
     result,
-    resultWithPages,
     at: Date.now()
   })
 }

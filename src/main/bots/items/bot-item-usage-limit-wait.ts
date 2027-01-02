@@ -365,10 +365,6 @@ export class BotItemUsageLimitWaits {
       }
     })().finally(() => {
       this.running = null
-      // A trigger after the loop's last check starts the next pass.
-      if (this.again) {
-        this.run()
-      }
     })
   }
 }

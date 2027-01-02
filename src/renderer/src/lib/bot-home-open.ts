@@ -1,4 +1,3 @@
-import { paletteChatId } from '@/lib/workspace/search/palette/palette-chat-id'
 import type { Bot } from '../../../shared/bot-types'
 import { folderWorkspaceKey } from '../../../shared/workspace/identity/workspace-scope'
 import { structuredAgentSessionTabId } from '../../../shared/agent-session/view/structured-agent-session-projection'
@@ -37,7 +36,6 @@ import {
   routeWorkspaceSelectionToOwner
 } from './workspace/ownership/window-ownership-client'
 import {
-  isBotHomeOnlyHere,
   isBotHomeTabOwnedLocally,
   isFromOwnerRouting,
   routeBotHomeTabToOwner
@@ -63,15 +61,8 @@ const activateBotHome = (bot: Bot): WorkspaceActivationOutcome =>
     ...(isFromOwnerRouting() ? { fromOwnerRouting: true } : {})
   })
 
-/** False when the home is not in the catalog (or not reachable) yet. `onNotified`: the activation has
- *  already told the person why. */
-export function openBotHome(bot: Bot, onNotified?: () => void): boolean {
-  const outcome = activateBotHome(bot)
-  if ('refused' in outcome && outcome.refused.failureNotified) {
-    onNotified?.()
-  }
-  return 'opened' in outcome
-}
+/** False when the home is not in the catalog (or not reachable) yet. */
+export const openBotHome = (bot: Bot): boolean => 'opened' in activateBotHome(bot)
 
 /** The activation already said why, and trying the same folder again would only say it twice. */
 const isPathBlocked = (outcome: WorkspaceActivationOutcome): boolean =>
@@ -97,18 +88,6 @@ function selectLocalActiveTabForWorktree(
     }
   }
   return null
-}
-
-/** The chat `openBotWorkspace` would show, as Cmd+K names it; null where another window decides. */
-export function chatOpenedByBot(bot: Bot): string | null {
-  const state = useAppStore.getState()
-  const home = folderWorkspaceKey(bot.folderWorkspaceId)
-  if (!isBotHomeOnlyHere(bot) || !state.getKnownWorktreeById(home, bot.hostId)) {
-    return null
-  }
-  const tab = selectLocalActiveTabForWorktree(state, home, bot.hostId)
-  const chat = tab ? tab.entityId : bot.chatSessionId
-  return chat && paletteChatId(bot.hostId, chat)
 }
 
 /**

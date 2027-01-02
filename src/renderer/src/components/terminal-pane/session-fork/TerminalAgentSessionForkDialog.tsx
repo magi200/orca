@@ -20,7 +20,6 @@ type TerminalAgentSessionForkDialogProps = {
   open: boolean
   fork: PreparedAgentSessionFork | null
   onOpenChange: (open: boolean) => void
-  onCancelAutoFocus: () => void
 }
 
 async function runForkDialogAction(
@@ -44,14 +43,11 @@ async function runForkDialogAction(
 export function TerminalAgentSessionForkDialog({
   open,
   fork,
-  onOpenChange,
-  onCancelAutoFocus
+  onOpenChange
 }: TerminalAgentSessionForkDialogProps): React.JSX.Element {
   const t = useTranslate()
   const [busy, setBusy] = useState(false)
   const busyRef = useRef(false)
-  // A started fork opens its own agent, which takes the keyboard.
-  const cancelledRef = useRef(false)
 
   const handleCopyContext = async (): Promise<void> => {
     if (!fork || busyRef.current) {
@@ -76,20 +72,12 @@ export function TerminalAgentSessionForkDialog({
     if (busyRef.current && !nextOpen) {
       return
     }
-    cancelledRef.current = !nextOpen
     onOpenChange(nextOpen)
   }
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogContent
-        className="sm:max-w-[520px]"
-        onCloseAutoFocus={() => {
-          if (cancelledRef.current) {
-            onCancelAutoFocus()
-          }
-        }}
-      >
+      <DialogContent className="gap-4 sm:max-w-[520px]">
         <DialogHeader>
           <DialogTitle className="text-base">
             {t(

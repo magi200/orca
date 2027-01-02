@@ -4,11 +4,7 @@ import {
   createOrcaBridgePageTransport,
   type OrcaBridgePageChannel
 } from '../page-lifecycle/orca-bridge-page-channel'
-import {
-  createPageDeviceStore,
-  publishComputerDeviceStores,
-  type PageDeviceStore
-} from '../page-storage/page-device-store'
+import { createPageDeviceStore, type PageDeviceStore } from '../page-storage/page-device-store'
 import {
   BRIDGE_APP_PAGE_GRANT,
   BRIDGE_APP_VERB,
@@ -19,7 +15,6 @@ import {
   type BridgeAppFacts
 } from './bridge-app-page'
 import { computerTagBytes, readComputerFrame, tagComputerFrame } from './computer-frames'
-import { createComputerRows } from './computer-rows'
 
 type OpenComputer = { client: BridgeRpcClient; store: PageDeviceStore; holders: number }
 
@@ -129,7 +124,6 @@ export function publishPageComputers(
       }
       const client = createBridgeRpcClient({
         ...createOrcaBridgePageTransport(channels.port(hostId)),
-        hostId,
         frameOverheadBytes: computerTagBytes(hostId)
       })
       open.set(hostId, { client, store: createPageDeviceStore(client), holders: 1 })
@@ -186,6 +180,5 @@ export function publishPageComputers(
     act: async (action, signal) =>
       appActResultSchema.parse((await own.callNativeVerb(BRIDGE_APP_VERB, action, signal)).result)
   }
-  publishComputerDeviceStores(createComputerRows(published))
   return published
 }

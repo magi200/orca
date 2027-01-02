@@ -3,9 +3,8 @@ import React, { useState } from 'react'
 import { flushSync } from 'react-dom'
 import { Plus } from 'lucide-react'
 import { Input } from '@/components/ui/input'
-import { runOnFieldLeave } from '@/components/ui/run-on-field-leave'
 import type { GitHubProjectLabel, GitHubProjectUser } from '#shared/github/projects/project-types'
-import { chipStyle, labelChipColors } from '../../github/github-chip-colors'
+import { chipStyle, labelChipColors } from './project-cell-chip-colors'
 
 export function EmptyProjectCell({ label }: { label: string }): React.JSX.Element {
   return (
@@ -64,10 +63,7 @@ export function ProjectTextCell({
       type={numeric ? 'number' : 'text'}
       value={draft}
       onChange={(event) => setDraft(event.target.value)}
-      onBlur={(event) => {
-        const input = event.currentTarget
-        runOnFieldLeave(input, () => commit(input))
-      }}
+      onBlur={(event) => commit(event.currentTarget)}
       onKeyDown={(event) => {
         if (event.key === 'Enter') {
           event.preventDefault()
@@ -105,16 +101,13 @@ export function ProjectDateCell({
       value={draft}
       onChange={(event) => setDraft(event.target.value)}
       onBlur={(event) => {
-        const input = event.currentTarget
-        runOnFieldLeave(input, () => {
-          // A half-typed or impossible date (02/31) reads as '', which would clear the field on GitHub.
-          if (input.validity.badInput) {
-            input.value = value
-            setDraft(value)
-          } else if (draft !== value) {
-            onCommit(draft)
-          }
-        })
+        // A half-typed or impossible date (02/31) reads as '', which would clear the field on GitHub.
+        if (event.currentTarget.validity.badInput) {
+          event.currentTarget.value = value
+          setDraft(value)
+        } else if (draft !== value) {
+          onCommit(draft)
+        }
       }}
       onKeyDown={(event) => {
         if (event.key === 'Enter') {

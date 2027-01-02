@@ -1,9 +1,5 @@
 import { getRepoExecutionHostId } from '#shared/execution-host/execution-host'
 import { appStoreActions } from '@/store/actions'
-import { useAppStore } from '@/store/index'
-import { getPRChecksCacheTtl } from '@/store/github/cache/cache-identity'
-import { isFresh } from '@/store/github/cache/cache-policy'
-import { inflightChecksRequests } from '@/store/github/requests/request-coordination'
 import { useChecksDetailTimer } from './use-checks-detail-timer'
 import {
   ChecksDetailPollingPolicy,
@@ -32,18 +28,11 @@ import type { ChecksPanelGroups } from '../panel/panel-groups'
 
 export type ChecksPanelPollingGroups = Pick<
   ChecksPanelGroups,
-  | 'workspace'
-  | 'panel'
-  | 'checksRead'
-  | 'commentsRead'
-  | 'readTracking'
-  | 'review'
-  | 'eligibility'
-  | 'activeRead'
+  'workspace' | 'panel' | 'checksRead' | 'commentsRead' | 'readTracking' | 'review' | 'activeRead'
 >
 
 export function useChecksPanelPolling(groups: ChecksPanelPollingGroups) {
-  const { workspace, review, eligibility } = groups
+  const { workspace, review } = groups
   const groupsRef = useRef(groups)
   const [policy] = useState(() => new ChecksDetailPollingPolicy())
   const policyRef = useRef(policy)
@@ -59,7 +48,7 @@ export function useChecksPanelPolling(groups: ChecksPanelPollingGroups) {
     repo?.connectionId,
     workspace.activeWorktree?.hostId,
     branch,
-    activeGitLabReview ? 'gitlab' : eligibility.isGitHubPRCacheTarget ? 'github' : 'none',
+    activeGitLabReview ? 'gitlab' : 'github',
     activeGitLabReview?.number ?? prNumber,
     activeGitLabReview?.headSha ?? pr?.headSha,
     activeGitLabReview?.gitlabProject?.host,
@@ -96,38 +85,18 @@ export function useChecksPanelPolling(groups: ChecksPanelPollingGroups) {
       /** The panel's own timer: a paired host may answer from its last read at its cadence. */
       background?: boolean
     } = {}) => {
-      const { workspace, checksRead, readTracking, review, eligibility, activeRead } =
-        groupsRef.current
+      const { workspace, checksRead, readTracking, review, activeRead } = groupsRef.current
       const { repo, branch } = workspace
-      const { checksLoaded, setChecksLoading, setChecks, setChecksError } = checksRead
+      const { setChecksLoading, setChecks, setChecksError } = checksRead
       const { pollIntervalRef, prevChecksRef } = readTracking
       const { fetchPRChecks } = appStoreActions
       const { prNumber, pr, prCacheKey } = review
-      const { checksCacheKey, checksRequestCacheKey, isGitHubPRCacheTarget } = eligibility
       const { isCurrentAsyncResult } = activeRead
       const targetPRNumber = prNumberOverride ?? prNumber
-      if (!repo || !targetPRNumber || (prNumberOverride == null && !isGitHubPRCacheTarget)) {
+      if (!repo || !targetPRNumber) {
         return
       }
-      const cached =
-        prNumberOverride == null && checksCacheKey
-          ? useAppStore.getState().checksCache[checksCacheKey]
-          : undefined
-      const hasInflightChecks =
-        prNumberOverride == null &&
-        Boolean(
-          (checksRequestCacheKey && inflightChecksRequests.has(checksRequestCacheKey)) ||
-          (checksCacheKey && inflightChecksRequests.has(checksCacheKey))
-        )
-      const willHitFreshCache =
-        !force &&
-        !hasInflightChecks &&
-        isFresh(cached, getPRChecksCacheTtl(cached)) &&
-        (!pr?.headSha || cached?.headSha === pr.headSha)
-      const startedLoading = !checksLoaded || !willHitFreshCache
-      if (startedLoading) {
-        setChecksLoading(true)
-      }
+      setChecksLoading(true)
       await runWithFinally(
         async () => {
           try {
@@ -190,7 +159,6 @@ export function useChecksPanelPolling(groups: ChecksPanelPollingGroups) {
         },
         () => {
           if (
-            startedLoading &&
             isCurrentAsyncResult(
               checksPanelAsyncResultKey(prCacheKey, branch, targetPRNumber, pr?.prRepo, pr?.headSha)
             )

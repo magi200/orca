@@ -76,11 +76,7 @@ export function isNewTurnEvent(source: AgentHookSource, eventName: unknown): boo
       return normalizedEventName === 'SessionStart' || normalizedEventName === 'UserPromptSubmit'
     }
     case 'hermes':
-      return (
-        eventName === 'pre_llm_call' ||
-        eventName === 'on_session_start' ||
-        eventName === 'on_session_reset'
-      )
+      return eventName === 'pre_llm_call' || eventName === 'on_session_start'
     case 'devin':
       // Devin handles SessionStart early; UserPromptSubmit is its turn boundary.
       return eventName === 'UserPromptSubmit'

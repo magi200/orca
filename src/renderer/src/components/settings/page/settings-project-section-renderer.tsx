@@ -62,7 +62,7 @@ export function renderProjectSettingsSections(
             projectTree={view.projectTree}
             repoSections={view.repoNavSections}
             repos={model.repos}
-            projectByRepoKey={navigation.projectByRepoKey}
+            projectByRepoId={navigation.projectByRepoId}
             onSelectSection={(sectionId) => void actions.scrollToSection(sectionId)}
           />
         ) : null}
@@ -107,7 +107,7 @@ export function renderProjectSettingsSections(
         }
         const repoHostIdentity = getRepoHostIdentity(repo)
         const repoHooksState = model.repoHooksMap[repoHostIdentity]
-        const project = navigation.projectByRepoKey.get(repoHostIdentity) ?? settingsProject.project
+        const project = navigation.projectByRepoId.get(repo.id) ?? settingsProject.project
 
         const projectTitle = project.displayName
 

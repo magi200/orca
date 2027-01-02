@@ -108,10 +108,7 @@ async function replyWithFiles(
     return { ...posted, result: { ...posted.result, posts: posted.result.posts ?? files.length } }
   } catch (error: unknown) {
     if (error instanceof RuntimeClientError && error.code === CONNECTOR_REPLY_CLOUD_FILES) {
-      const { ids, offered } = await stageReplyFiles(client, sessionId, files)
-      const posted = await postStaged(client, sessionId, ids, text)
-      const note = offeredNote(offered)
-      return note ? { ...posted, result: { ...posted.result, note } } : posted
+      return postStaged(client, sessionId, await stageReplyFiles(client, sessionId, files), text)
     }
     return refusalOf(error)
   }
@@ -129,28 +126,16 @@ async function postStaged(
   return { ...posted, result: { ...posted.result, posts: 1 } }
 }
 
-/** What a bot says of files that wait for the person; undefined where none does. */
-const offeredNote = (names: readonly string[]): string | undefined =>
-  names.length > 0
-    ? `Not sent yet: ${names.join(', ')}. In Microsoft Teams the person accepts a file first; the chat asks them now.`
-    : undefined
-
 /** Each file takes a slot in the thread and goes there from disk; nothing is posted yet. */
 async function stageReplyFiles(
   client: HandlerContext['client'],
   sessionId: string,
   files: readonly LocalFile[]
-): Promise<{ ids: string[]; offered: string[] }> {
-  const ids: string[] = []
-  const offered: string[] = []
+): Promise<string[]> {
+  const staged: string[] = []
   for (const file of files) {
     const postId = newPostId()
     const slot = await replyAct(client, sessionId, { ...uploadArgs(file), postId }, file.path)
-    ids.push(postId)
-    if (slot.result.offered) {
-      offered.push(file.name)
-      continue
-    }
     if (!slot.result.upload) {
       throw new RuntimeClientError(
         'cloud_lacks_direct_files',
@@ -158,8 +143,9 @@ async function stageReplyFiles(
       )
     }
     await uploadFile(slot.result.upload.url, file)
+    staged.push(postId)
   }
-  return { ids, offered }
+  return staged
 }
 
 /** A queued reply asked again under the same postId: the cloud posts nothing more and says how its
@@ -281,7 +267,7 @@ export const BOT_REPLY_HANDLERS: Record<string, CommandHandler> = {
               pages =
                 (await replyWithHtmlPages(
                   text,
-                  async (found) => (await stageReplyFiles(client, sessionId, found)).ids,
+                  (found) => stageReplyFiles(client, sessionId, found),
                   (ids, rest) => postStaged(client, sessionId, ids, rest)
                 )) ?? undefined
               return pages ? undefined : reply(false).catch(refusalOf)

@@ -1,7 +1,7 @@
 import { memo, useCallback, useState } from 'react'
 import { RecoverableRenderErrorBoundary } from '@/components/error-boundaries/RecoverableRenderErrorBoundary'
 import { lazyWithPreload } from '@/app-shell/startup/lazy-with-retry'
-import { LoadingMarker, SidebarLoadingBoundary } from '../../SidebarLoadingStatus'
+import { SidebarLoadingStatus } from '../../SidebarLoadingStatus'
 import {
   ProjectsShortcutContext,
   useProjectsShortcutGate
@@ -44,15 +44,13 @@ export function ThreadListSection({
   return (
     <ProjectsShortcutContext.Provider value={collapseShortcut}>
       <RecoverableRenderErrorBoundary boundaryId="sidebar.unifiedThreadList" surface="sidebar">
-        <SidebarLoadingBoundary section="threads">
-          <UnifiedThreadList.WithFallback
-            recoveryEnabled={visible}
-            visible={visible}
-            collapseTarget={collapseTarget}
-            onRevealReady={handleRevealReady}
-            fallback={<LoadingMarker active={visible} />}
-          />
-        </SidebarLoadingBoundary>
+        <UnifiedThreadList.WithFallback
+          recoveryEnabled={visible}
+          visible={visible}
+          collapseTarget={collapseTarget}
+          onRevealReady={handleRevealReady}
+          fallback={<SidebarLoadingStatus section="workspaces" delayMs={350} />}
+        />
       </RecoverableRenderErrorBoundary>
     </ProjectsShortcutContext.Provider>
   )

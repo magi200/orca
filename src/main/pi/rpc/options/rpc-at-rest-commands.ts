@@ -15,7 +15,6 @@ import {
   AtRestCommandCatalog,
   type AtRestCommandScan
 } from '../../../native-chat/agent-session-wire/options/at-rest-command-catalog'
-import { awaitProviderSpawn } from '../../../provider-process/provider-child'
 import type { ProviderProcessLaunch } from '../../../provider-process/provider-process-launch'
 import { supportsSupervisedProviderChildLocation } from '../../../provider-process/supervised-provider-child-location'
 import {
@@ -132,18 +131,12 @@ export class PiAtRestCommandCatalog extends AtRestCommandCatalog {
               skillDirs: [...(ownSkills ?? []), ...(linkedRoot ? [linkedRoot.skillsRoot] : [])]
             })
             const result = await runAgentModelCatalogSession(
-              () => {
-                const connection = (deps.connect ?? connectPiSessionlessProbe)({
+              () =>
+                (deps.connect ?? connectPiSessionlessProbe)({
                   ...launch,
                   args: [...launch.args, '--no-session']
-                })
-                demand.holdTimeout(connection)
-                return connection
-              },
-              async (connection) => {
-                await awaitProviderSpawn(connection, signal)
-                return readPiRpcCommands(connection)
-              },
+                }),
+              (connection) => readPiRpcCommands(connection),
               { label: 'pi-commands', signal, timeoutMs: PROBE_TIMEOUT_MS }
             )
             // --no-mcp also turns off Pi's built-in /mcp command, which the chat itself still has.

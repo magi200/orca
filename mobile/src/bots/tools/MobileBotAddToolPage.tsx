@@ -10,8 +10,7 @@ import { useBackClaim } from '../../navigation/use-back-claim'
 import { SettingsNote, SettingsSection } from '../../settings/settings-screen-frame'
 import type { RpcClient } from '../../transport/rpc/rpc-client-contract'
 import { toolChangeErrorText } from '../core/bot-failure-message'
-import { useBotAgentLabel } from '../core/mobile-bot-sheet-copy'
-import { useBotDraftBack } from '../settings/use-bot-draft-back'
+import { botAgentLabel } from '../core/mobile-bot-sheet-copy'
 import { botToolAdd, type PhoneOwnTool } from './bot-tool-operations'
 import type { ToolsBot } from './bot-tool-words'
 import { useToolAddSend } from './use-tool-add-send'
@@ -30,25 +29,17 @@ export function MobileBotAddToolPage(props: {
   onAdded: (tool: PhoneOwnTool) => Promise<void>
 }) {
   const t = useMobileTranslation()
-  const [initialSource] = useState(props.preset?.source ?? '')
-  const [source, setSource] = useState(initialSource)
+  const [source, setSource] = useState(props.preset?.source ?? '')
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const sendAdd = useToolAddSend()
-  const typed = source.trim()
-  const guard = useBotDraftBack(
-    typed !== initialSource.trim(),
-    saving,
-    t('bots.tools.add', 'Add a tool'),
-    props.onCancel
-  )
-  const cancel = () => {
-    if (!guard.back() && !saving) {
+  useBackClaim(() => {
+    if (!saving) {
       props.onCancel()
     }
     return true
-  }
-  useBackClaim(cancel)
+  })
+  const typed = source.trim()
   const url = /^https?:\/\//i.test(typed)
   const name = typed
     ? freeBotToolName(props.preset?.name ?? botToolNameFrom(typed), props.taken)
@@ -72,17 +63,15 @@ export function MobileBotAddToolPage(props: {
         setError(toolChangeErrorText(caught))
       })
   }
-  const agentName = useBotAgentLabel(props.bot.agent)
   return (
     <>
-      {guard.prompt}
       <SheetHeader
         title={t('bots.tools.add', 'Add a tool')}
-        subtitle={`${agentName} · ${props.hostName}`}
+        subtitle={`${botAgentLabel(props.bot.agent)} · ${props.hostName}`}
         leading={{
           label: t('common.cancel', 'Cancel'),
           symbol: 'close',
-          onPress: cancel,
+          onPress: props.onCancel,
           disabled: saving
         }}
         trailing={{

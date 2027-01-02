@@ -1,5 +1,6 @@
 import { useState, type Dispatch, type SetStateAction } from 'react'
 import type { ExecutionHostId } from '#shared/execution-host/execution-host'
+import type { WslHostWindowsDriveRefusal } from '#shared/remote-runtime/wsl-hosts/wsl-host-windows-drive-refusal'
 import type { AddRepoDialogEntryRequest, AddRepoDialogStep } from './add-repo-dialog-types'
 
 function stepForEntryRequest(entryRequest: AddRepoDialogEntryRequest | null): AddRepoDialogStep {
@@ -33,16 +34,18 @@ export function useAddRepoEntryStepState(
   return [step, setStep]
 }
 
-/** Applies an entry request's clone URL once, after the host reset that would erase it. */
+/** Applies an entry request's refusal or clone URL once, after the host reset that would erase it. */
 export function useApplyEntryRequest({
   isOpen,
   entryRequest,
   selectedHostId,
+  showRefusal,
   setCloneUrl
 }: {
   isOpen: boolean
   entryRequest: AddRepoDialogEntryRequest | null
   selectedHostId: ExecutionHostId | null
+  showRefusal: (refusal: WslHostWindowsDriveRefusal, step?: 'add' | 'create') => void
   setCloneUrl: (url: string) => void
 }): void {
   const [appliedId, setAppliedId] = useState<number | null>(null)
@@ -50,12 +53,16 @@ export function useApplyEntryRequest({
     setAppliedId(null)
   } else if (
     isOpen &&
-    entryRequest?.kind === 'clone' &&
-    entryRequest.cloneUrl &&
+    entryRequest &&
     appliedId !== entryRequest.id &&
     selectedHostId === entryRequest.hostId
   ) {
-    setAppliedId(entryRequest.id)
-    setCloneUrl(entryRequest.cloneUrl)
+    if (entryRequest.kind === 'wsl-windows-drive-refusal') {
+      setAppliedId(entryRequest.id)
+      showRefusal(entryRequest.refusal, 'add')
+    } else if (entryRequest.kind === 'clone' && entryRequest.cloneUrl) {
+      setAppliedId(entryRequest.id)
+      setCloneUrl(entryRequest.cloneUrl)
+    }
   }
 }

@@ -5,10 +5,8 @@ import {
 } from '@/lib/workspace/ownership/window-ownership-client'
 import { useAppStore } from '@/store'
 import { useAppStoreFields } from '@/store/use-app-store-keys'
-import type { Repo } from '#shared/repository/repo-types'
-import { useProjectFilterEntries } from './use-project-filter-entries'
 import { summarizeActiveWorkspaceFilters } from '../../../../../../shared/workspace-view/workspace-row-filters'
-import { isRepoHiddenFromProjects } from '../../../../../../shared/project/catalog/hidden-projects'
+import { isRepoHidden } from '../../../../../../shared/project/catalog/hidden-projects'
 import {
   selectSidebarFilterState,
   sidebarWorkspaceRowFilters
@@ -27,32 +25,31 @@ export function useWorkspaceOptionsFilterBadge(): {
   const repos = useAppStoreFields(['filterRepoIds', 'repos'], (s) =>
     !projectScoped && s.filterRepoIds.length > 0 ? s.repos : null
   )
-  const { listedRepos, hiddenRepoIds } = useMemo(() => {
-    const listedRepos: Repo[] = []
+  const { listedRepoIds, hiddenRepoIds } = useMemo(() => {
+    const listedRepoIds: string[] = []
     const hiddenRepoIds = new Set<string>()
     if (repos) {
       for (const repo of repos) {
-        if (isRepoHiddenFromProjects(repo)) {
+        if (isRepoHidden(repo)) {
           hiddenRepoIds.add(repo.id)
         } else {
-          listedRepos.push(repo)
+          listedRepoIds.push(repo.id)
         }
       }
       if (hiddenRepoIds.size > 0) {
         // A project ID is fully hidden only when every registration is hidden.
-        for (const { id } of listedRepos) {
+        for (const id of listedRepoIds) {
           hiddenRepoIds.delete(id)
         }
       }
     }
-    return { listedRepos, hiddenRepoIds }
+    return { listedRepoIds, hiddenRepoIds }
   }, [repos])
-  const listedProjects = useProjectFilterEntries(listedRepos)
   return useMemo(() => {
     const summarize = (ignoreProjectAndHost: boolean) =>
       summarizeActiveWorkspaceFilters(
         sidebarWorkspaceRowFilters(filterState, { ignoreProjectAndHost }),
-        listedProjects,
+        listedRepoIds,
         (id) => hiddenRepoIds.has(id)
       )
     const { activeFilterCount, showClearProjectFilter } = summarize(projectScoped)
@@ -64,5 +61,5 @@ export function useWorkspaceOptionsFilterBadge(): {
       workspaceFilterCount: summarize(true).activeFilterCount + poppedOutCount,
       showClearProjectFilter: !projectScoped && showClearProjectFilter
     }
-  }, [canHide, filterState, listedProjects, hiddenRepoIds, projectScoped])
+  }, [canHide, filterState, listedRepoIds, hiddenRepoIds, projectScoped])
 }

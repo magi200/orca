@@ -154,7 +154,7 @@ const prTextWrite = defineHostMutation({
   invalidates: (_hostId, vars) => mergedDetailsKeys(vars)
 })
 
-// Title and description edits for one PR share an in-flight lock: both rewrite that PR.
+// Title and description edits share one in-flight lock: both rewrite the same PR.
 export function useMobilePrTextAction(input: PrTextActionInput) {
   const t = useMobileTranslation()
   const {
@@ -168,12 +168,11 @@ export function useMobilePrTextAction(input: PrTextActionInput) {
     gitlabProject = null,
     queries
   } = input
-  const [savingKeys, setSavingKeys] = useState<ReadonlySet<string>>(() => new Set())
+  const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | { kind: 'disconnected' | 'updateFailed' } | null>(
     null
   )
-  // A save still out for one PR must not lock another PR's editor.
-  const inFlightRef = useRef<Set<string>>(new Set())
+  const inFlightRef = useRef(false)
   const [ownership] = useState(createPrTextEditOwnership)
   // By edit, not by sheet: a reopened sheet goes on with the same edit.
   const [sentBodiesByEdit] = useState(() => new Map<string, string[]>())
@@ -186,7 +185,6 @@ export function useMobilePrTextAction(input: PrTextActionInput) {
   useLayoutEffect(() => {
     identityRef.current = identity
   })
-  const saving = savingKeys.has(identity)
   const { mutate, blockedOffline } = useHostMutation(prTextWrite, { hostId, client })
   const ready = client !== null && connState === 'connected' && !blockedOffline
   const keys = useMemo(() => prQueryKeys(queries), [queries])
@@ -209,7 +207,7 @@ export function useMobilePrTextAction(input: PrTextActionInput) {
       if (!params) {
         return true
       }
-      if (inFlightRef.current.has(identity)) {
+      if (inFlightRef.current) {
         return false
       }
       // Offline Save must explain failure and leave the editor open rather than silently do nothing.
@@ -218,8 +216,8 @@ export function useMobilePrTextAction(input: PrTextActionInput) {
         setError({ kind: 'disconnected' })
         return false
       }
-      inFlightRef.current.add(identity)
-      setSavingKeys((prev) => new Set(prev).add(identity))
+      inFlightRef.current = true
+      setSaving(true)
       setError(null)
       triggerSelection()
       const isCurrent = (): boolean => identityRef.current === identity
@@ -245,15 +243,8 @@ export function useMobilePrTextAction(input: PrTextActionInput) {
         }
         return false
       } finally {
-        inFlightRef.current.delete(identity)
-        setSavingKeys((prev) => {
-          if (!prev.has(identity)) {
-            return prev
-          }
-          const next = new Set(prev)
-          next.delete(identity)
-          return next
-        })
+        inFlightRef.current = false
+        setSaving(false)
       }
     },
     [gitlabProject, identity, keys, mutate, prNumber, prRepo, provider, ready, worktreeId]

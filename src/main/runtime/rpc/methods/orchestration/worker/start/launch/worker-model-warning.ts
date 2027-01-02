@@ -67,7 +67,7 @@ function readPreambleRejectionData(data: unknown): PreambleRejectionData {
 
 function sessionCatalogModelStatus(
   structuredSession: WorkerStructuredSession | null,
-  agent: string,
+  agent: TuiAgent,
   requestedModel: string
 ): 'listed' | 'missing' | 'unknown' {
   const models = structuredSession?.host.deps.modelCatalog?.peek(

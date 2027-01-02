@@ -144,15 +144,13 @@ export function useHostedReviewActions({
               expectedHeadSha: githubPR?.headSha ?? null
             })
         if (!result.ok) {
-          setMerging(false)
           setActionError(codeHostErrorText(result))
         }
       } catch (err) {
-        setMerging(false)
         setActionError(readIpcErrorDetail(err) ?? 'Merge failed')
       } finally {
-        await onRefreshReview().catch(() => {})
         setMerging(false)
+        await onRefreshReview().catch(() => {})
         writeLock.release()
       }
     },
@@ -193,15 +191,13 @@ export function useHostedReviewActions({
         prRepo: githubPR?.prRepo ?? review.githubRepository ?? null
       })
       if (!result.ok) {
-        setMerging(false)
         setActionError(codeHostErrorText(result))
       }
     } catch (err) {
-      setMerging(false)
       setActionError(readIpcErrorDetail(err) ?? 'Auto-merge update failed')
     } finally {
-      await onRefreshReview().catch(() => {})
       setMerging(false)
+      await onRefreshReview().catch(() => {})
       writeLock.release()
     }
   }, [

@@ -39,12 +39,8 @@ function botCaller(): { botToken?: string; callerSessionId: string } {
 
 type SetupRead = RpcResultByMethod['bots.googleSetup.read']
 
-/** What the owner must do now: a blocker's buttons, or what the connect card waits for. */
-function ownerLines(
-  run: GoogleSetupRun,
-  blocker: GoogleSetupBlocker | null,
-  awaitsAccess: boolean
-): string[] {
+/** What the owner must do now: a blocker's buttons, or the sign-in the connect card waits for. */
+function ownerLines(run: GoogleSetupRun, blocker: GoogleSetupBlocker | null): string[] {
   if (blocker) {
     return [
       `Waiting on your owner: ${googleSetupBlockerLine(blocker)}`,
@@ -52,15 +48,10 @@ function ownerLines(
     ]
   }
   if (run.state === 'running' && currentGoogleSetupStep(run) === 'connect') {
-    return awaitsAccess
-      ? [
-          'Waiting on your owner: let you use their account on the Connect Google card.',
-          "Your owner's card shows: Add (Turn on on the phone)"
-        ]
-      : [
-          'Waiting on your owner: sign in on the Connect Google card.',
-          "Your owner's card shows: Sign in to Google"
-        ]
+    return [
+      'Waiting on your owner: sign in on the Connect Google card.',
+      "Your owner's card shows: Sign in to Google"
+    ]
   }
   // The bot may be in another of its chats, where the card isn't.
   if (googleSetupAwaitsPath(run)) {
@@ -75,8 +66,7 @@ function ownerLines(
 export function formatGoogleSetupRun({
   run,
   blocker = null,
-  keyMissing = false,
-  awaitsAccess = false
+  keyMissing = false
 }: SetupRead): string {
   if (!run) {
     return 'No Google setup has started for this bot.'
@@ -105,7 +95,7 @@ export function formatGoogleSetupRun({
       ? ["Key: Orca doesn't have the app's key yet. Client is done only once it does."]
       : []),
     // The owner's buttons, in the card's own words, so the bot never names one that isn't there.
-    ...ownerLines(run, blocker, awaitsAccess)
+    ...ownerLines(run, blocker)
   ].join('\n')
 }
 

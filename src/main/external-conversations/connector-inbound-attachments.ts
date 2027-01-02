@@ -163,39 +163,6 @@ async function fetchAndStore<TMessage>(
   }
 }
 
-/** A name that can't end or break its prompt line. */
-const promptFileName = (item: InboundAttachmentItem): string =>
-  item.name.replace(/[\p{Cc}\u2028\u2029[\]]+/gu, ' ').trim() ||
-  (item.kind === 'image' ? 'image' : 'file')
-
-/** One prompt line per file, images inline while they fit the agent's limits; failures also give
- *  the sender a notice. */
-function describeOutcomes(
-  files: readonly { item: InboundAttachmentItem; name: string; out: ItemOutcome }[],
-  limits: ReturnType<typeof askerImageLimits>,
-  notices: Set<string>
-): { promptLines: string[]; inlineImagePaths: string[] } {
-  let remainingInlineBytes = limits.maxTotalBytes
-  const inlineImagePaths: string[] = []
-  const promptLines = files.map(({ item, name, out }) => {
-    if (out.kind === 'failed') {
-      const copy = FAILURE_COPY[out.reason]
-      notices.add(copy.notice(name))
-      return `[file: ${formatAbout(name, item.mimeType, out.size)}, not attached: ${copy.reason}]`
-    }
-    const inline =
-      out.sig !== null && out.size <= limits.maxImageBytes && out.size <= remainingInlineBytes
-    if (inline) {
-      remainingInlineBytes -= out.size
-      inlineImagePaths.push(out.path)
-    }
-    const claimed = item.kind === 'image' ? undefined : item.mimeType
-    const mime = out.sig?.mimeType ?? claimed ?? 'application/octet-stream'
-    return `[${inline ? 'image' : 'file'}: ${formatAbout(out.fileName, mime, out.size)}, saved at ${out.path}]`
-  })
-  return { promptLines, inlineImagePaths }
-}
-
 export async function resolveInboundAttachments<TMessage>(
   adapter: PlatformAttachmentAdapter<TMessage>,
   message: TMessage,
@@ -210,6 +177,7 @@ export async function resolveInboundAttachments<TMessage>(
     return { promptLines: [], inlineImagePaths: [], notice: null }
   }
   const limits = askerImageLimits(options.agent)
+  let remainingInlineBytes = limits.maxTotalBytes
   const notices = new Set<string>()
   // A file no one can download is reported like any other, even past the count limit.
   const taken = allItems.filter(
@@ -224,11 +192,18 @@ export async function resolveInboundAttachments<TMessage>(
     )
   }
 
-  const downloadable = taken.flatMap((item) =>
-    item.kind === 'unsupported' ? [] : [{ item, name: promptFileName(item) }]
-  )
-  if (downloadable.length < taken.length) {
-    notices.add(UNSUPPORTED_ATTACHMENT_NOTICE)
+  const downloadable: { item: InboundAttachmentItem; name: string }[] = []
+  for (const item of taken) {
+    if (item.kind === 'unsupported') {
+      notices.add(UNSUPPORTED_ATTACHMENT_NOTICE)
+    } else {
+      downloadable.push({
+        item,
+        name:
+          item.name.replace(/[\p{Cc}\u2028\u2029[\]]+/gu, ' ').trim() ||
+          (item.kind === 'image' ? 'image' : 'file')
+      })
+    }
   }
 
   const store = downloadable.length > 0 ? await resolveAttachmentStore(options.ensureChat) : null
@@ -239,11 +214,34 @@ export async function resolveInboundAttachments<TMessage>(
     downloadable.map(({ item, name }) => fetchAndStore(adapter, item, name, storeFile, bounded))
   )
 
-  const { promptLines, inlineImagePaths } = describeOutcomes(
-    downloadable.map((file, i) => ({ ...file, out: outcomes[i]! })),
-    limits,
-    notices
-  )
+  const promptLines: string[] = []
+  const inlineImagePaths: string[] = []
+  for (let i = 0; i < downloadable.length; i += 1) {
+    const { item, name } = downloadable[i]!
+    const out = outcomes[i]!
+    if (out.kind === 'failed') {
+      const copy = FAILURE_COPY[out.reason]
+      notices.add(copy.notice(name))
+      promptLines.push(
+        `[file: ${formatAbout(name, item.mimeType, out.size)}, not attached: ${copy.reason}]`
+      )
+      continue
+    }
+    const inline =
+      out.sig !== null && out.size <= limits.maxImageBytes && out.size <= remainingInlineBytes
+    if (inline) {
+      remainingInlineBytes -= out.size
+      inlineImagePaths.push(out.path)
+    }
+    const mime =
+      out.sig?.mimeType ??
+      (item.kind === 'image'
+        ? 'application/octet-stream'
+        : (item.mimeType ?? 'application/octet-stream'))
+    promptLines.push(
+      `[${inline ? 'image' : 'file'}: ${formatAbout(out.fileName, mime, out.size)}, saved at ${out.path}]`
+    )
+  }
   if (more.length > 0 && adapter.listMore) {
     promptLines.push(adapter.listMore(more))
   }

@@ -1,4 +1,3 @@
-import { commentBodyKeepingBlockIndent } from '#shared/github/comments/comment-body-indent'
 import { rememberClientWrite } from '../../client-writes/client-write-answers'
 import { defineMethod } from '../../../core'
 import { assertIntegrationCredentialCaller } from '../../../callers/integration-credential-caller'
@@ -151,7 +150,7 @@ export const LINEAR_METHODS = [
       rememberClientWrite('linear.addIssueComment', params.clientWriteId, context, async () =>
         context.runtime.linearAddIssueComment(
           params.issueId.trim(),
-          commentBodyKeepingBlockIndent(params.body),
+          params.body.trim(),
           params.workspaceId
         )
       )

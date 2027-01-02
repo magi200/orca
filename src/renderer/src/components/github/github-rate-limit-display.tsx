@@ -89,7 +89,6 @@ function useGitHubRateLimitSnapshot(
   const latestToken = useRef(0)
   const hasSnapshot = useRef(false)
   const autoRefresh = options?.autoRefresh ?? true
-  const environmentId = target.kind === 'environment' ? target.environmentId : null
 
   const refresh = useCallback(
     async (force = false): Promise<void> => {
@@ -101,13 +100,10 @@ function useGitHubRateLimitSnapshot(
       try {
         const params = force ? { force: true } : undefined
         const res =
-          environmentId !== null
-            ? await callRuntimeRpc(
-                { kind: 'environment', environmentId },
-                'github.rateLimit',
-                params ?? {},
-                { timeoutMs: 30_000 }
-              )
+          target.kind === 'environment'
+            ? await callRuntimeRpc(target, 'github.rateLimit', params ?? {}, {
+                timeoutMs: 30_000
+              })
             : ((await window.api.gh.rateLimit(params)) as GetRateLimitResult | undefined)
         if (token !== latestToken.current) {
           return
@@ -129,21 +125,17 @@ function useGitHubRateLimitSnapshot(
         }
       }
     },
-    [environmentId]
+    [target]
   )
 
   useEffect(() => {
     if (!autoRefresh) {
       return
     }
-    const stop = installWindowVisibilityInterval({
+    return installWindowVisibilityInterval({
       run: () => void refresh(false),
       intervalMs: REFRESH_INTERVAL_MS
     })
-    return () => {
-      latestToken.current += 1
-      stop()
-    }
   }, [autoRefresh, refresh])
 
   return { snapshot, hasError, isFetching, refresh }

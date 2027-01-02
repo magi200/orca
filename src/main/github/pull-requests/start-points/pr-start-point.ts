@@ -42,146 +42,6 @@ type ResolveGitHubPrStartPointArgs = {
 
 type ResolveGitHubPrStartPointResult = GitHubPrStartPoint | { error: string }
 
-type PrBranches = { headRefName: string; baseRefName: string; isCrossRepository: boolean }
-type PullHead = { baseBranch: string; compareBaseRef?: string }
-type PushAccess = { pushTarget?: GitPushTarget; maintainerCanModify?: boolean }
-
-async function lookUpPrBranches(
-  args: ResolveGitHubPrStartPointArgs
-): Promise<PrBranches | { error: string }> {
-  const { getWorkItem } = await import('../../client/fetch/get-work-item')
-  const item = await getWorkItem(
-    args.repoPath,
-    args.prNumber,
-    'pr',
-    args.connectionId ?? null,
-    args.localGitOptions ?? {},
-    args.issueSourcePreference,
-    { includeChecksSummary: false, omitMergeSettings: true }
-  )
-  if (!item || item.type !== 'pr') {
-    return reviewStartPointFailure('github.prNotFound', { number: args.prNumber })
-  }
-  const headRefName = (item.branchName ?? '').trim()
-  const baseRefName = (item.baseRefName ?? '').trim()
-  if (!headRefName) {
-    return reviewStartPointFailure('github.prHeadBranchMissing', { number: args.prNumber })
-  }
-  return {
-    headRefName,
-    baseRefName,
-    isCrossRepository: args.isCrossRepository === true || item.isCrossRepository === true
-  }
-}
-
-async function findPushAccess(args: ResolveGitHubPrStartPointArgs): Promise<PushAccess> {
-  try {
-    const resolved = await getPullRequestPushTarget(
-      args.repoPath,
-      args.prNumber,
-      args.connectionId ?? null,
-      args.localGitOptions ?? {},
-      args.issueSourcePreference
-    )
-    return {
-      pushTarget: resolved?.pushTarget,
-      maintainerCanModify: resolved?.maintainerCanModify
-    }
-  } catch {
-    // Missing fork metadata can block push-target discovery while the PR head ref remains fetchable.
-    return {}
-  }
-}
-
-/** The durable ref an earlier fetch may have left; a failed fetch returns no path to it. */
-async function softKeepLocalRef(
-  args: ResolveGitHubPrStartPointArgs,
-  remote: string
-): Promise<string | null> {
-  try {
-    const { stdout } = await args.gitExec(['remote', 'get-url', remote])
-    const remoteUrl = stdout.trim()
-    if (!remoteUrl) {
-      return null
-    }
-    return githubPullRequestHeadLocalRef(
-      reviewHeadRemoteRefComponent(remote, remoteUrl),
-      args.prNumber
-    )
-  } catch {
-    return null
-  }
-}
-
-async function readDurableHeadSha(
-  args: ResolveGitHubPrStartPointArgs,
-  localRef: string | null
-): Promise<string | null> {
-  if (!localRef) {
-    return null
-  }
-  try {
-    const { stdout } = await args.gitExec(['rev-parse', '--verify', `${localRef}^{commit}`])
-    return stdout.trim() || null
-  } catch {
-    return null
-  }
-}
-
-/** Upstream exposes fork heads through refs/pull/<N>/head even without a configured fork remote. */
-async function fetchPullHead(
-  args: ResolveGitHubPrStartPointArgs,
-  remote: string,
-  baseRefName: string
-): Promise<PullHead | { error: string }> {
-  try {
-    const { localRef, compareBaseRef } = await args.fetchPullRequestHeadRef(
-      remote,
-      args.prNumber,
-      baseRefName
-    )
-    const sha = await readDurableHeadSha(args, localRef)
-    if (!sha) {
-      return reviewStartPointFailure('github.forkHeadUnresolved', { number: args.prNumber })
-    }
-    return { baseBranch: sha, ...(compareBaseRef ? { compareBaseRef } : {}) }
-  } catch (error) {
-    const message = errorMessage(error)
-    // Reuse durable heads only for transient transport failures; deleted/auth/stale-relay errors stay actionable.
-    if (isTransientReviewHeadFetchError(error)) {
-      const localSha = await readDurableHeadSha(args, await softKeepLocalRef(args, remote))
-      if (localSha) {
-        console.warn('[github:resolvePrStartPoint] PR head fetch failed; using durable local ref', {
-          remote,
-          prNumber: args.prNumber,
-          error: gitFetchFailureReason(message)
-        })
-        const compareBaseRef = await localCompareBase(args.gitExec, remote, baseRefName)
-        return { baseBranch: localSha, ...(compareBaseRef ? { compareBaseRef } : {}) }
-      }
-    }
-    return reviewStartPointFailure('fetchFailed', {
-      ref: `refs/pull/${args.prNumber}/head`,
-      detail: gitFetchFailureReason(message)
-    })
-  }
-}
-
-/** Keeps the contributor's branch name locally; a push still targets the fork. */
-function startAtPullHead(
-  head: PullHead,
-  headRefName: string,
-  { pushTarget, maintainerCanModify }: PushAccess
-): GitHubPrStartPoint {
-  return {
-    ...head,
-    headSha: head.baseBranch,
-    branchNameOverride: headRefName,
-    ...(pushTarget ? { pushTarget } : {}),
-    ...(maintainerCanModify !== undefined ? { maintainerCanModify } : {})
-  }
-}
-
 export async function resolveGitHubPrStartPoint(
   args: ResolveGitHubPrStartPointArgs
 ): Promise<ResolveGitHubPrStartPointResult> {
@@ -190,20 +50,59 @@ export async function resolveGitHubPrStartPoint(
     args.connectionId,
     args.localGitOptions ?? {},
     async (): Promise<ResolveGitHubPrStartPointResult> => {
-      let branches: PrBranches = {
-        headRefName: args.headRefName?.trim() ?? '',
-        baseRefName: args.baseRefName?.trim() ?? '',
-        isCrossRepository: args.isCrossRepository === true
-      }
-      if (!branches.headRefName) {
-        const found = await lookUpPrBranches(args)
-        if ('error' in found) {
-          return found
+      let headRefName = args.headRefName?.trim() ?? ''
+      let baseRefName = args.baseRefName?.trim() ?? ''
+      let isCrossRepository = args.isCrossRepository === true
+      let pushTarget: GitPushTarget | undefined
+      let maintainerCanModify: boolean | undefined
+
+      const resolvePushTarget = async (): Promise<void> => {
+        if (pushTarget) {
+          return
         }
-        branches = found
+        try {
+          const resolved = await getPullRequestPushTarget(
+            args.repoPath,
+            args.prNumber,
+            args.connectionId ?? null,
+            args.localGitOptions ?? {},
+            args.issueSourcePreference
+          )
+          pushTarget = resolved?.pushTarget
+          maintainerCanModify = resolved?.maintainerCanModify
+        } catch {
+          // Missing fork metadata can block push-target discovery while the PR head ref remains fetchable.
+          pushTarget = undefined
+        }
       }
-      const { headRefName, baseRefName, isCrossRepository } = branches
-      const forkPushAccess = isCrossRepository ? await findPushAccess(args) : {}
+
+      if (!headRefName) {
+        const { getWorkItem } = await import('../../client/fetch/get-work-item')
+        const item = await getWorkItem(
+          args.repoPath,
+          args.prNumber,
+          'pr',
+          args.connectionId ?? null,
+          args.localGitOptions ?? {},
+          args.issueSourcePreference,
+          { includeChecksSummary: false, omitMergeSettings: true }
+        )
+        if (!item || item.type !== 'pr') {
+          return reviewStartPointFailure('github.prNotFound', { number: args.prNumber })
+        }
+        headRefName = (item.branchName ?? '').trim()
+        baseRefName = (item.baseRefName ?? '').trim()
+        if (!headRefName) {
+          return reviewStartPointFailure('github.prHeadBranchMissing', { number: args.prNumber })
+        }
+        if (item.isCrossRepository === true) {
+          isCrossRepository = true
+        }
+      }
+
+      if (isCrossRepository) {
+        await resolvePushTarget()
+      }
 
       let remote: string
       try {
@@ -212,9 +111,91 @@ export async function resolveGitHubPrStartPoint(
         return { error: error instanceof Error ? error.message : 'Could not resolve git remote.' }
       }
 
+      const fetchPullRequestHeadSha = async (): Promise<
+        { baseBranch: string; compareBaseRef?: string } | { error: string }
+      > => {
+        const pullRef = `refs/pull/${args.prNumber}/head`
+        // Failed fetches return no ref path, so only soft-keep must independently resolve its identity.
+        let softKeepLocalRefPromise: Promise<string | null> | undefined
+        const resolveSoftKeepLocalRef = (): Promise<string | null> => {
+          softKeepLocalRefPromise ??= (async () => {
+            try {
+              const { stdout } = await args.gitExec(['remote', 'get-url', remote])
+              const remoteUrl = stdout.trim()
+              if (!remoteUrl) {
+                return null
+              }
+              return githubPullRequestHeadLocalRef(
+                reviewHeadRemoteRefComponent(remote, remoteUrl),
+                args.prNumber
+              )
+            } catch {
+              return null
+            }
+          })()
+          return softKeepLocalRefPromise
+        }
+        const resolveDurableHeadSha = async (localRef: string | null): Promise<string | null> => {
+          if (!localRef) {
+            return null
+          }
+          try {
+            const { stdout } = await args.gitExec(['rev-parse', '--verify', `${localRef}^{commit}`])
+            return stdout.trim() || null
+          } catch {
+            return null
+          }
+        }
+        try {
+          const { localRef, compareBaseRef } = await args.fetchPullRequestHeadRef(
+            remote,
+            args.prNumber,
+            baseRefName
+          )
+          const sha = await resolveDurableHeadSha(localRef)
+          if (!sha) {
+            return reviewStartPointFailure('github.forkHeadUnresolved', { number: args.prNumber })
+          }
+          return { baseBranch: sha, ...(compareBaseRef ? { compareBaseRef } : {}) }
+        } catch (error) {
+          const message = errorMessage(error)
+          // Reuse durable heads only for transient transport failures; deleted/auth/stale-relay errors stay actionable.
+          if (isTransientReviewHeadFetchError(error)) {
+            const localSha = await resolveDurableHeadSha(await resolveSoftKeepLocalRef())
+            if (localSha) {
+              console.warn(
+                '[github:resolvePrStartPoint] PR head fetch failed; using durable local ref',
+                {
+                  remote,
+                  prNumber: args.prNumber,
+                  error: gitFetchFailureReason(message)
+                }
+              )
+              const compareBaseRef = await localCompareBase(args.gitExec, remote, baseRefName)
+              return { baseBranch: localSha, ...(compareBaseRef ? { compareBaseRef } : {}) }
+            }
+          }
+          return reviewStartPointFailure('fetchFailed', {
+            ref: pullRef,
+            detail: gitFetchFailureReason(message)
+          })
+        }
+      }
+
+      // Upstream exposes fork heads through refs/pull/<N>/head even without a configured fork remote.
       if (isCrossRepository) {
-        const head = await fetchPullHead(args, remote, baseRefName)
-        return 'error' in head ? head : startAtPullHead(head, headRefName, forkPushAccess)
+        const result = await fetchPullRequestHeadSha()
+        if ('error' in result) {
+          return result
+        }
+        // Keep the contributor's branch name locally; push still targets the fork.
+        return {
+          ...result,
+          headSha: result.baseBranch,
+          branchNameOverride: headRefName,
+          ...(pushTarget ? { pushTarget } : {}),
+          ...(maintainerCanModify !== undefined ? { maintainerCanModify } : {})
+        }
       }
 
       let compareBaseRef: string | undefined
@@ -224,11 +205,19 @@ export async function resolveGitHubPrStartPoint(
         const message = errorMessage(error)
         // Missing fork metadata can mimic a same-repo branch; only missing-ref errors allow pull-head fallback.
         if (isMissingRemoteRefGitError(error)) {
-          const head = await fetchPullHead(args, remote, baseRefName)
+          const result = await fetchPullRequestHeadSha()
+          if (!('error' in result)) {
+            await resolvePushTarget()
+            return {
+              ...result,
+              headSha: result.baseBranch,
+              branchNameOverride: headRefName,
+              ...(pushTarget ? { pushTarget } : {}),
+              ...(maintainerCanModify !== undefined ? { maintainerCanModify } : {})
+            }
+          }
           // Return the actionable pull-head fallback failure instead of the earlier branch miss.
-          return 'error' in head
-            ? head
-            : startAtPullHead(head, headRefName, await findPushAccess(args))
+          return result
         }
         return reviewStartPointFailure('fetchFailed', {
           ref: `${remote}/${headRefName}`,

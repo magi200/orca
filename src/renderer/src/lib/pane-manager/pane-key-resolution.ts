@@ -5,9 +5,9 @@ import {
 } from '#shared/workspace-layout/stable-pane-id'
 import type { ManagedPane } from './pane-manager-types'
 
-type PaneKeyUnresolvedReason = 'confirmed-missing' | 'ownership-mismatch' | 'invalid'
+export type PaneKeyUnresolvedReason = 'confirmed-missing' | 'ownership-mismatch' | 'invalid'
 
-type PaneKeyResolution =
+export type PaneKeyResolution =
   | {
       status: 'resolved'
       paneKey: string
@@ -21,7 +21,7 @@ type PaneKeyResolution =
       reason: PaneKeyUnresolvedReason
     }
 
-type PaneKeyResolutionManager = {
+export type PaneKeyResolutionManager = {
   getNumericIdForLeaf(leafId: string): number | null
   getPanes(): Pick<ManagedPane, 'id' | 'leafId'>[]
 }

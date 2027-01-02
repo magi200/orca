@@ -145,8 +145,6 @@ export function GitGraphTab({ worktreeId, tabId }: { worktreeId: string; tabId: 
       <div className="flex min-h-0 flex-1">
         <div
           ref={scrollRef}
-          data-editor-viewer-focus=""
-          tabIndex={-1}
           className="min-w-0 flex-1 overflow-auto scrollbar-sleek"
           style={{ scrollPaddingTop: GIT_GRAPH_HEADER_HEIGHT }}
           onScroll={onScroll}

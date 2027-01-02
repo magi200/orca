@@ -24,7 +24,7 @@ export type WarpThemeScanBudget = {
   isExpired: () => boolean
 }
 
-type WarpThemeDirectoryScanOptions = {
+export type WarpThemeDirectoryScanOptions = {
   themeFileLimit?: number
   reportThemeFileLimit?: boolean
 }

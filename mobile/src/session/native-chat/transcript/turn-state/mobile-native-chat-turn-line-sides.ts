@@ -104,31 +104,7 @@ function lineAboveSteps(
   return null
 }
 
-/** Whether a failed call kept below the hidden rows has its words above them. */
-function keepsFailureBelow(
-  turnKey: string,
-  hiddenIndex: number,
-  end: number,
-  hidden: ReadonlySet<number>,
-  ctx: TurnLineContext
-): boolean {
-  for (let index = hiddenIndex + 1; index <= end; index += 1) {
-    if (!includesRow(ctx, index, turnKey) || hidden.has(index)) {
-      continue
-    }
-    const row = ctx.foldRows[index]!
-    if (row.role === 'assistant' && row.rendersProse) {
-      return false
-    }
-    if (row.lastCallFailed && !row.outlivesTurn && !row.explainsTurn) {
-      return true
-    }
-  }
-  return false
-}
-
-/** A settled turn's line draws where the rows it hides are: at the top, or after words that stay,
- *  unless it would part those words from their failed call. */
+/** A settled turn's line draws where the rows it hides are: at the top, or after words that stay. */
 function foldLine(
   top: TurnLineSide,
   turnKey: string,
@@ -148,9 +124,7 @@ function foldLine(
       hidden.has(index) &&
       ctx.ownedTurnKeys[index] !== undefined
     ) {
-      return index === first || keepsFailureBelow(turnKey, index, end, hidden, ctx)
-        ? top
-        : { index, side: 'above' }
+      return index === first ? top : { index, side: 'above' }
     }
   }
   return top

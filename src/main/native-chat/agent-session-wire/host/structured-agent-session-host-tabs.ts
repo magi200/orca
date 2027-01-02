@@ -107,7 +107,6 @@ export function createStructuredAgentSessionTabSurface(
     StructuredAgentSessionClientDelivery,
     | 'closeSession'
     | 'forgetStatus'
-    | 'publishConversationName'
     | 'publishStatus'
     | 'publishSavedStatusGroup'
     | 'readStatusSummary'
@@ -179,11 +178,8 @@ export function createStructuredAgentSessionTabSurface(
                 ? previous.statusStartedAt
                 : undefined
             atRest.push({ conversation, markerAt })
-            continue
           }
         }
-        // No status row says where it went, so its name note does.
-        delivery.publishConversationName(sessionId)
       }
       if (atRest.length > 0) {
         delivery.publishSavedStatusGroup((publish) => {

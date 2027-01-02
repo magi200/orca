@@ -28,7 +28,6 @@ import {
   openRelayedCodexAppServer,
   type CodexAppServerRelayAs
 } from './codex-app-server-relay'
-import { readCodexLaunchLoginKey } from './codex-launch-login'
 
 // Structured chat needs a persistent transport for approvals and streamed turns.
 export type CodexAppServerLaunch = ProviderProcessLaunch
@@ -45,12 +44,9 @@ async function connectCodexAppServer(
 ): Promise<CodexAppServerConnection> {
   // Answers to this app's own requests pass a reattach's hold; everything else waits for the chat.
   let requestFloor = Number.POSITIVE_INFINITY
-  // Started before the spawn: a later sign-in to the same home isn't this server's.
-  const startLogin = initialize ? undefined : readCodexLaunchLoginKey(launch)
   const relayed = relayAs
-    ? await openRelayedCodexAppServer(launch, { ...relayAs, login: startLogin }, () => requestFloor)
+    ? await openRelayedCodexAppServer(launch, relayAs, () => requestFloor)
     : null
-  const launchLogin = relayed?.reattached ? Promise.resolve(relayed.keptLogin ?? null) : startLogin
   const direct = () =>
     spawnManagedProviderProcess(launch, { spawnImpl, site: 'codex-app-server-teardown' })
   const admit = admission.directProviderSpawnAdmission()
@@ -291,7 +287,6 @@ async function connectCodexAppServer(
             relayed ? relayed.child.captureBeforeDelete() : tree!.capture()
         }
       : {}),
-    ...(launchLogin ? { launchLogin } : {}),
     ...(relayed ? { relay: relayed.connectionRelay } : {})
   }
 

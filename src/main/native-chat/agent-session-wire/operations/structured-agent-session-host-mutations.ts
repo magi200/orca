@@ -1,7 +1,6 @@
 // Share mutation admission/planning/publication. Conversation writes need no child lease;
 // provider-only effects start their child before admission, sends start through delivery.
 
-import { claudeUpdatePresses } from '../recovery/structured-agent-session-claude-update'
 import { moving } from '../host/structured-agent-session-account-move-transition'
 import { rememberNativeChatPrompt } from '../../../telemetry/native-chat-prompt-submissions'
 import type {
@@ -71,7 +70,6 @@ export function sendStructuredAgentSessionTurn(
     body: AgentJournalMessageItem
     retryUnknown?: true
     delivery?: 'queue-if-active'
-    writtenBehindTurn?: true
     queuedImageCards?: boolean
     options?: Readonly<Record<string, string>>
     selection?: Readonly<Record<string, string>>
@@ -205,9 +203,6 @@ function abortProviderWaitForStop(
   ) {
     return null
   }
-  if (journal && turnId === undefined && !prompt) {
-    claudeUpdatePresses.delete(journal)
-  }
   move?.cancel.abort()
   if (prompt) {
     // The move can settle this exact card before Cancel gets the lane.
@@ -249,7 +244,7 @@ export async function setStructuredAgentSessionOption(
       ...plan,
       conversationWrite: true,
       run: async (ctx) => {
-        const picked = await recordStructuredAgentSessionOptionIntent(context, ctx, params, {
+        const picked = await recordStructuredAgentSessionOptionIntent(context.deps, ctx, params, {
           readsWithoutModel: caller.readsOptionsWithoutModel !== false
         })
         if (picked.ok && params.key === 'model' && params.value) {
@@ -302,14 +297,7 @@ export async function changeStructuredAgentSessionThreadGoal(
         context,
         caller,
         params.envelope,
-        {
-          ...plan,
-          run: (ctx) => {
-            // Asked again: a pause can land while the agent starts.
-            prepareThreadGoalAgent(context, params, ctx.agent)
-            return threadGoalPlan({ ...params, signal: selection.signal }).run(ctx)
-          }
-        },
+        threadGoalPlan({ ...params, signal: selection.signal }),
         openWithReadyStructuredAgentSessionChild(context, params.envelope, selection)
       ),
     {

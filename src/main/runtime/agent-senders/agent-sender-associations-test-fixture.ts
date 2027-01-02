@@ -76,7 +76,6 @@ export function createPtyRecord(
     tailRedrawCursor: null,
     tailTruncated: false,
     tailLinesTotal: 0,
-    tailCutLineNumbers: [],
     tailPreview: null,
     waitBlockedAt: null
   }
@@ -111,7 +110,6 @@ export function createLeafRecord(
     tailRedrawCursor: null,
     tailTruncated: false,
     tailLinesTotal: 0,
-    tailCutLineNumbers: [],
     tailPreview: null,
     waitBlockedAt: null,
     lastAgentStatus: null,

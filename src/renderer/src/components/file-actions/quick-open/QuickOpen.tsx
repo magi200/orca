@@ -1,4 +1,3 @@
-import { returnFocusAfterCancel } from '@/components/dismiss/use-cancelled-dialog-focus'
 import { workspaceFileRoot } from '@/lib/files/search/workspace-file-root'
 import { useQuickOpenInteraction } from './use-quick-open-interaction'
 import React, { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'
@@ -46,8 +45,6 @@ import type { WorkspaceSymbolHit } from '@/lib/editor/navigation/workspace-symbo
 import { appStoreActions } from '@/store/actions'
 
 const QUICK_OPEN_CLOSE_LINGER_MS = 300
-
-const focusFrontTab = (): void => returnFocusAfterCancel(null)
 
 export default function QuickOpen(): React.JSX.Element | null {
   const visible = useAppStoreKey('activeModal', (activeModal) => activeModal === 'quick-open')
@@ -113,8 +110,7 @@ function QuickOpenContent({ visible }: { visible: boolean }): React.JSX.Element 
 
   // Restore the opening surface because Radix trigger restoration is suppressed.
   const { captureReturnFocus, skipReturnFocus } = useModalReturnFocus(visible, {
-    preferCapturedElement: 'if-takes-typing',
-    focusFrontTab
+    preferCapturedElement: 'if-takes-typing'
   })
 
   // Reset only on open; file-load/exclusion identity changes must not erase a typed query.

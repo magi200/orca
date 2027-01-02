@@ -11,6 +11,7 @@ import { EVENT_ONLY_SCHEDULE } from '../../shared/automation-event-triggers'
 import { TRIGGER_REFUSAL_HINTS } from '../specs/automation-trigger-hints'
 import { isTuiAgent } from '../../shared/agent-launch/catalog/tui-agent-config'
 import {
+  getOptionalStringFlag,
   getOptionalStringFlagAllowingEmpty,
   getPresentStringFlag,
   getRequiredStringFlag
@@ -82,7 +83,7 @@ export function getProviderFlag(flags: Map<string, string | boolean>): TuiAgent 
 export function getOptionalProviderFlag(
   flags: Map<string, string | boolean>
 ): TuiAgent | undefined {
-  const provider = getPresentStringFlag(flags, 'provider')
+  const provider = getOptionalStringFlag(flags, 'provider')
   if (provider === undefined) {
     return undefined
   }
@@ -271,7 +272,7 @@ export function getSourceContextFlag(
 export function getWorkspaceModeFlag(
   flags: Map<string, string | boolean>
 ): 'existing' | 'new_per_run' | undefined {
-  const value = getPresentStringFlag(flags, 'workspace-mode')
+  const value = getOptionalStringFlag(flags, 'workspace-mode')
   if (value === undefined) {
     return undefined
   }

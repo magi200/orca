@@ -7,18 +7,18 @@ import { randomUUID } from 'node:crypto'
 import {
   BROWSER_PASSWORDS_GUEST_CHANNELS,
   BROWSER_PASSWORDS_TO_GUEST_CHANNELS,
-  USERNAME_PICKER_PREFIX,
   type BrowserPasswordFieldBlurEvent,
   type BrowserPasswordFieldFocusEvent,
   type BrowserPasswordFillOutcome,
   type BrowserPasswordFillRequest,
+  type BrowserPasswordFillResult,
   type BrowserPasswordGuestEnable,
-  type BrowserPasswordGuestFieldFocused
+  type BrowserPasswordGuestFieldFocused,
+  type BrowserPasswordSuggestion
 } from '../../shared/browser/passwords/browser-passwords-types'
 import { browserManager } from '../browser/guest-lifecycle/manager/browser-manager'
-import { BrowserPasswordGuestFills } from './browser-password-guest-fills'
 import { BrowserPasswordLoginTracker } from './browser-password-login-tracker'
-import { browserPasswordSuggestions, toBrowserPasswordOrigin } from './browser-password-origin'
+import { toBrowserPasswordOrigin } from './browser-password-origin'
 import {
   BROWSER_PASSWORDS_RENDERER_EVENTS,
   closeBrowserPasswordSavePrompt,
@@ -34,19 +34,24 @@ import {
   readBrowserPasswordFieldFocused,
   readBrowserPasswordFillResult,
   readBrowserPasswordFormSummaries,
-  readBrowserPasswordNavigationInput,
-  readBrowserPasswordPickedUsername,
   readBrowserPasswordSubmitted,
   readBrowserPasswordToken
-} from '#shared/browser/passwords/browser-password-guest-payloads'
+} from './browser-password-guest-payloads'
 
 type GuestState = BrowserPasswordPickerState & {
   guest: WebContents
   tracker: BrowserPasswordLoginTracker
-  fills: BrowserPasswordGuestFills
 }
 
+type PendingFill = {
+  resolve: (result: BrowserPasswordFillResult) => void
+  timer: NodeJS.Timeout
+}
+
+const FILL_REPLY_TIMEOUT_MS = 3000
+
 const guests = new Map<number, GuestState>()
+const pendingFills = new Map<string, PendingFill>()
 let guestHandlersInstalled = false
 
 /** Starts password detection for a browsing guest; documents opt in on every dom-ready. */
@@ -58,7 +63,6 @@ export function attachBrowserPasswordGuest(guest: WebContents, domReadyAlreadyFi
   let lastOfferedPromptId: string | null = null
   const state: GuestState = {
     guest,
-    fills: new BrowserPasswordGuestFills(),
     tracker: new BrowserPasswordLoginTracker({
       onLoginSucceeded: (login) => {
         const target = vaultForGuest(guest)
@@ -102,19 +106,15 @@ export function attachBrowserPasswordGuest(guest: WebContents, domReadyAlreadyFi
     }
     clearFocus(state)
     // Address-bar, back/forward and Orca reloads carry no initiating frame; page navigations do.
-    state.tracker.navigationStarted(details.initiator != null, details.url)
+    state.tracker.navigationStarted(details.initiator != null)
   })
   guest.on('did-fail-load', (_e, _c, _d, _u, isMain) => {
     if (isMain) {
       state.tracker.navigationFailed()
     }
   })
-  guest.on('did-navigate', (_e, _u, code) => {
-    state.fills.clear()
-    state.tracker.navigated(code)
-  })
+  guest.on('did-navigate', (_e, _u, code) => state.tracker.navigated(code))
   guest.once('destroyed', () => {
-    state.fills.clear()
     state.tracker.dispose()
     guests.delete(guest.id)
     closeBrowserPasswordSavePromptsForGuest(guest.id)
@@ -155,18 +155,11 @@ function installGuestHandlers(): void {
   onGuest(channels.typed, readBrowserPasswordCapture, (ctx, capture) =>
     ctx.state.tracker.typed(ctx.origin, capture)
   )
-  onGuest(
-    channels.navigationInput,
-    readBrowserPasswordNavigationInput,
-    (ctx, { username, action, formSignature }) =>
-      ctx.state.tracker.navigationInput(ctx.origin, username, action, formSignature)
-  )
   onGuest(channels.submitted, readBrowserPasswordSubmitted, (ctx, submitted) =>
-    ctx.state.tracker.submitted(ctx.origin, submitted, ctx.state.guest.isLoadingMainFrame())
+    ctx.state.tracker.submitted(ctx.origin, submitted)
   )
   const readSig = (payload: unknown): string | null =>
     readBrowserPasswordToken(payload, 'formSignature')
-  onGuest(channels.retryNavigation, readSig, (ctx, sig) => ctx.state.tracker.retryNavigation(sig))
   onGuest(channels.formGone, readSig, (ctx, sig) => ctx.state.tracker.formGone(sig))
   onGuest(channels.formReturned, readSig, (ctx, sig) => ctx.state.tracker.formReturned(sig))
   onGuest(channels.pageForms, readBrowserPasswordFormSummaries, (ctx, forms) =>
@@ -189,19 +182,14 @@ function installGuestHandlers(): void {
       clearFocus(context.state)
     }
   })
-  onGuest(
-    channels.usernamePicked,
-    readBrowserPasswordPickedUsername,
-    (ctx, { requestId, matches }) => {
-      const username = ctx.state.fills.pick(requestId, matches)
-      if (username !== undefined) {
-        ctx.state.tracker.pickedUsername(ctx.origin, username)
-      }
+  onGuest(channels.fillResult, readBrowserPasswordFillResult, (_ctx, result) => {
+    const pending = pendingFills.get(result.requestId)
+    if (pending) {
+      pendingFills.delete(result.requestId)
+      clearTimeout(pending.timer)
+      pending.resolve(result)
     }
-  )
-  onGuest(channels.fillResult, readBrowserPasswordFillResult, (ctx, result) =>
-    ctx.state.fills.finish(result)
-  )
+  })
 }
 
 function showSuggestions(
@@ -210,18 +198,23 @@ function showSuggestions(
   focused: BrowserPasswordGuestFieldFocused
 ): void {
   // No password generation in v1, so a new-password field has nothing to offer.
-  if (
-    focused.role === 'new-password' ||
-    (focused.fieldToken.startsWith(USERNAME_PICKER_PREFIX) &&
-      !state.tracker.canPickUsername(origin))
-  ) {
+  if (focused.role === 'new-password') {
     return
   }
-  const matches = vaultForGuest(state.guest)?.vault.findForOrigin(origin)
-  if (!matches?.ok) {
+  const target = vaultForGuest(state.guest)
+  const matches = target?.vault.findForOrigin(origin)
+  if (!target || !matches?.ok) {
     return
   }
-  const suggestions = browserPasswordSuggestions(matches.value, focused.fieldToken)
+  const suggestions: BrowserPasswordSuggestion[] = [
+    ...matches.value.exact.map((entry) => ({ entry, exactOrigin: true })),
+    ...matches.value.sameSite.map((entry) => ({ entry, exactOrigin: false }))
+  ].map(({ entry, exactOrigin }) => ({
+    entryId: entry.id,
+    username: entry.username,
+    origin: entry.origin,
+    exactOrigin
+  }))
   if (suggestions.length === 0) {
     return
   }
@@ -278,13 +271,11 @@ export async function fillBrowserPassword(input: {
   const entry = matches?.ok
     ? [...matches.value.exact, ...matches.value.sameSite].find((item) => item.id === input.entryId)
     : undefined
-  const pickerOnly = input.fieldToken.startsWith(USERNAME_PICKER_PREFIX)
-  if (!origin || !entry || (pickerOnly && !entry.username)) {
-    return { ok: false, reason: 'unavailable' }
-  }
-  const { confirmBrowserPasswordFill } = await import('./browser-password-reauth')
-  if (!(await confirmBrowserPasswordFill())) {
-    return { ok: false, reason: 'unavailable' }
+  if (entry) {
+    const { confirmBrowserPasswordFill } = await import('./browser-password-reauth')
+    if (!(await confirmBrowserPasswordFill())) {
+      return { ok: false, reason: 'unavailable' }
+    }
   }
   // Why again after Touch ID: the page can navigate while the prompt is up, and the password must
   // reach only the frame and origin it was matched for, never whatever document replaced it.
@@ -293,24 +284,30 @@ export async function fillBrowserPassword(input: {
     frame.isDestroyed() ||
     frame.detached ||
     frame !== state.guest.mainFrame ||
-    toBrowserPasswordOrigin(frame.origin) !== origin ||
-    (pickerOnly && !state.tracker.canPickUsername(origin))
+    toBrowserPasswordOrigin(frame.origin) !== origin
   ) {
     return { ok: false, reason: 'unavailable' }
   }
-  const password = pickerOnly ? null : target.vault.getPassword(entry.id)
-  if (password && !password.ok) {
+  const password = entry ? target.vault.getPassword(entry.id) : null
+  if (!entry || !password?.ok) {
     return { ok: false, reason: 'unavailable' }
   }
   const request: BrowserPasswordFillRequest = {
     requestId: randomUUID(),
     fieldToken: input.fieldToken,
     username: entry.username || null,
-    password: password?.value ?? null
+    password: password.value
   }
-  const result = await state.fills.send(frame, request, () =>
-    state.tracker.pickedUsername(origin, null)
-  )
+  const result = await new Promise<BrowserPasswordFillResult>((resolve) => {
+    pendingFills.set(request.requestId, {
+      resolve,
+      timer: setTimeout(() => {
+        pendingFills.delete(request.requestId)
+        resolve({ requestId: request.requestId, ok: false, reason: 'field-gone' })
+      }, FILL_REPLY_TIMEOUT_MS)
+    })
+    frame.send(BROWSER_PASSWORDS_TO_GUEST_CHANNELS.fill, request)
+  })
   if (result.ok) {
     target.vault.markUsed(entry.id)
   }

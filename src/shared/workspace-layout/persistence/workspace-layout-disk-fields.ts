@@ -148,8 +148,7 @@ const ENTRY_FIELDS = {
   isPreview: tab('isPreview'),
   sourceControlOwnerHostId: tab('sourceControlOwnerHostId'),
   agentSessionAgent: tab('agentSessionAgent'),
-  lastFocusedAt: own('view', 'lastFocusedAt'),
-  serverEntityId: 'unwritten'
+  lastFocusedAt: own('view', 'lastFocusedAt')
 } as const
 
 const TERMINAL_ENTRY = {

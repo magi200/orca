@@ -7,7 +7,6 @@ import {
   EDGE_MOVE_BUSY_RETRY_AFTER_SECONDS,
   EdgeMoveBusyError,
   EdgeMoveDeferredError,
-  EdgeOwnerConflictError,
   classifyEdgeAssignmentFailure,
   inEdgeCohort,
   mapEpochFloor,
@@ -79,13 +78,6 @@ export async function placeOnEdge(
           JSON.stringify({ event: 'orca_relay_edge_move_deferred', reason: error.message })
         )
         return { kind: 'elsewhere', leftEdge: false }
-      }
-      if (error instanceof EdgeOwnerConflictError) {
-        console.warn(JSON.stringify({ event: 'orca_relay_edge_owner_conflict' }))
-        return {
-          kind: 'rejected',
-          response: context.json({ error: 'host_owner_conflict' }, 403)
-        }
       }
       return rejectEdgeAssignment(context, operations, ask, 'enter', error)
     }

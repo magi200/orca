@@ -22,8 +22,7 @@ export function loadRefreshedPullRequestDetails(
   repo: NonNullable<ChecksPanelGroups['workspace']['repo']>,
   branch: string,
   refreshedPR: PRInfo,
-  isCurrent: () => boolean,
-  isCurrentComments: () => boolean = isCurrent
+  isCurrent: () => boolean
 ) {
   const { setChecks, setChecksError, setChecksLoading } = checksRead
   const { setComments, setCommentsLoading } = commentsRead
@@ -66,7 +65,6 @@ export function loadRefreshedPullRequestDetails(
     }
   )
   setChecksLoading(true)
-  const generation = ++commentsRead.commentsLoadingGenerationRef.current
   setCommentsLoading(true)
   const refreshedComments = fetchPRComments(repo.path, refreshedPR.number, {
     ...repoOptions,
@@ -94,7 +92,7 @@ export function loadRefreshedPullRequestDetails(
       }
     }),
     refreshedComments.finally(() => {
-      if (isCurrentComments() && commentsRead.commentsLoadingGenerationRef.current === generation) {
+      if (isCurrent()) {
         setCommentsLoading(false)
       }
     })

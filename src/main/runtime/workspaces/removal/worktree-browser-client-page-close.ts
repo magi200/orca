@@ -23,19 +23,16 @@ export function closeClientHostedBrowserPagesForWorktree(
     return
   }
   for (const page of openPages) {
-    // A page still being restored closes through its own cleanup.
-    if (!browser.hostLeases.cancelClientPageInitialization(page.browserPageId, page.placement)) {
-      void closeRuntimeBrowserClientPage(browser.hostLeases, {
+    void closeRuntimeBrowserClientPage(browser.hostLeases, {
+      browserPageId: page.browserPageId,
+      placement: page.placement
+    }).catch((error) => {
+      console.warn('[browser-host-lease] removed worktree could not close its client page:', {
         browserPageId: page.browserPageId,
-        placement: page.placement
-      }).catch((error) => {
-        console.warn('[browser-host-lease] removed worktree could not close its client page:', {
-          browserPageId: page.browserPageId,
-          worktreeId,
-          error
-        })
+        worktreeId,
+        error
       })
-    }
+    })
     releaseRuntimeBrowserClientPageRecord(pages, page.browserPageId, page.placement, (...row) =>
       browser.retireRuntimeOwnedBrowserSessionTab(...row)
     )

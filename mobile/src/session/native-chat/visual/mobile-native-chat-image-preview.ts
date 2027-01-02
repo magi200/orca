@@ -1,7 +1,6 @@
 import { buildImageDataUri } from '#shared/file-preview/image-data-uri'
 import { isAgentSessionAttachmentStorePath } from '#shared/agent-session/agent-session-attachments'
 import { PrioritySemaphore } from '#shared/concurrency/priority-semaphore'
-import { hostConnectionEpoch } from '../../../query/host-status-query'
 import { filePreviewImageSchema } from '../../../files/preview/file-preview-reply-schema'
 import { bindDeferredRpcOperation, defineRpcOperation } from '../../../transport/rpc/rpc-operation'
 import { rpcResultVariant } from '../../../transport/rpc/rpc-operation-result-reader'
@@ -45,7 +44,7 @@ export type MobileNativeChatImageSource = {
 }
 
 // A phone holds the whole image as a data URI string, so it pages fewer bytes than a desktop does.
-const PAGED_IMAGE_MAX_BYTES = 10 * 1024 * 1024
+const PAGED_STORED_IMAGE_MAX_BYTES = 10 * 1024 * 1024
 
 // Each reply can be megabytes; a burst over a slow link overflows the host's outbound queue, which drops the socket.
 const hostImageReads = new PrioritySemaphore(2)
@@ -61,14 +60,12 @@ async function withImageReadSlot<T>(signal: AbortSignal, read: () => Promise<T>)
   }
 }
 
-export const CHAT_IMAGE_TOO_LARGE = Symbol('too large for one reply')
-type ChatImageRead = string | null | typeof CHAT_IMAGE_TOO_LARGE
-
+const TOO_LARGE = Symbol('too large for one reply')
 const MAX_CACHED_CHAT_IMAGES = 40
 const MAX_CACHED_CHAT_IMAGE_CHARS = 24 * 1024 * 1024
 
 type InFlightImageRead = {
-  promise: Promise<ChatImageRead>
+  promise: Promise<string | null>
   controller: AbortController
   waiters: number
 }
@@ -127,23 +124,11 @@ function writeCachedChatImage(cache: ClientImageCache, key: string, uri: string)
 }
 
 // Null on any failure, including older hosts that refuse these methods to phones: the row keeps its placeholder.
-export function readHostChatImage(
-  source: MobileNativeChatImageSource,
-  path: string,
-  signal: AbortSignal
-): Promise<string | null>
-export function readHostChatImage(
-  source: MobileNativeChatImageSource,
-  path: string,
-  signal: AbortSignal,
-  options: { pageOversized: boolean }
-): Promise<ChatImageRead>
 export async function readHostChatImage(
   source: MobileNativeChatImageSource,
   path: string,
-  signal: AbortSignal,
-  { pageOversized }: { pageOversized: boolean } = { pageOversized: true }
-): Promise<ChatImageRead> {
+  signal: AbortSignal
+): Promise<string | null> {
   if (signal.aborted) {
     return null
   }
@@ -156,37 +141,31 @@ export async function readHostChatImage(
       return cached
     }
   }
-  const refuseOversized = !immutable && !pageOversized
-  // A paging caller must not join a read that gives up on size.
-  const inFlightKey = refuseOversized ? `${cacheKey}\0refuse-oversized` : cacheKey
-  let entry = cache.inFlight.get(inFlightKey)
+  let entry = cache.inFlight.get(cacheKey)
   if (!entry || entry.controller.signal.aborted) {
     const controller = new AbortController()
     const sharedSignal = controller.signal
-    const promise = (async (): Promise<ChatImageRead> => {
+    const promise = (async (): Promise<string | null> => {
       const { client, worktreeId } = source
       try {
         const options = { timeoutMs: 15_000, budgetSpansConnect: true }
-        const reply = await withImageReadSlot(sharedSignal, () =>
-          immutable
-            ? storedImageRead.request(client, { path }, options)
-            : hostImageRead.request(client, { worktree: `id:${worktreeId}`, path }, options)
-        )
-        let uri: string | null
-        if (!reply.ok && reply.error.message === 'file_too_large') {
-          if (refuseOversized) {
-            return CHAT_IMAGE_TOO_LARGE
+        const image = await withImageReadSlot(sharedSignal, async () => {
+          if (!immutable) {
+            return hostImageRead.interpret(
+              await hostImageRead.request(client, { worktree: `id:${worktreeId}`, path }, options)
+            )
           }
-          uri = immutable
+          const reply = await storedImageRead.request(client, { path }, options)
+          return !reply.ok && reply.error.message === 'file_too_large'
+            ? TOO_LARGE
+            : storedImageRead.interpret(reply)
+        })
+        const uri =
+          image === TOO_LARGE
             ? await readStoredImageInRanges(client, path, sharedSignal)
-            : await readHostImageInRanges(source, path, sharedSignal, reply._meta?.runtimeId)
-        } else {
-          const image = (immutable ? storedImageRead : hostImageRead).interpret(reply)
-          uri =
-            image?.isImage && image.content
+            : image?.isImage && image.content
               ? buildImageDataUri(image.mimeType, image.content)
               : null
-        }
         if (immutable && uri !== null) {
           writeCachedChatImage(cache, cacheKey, uri)
         }
@@ -194,13 +173,13 @@ export async function readHostChatImage(
       } catch {
         return null
       } finally {
-        if (cache.inFlight.get(inFlightKey)?.controller === controller) {
-          cache.inFlight.delete(inFlightKey)
+        if (cache.inFlight.get(cacheKey)?.controller === controller) {
+          cache.inFlight.delete(cacheKey)
         }
       }
     })()
     entry = { promise, controller, waiters: 0 }
-    cache.inFlight.set(inFlightKey, entry)
+    cache.inFlight.set(cacheKey, entry)
   }
   const activeEntry = entry
   activeEntry.waiters += 1
@@ -225,47 +204,6 @@ export async function readHostChatImage(
   }
 }
 
-// Reuse the attachment pager for its size, snapshot and completeness checks. Each range yields its slot.
-async function readHostImageInRanges(
-  { client, worktreeId }: MobileNativeChatImageSource,
-  path: string,
-  signal: AbortSignal,
-  runtimeId: string | undefined
-): Promise<string | null> {
-  let mimeType: string | undefined
-  const epoch = hostConnectionEpoch(client)
-  const assertCurrent = () => {
-    if (client.getState() !== 'connected' || hostConnectionEpoch(client) !== epoch) {
-      throw new Error('Connection changed while reading a chat image.')
-    }
-  }
-  const content = await readAttachmentBase64InRanges(
-    ({ path, ...range }) =>
-      withImageReadSlot(signal, async () => {
-        const reply = await hostImageRead.request(
-          client,
-          { worktree: `id:${worktreeId}`, path, range },
-          {
-            timeoutMs: 15_000,
-            failWhenDisconnected: true,
-            signal,
-            beforeSend: assertCurrent
-          }
-        )
-        assertCurrent()
-        if (reply._meta?.runtimeId !== runtimeId) {
-          throw new Error('Chat image host changed.')
-        }
-        const chunk = hostImageRead.interpret(reply)
-        mimeType ??= chunk?.mimeType
-        return chunk
-      }),
-    path,
-    PAGED_IMAGE_MAX_BYTES
-  )
-  return content === null ? null : buildImageDataUri(mimeType, content)
-}
-
 /** A stored image too large for one reply, from hosts that read attachments in ranges; older hosts
  *  refuse in the reader and the row keeps its placeholder. Each range takes its own slot, so smaller
  *  images load between them. */
@@ -282,7 +220,7 @@ async function readStoredImageInRanges(
   const content = await readAttachmentBase64InRanges(
     (request) => withImageReadSlot(signal, () => read(request, signal)),
     path,
-    PAGED_IMAGE_MAX_BYTES
+    PAGED_STORED_IMAGE_MAX_BYTES
   )
   return content === null ? null : buildImageDataUri(mimeType, content)
 }

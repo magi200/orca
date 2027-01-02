@@ -14,7 +14,6 @@ import {
   liveHandoverDeclineReason,
   logKeepingRunningDaemon
 } from './daemon-live-handover-gate'
-import { moveChatDaemonAside } from './daemon-move-aside'
 import * as adoption from './daemon-endpoint-adoption'
 import {
   abortExportedHandover,
@@ -23,7 +22,6 @@ import {
   requestHandoverImport,
   sameProtocolIncumbentDeclineReason,
   stagingEndpointsFor,
-  trackExportDeclined,
   trackHandover,
   tryRecoverAmbiguousSameProtocolHandover
 } from './daemon-live-handover-rebind'
@@ -44,12 +42,10 @@ export function createSameProtocolHandoverAttempt(
     | 'incumbentClient'
     | 'onIncumbentExitedBeforeConnect'
     | 'onIncumbentRetiring'
-    | 'onMovedAside'
   > & { leaseHandle: (handle: DaemonProcessHandle) => Promise<DaemonProcessHandle> }
 ): SameProtocolHandoverAttemptFn {
   return async (options) => {
     let incumbentExited = false
-    let movedAside = false
     const handle = await trySameProtocolDaemonHandover({
       ...params,
       incumbentIdentity: options?.incumbentIdentity,
@@ -58,14 +54,8 @@ export function createSameProtocolHandoverAttempt(
       onIncumbentExitedBeforeConnect: () => {
         incumbentExited = true
       },
-      onMovedAside: () => {
-        movedAside = true
-      },
       onIncumbentRetiring: options?.onIncumbentRetiring
     })
-    if (movedAside) {
-      return { status: 'moved-aside' }
-    }
     if (!handle) {
       return incumbentExited ? { status: 'incumbent-exited' } : { status: 'declined' }
     }
@@ -102,9 +92,6 @@ export async function trySameProtocolDaemonHandover(params: {
   incumbentClient?: DaemonClient
   onIncumbentExitedBeforeConnect?: () => void
   onIncumbentRetiring?: () => void
-  /** Only app startup scans for older daemons, so only it may leave one at the other address. */
-  mayMoveAside?: boolean
-  onMovedAside?: () => void
   launchStaged: StagedDaemonLaunchFn
 }): Promise<DaemonProcessHandle | null> {
   const { runtimeDir, socketPath, tokenPath, pidPath } = params
@@ -202,11 +189,6 @@ export async function trySameProtocolDaemonHandover(params: {
       }
       return null
     }
-    if (params.mayMoveAside && (await moveChatDaemonAside(runtimeDir, incumbent))) {
-      incumbent.disconnect()
-      params.onMovedAside?.()
-      return null
-    }
     stage = 'staged_launch'
     await ensureStagingSocketDir()
     stagedHandle = await params.launchStaged(stagingSocket, stagingTokenPath, stagingPidPath, {
@@ -236,7 +218,9 @@ export async function trySameProtocolDaemonHandover(params: {
     if (!exported?.ok) {
       exportDirty = false
       logKeepingRunningDaemon(describeHandoverDeclineReason(exported?.reason))
-      trackExportDeclined(exported?.reason)
+      if (exported?.reason === 'session_export_incomplete') {
+        trackHandover('fallback_node', 'export_incomplete')
+      }
       await abortStaged()
       return null
     }

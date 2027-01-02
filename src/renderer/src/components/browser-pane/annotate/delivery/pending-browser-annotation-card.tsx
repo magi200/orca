@@ -34,11 +34,7 @@ import { elementSelectionKey, selectedElementChipLabel } from '../grab/browser-m
 import { useBrowserAnnotationImages } from './use-browser-annotation-images'
 import { BrowserAnnotationImageStrip } from './browser-annotation-image-strip'
 
-export type BrowserAnnotationDraft = {
-  comment: string
-  intent: BrowserAnnotationIntent
-  imagePaths?: readonly string[]
-}
+export type BrowserAnnotationDraft = { comment: string; intent: BrowserAnnotationIntent }
 
 export function PendingBrowserAnnotationCard({
   payload,
@@ -95,14 +91,12 @@ export function PendingBrowserAnnotationCard({
   const [comment, setComment] = useState(initialDraft?.comment ?? '')
   const commentRef = useRef<HTMLTextAreaElement>(null)
   const [intent, setIntent] = useState<BrowserAnnotationIntent>(initialDraft?.intent ?? 'change')
-  const { images, imagePaths, saving, handlePaste, removeImage } = useBrowserAnnotationImages(
-    worktreeId,
-    initialDraft?.imagePaths
-  )
   // Closing the card (Esc, outside click, Cancel) keeps what was typed for this element until the mode ends.
   useEffect(() => {
-    onDraftChange?.({ comment, intent, imagePaths })
-  }, [comment, intent, imagePaths, onDraftChange])
+    onDraftChange?.({ comment, intent })
+  }, [comment, intent, onDraftChange])
+  const { images, imagePaths, saving, handlePaste, removeImage } =
+    useBrowserAnnotationImages(worktreeId)
   const trimmed = comment.trim()
   const canAdd = Boolean(trimmed) && !saving
   const submitModifierLabel = getScreenSubmitModifierLabel()
@@ -321,7 +315,6 @@ export function PendingBrowserAnnotationCard({
           }}
         />
         <BrowserAnnotationImageStrip
-          worktreeId={worktreeId}
           images={images}
           onRemove={(id) => {
             removeImage(id)

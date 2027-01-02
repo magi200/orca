@@ -109,9 +109,7 @@ export function AcpRegistryCatalogList({
 
   const filtered = entries.filter(
     (entry) =>
-      (view === 'builtin'
-        ? Boolean(entry.builtInAgent)
-        : !entry.builtInAgent || query.trim() !== '') &&
+      (view === 'builtin' ? Boolean(entry.builtInAgent) : !entry.builtInAgent) &&
       matchesAppQuery(query, entry.name, `${entry.id} ${entry.description}`)
   )
   const rows = filtered.map(entryRow)

@@ -21,7 +21,6 @@ import {
   DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu'
 import { useTranslate } from '@/i18n/use-translate'
-import { cn } from '@/lib/class-names'
 import { ConnectorPageBrowserMenuEntry } from './ConnectorPageBrowserPicker'
 import { botConnectorTitleSeparator, type BotConnectorTitle } from './bot-connector-titles'
 
@@ -326,11 +325,9 @@ export function RowFixOrStatus({
   }, [hasFix, fallbackFocusRef])
   if (fix && !fix.listOnly) {
     return (
-      // A text button's own padding would set it in from the name when it wraps below it.
-      <span className={cn('relative shrink-0', !actions && '-ml-2')}>
+      <span className="relative shrink-0">
         <Button
           ref={fixButtonRef}
-          className="h-auto min-h-6 max-w-full text-left wrap-normal whitespace-normal"
           variant={actions ? 'outline' : 'link'}
           size="xs"
           disabled={fix.disabled}
@@ -341,7 +338,7 @@ export function RowFixOrStatus({
             fix.onClick()
           }}
         >
-          <span className="py-0.5">{fix.label}</span>
+          {fix.label}
         </Button>
       </span>
     )

@@ -179,14 +179,9 @@ export class DirectRpcClient implements RpcClient {
     if (state === 'connected') {
       if (this.livenessSession && reason === 'app-resume') {
         this.reconnect.noteConnectedAppResume()
-        const minimumMs = this.tailnetEndpoint
-          ? DECISIVE_PROBE_TIMEOUT_MS
-          : LAN_RESUME_PROBE_TIMEOUT_MS
-        const timeoutMs = this.livenessSession.getResumeProbeTimeoutMs(minimumMs)
         this.liveness.probeAfterBackground(
           this.livenessSession,
-          timeoutMs,
-          timeoutMs > minimumMs ? 2 : 1
+          this.tailnetEndpoint ? DECISIVE_PROBE_TIMEOUT_MS : LAN_RESUME_PROBE_TIMEOUT_MS
         )
       } else if (this.livenessSession) {
         const networkChange = reason === 'network-change'

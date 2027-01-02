@@ -1,3 +1,4 @@
+import { AppWindow, History } from 'lucide-react'
 import { useMemo } from 'react'
 import { useTranslate } from '@/i18n/use-translate'
 import type { Repo } from '#shared/repository/repo-types'
@@ -53,20 +54,19 @@ export function useThreadListLanes(
                 ? t('sidebar.cardSlot.needsYou', 'Needs you')
                 : activityStatusLabel(status, t),
             depth: 0,
-            agentStatus: status,
-            visual: null
+            agentStatus: status
           })),
           {
             key: 'threads:agent:open',
             label: t('threads.open', 'Open'),
             depth: 0,
-            visual: null
+            visual: { icon: AppWindow, tone: 'text-muted-foreground' }
           },
           {
             key: 'threads:agent:closed',
             label: t('threads.closed', 'Closed'),
             depth: 0,
-            visual: null
+            visual: { icon: History, tone: 'text-muted-foreground' }
           }
         ],
         keyOf: (_, thread) => {

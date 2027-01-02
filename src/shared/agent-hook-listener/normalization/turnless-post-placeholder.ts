@@ -7,7 +7,6 @@ import {
   isPiRowRestatement,
   readPiComposerDraftReport
 } from '../providers/pi-family/pi-row-restatement'
-import { readClaudeChosenModel } from '../../agent-session/lifecycle/resume/provider-session-live-settings'
 import { readString } from '../tool-input-preview'
 import type { AgentHookSource } from '../transport/agent-hook-relay'
 
@@ -23,12 +22,11 @@ export function readTurnlessPost(
   hookPayload: Record<string, unknown>,
   evidence: { hasProviderSession: boolean; clientMayHoldRow: boolean }
 ): TurnlessPost {
-  // A transcript session_start carries resume identity while idle; Claude's model switch, only the chosen model.
+  // A transcript session_start carries resume identity while idle.
   if (
-    evidence.hasProviderSession &&
-    (((source === 'pi' || source === 'prime-agent' || source === 'jcode') &&
-      eventName === 'session_start') ||
-      (source === 'claude' && readClaudeChosenModel(hookPayload) !== undefined))
+    (source === 'pi' || source === 'prime-agent' || source === 'jcode') &&
+    eventName === 'session_start' &&
+    evidence.hasProviderSession
   ) {
     return {
       markers: { providerSessionOnly: true },

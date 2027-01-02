@@ -4,9 +4,9 @@ import { toast } from 'sonner'
 import { createNonSecureContextUuid as createBrowserUuid } from '#shared/identifiers/non-secure-context-uuid'
 import type { WorktreeCreationRequest } from '@/lib/workspace/creation/pending-worktree-creation'
 import type { WorktreeStartupPayload } from '@/lib/workspace/creation/worktree-startup-payload'
-import { isTuiAgent } from '#shared/agent-launch/catalog/tui-agent-config'
 import { buildWorktreeCreationStartupOpt } from '@/lib/workspace/creation/worktree-creation-flow-startup'
 import { agentLaunchPaneNoticeText } from '@/lib/agent-session/launch/failure/agent-launch-pane-notice-text'
+import type { TuiAgent } from '#shared/agent-launch/catalog/tui-agent'
 import type { InitialTerminalOptions } from '@/lib/workspace/activation/worktree-activation-store-contract'
 import type {
   CreateWorktreeCallOptions,
@@ -29,9 +29,6 @@ export function hostPlannableAgentLaunch(
     return undefined
   }
   const launchSource = request.quickTelemetry?.launch_source
-  if (!isTuiAgent(request.agent)) {
-    return undefined
-  }
   return {
     agent: request.agent,
     ...(request.quickPrompt.trim() ? { prompt: request.quickPrompt } : {}),
@@ -51,7 +48,7 @@ export function windowStartupAfterCreate(
   result: CreatedWorktreeResult
 ): {
   startup?: WorktreeStartupPayload
-  agent: string | null
+  agent: TuiAgent | null
   terminalOptions: CreationTerminalOptions
 } {
   const backendSpawned = result.startupTerminal?.spawned === true
@@ -71,7 +68,7 @@ function planWindowStartup(
   request: WorktreeCreationRequest,
   result: CreatedWorktreeResult,
   backendSpawned: boolean
-): { startup?: WorktreeStartupPayload; agent: string | null } {
+): { startup?: WorktreeStartupPayload; agent: TuiAgent | null } {
   if (result.hostPlannedStartup) {
     if (!backendSpawned) {
       // No reported terminal does not prove the host window started no agent.
@@ -107,9 +104,6 @@ export function worktreeCreationAgentLaunchOptions(
     !request.agent ||
     (request.launchInputs === undefined && !request.launchDraftPrompt)
   ) {
-    return {}
-  }
-  if (!isTuiAgent(request.agent)) {
     return {}
   }
   const intent = request.creationStartup

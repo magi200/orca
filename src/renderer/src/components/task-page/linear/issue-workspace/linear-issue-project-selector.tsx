@@ -67,7 +67,6 @@ export function LinearIssueProjectSelector({
   const handleOpenChange = useCallback((nextOpen: boolean): void => {
     setOpen(nextOpen)
     if (!nextOpen) {
-      setQuery('')
       setSettledRequest(null)
     }
   }, [])

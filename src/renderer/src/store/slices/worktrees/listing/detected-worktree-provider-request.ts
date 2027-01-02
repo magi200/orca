@@ -80,7 +80,7 @@ export function isDetectedWorktreeListResult(value: unknown): value is DetectedW
   )
 }
 
-function rejectedDetectedWorktreeProviderResult(
+export function rejectedDetectedWorktreeProviderResult(
   request: ListDetectedWorktreesArgs
 ): HostQualifiedDetectedWorktreeResult {
   return {

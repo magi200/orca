@@ -33,7 +33,7 @@ export function NativeChatWorkflowAgentTranscript({
   ...list
 }: Pick<
   React.ComponentProps<typeof NativeChatMessageList>,
-  'session' | 'expandSignal' | 'structuredAttachments' | 'runtimeContext' | 'executionHostId'
+  'session' | 'expandSignal' | 'structuredAttachments' | 'runtimeContext'
 > & {
   agentId: string
   paneKey: string

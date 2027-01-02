@@ -23,12 +23,6 @@ export type AgentTransitionStore = Pick<
   'getStatusSnapshot' | 'getStatusSnapshotForPane' | 'subscribeStatusRowMutations'
 >
 
-/** What tells whether a turn's end is news, on a host's row or a list's entry. */
-export type AgentTurnEndRow = Pick<
-  AgentStatusIpcPayload,
-  'paneKey' | 'state' | 'prompt' | 'mainAgent' | 'turnEndedAt'
->
-
 export type AgentPaneWorkspace = { worktreeId: string; sshHostId: ExecutionHostId | null }
 
 export type AgentPaneChange =
@@ -90,11 +84,6 @@ export class AgentTransitionDetector {
   /** In subscription order; `true` for a host-lists-only listener. */
   private readonly listeners = new Map<Listener, boolean>()
   private store: AgentTransitionStore | null = null
-  /** Marks what keeps a turn's end from being news: a limit switch under way, or an outage already told. */
-  withLimitSwitch = <T extends AgentTurnEndRow>(row: T): T => row
-  private readonly seeded = Promise.withResolvers<void>()
-  /** Settles once the phases a restart restored can be read. */
-  readonly restoredRowsSeeded = this.seeded.promise
   isOwnerWorkPane?: (paneKey: string, worktreeId: string | null | undefined) => boolean
 
   constructor(
@@ -147,7 +136,6 @@ export class AgentTransitionDetector {
         this.observe(row.paneKey, true)
       }
     }
-    this.seeded.resolve()
   }
 
   noteTerminalSideEffects(batch: TerminalSideEffectBatch): void {

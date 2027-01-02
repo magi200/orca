@@ -24,12 +24,7 @@ function clampDockWidthForRow(width: number, availableWidth: number, minWidth: n
 
 // Attach the drag to a leaf edge overlay: Android child scroll views consume container move events.
 // Dragging left widens the right dock. The width is a shared value, so a drag never re-renders the panel.
-export function useMobileDockResize(
-  availableWidth = 0,
-  minWidth = HOST_DOCK_MIN_WIDTH,
-  /** Set by the hinge of a half-folded phone, over the chosen width, which is kept for later. */
-  fixedWidth?: number
-) {
+export function useMobileDockResize(availableWidth = 0, minWidth = HOST_DOCK_MIN_WIDTH) {
   const dockWidth = useSharedValue(
     clampDockWidthForRow(HOST_DOCK_DEFAULT_WIDTH, availableWidth, minWidth)
   )
@@ -66,10 +61,8 @@ export function useMobileDockResize(
     }
   }, [showWidth])
 
-  const fixed = fixedWidth !== undefined
   const resizeGesture = useMemo(() => {
     return Gesture.Pan()
-      .enabled(!fixed)
       .runOnJS(true)
       .minDistance(0)
       .onBegin(() => {
@@ -97,11 +90,8 @@ export function useMobileDockResize(
           showWidth()
         }
       })
-  }, [dockWidth, fixed, showWidth])
+  }, [dockWidth, showWidth])
   // Web has no worklet plugin; mapper hooks need this explicit dependency list.
-  const widthStyle = useAnimatedStyle(
-    () => ({ width: fixedWidth ?? dockWidth.value }),
-    [dockWidth, fixedWidth]
-  )
+  const widthStyle = useAnimatedStyle(() => ({ width: dockWidth.value }), [dockWidth])
   return { widthStyle, resizeGesture }
 }

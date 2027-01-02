@@ -34,7 +34,7 @@ function resolveImportHome(settings: CodexHistoryImportSettings): string | null 
   return importHome && isCodexHistorySharedAcrossAccounts(settings) ? importHome : null
 }
 
-type CodexHistoryImportHost = {
+export type CodexHistoryImportHost = {
   indexPendingDir: () => string
   /** Runs a publish job in the history queue as a pass, so the index heal waits for it. */
   publish: <T>(job: () => Promise<T>) => Promise<T>

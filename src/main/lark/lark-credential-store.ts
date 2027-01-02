@@ -10,7 +10,8 @@ import {
 } from '#shared/connector-bot-lark-contract'
 import { lazyZodSchema } from '#shared/schema/lazy-zod-schema'
 import { connectorStateFolder } from '../bots/core/profile-state-root'
-import { LarkAppFiles } from './lark-app-files'
+import { writeSealedConnectorCredentials } from '../connector-cloud/local-connector-host-lifecycle'
+import { CredentialRecordFile } from '../credentials/credential-record-file'
 
 const LarkAppCredentialSchema = lazyZodSchema(() =>
   z.object({
@@ -60,10 +61,10 @@ export function defaultLarkCredentialStorePath(userDataPath?: string): string {
 }
 
 export class LarkCredentialStore {
-  private readonly file: LarkAppFiles<LarkAppCredential>
+  private readonly file: CredentialRecordFile<LarkAppCredential>
 
   constructor(filePath: string = defaultLarkCredentialStorePath()) {
-    this.file = new LarkAppFiles(filePath, LarkAppCredentialSchema)
+    this.file = new CredentialRecordFile(filePath, 'Lark', 'apps', LarkAppCredentialSchema)
   }
 
   get path(): string {
@@ -105,7 +106,7 @@ export class LarkCredentialStore {
         updatedAt: input.updatedAt ?? new Date().toISOString()
       })
       map[saved.appId] = saved
-      await this.file.write(map, [saved.appId])
+      await this.file.write(map)
       return saved
     })
   }
@@ -118,7 +119,11 @@ export class LarkCredentialStore {
         installationId: input.installationId ?? randomUUID(),
         updatedAt: input.updatedAt ?? new Date().toISOString()
       })
-      await this.file.overwriteWith(saved)
+      await writeSealedConnectorCredentials(
+        'Lark',
+        this.file.path,
+        JSON.stringify({ version: 1, apps: { [saved.appId]: saved } })
+      )
       return saved
     })
   }
@@ -142,7 +147,7 @@ export class LarkCredentialStore {
         updatedAt: patch.updatedAt ?? new Date().toISOString()
       })
       map[appId] = next
-      await this.file.write(map, [appId])
+      await this.file.write(map)
       return next
     })
   }
@@ -154,7 +159,7 @@ export class LarkCredentialStore {
         return false
       }
       delete map[appId]
-      await this.file.write(map, [appId])
+      await this.file.write(map)
       return true
     })
   }
@@ -170,7 +175,7 @@ export class LarkCredentialStore {
         }
       }
       if (removed.length > 0) {
-        await this.file.write(map, removed)
+        await this.file.write(map)
       }
       return removed
     })

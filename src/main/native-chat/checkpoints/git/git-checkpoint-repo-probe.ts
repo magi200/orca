@@ -119,7 +119,7 @@ export async function isGitCheckpointRepository(target: CheckpointGitTarget): Pr
   return result.exitCode === 0 && result.stdout.trim() === 'true'
 }
 
-export type CaptureRepositoryInfo = {
+type CaptureRepositoryInfo = {
   gitCommonDir: string
   indexPath: string | undefined
   topLevel: string | undefined

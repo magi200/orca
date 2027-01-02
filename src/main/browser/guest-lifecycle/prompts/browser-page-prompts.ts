@@ -10,7 +10,6 @@ import type {
   BrowserStreamedPagePromptKind
 } from '#shared/browser/prompts/browser-page-prompt'
 import { BROWSER_SITE_PERMISSION_LOCAL_FILES_ORIGIN } from '#shared/browser/site-settings/browser-site-permission'
-import { isPlainRecord } from '#shared/validation/plain-record'
 import { isBrowserPagePromptQuiet, quietBrowserPagePrompts } from './browser-page-prompt-quiet'
 import {
   closeStreamedBrowserPagePrompt,
@@ -107,7 +106,7 @@ async function runSettles(pending: PendingPrompt, answer: unknown): Promise<'ans
   return results.includes('failed') ? 'failed' : 'answered'
 }
 
-function closePrompt(requestId: string, quiet: boolean, answer: unknown = null): void {
+function closePrompt(requestId: string, quiet: boolean): void {
   const pending = takePending(requestId)
   if (!pending) {
     return
@@ -122,7 +121,7 @@ function closePrompt(requestId: string, quiet: boolean, answer: unknown = null):
   if (quiet) {
     quietBrowserPagePrompts(pending.requester)
   }
-  void runSettles(pending, answer)
+  void runSettles(pending, null)
 }
 
 function closeWhenGone(
@@ -327,34 +326,6 @@ export function closeBrowserPagePrompts(
     if (pending.requester === requester && pending.kind === kind) {
       closePrompt(requestId, false)
     }
-  }
-}
-
-function httpAuthPromptId(guestId: number, origin: string): string | undefined {
-  for (const [requestId, { requester, kind, details }] of pendingPrompts) {
-    if (requester.id === guestId && kind === 'http-auth') {
-      const asked = details()
-      if (isPlainRecord(asked) && asked.origin === origin) {
-        return requestId
-      }
-    }
-  }
-  return undefined
-}
-
-export function hasBrowserHttpAuthPrompt(guestId: number, origin: string): boolean {
-  return httpAuthPromptId(guestId, origin) !== undefined
-}
-
-/** Answers the site's prompt from outside its window, and closes it there. */
-export function answerBrowserHttpAuthPrompt(
-  guestId: number,
-  origin: string,
-  answer: BrowserPagePromptAnswer<'http-auth'>
-): void {
-  const requestId = httpAuthPromptId(guestId, origin)
-  if (requestId) {
-    closePrompt(requestId, false, answer)
   }
 }
 

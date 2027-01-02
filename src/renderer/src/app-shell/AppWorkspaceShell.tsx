@@ -20,7 +20,6 @@ import { usePluginViewCaptureStore } from '@/store/plugins/capture/plugin-view-c
 import { pendingCreationOpensNativeChat } from '@/lib/workspace/creation/pending-worktree-creation'
 import { showsFloatingRightSidebarToggle } from '@/store/slices/right-sidebar/right-sidebar-visibility'
 import { RightSidebar } from '@/components/right-sidebar/right-sidebar-preload'
-import { loadTerminalWorkbench } from '../components/terminal/workbench/terminal-workbench-loader'
 import { withTerminalWebglPrime } from '@/lib/pane-manager/terminal-rendering/terminal-webgl-chunk-prime'
 import { StartPageSidebarTour } from '../components/contextual-tours/StartPageSidebarTour'
 import Sidebar from '../components/sidebar/index'
@@ -66,7 +65,9 @@ const ArtifactsPage = lazy(() => import('../components/artifacts/ArtifactsPage')
 const WorkspaceSpacePage = lazy(() => import('../components/workspace-space/WorkspaceSpacePage'))
 const MobilePage = lazy(() => import('../components/mobile/MobilePage'))
 const PluginsPage = lazy(() => import('../components/plugins/PluginsPage'))
-const Terminal = lazy(withTerminalWebglPrime(loadTerminalWorkbench))
+const Terminal = lazy(
+  withTerminalWebglPrime(() => import('../components/terminal/workbench/Terminal'))
+)
 
 type WorktreeSidebarScrollRefs = {
   scrollOffsetRef: React.MutableRefObject<number>
@@ -214,18 +215,6 @@ function ActivePage({
         />
       ) : null}
       {layout.showLanding && !unifiedSidebar ? <Landing /> : null}
-    </>
-  )
-}
-
-// Separate edge strips avoid a full-card z-15 ::after Overlap compositor layer above WebGL canvases.
-function ShellCardHairline(): React.JSX.Element {
-  return (
-    <>
-      <span aria-hidden="true" data-shell-card-hairline="top" />
-      <span aria-hidden="true" data-shell-card-hairline="bottom" />
-      <span aria-hidden="true" data-shell-card-hairline="left" />
-      <span aria-hidden="true" data-shell-card-hairline="right" />
     </>
   )
 }
@@ -409,7 +398,6 @@ export function AppWorkspaceShell(props: {
                     <SharedBotPendingPageHost />
                   </div>
                 </div>
-                <ShellCardHairline />
               </div>
             </div>
           </div>

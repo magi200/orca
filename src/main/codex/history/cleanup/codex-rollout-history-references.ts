@@ -48,8 +48,6 @@ export function createCodexRolloutHistoryReferences(
   const resolvedRoots = new Map<string, ResolvedRoot>()
   const linklessTopLevelNamesByRoot = new Map<string, ReadonlySet<string>>()
   const forks = createCodexRolloutForkLinks()
-  // What the import folder needs: Orca deletes nothing there, so a delete never releases it.
-  const importedForks = createCodexRolloutForkLinks()
   const relists = createCodexRolloutFolderRelists(signal)
   const onReadError = () => incompleteReasons.add('readError')
 
@@ -57,8 +55,7 @@ export function createCodexRolloutHistoryReferences(
     rootPath: string,
     isArchivedRoot: boolean,
     watchedFolders?: ReadonlySet<string>,
-    refreshedEntries?: RolloutDirectoryEntry[],
-    links = forks
+    refreshedEntries?: RolloutDirectoryEntry[]
   ) => {
     let complete = true
     let topLevelReadFailed = false
@@ -111,14 +108,14 @@ export function createCodexRolloutHistoryReferences(
           continue
         }
         const rolloutId = codexPhysicalRolloutId(entry.name)
-        if (!rolloutId || (seen.has(rolloutId) && links === forks)) {
+        if (!rolloutId || seen.has(rolloutId)) {
           continue
         }
         const threadId = codexRolloutThreadId(entry.name)
         const cached = cache!.get(rolloutId)
         if (cached !== undefined) {
           seen.add(rolloutId)
-          links.link(rolloutId, cached.base, cached.attachedTo, threadId)
+          forks.link(rolloutId, cached.base, cached.attachedTo, threadId)
           continue
         }
         const header = await readRolloutHeader(fullPath, signal)
@@ -156,7 +153,7 @@ export function createCodexRolloutHistoryReferences(
           continue
         }
         seen.add(rolloutId)
-        links.link(rolloutId, header.base, header.attachedTo, threadId)
+        forks.link(rolloutId, header.base, header.attachedTo, threadId)
         await cache!.set(rolloutId, header.base, header.attachedTo)
       }
       // A header can finish without changing its directory stamp.
@@ -176,15 +173,17 @@ export function createCodexRolloutHistoryReferences(
 
   const scanSubdirPhase = async (
     homes: readonly string[],
-    imported: readonly string[],
     subdir: 'sessions' | 'archived_sessions',
     seenRootsInCall: Set<string>,
     archiveSnapshot?: PreScanArchiveSnapshots
   ): Promise<boolean> => {
-    const resolve = (from: readonly string[]) =>
-      resolveCodexSubdirRoots({ homes: from, subdir, resolvedRoots, onReadError, signal })
-    const own = await resolve(homes)
-    const resolved = await resolve([...homes, ...imported])
+    const resolved = await resolveCodexSubdirRoots({
+      homes,
+      subdir,
+      resolvedRoots,
+      onReadError,
+      signal
+    })
     let complete = resolved.complete
     const isArchived = subdir === 'archived_sessions'
     const reconciledArchivedRoots = new Set<string>()
@@ -199,8 +198,7 @@ export function createCodexRolloutHistoryReferences(
         continue
       }
       const watched = isArchived ? new Set([rootPath]) : recentRolloutFolders(rootPath)
-      const links = own.paths.has(rootPath) ? forks : importedForks
-      const outcome = await walkRoot(rootPath, isArchived, watched, undefined, links)
+      const outcome = await walkRoot(rootPath, isArchived, watched)
       if (outcome.linklessTopLevelNames.size > 0) {
         linklessTopLevelNamesByRoot.set(rootPath, outcome.linklessTopLevelNames)
       }
@@ -247,13 +245,13 @@ export function createCodexRolloutHistoryReferences(
   }
 
   return {
-    scan: async (homes, imported = []) => {
+    scan: async (homes) => {
       try {
         signal?.throwIfAborted()
         cache ??= await loadCodexRolloutHistoryBaseCache(cachePath)
         const seenRootsInCall = new Set<string>()
         const archiveSnapshot = await snapshotArchivedRolloutRoots({
-          homes: [...homes, ...imported],
+          homes,
           resolvedRoots,
           scannedRoots,
           onIncomplete: (reason) => incompleteReasons.add(reason),
@@ -264,10 +262,9 @@ export function createCodexRolloutHistoryReferences(
         }
         // Resolve and walk `sessions/` to completion BEFORE resolving `archived_sessions/`, so a
         // fork moved into a newly created `archived_sessions/` dir mid-scan is still discovered.
-        const sessionsComplete = await scanSubdirPhase(homes, imported, 'sessions', seenRootsInCall)
+        const sessionsComplete = await scanSubdirPhase(homes, 'sessions', seenRootsInCall)
         const archivedComplete = await scanSubdirPhase(
           homes,
-          imported,
           'archived_sessions',
           seenRootsInCall,
           archiveSnapshot
@@ -300,10 +297,8 @@ export function createCodexRolloutHistoryReferences(
         return entries !== null && (await walkRoot(path, archive, undefined, entries)).complete
       }),
     getIncompleteReasons: async () => [...incompleteReasons],
-    isReferenced: async (rolloutId) =>
-      forks.isReferenced(rolloutId) || importedForks.isReferenced(rolloutId),
-    hasAttachedChild: async (threadId) =>
-      forks.hasAttachedChild(threadId) || importedForks.hasAttachedChild(threadId),
+    isReferenced: async (rolloutId) => forks.isReferenced(rolloutId),
+    hasAttachedChild: async (threadId) => forks.hasAttachedChild(threadId),
     forget: async (rolloutId, threadId) => {
       cache?.delete(rolloutId)
       seen.delete(rolloutId)

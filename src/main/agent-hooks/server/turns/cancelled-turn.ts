@@ -2,7 +2,6 @@ import type { AgentHookEventPayload } from '#shared/agent-hook-listener/listener
 import type { HookListenerState } from '#shared/agent-hook-listener/listener-state'
 import { setClaudeMainAgentTurnState } from '#shared/agent-hook-listener/providers/claude/lifecycle/claude-roster-state'
 import { markCodexLeadTurnInterrupted } from '#shared/agent-hook-listener/providers/codex/codex-state'
-import { statusHarnessOf } from '#shared/agent-status/contracts/agent-status-types'
 import { sameAgentStatusTerminalOwner } from '#shared/agent-status/identity/agent-status-terminal-owner'
 
 /** The refused event already changed its producer's records; put the cancelled turn back there. */
@@ -13,7 +12,7 @@ export function keepCancelledTurn(
 ): void {
   if (
     refused.connectionId === null &&
-    statusHarnessOf(refused.payload) === 'claude' &&
+    refused.payload.agentType === 'claude' &&
     previous?.connectionId === null &&
     previous.payload.mainAgent?.state === 'done' &&
     sameAgentStatusTerminalOwner(previous, refused)

@@ -30,8 +30,6 @@ const BOT_ITEMS_READ_OPS = [
   'chatsHoldingItems',
   'openInChats',
   'needsYou',
-  'chatsWithWork',
-  'stopped',
   'markFacts',
   'ownerStatusTargets',
   'viewRows',
@@ -45,10 +43,7 @@ const BOT_ITEMS_READ_OPS = [
   'owedMail',
   'owedCommentAttachmentUploads',
   'commentAttachmentUploads',
-  'botCommentUploads',
-  'movedItemIds',
-  'prWatchByPr',
-  'takesMovedItems'
+  'prWatchByPr'
 ] as const
 
 const BOT_ITEMS_WRITE_OPS = [
@@ -76,10 +71,7 @@ const BOT_ITEMS_WRITE_OPS = [
   'prWatchMarkTerminal',
   'prWatchSync',
   'prWatchForgetBot',
-  'forgetBot',
-  'readMovingItems',
-  'writeMovedItems',
-  'openMovedCards'
+  'forgetBot'
 ] as const
 
 export const BOT_ITEMS_OPS = [

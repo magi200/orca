@@ -15,7 +15,7 @@ import {
 import { createWorkspaceTabAgentIndex } from './workspace-tab-agent-index'
 import { workspaceScopedChanges } from './workspace-tab-palette-change-scope'
 import { getUnifiedTabPaletteExecutionHostId } from '../../ownership/unified-tab-host-ownership'
-import { terminalOccupantAgent } from './workspace-tab-palette-entry-details'
+import { resolveOpenTabOccupantAgent } from '../../../agent-session/tab-identity/open-tab-occupant-agent'
 import type {
   BuildSearchableWorkspaceTabsOptions,
   SearchableWorkspaceTab
@@ -224,7 +224,16 @@ export function createWorkspaceTabPaletteIndex() {
         entry.worktree,
         fullScope.ambiguousWorktreeIds
       ),
-      occupantAgent: terminalOccupantAgent(entry.tab, terminal, options)
+      occupantAgent: resolveOpenTabOccupantAgent({
+        tabId,
+        title: entry.title,
+        defaultTitle: terminal?.defaultTitle,
+        launchAgent: terminal?.launchAgent,
+        layout: options.terminalLayoutsByTabId?.[tabId],
+        agentStatusByPaneKey: options.agentStatusByPaneKey,
+        sleepingAgentSessionsByPaneKey: options.sleepingAgentSessionsByPaneKey,
+        paneForegroundAgentByPaneKey: options.paneForegroundAgentByPaneKey
+      })
     }
   }
 

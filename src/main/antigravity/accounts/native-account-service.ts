@@ -178,11 +178,7 @@ export class AntigravityAccountService {
       if (!current) {
         throw new Error('Sign in with agy on this execution host, then save the current account.')
       }
-      return this.state(
-        options?.skipRemoved && isRemovedLogin(vault, current)
-          ? { vault, current }
-          : await this.saveCurrentLogin(vault, current, options)
-      )
+      return this.state(await this.saveCurrentLogin(vault, current, options))
     }
     return this.serialize(() => launch.withSwitchWindow(this.launchRestore, null, add))
   }
@@ -266,24 +262,13 @@ export class AntigravityAccountService {
       if (!account) {
         throw new Error('Antigravity account was not found.')
       }
-      if (current) {
-        const resolved = this.resolveLogin(initial.accounts, current)
-        // Removing a candidate must never make a shared email prove ownership of another login.
-        if (
-          (resolved.status === 'ambiguous' && resolved.matches.some((entry) => entry.id === id)) ||
-          (resolved.status === 'match' &&
-            resolved.account.id === id &&
-            this.resolveLogin(
-              initial.accounts.filter((entry) => entry.id !== id),
-              current
-            ).status !== 'none')
-        ) {
-          throw new Error(
-            'Switch agy to another account before removing a login with multiple matches.'
-          )
-        }
+      const resolved = current ? this.resolveLogin(initial.accounts, current) : null
+      if (
+        (resolved?.status === 'match' && resolved.account.id === id) ||
+        (resolved?.status === 'ambiguous' && resolved.matches.some((entry) => entry.id === id))
+      ) {
+        throw new Error('Switch agy to another account before removing the one it is signed in to.')
       }
-      // Forget only Orca's saved copy. agy's native login remains available as an unsaved login.
       const vault = await this.withVaultWrite(() =>
         stateHelpers.removeAntigravityVaultAccount(this.store, id, this.backend.parse)
       )

@@ -7,7 +7,7 @@ import { piBranchInTree, piBranchSince } from './rpc-history-import'
 import { encodePiHistoryClaim } from './rpc-history-journal-view'
 import type { PiRpcConnection, PiRpcSession } from '../rpc-session'
 
-type PiHistoryResumePointWrite = {
+export type PiHistoryResumePointWrite = {
   sessionId: string
   fence: number
   handle: AgentSessionProviderHandle
@@ -21,7 +21,7 @@ export type PiHistoryCaptureDeps = {
   persistResumePoint?: (write: PiHistoryResumePointWrite) => Promise<void>
 }
 
-type PiHistoryCaptureParts = {
+export type PiHistoryCaptureParts = {
   sessionId: string
   fence: number
   connection: Pick<PiRpcConnection, 'request'>

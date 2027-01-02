@@ -138,8 +138,7 @@ function stub(bot: Bot = builder): void {
     'bots.memory.history': () => ({ rows: [] }),
     'bots.list': () => ({ bots: [bot] }),
     'bots.share.status': () => ({ status: 'ok', value: [] }),
-    'bots.groups.list': () => ({ groups: [] }),
-    'project.list': () => ({ projects: [payments] })
+    'bots.groups.list': () => ({ groups: [] })
   }
   Reflect.set(window.api, 'runtime', {
     ...window.api.runtime,

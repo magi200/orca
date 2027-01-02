@@ -15,7 +15,6 @@ import {
   type ActionSheetAction
 } from '../../components/sheets/ActionSheetModal'
 import { ConfirmContent } from '../../components/sheets/ConfirmModal'
-import { failToast } from '../../components/feedback/fail-toast'
 import { loadErrorLine } from '../../components/feedback/load-error-description'
 import { useMobileTranslation } from '../../i18n/use-mobile-translation'
 import { useClipboardWriter } from '../../platform/clipboard/clipboard'
@@ -79,7 +78,6 @@ export function useMobileFileExplorerRowActions(writes: ExplorerWrites) {
   const scope = JSON.stringify([hostId, target])
   const [opened, setOpened] = useState<{ scope: string; view: SheetView } | null>(null)
   const view = opened?.scope === scope ? opened.view : null
-  const [nameUnsaved, setNameUnsaved] = useState(false)
   const sharing = useMobileFileExplorerShare(scope, target.worktree, showToast)
   const shownScope = useRef(scope)
   useLayoutEffect(() => {
@@ -188,7 +186,6 @@ export function useMobileFileExplorerRowActions(writes: ExplorerWrites) {
         onOpen={open}
         onDuplicate={duplicate}
         onUpload={writes.upload}
-        showToast={showToast}
         onClose={close}
       />
     )
@@ -202,7 +199,6 @@ export function useMobileFileExplorerRowActions(writes: ExplorerWrites) {
           rename={rename}
           pin={pin}
           onClose={close}
-          onUnsavedChange={setNameUnsaved}
         />
       </Suspense>
     )
@@ -277,7 +273,7 @@ export function useMobileFileExplorerRowActions(writes: ExplorerWrites) {
           }
         : null,
     rowActionsSheet: (
-      <BottomDrawer visible={view != null} dismissible={!nameUnsaved} onClose={close}>
+      <BottomDrawer visible={view != null} onClose={close}>
         {content}
       </BottomDrawer>
     )
@@ -293,7 +289,6 @@ function RowActionsMenu({
   onOpen,
   onDuplicate,
   onUpload,
-  showToast,
   onClose
 }: {
   node: TreeNode
@@ -304,7 +299,6 @@ function RowActionsMenu({
   onOpen: (view: SheetView) => void
   onDuplicate: (node: TreeNode) => void
   onUpload: ((parent: string) => void) | null
-  showToast: (message: string) => void
   onClose: () => void
 }) {
   const t = useMobileTranslation()
@@ -317,10 +311,7 @@ function RowActionsMenu({
     icon: Copy,
     onPress: () => {
       onClose()
-      void clipboard.writeText(text).then(
-        () => showToast(t('common.copied', 'Copied')),
-        () => failToast(showToast, t('components.sourceCopyButton.couldNotCopy', "Couldn't copy"))
-      )
+      void clipboard.writeText(text).catch(triggerError)
     }
   })
   const writes: ActionSheetAction[] = !canMutate

@@ -5,7 +5,6 @@ import {
   orchestrationMailNotice,
   readAgentMessageSource
 } from '#shared/agent-session/journal/agent-session-message-source'
-import { chatMailPayloadForms } from '../formatting/chat-mail-payload'
 import { botItemMailImageBlocks } from './bot-item-mail-images'
 
 type Notice = NonNullable<ReturnType<typeof orchestrationMailNotice>>
@@ -76,12 +75,13 @@ export function structuredMailWasDeliveredWhole(
   let end = 0
   const equal = (
     range: readonly [number, number] | undefined,
-    values: readonly (string | null)[]
+    value: string | null,
+    required = false
   ) => {
-    if (range === undefined) {
-      return values.some((value) => !value)
+    if (!required && !value) {
+      return range === undefined
     }
-    if (!Array.isArray(range) || range.length !== 2) {
+    if (!range || !Array.isArray(range) || range.length !== 2) {
       return false
     }
     const [start, stop] = range
@@ -95,11 +95,11 @@ export function structuredMailWasDeliveredWhole(
       return false
     }
     end = stop
-    return values.includes(block.text.slice(start, stop))
+    return block.text.slice(start, stop) === value
   }
   return (
-    equal(content.subject, [message.subject]) &&
-    equal(content.body, [message.body]) &&
-    equal(content.payload, chatMailPayloadForms(message))
+    equal(content.subject, message.subject, true) &&
+    equal(content.body, message.body) &&
+    equal(content.payload, message.payload)
   )
 }

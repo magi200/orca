@@ -43,7 +43,6 @@ export type DaemonClientOptions = {
 
 export type DaemonControlCapabilities = {
   readonly visibleProjectionSnapshots: boolean
-  readonly numberedInput: boolean
   readonly inputFocusClaim: boolean
 }
 
@@ -143,7 +142,6 @@ export function sendDaemonHello(request: DaemonHelloRequest): Promise<DaemonHell
             capabilities: {
               visibleProjectionSnapshots:
                 role === 'control' && response.visibleProjectionSnapshots === true,
-              numberedInput: role === 'control' && response.numberedInput === true,
               inputFocusClaim: role === 'control' && response.inputFocusClaim === true
             },
             remainder
@@ -185,7 +183,6 @@ function parseDaemonEndpointIdentity(value: unknown): DaemonEndpointIdentity | n
     launchNonce?: unknown
     entryPath?: unknown
     appVersion?: unknown
-    runtime?: unknown
     spawnerExecPath?: unknown
     providerSpawn?: unknown
     providerRelay?: unknown
@@ -229,9 +226,6 @@ function parseDaemonEndpointIdentity(value: unknown): DaemonEndpointIdentity | n
     ...(identity.retainedForChats === true ? { retainedForChats: true as const } : {}),
     ...(identity.windowsReleasableHostJob === true
       ? { windowsReleasableHostJob: true as const }
-      : {}),
-    ...(identity.runtime === 'bun' || identity.runtime === 'node'
-      ? { runtime: identity.runtime }
       : {}),
     pid: identity.pid as number,
     startedAtMs: identity.startedAtMs,

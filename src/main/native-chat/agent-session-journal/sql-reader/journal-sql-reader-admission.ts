@@ -141,7 +141,6 @@ export function journalReaderOperationAdmitted(operation: JournalSqlReaderOperat
       return false
     case 'database':
       return operation.operation.kind !== 'records'
-    case 'chat-file-check':
     case 'conversion-page':
     case 'conversion-prepare':
     case 'conversion-storage':

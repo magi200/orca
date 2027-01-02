@@ -23,6 +23,7 @@ import type {
   NativeChatComposerDraft,
   NativeChatComposerDraftImage
 } from '@/store/native-chat/drafts/native-chat-composer-draft-storage'
+import type { TuiAgent } from '#shared/agent-launch/catalog/tui-agent'
 import type {
   ComposerPageSections,
   NewWorkspaceComposerCardProps
@@ -32,7 +33,6 @@ import { getComposerMemberDraft } from '@/lib/workspace/creation/composer-member
 import { linkedReviewNote } from '@/lib/workspace/creation/linked-review-note'
 import { focusOpenStartPage } from '@/lib/workspace/creation/start-page-field-focus'
 import { useStartPageContactPicker } from './start-page-contact-choices'
-import { BotWorkspaceChatRoom } from '../bots/chats/use-bot-chat-composer-room'
 import { StartPageNotices } from './StartPageNotices'
 import { StartPageOptionsFields } from './StartPageOptionsPanel'
 import { StartPageQuickOpen } from './StartPageQuickOpen'
@@ -47,7 +47,7 @@ import './start-page.css'
 
 function createActionLabel(
   createsWorkspace: boolean,
-  agent: string | null,
+  agent: TuiAgent | null,
   hasTask: boolean,
   t: Translate
 ): string {
@@ -103,7 +103,6 @@ function workspaceOptions(props: NewWorkspaceComposerCardProps, startsThread: bo
     (choosesBase || (props.canReuseSelectedBranch && !props.reuseSelectedBranch)) ? (
       <ComposerBaseRefPicker
         repoId={props.repoId}
-        repo={props.selectedRepo}
         baseBranch={props.baseBranch}
         onBaseBranchChange={props.onBaseBranchChange}
         resetHint={null}
@@ -179,7 +178,6 @@ export function StartPageComposer({
   const t = useTranslate()
   const disabledReasonId = useId()
   const { quickAgent, createDisabled, creating, onCreate, smartNameSelection } = props
-  const { worktreeId, botMentionHostId = null } = task
   const submitting = creating || starting
   const busy = submitting || uploading
   // One that is not listed yet still gets a box, so what was written to it shows.
@@ -245,7 +243,7 @@ export function StartPageComposer({
     readDestination: () =>
       JSON.stringify([
         props.noProject?.selected ? null : props.repoId,
-        startsThread ? (props.noProject?.selected ? null : (worktreeId ?? null)) : 'new',
+        startsThread ? (props.noProject?.selected ? null : (task.worktreeId ?? null)) : 'new',
         quickAgent,
         props.agentPickerDraft,
         contacts.pickedKey,
@@ -390,30 +388,28 @@ export function StartPageComposer({
           </div>
         ) : null}
         {taskAgent !== null ? (
-          <BotWorkspaceChatRoom workspaceId={worktreeId} hostId={botMentionHostId} sessionId={null}>
-            {task.render({
-              disabled: createDisabled || submitting,
-              agent: taskAgent,
-              contactName: contact?.name,
-              worktreeId,
-              skillHostId: task.skillHostId,
-              skillRepoId: task.skillRepoId,
-              hostId: task.hostId,
-              holdsFiles: task.holdsFiles,
-              handle: task.box,
-              agentPicker,
-              stepEffortRef,
-              attach: sources.attach,
-              findsSources: canFindSources,
-              linkedSource: source?.inTask ?? null,
-              onUnlinkSource: sources.unlink,
-              onCaret: sources.onCaret,
-              primary,
-              onUploadingChange: task.onUploadingChange,
-              onUploadFailed: task.onUploadFailed,
-              onSend: send
-            })}
-          </BotWorkspaceChatRoom>
+          task.render({
+            disabled: createDisabled || submitting,
+            agent: taskAgent,
+            contactName: contact?.name,
+            worktreeId: task.worktreeId,
+            skillHostId: task.skillHostId,
+            skillRepoId: task.skillRepoId,
+            hostId: task.hostId,
+            holdsFiles: task.holdsFiles,
+            handle: task.box,
+            agentPicker,
+            stepEffortRef,
+            attach: sources.attach,
+            findsSources: canFindSources,
+            linkedSource: source?.inTask ?? null,
+            onUnlinkSource: sources.unlink,
+            onCaret: sources.onCaret,
+            primary,
+            onUploadingChange: task.onUploadingChange,
+            onUploadFailed: task.onUploadFailed,
+            onSend: send
+          })
         ) : (
           <div className="p-1.5">
             {command ? (

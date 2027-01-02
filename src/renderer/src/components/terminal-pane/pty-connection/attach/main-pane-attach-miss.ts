@@ -64,13 +64,12 @@ export function onPaneAttachMiss(
       armHeldPaneStartRetry(session, miss.reason, reattach)
       break
     }
-    case 'failed': {
-      const armRetry = (reason?: string): void => armHeldPaneStartRetry(session, reason)
+    case 'failed':
       // Main starts the pane again once the bridge is back online; its status may lag this answer.
       if (!wslBridgeOfflineRefusal(miss.reason)) {
         showPaneStartFailure(session, miss.reason)
         armHeldPaneStartRetry(session, miss.reason, reattach)
-      } else if (!waitsForMainPaneStart(session, () => void reattach(), armRetry)) {
+      } else if (!waitsForMainPaneStart(session, () => void reattach())) {
         showPaneStartFailure(session, miss.reason)
         reattachOnBinding(
           session,
@@ -78,11 +77,10 @@ export function onPaneAttachMiss(
             clearOfflineStartFailure(session, miss.reason)
             return reattach()
           },
-          () => joinsLateMainPaneStart(session, miss.reason, () => void reattach(), armRetry)
+          () => joinsLateMainPaneStart(session, miss.reason, () => void reattach())
         )
       }
       break
-    }
     case 'exited':
       // Main's start ran and its terminal is gone; surface the Restart/Close overlay unless store state already shows it.
       showPaneTerminalEnded(session)

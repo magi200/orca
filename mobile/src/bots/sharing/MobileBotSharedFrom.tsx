@@ -19,15 +19,15 @@ import { BotHostConnectedContext } from '../panel/bot-host-connected'
 import type { SettingsFeature, SettingsRootPage } from '../settings/MobileBotSettingsRoot'
 import { botShareErrorMessage } from './bot-share-copy'
 import { reviewPhoneBotShare, type PhoneShareReview } from './bot-share-receive-operations'
-import { MobileBotShareReviewOverview } from './MobileBotShareReview'
+import {
+  MobileBotShareReviewOverview,
+  reviewListTitle,
+  type ReviewPage
+} from './MobileBotShareReview'
 import { MobileBotShareReviewPage } from './MobileBotShareReviewPages'
 import { useMobileColors } from '../../theme/use-mobile-color-scheme'
 import { PushLevels } from '../../components/bottom-drawer/BottomDrawer'
 import { WaitSpinner } from '../../components/feedback/WaitSpinner'
-import {
-  botShareReviewPageTitle,
-  type BotShareReviewPage
-} from '#shared/bots/sharing/bot-share-review-pages'
 
 type SharedFrom = NonNullable<PhoneBot['sharedFrom']>
 
@@ -110,7 +110,7 @@ function OriginalPage(props: {
   const connected = useContext(BotHostConnectedContext)
   const { shareId, versionId } = props.from
   const [read, setRead] = useState<Read>({ kind: 'loading' })
-  const [nav, setNav] = useState<BotShareReviewPage[]>([])
+  const [nav, setNav] = useState<ReviewPage[]>([])
   useEffect(() => {
     if (!client || !connected) {
       return
@@ -162,18 +162,20 @@ function OriginalPage(props: {
     const ctx = {
       review,
       spots,
-      open: (page: BotShareReviewPage) => setNav((current) => [...current, page]),
+      open: (page: ReviewPage) => setNav((current) => [...current, page]),
       consent: null
     }
     const page = nav.at(-1)
     if (page) {
+      const title = (entry: ReviewPage) =>
+        entry.kind === 'part' ? entry.title : reviewListTitle(entry.list, t)
       return (
         <>
           <SheetHeader
-            title={botShareReviewPageTitle(page, t)}
+            title={title(page)}
             subtitle={page.kind === 'part' ? page.detail : undefined}
             onBack={{
-              label: nav.length > 1 ? botShareReviewPageTitle(nav.at(-2)!, t) : review.bot.name,
+              label: nav.length > 1 ? title(nav.at(-2)!) : review.bot.name,
               onPress: () => setNav((current) => current.slice(0, -1))
             }}
           />

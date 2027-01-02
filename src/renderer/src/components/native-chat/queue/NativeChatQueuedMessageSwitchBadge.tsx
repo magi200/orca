@@ -4,27 +4,20 @@ import { useConfirmationDialog } from '@/lib/confirmation/confirmation-dialog-co
 import { AgentVariantIcon } from '@/components/agent/icons/AgentVariantIcon'
 import { useTranslate } from '@/i18n/use-translate'
 import { structuredAgentLabel } from '@/lib/agent-session/launch/structured-agent-session-launch-label'
-import { recomputeOn } from '@/lib/recompute-on'
-import { useHostStructuredAgentsVersion } from '@/runtime/native-chat/agent-catalogs/use-host-structured-agent'
 import { cn } from '@/lib/class-names'
 import { runWithFinally } from '@/lib/run-with-finally'
+import { isTuiAgent } from '../../../../../shared/agent-launch/catalog/tui-agent-config'
 import type { QueuedCommandStop } from './structured-agent-session-sending-queued-cards'
 
 /** "Switches to <agent>", and why a card held by background tasks has not gone yet. */
 export function QueuedMessageSwitchBadge({
   agent,
-  executionHostId,
   waitsForBackgroundTasks
 }: {
   agent: string
-  executionHostId?: string
   waitsForBackgroundTasks: boolean
 }): React.JSX.Element {
   const t = useTranslate()
-  const agentsVersion = useHostStructuredAgentsVersion()
-  const agentLabel = recomputeOn([agentsVersion], () =>
-    structuredAgentLabel(agent, executionHostId)
-  )
   return (
     <p
       className={cn(
@@ -32,12 +25,14 @@ export function QueuedMessageSwitchBadge({
         waitsForBackgroundTasks ? 'pl-4.5' : 'truncate'
       )}
     >
-      <span aria-hidden className="inline-flex shrink-0">
-        <AgentVariantIcon agent={agent} executionHostId={executionHostId} size={12} />
-      </span>
+      {isTuiAgent(agent) ? (
+        <span aria-hidden className="inline-flex shrink-0">
+          <AgentVariantIcon agent={agent} size={12} />
+        </span>
+      ) : null}
       <span className={waitsForBackgroundTasks ? 'break-words' : 'truncate'}>
         {t('components.native-chat.queuedMessages.switchesTo', 'Switches to {{agent}}', {
-          agent: agentLabel
+          agent: structuredAgentLabel(agent)
         })}
         {waitsForBackgroundTasks
           ? ` · ${t('components.native-chat.writeNotice.backgroundTasksRunning', 'Background tasks are still running.')}`
@@ -56,14 +51,11 @@ export function QueuedMessageStopCommands({
   refocusAfter: (action: Promise<unknown>) => void
 }): React.JSX.Element {
   const t = useTranslate()
-  const agentsVersion = useHostStructuredAgentsVersion()
   const confirm = useConfirmationDialog()
   const question = useRef<AbortController | null>(null)
   const [pending, setPending] = useState(false)
   useLayoutEffect(() => () => question.current?.abort(), [])
-  const agent = recomputeOn([agentsVersion], () =>
-    structuredAgentLabel(stop.agent, stop.executionHostId)
-  )
+  const agent = structuredAgentLabel(stop.agent)
   const ask = async (): Promise<void> => {
     if (question.current) {
       return

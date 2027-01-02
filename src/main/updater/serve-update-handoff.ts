@@ -109,8 +109,7 @@ export function installServeSupervisorDisconnectQuit(
   const isBrowserSidecar = process.env[BROWSER_SIDECAR_OWNER_ENV] === '1'
   delete process.env[BROWSER_SIDECAR_OWNER_ENV]
   if (isBrowserSidecar && isServeMode) {
-    // Electron fixes its Linux storage application name before Orca changes the casing at ready.
-    markBrowserEngineSidecarLaunch(app.getName())
+    markBrowserEngineSidecarLaunch()
   }
   if (!isServeMode || (!isBrowserSidecar && !hasServeUpdateSupervisor())) {
     return () => undefined

@@ -294,9 +294,8 @@ export function HtmlDocPreview({
           onDocumentCommitted: (event) => {
             appStoreActions.invalidateBrowserPageAnnotationGeometry(previewId)
             setBlockedRequests(null)
-            if (locationRestore.onDocumentCommitted(event.url)) {
-              setCommittedUrl(event.url)
-            }
+            setCommittedUrl(event.url)
+            locationRestore.onDocumentCommitted(event.url)
           },
           onInPageNavigated: (event) => locationRestore.onInPageNavigated(event.url),
           onMainFrameHttpStatus: (code, url) => {
@@ -369,16 +368,7 @@ export function HtmlDocPreview({
   })
   const feedbackBadgeRef = useDocPreviewZoom({ previewId, isActive, isActiveRef, webviewRef })
 
-  const currentDocument = useMemo(
-    () =>
-      // A failed entry load is never committed, so committedUrl still names the page before it.
-      needsFreshGrant
-        ? previewDocument
-        : resolveCommittedDocPreviewDocument(previewDocument, grant, committedUrl),
-    [needsFreshGrant, previewDocument, grant, committedUrl]
-  )
-  const handleOpenSource = (): void => openDocPreviewSource(currentDocument)
-  const handleOpenExternally = (): void => openDocPreviewExternally(currentDocument)
+  const handleOpenSource = (): void => openDocPreviewSource(previewDocument)
 
   return (
     <div
@@ -396,14 +386,14 @@ export function HtmlDocPreview({
         onCopyPath={() =>
           void copyPathText(
             formatClipboardFilePath(
-              currentDocument.filePath,
-              getOpenFileRevealOwner(useAppStore.getState(), currentDocument)
+              identity.absolutePath,
+              getOpenFileRevealOwner(useAppStore.getState(), previewDocument)
             )
           )
         }
-        onCopyRelativePath={() => void copyPathText(currentDocument.relativePath)}
+        onCopyRelativePath={() => void copyPathText(relativePath)}
         onOpenSource={handleOpenSource}
-        onOpenExternally={handleOpenExternally}
+        onOpenExternally={() => openDocPreviewExternally(previewDocument)}
         elementTools={guestTools.elementTools}
         markupActive={guestTools.markup.isActive}
         onToggleMarkup={() => guestTools.toolSwitch.toggleTool('draw')}
@@ -422,7 +412,11 @@ export function HtmlDocPreview({
             downloadBlocked={downloadBlocked}
             assetFailures={assetFailures}
             blockedRequests={blockedRequests}
-            onOpenExternally={handleOpenExternally}
+            onOpenExternally={() =>
+              openDocPreviewExternally(
+                resolveCommittedDocPreviewDocument(previewDocument, grant, committedUrl)
+              )
+            }
           />
         </RecoverableRenderErrorBoundary>
       )}

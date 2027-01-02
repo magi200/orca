@@ -23,7 +23,6 @@ import { PullDownMenu } from '../../../../components/nav-bar/PullDownMenu'
 import type { ActionSheetAction } from '../../../../components/sheets/ActionSheetModal'
 import { PRCheckDetailView, type DetailEntry } from './PRCheckDetail'
 import { MobilePendingButton } from '../../../../components/controls/MobilePendingButton'
-import { MobileStateButton } from '../../../../components/feedback/MobileStateView'
 import { PR_TOUCH_TARGET } from '../comments/PrThreadRow'
 import { presentCheckDetail, presentFailureAnnotation } from './pr-check-detail-content'
 import { WaitSpinner } from '../../../../components/feedback/WaitSpinner'
@@ -176,10 +175,7 @@ export function PrCheckFailureRow({
           {!entry || entry.status === 'loading' ? (
             <WaitSpinner style={styles.loading} />
           ) : entry.status === 'error' ? (
-            <View style={styles.loadError}>
-              <Text style={[styles.muted, styles.loadErrorText]}>{entry.message}</Text>
-              <MobileStateButton inRow label={t('common.retry', 'Retry')} onPress={onOpen} />
-            </View>
+            <Text style={styles.muted}>{entry.message}</Text>
           ) : annotation ? (
             <View style={[styles.error, isCancelled && styles.cancelledDetail]}>
               <Text style={styles.codeMuted} numberOfLines={1}>
@@ -227,7 +223,7 @@ export function PrCheckFailureRow({
               {t('pullRequest.screens.copyErrorFailed', 'Could not copy the error.')}
             </Text>
           ) : null}
-          {showLog && entry?.status === 'loaded' ? <PRCheckDetailView entry={entry} /> : null}
+          {showLog ? <PRCheckDetailView entry={entry} /> : null}
         </View>
       </AutoHeight>
       <PullDownMenu
@@ -291,9 +287,6 @@ const stylesSheet = themedStyleSheet((colors) => ({
   },
   body: { marginLeft: INDENT, paddingTop: spacing.sm, gap: spacing.md },
   loading: { alignSelf: 'flex-start' },
-  loadError: { alignItems: 'flex-start', gap: spacing.sm },
-  // Else a long URL widens the text past the row.
-  loadErrorText: { alignSelf: 'stretch' },
   muted: { ...type.body, color: colors.textSecondary },
   // The failure's one fix, as tall as every tap target, sized to its words.
   fix: {

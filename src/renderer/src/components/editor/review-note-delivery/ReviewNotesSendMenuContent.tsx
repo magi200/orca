@@ -60,7 +60,7 @@ export function ReviewNotesSendMenuContent({
   prompt: string
   promptForAgent?: PromptForAgent
   /** The other workspace showing these notes, whose agents get their own spelling of the paths. */
-  placement?: { workspaceId: string; prompt: string; takesNewAgents: boolean } | null
+  placement?: { workspaceId: string; prompt: string } | null
   /** 'add-to-chat' puts the prompt where the picked or new agent takes input, never sending it. */
   mode?: 'send' | 'add-to-chat'
   promptDelivery?: 'auto-submit' | 'draft' | 'submit-after-ready'
@@ -73,8 +73,7 @@ export function ReviewNotesSendMenuContent({
 }): React.JSX.Element {
   const t = useTranslate()
   const launchSource = source ?? 'notes_send'
-  const newAgent = placement?.takesNewAgents ? placement : { workspaceId: worktreeId, prompt }
-  const memberReason = useWorkspaceMemberReason(newAgent.workspaceId)
+  const memberReason = useWorkspaceMemberReason(worktreeId)
   const hasPrompt = prompt.trim().length > 0
 
   const viewActive = useAppStateViewActive()
@@ -207,8 +206,7 @@ export function ReviewNotesSendMenuContent({
       </DropdownMenuLabel>
       {placement ? (
         <WorkspaceSendTargets
-          workspaceId={placement.workspaceId}
-          prompt={placement.prompt}
+          {...placement}
           now={now}
           onSend={sendToAgentTarget}
           onSendCrossWindow={sendToCrossWindowAgentTarget}
@@ -232,10 +230,10 @@ export function ReviewNotesSendMenuContent({
             {t('auto.components.editor.ReviewNotesSendMenuContent.a49800405b', 'New agent')}
           </DropdownMenuLabel>
           <QuickLaunchAgentMenuItems
-            worktreeId={newAgent.workspaceId}
+            worktreeId={worktreeId}
             groupId={groupId}
             onFocusTerminal={focusTerminalTabSurface}
-            prompt={newAgent.prompt}
+            prompt={prompt}
             promptDelivery={mode === 'add-to-chat' ? 'draft' : promptDelivery}
             launchSource={launchSource}
             sendingReviewNotes={mode === 'send' && source === 'notes_send' && !!onPromptHandedOff}

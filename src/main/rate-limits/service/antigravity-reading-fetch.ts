@@ -16,9 +16,7 @@ import type {
   AntigravityRecorderSnapshot
 } from '../providers/antigravity/antigravity-account-usage'
 import type { BeforeAntigravityUsageResult } from '../providers/antigravity/antigravity-usage-credential-gate'
-import { withRefusedAntigravityBucket } from '../providers/antigravity/antigravity-refused-reading'
 import type { AntigravityUsageProxySettings } from '../providers/antigravity/antigravity-usage-proxy-env'
-import type { AgyQuotaRefusal } from '../../antigravity/accounts/agy-quota-group'
 import { AntigravityAccountsUnreadableError } from '../../antigravity/accounts/native-account-usage-reading'
 import { withStrictMacOSProbeRunner } from '../../antigravity/credentials/native-macos-credentials'
 import { antigravityCredentialSlotOf } from '../../antigravity/credentials/native-credential-slot'
@@ -39,7 +37,6 @@ export type AntigravitySwitchOptions = {
   outgoingAccountId?: string | null
   awaitFetch?: boolean
   skipFetch?: boolean
-  refusal?: AgyQuotaRefusal
   origin?: AntigravityUsageRefreshOrigin
 }
 
@@ -214,30 +211,16 @@ export async function seedAndReadAntigravitySwitchSnapshot(options: {
   target: RateLimitRuntimeTarget
   outgoingId: string | null
   previous: ProviderRateLimits | null
-  refusal?: AgyQuotaRefusal
   stillOwnsTarget: () => boolean
 }): Promise<AntigravityAccountUsage[] | null> {
-  const { recorder, target, outgoingId, previous, refusal, stillOwnsTarget } = options
-  const refused = refusal?.accountId === outgoingId ? refusal : undefined
-  const active =
-    previous?.status === 'ok' && previous.usageMetadata?.account?.id === outgoingId
-      ? previous
-      : undefined
-  if (outgoingId && (active || refused)) {
+  const { recorder, target, outgoingId, previous, stillOwnsTarget } = options
+  if (
+    outgoingId &&
+    previous?.status === 'ok' &&
+    previous.usageMetadata?.account?.id === outgoingId
+  ) {
     try {
-      // Before the first active reading, the refusal still corrects the one saved earlier.
-      const reading =
-        active ??
-        (await recorder.readSnapshot(target)).accounts.find(
-          (account) => account.accountId === outgoingId
-        )?.rateLimits
-      if (reading) {
-        await recorder.seedCachedUsage(
-          target,
-          outgoingId,
-          refused ? withRefusedAntigravityBucket(reading, refused) : reading
-        )
-      }
+      await recorder.seedCachedUsage(target, outgoingId, previous)
     } catch {
       // Caching is best-effort; still refresh for the new account.
     }

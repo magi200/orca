@@ -1,7 +1,6 @@
 import { z } from 'zod'
 import {
   DAEMON_LIFECYCLE_SESSION_BUCKETS,
-  DAEMON_KEPT_REASONS,
   DAEMON_LIFECYCLE_TRANSITIONS,
   DAEMON_REPLACE_REASONS,
   DAEMON_RESPAWN_REFUSAL_REASONS,
@@ -192,12 +191,6 @@ export const daemonLifecycleSchema = lazyZodSchema(() =>
       .object({
         transition: z.literal(DAEMON_LIFECYCLE_TRANSITIONS[2]),
         reason: z.enum(DAEMON_RESPAWN_REFUSAL_REASONS)
-      })
-      .strict(),
-    z
-      .object({
-        transition: z.literal(DAEMON_LIFECYCLE_TRANSITIONS[3]),
-        reason: z.enum(DAEMON_KEPT_REASONS)
       })
       .strict()
   ])

@@ -18,38 +18,9 @@ import { readOptionalIncludes } from './issue-context-sections'
 export async function readLinearIssueContext(
   request: LinearIssueRequest,
   resolveCurrent: (context?: LinearCurrentIssueContextHints) => Promise<CurrentIssueLink>,
-  signal?: AbortSignal,
-  access: 'read' | 'write' = 'read'
+  signal?: AbortSignal
 ): Promise<LinearIssueContextResult> {
   signal?.throwIfAborted()
-  const { identifier, organizationUrlKey, currentLink } = await linearIssueReference(
-    request,
-    resolveCurrent
-  )
-  const resolved = await resolveIssue(
-    identifier,
-    {
-      workspaceId: request.workspaceId ?? currentLink?.workspaceId ?? undefined,
-      organizationUrlKey
-    },
-    signal,
-    access
-  )
-  assertResolvedIssueMatchesOrganization({ organizationUrlKey }, resolved.issue, resolved.workspace)
-  return issueContextResult(resolved, request, currentLink, (result, includeErrors, sections) =>
-    readOptionalIncludes(resolved, request, result, includeErrors, sections)
-  )
-}
-
-/** The issue a request names, by key, link, id or the current workspace's own. */
-export async function linearIssueReference(
-  request: Pick<LinearIssueRequest, 'input' | 'current' | 'context' | 'workspaceId'>,
-  resolveCurrent: (context?: LinearCurrentIssueContextHints) => Promise<CurrentIssueLink>
-): Promise<{
-  identifier: string
-  organizationUrlKey?: string | null
-  currentLink: CurrentIssueLink | null
-}> {
   if (request.workspaceId === 'all') {
     throw linearError('linear_invalid_workspace', '--workspace all is not valid for issue reads.', {
       nextSteps: ['Pass a concrete Linear workspace id or omit --workspace.']
@@ -79,11 +50,17 @@ export async function linearIssueReference(
     throw linearError('linear_issue_required', 'Pass an issue id or use --current.')
   }
 
-  return {
+  const organizationUrlKey = parsed?.organizationUrlKey ?? currentLink?.organizationUrlKey
+  const resolved = await resolveIssue(
     identifier,
-    organizationUrlKey: parsed?.organizationUrlKey ?? currentLink?.organizationUrlKey,
-    currentLink
-  }
+    {
+      workspaceId: request.workspaceId ?? currentLink?.workspaceId ?? undefined,
+      organizationUrlKey
+    },
+    signal
+  )
+  assertResolvedIssueMatchesOrganization({ organizationUrlKey }, resolved.issue, resolved.workspace)
+  return buildIssueContextResult(resolved, request, currentLink)
 }
 
 // Why: list/search output returns the issue UUID as `id`, and Linear's issue(id:) accepts it directly.
@@ -100,18 +77,10 @@ async function missingIssueInput(): Promise<CurrentIssueLink> {
   })
 }
 
-export async function issueContextResult(
-  resolved: {
-    issue: LinearIssueContextResult['issue']
-    workspace: Pick<ResolvedIssue['workspace'], 'id' | 'organizationName'>
-  },
+async function buildIssueContextResult(
+  resolved: ResolvedIssue,
   request: LinearIssueRequest,
-  currentLink: CurrentIssueLink | null,
-  readIncludes: (
-    result: LinearIssueContextResult,
-    includeErrors: LinearIssueContextResult['meta']['includeErrors'],
-    sections: LinearIssueContextResult['meta']['sections']
-  ) => Promise<void>
+  currentLink: CurrentIssueLink | null
 ): Promise<LinearIssueContextResult> {
   const includeErrors: LinearIssueContextResult['meta']['includeErrors'] = []
   const sections: LinearIssueContextResult['meta']['sections'] = {}
@@ -139,7 +108,7 @@ export async function issueContextResult(
     }
   }
 
-  await readIncludes(result, includeErrors, sections)
+  await readOptionalIncludes(resolved, request, result, includeErrors, sections)
   result.inlineMedia = collectInlineMedia(result)
   result.meta.partial = includeErrors.length > 0
   return result

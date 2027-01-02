@@ -1,4 +1,3 @@
-import type { AutomationClaudeChatTurn } from '#shared/backend/backend-service-constants'
 import type {
   Automation,
   AutomationBotResultsTo
@@ -44,7 +43,6 @@ export type AutomationLaunch = {
     {
       status: 'completed' | 'dispatch_failed'
       outputSnapshot?: AutomationRunOutputSnapshot | null
-      claudeChatTurn?: AutomationClaudeChatTurn
       error?: string | null
       notStarted?: true
       retryableStartFailure?: true

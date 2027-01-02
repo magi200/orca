@@ -9,10 +9,8 @@ import { COPILOT_AIC_BUCKET_NAME } from '../../../../../shared/agent-usage/rate-
 import { translate } from '@/i18n/i18n'
 import type { Translate } from '@/i18n/use-translate'
 import { validResetAt } from '../../../../../shared/agent-usage/rate-limits/rate-limit-reset-format'
-import {
-  formatCompactResetDuration,
-  formatWindowLabel
-} from '../usage/rate-limit-window-localized-label'
+import { formatWindowLabel } from '../../../../../shared/agent-usage/rate-limits/rate-limit-window-label'
+import { formatCompactResetDuration } from '../usage/rate-limit-window-localized-label'
 import {
   formatHeadlineWindowLabel,
   getUsageHeadlineSection,
@@ -87,9 +85,7 @@ function getBlockingWindow(
     if (
       stillBlocks &&
       clampUsedPercent(window.usedPercent) >= 100 &&
-      (!blocking ||
-        !lapsesBy(window, blocking) ||
-        (lapsesBy(blocking, window) && window.windowMinutes > blocking.windowMinutes))
+      (!blocking || !lapsesBy(window, blocking))
     ) {
       blocking = window
     }

@@ -18,7 +18,7 @@ import type { JournalForkStageOperation, JournalForkStageResult } from './forks/
 import {
   saveJournalDomainOutlineCache,
   type JournalOutlineCache
-} from './outline/journal-outline-checkpoint'
+} from './outline/journal-domain-outline'
 import type Database from '../../sqlite/sync-database'
 import type { JournalDomainImportHeader, JournalDomainImportPage } from './journal-domain-import'
 import {

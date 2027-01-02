@@ -58,8 +58,6 @@ export const cookieImportPrompt: BrowserPagePromptHandler<'cookie-import'> = {
         ? translate('browser.cookieRefresh.actionShort', 'Refresh')
         : translate('browser.import.actionShort', 'Import'),
       cancelLabel: translate('browser.cookieImport.agentPrompt.deny', "Don't allow"),
-      // Why: an agent asks from the background, so the user may be typing when it opens.
-      initialFocus: 'dialog',
       ignoresOpeningGesture: true
     })
     return allowed ? 'allow' : 'deny'

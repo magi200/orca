@@ -58,11 +58,6 @@ export class CredentialRecordFile<T> {
   }
 
   async write(records: Record<string, T>): Promise<void> {
-    await this.writeIf(records)
-  }
-
-  /** False when `shouldPublish`, asked last before the file is replaced, kept it as it was. */
-  async writeIf(records: Record<string, T>, shouldPublish?: () => boolean): Promise<boolean> {
     if (Object.keys(records).length === 0) {
       try {
         await unlink(this.path)
@@ -71,7 +66,7 @@ export class CredentialRecordFile<T> {
           throw error
         }
       }
-      return true
+      return
     }
     const dir = dirname(this.path)
     await mkdir(dir, { recursive: true, mode: 0o700 })
@@ -79,13 +74,7 @@ export class CredentialRecordFile<T> {
       await chmod(dir, 0o700)
     } catch {}
     const payload = JSON.stringify({ version: 1, [this.listKey]: records })
-    const isPublished = await writeEncryptedCredential(
-      this.service,
-      this.path,
-      payload,
-      shouldPublish
-    )
+    await writeEncryptedCredential(this.service, this.path, payload)
     await restrictCredentialFileToOwner(this.path)
-    return isPublished
   }
 }

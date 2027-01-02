@@ -1,6 +1,6 @@
 import type { CacheEntry } from '@/store/github/cache/cache-model'
 
-const MAX_CACHE_ENTRIES = 150
+export const MAX_CACHE_ENTRIES = 150
 
 export function evictStaleEntries<T>(
   cache: Record<string, CacheEntry<T>>,

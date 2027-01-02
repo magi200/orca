@@ -2,7 +2,7 @@ type CombinedDiffScrollbarDragWindow = Pick<Window, 'addEventListener' | 'remove
 
 export type CombinedDiffScrollbarDragCleanup = () => void
 
-type CombinedDiffScrollbarDragOptions = {
+export type CombinedDiffScrollbarDragOptions = {
   track: HTMLElement
   pointerId: number
   onPointerMove: (event: PointerEvent) => void

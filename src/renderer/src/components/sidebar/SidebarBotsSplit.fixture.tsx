@@ -82,12 +82,11 @@ function SidebarFrame(): React.JSX.Element {
   )
 }
 
-function splitAt(sidebarBotsHeight: number | null, { folded = false, exact = true } = {}) {
+function splitAt(sidebarBotsHeight: number | null, { folded = false } = {}) {
   return defineFixture({
     width: 300,
     store: {
       sidebarBotsHeight,
-      sidebarBotsHeightIsExact: exact,
       ...(folded ? { collapsedGroups: new Set([BOTS_GROUP_KEY]) } : {}),
       // An active row paints its full width.
       activeWorkspaceKey: folderWorkspaceKey('fw-builder'),
@@ -113,8 +112,6 @@ function splitAt(sidebarBotsHeight: number | null, { folded = false, exact = tru
 export const draggedMin = splitAt(80)
 export const draggedMid = splitAt(170)
 export const draggedMax = splitAt(4000)
-/** Saved while the height was only a maximum: Bots takes its rows until the next drag. */
-export const savedAsCap = splitAt(4000, { exact: false })
 /** Folded: the header row is just the title and the faces, without its controls. */
 export const folded = splitAt(170, { folded: true })
 

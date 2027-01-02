@@ -31,8 +31,6 @@ import {
 } from './acp-model-effort-probe'
 import { AcpAgentError } from '../transport/acp-errors'
 import { rethrowClassifiedAcpAuthError } from '../launch/acp-auth-error-classifier'
-import type { AcpAgentConnection } from '../process/acp-agent-connection'
-import { watchOpenCodeListing } from './opencode-listing-updates'
 
 /** Session-free capability boundary: no session methods are exposed. */
 export type AcpModelCatalogConnection = {
@@ -46,11 +44,7 @@ export type AcpModelCatalogSessionConnection = Omit<
   'requestSessionFreeExtension'
 > & {
   readonly pid?: number
-  subscribe?: AcpAgentConnection['subscribe']
-  start(
-    options: AcpSessionStartOptions,
-    received?: (session: AcpSessionStarted) => void
-  ): Promise<AcpSessionStarted>
+  start(options: AcpSessionStartOptions): Promise<AcpSessionStarted>
   setConfigOption(configId: string, value: string): Promise<SetSessionConfigOptionResponse>
   deleteSession(sessionId: string): Promise<unknown>
 }
@@ -99,17 +93,11 @@ export async function readSessionModels(
   if (!deletes && !persistsOnPrompt && !argsInSessionFolder && !discardSession) {
     throw new Error(`${spec.agent} cannot delete a session, so it lists its models only in chats`)
   }
-  const start = performance.now()
-  let updates: ReturnType<typeof watchOpenCodeListing>
-  // Subscribe at receipt: an update can share the same read as the session/new reply.
-  const started = await startListingSession(request, initialized, (session) => {
-    updates = watchOpenCodeListing(spec.agent, connection, session, performance.now() - start)
-  })
+  const started = await startListingSession(request, initialized)
   request.onSessionStarted?.(started.sessionId)
   let stopped = false
   const cleanup = async (): Promise<void> => {
     stopped = true
-    updates?.finish()
     if (deletes) {
       await connection.deleteSession(started.sessionId).catch((error: unknown) => {
         console.warn(`[acp-model-catalog] ${spec.agent} kept its listing session:`, error)
@@ -123,11 +111,9 @@ export async function readSessionModels(
     (spec.configuredModel || listing.listingNamesConfiguredModel) && launchedModel === undefined
       ? options.configuredDefault()
       : undefined
-  const readList = () =>
-    new AcpSessionModelList(
-      applyConfigModelEfforts(options.read().models, request.configEfforts, 'unknown-only')
-    )
-  let list = readList()
+  const list = new AcpSessionModelList(
+    applyConfigModelEfforts(options.read().models, request.configEfforts, 'unknown-only')
+  )
   const publish = () => request.publish?.(list.snapshot())
   let cleanupRegistered = false
   try {
@@ -143,16 +129,6 @@ export async function readSessionModels(
       }
       ready(cleanup, list.models.length > 0 ? partial : undefined)
       cleanupRegistered = true
-    }
-    if (updates) {
-      const menu = await updates.menu
-      if (stopped) {
-        return list.snapshot()
-      }
-      if (menu) {
-        options.adoptConfigOptions(menu)
-        list = readList()
-      }
     }
     if (launchedModel !== undefined) {
       list.attemptedModels.push(launchedModel)
@@ -185,8 +161,7 @@ export async function readSessionModels(
 
 async function startListingSession(
   { spec, connection, workspace, operation, authContext }: AcpSessionModelsRequest,
-  initialized: InitializeResponse,
-  received: (session: AcpSessionStarted) => void
+  initialized: InitializeResponse
 ): Promise<AcpSessionStarted> {
   const auth =
     authContext &&
@@ -194,7 +169,7 @@ async function startListingSession(
   try {
     // OpenCode can answer -32603 while its providers are still opening; a later attempt lists them.
     return await retryAcpRequest(
-      () => connection.start({ cwd: workspace, mcpServers: [], ...auth }, received),
+      () => connection.start({ cwd: workspace, mcpServers: [], ...auth }),
       {
         signal: operation?.signal,
         assertCurrent: () => assertStructuredAgentResolutionCurrent(operation)

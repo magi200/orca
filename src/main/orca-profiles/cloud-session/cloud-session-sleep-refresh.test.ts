@@ -294,11 +294,7 @@ describe('cloud session sleep/wake refresh invariants (real wiring)', () => {
           publicKeyB64: ''
         }),
         getMobileSocketWiring: () => ({}),
-        getRelayRevokeOutbox: () => ({
-          dropLeftovers: () => {},
-          pendingFor: () => [],
-          pending: () => []
-        }),
+        getRelayRevokeOutbox: () => ({ pendingFor: () => [], pending: () => [] }),
         getDeviceRegistry: () => ({ listDevices: () => [] }),
         getBotShareDevices: () => null
       } as unknown as OrcaRuntimeRpcServer,

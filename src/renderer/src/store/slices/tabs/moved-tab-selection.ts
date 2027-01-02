@@ -69,7 +69,7 @@ function movedTabSelectionPatch(state: AppState, intent: MovedTabSelection): Par
 }
 
 /** `patch` plus the selection of each moved tab it shows out of its old group, and those moves. */
-function withMovedTabSelections(
+export function withMovedTabSelections(
   before: AppState,
   patch: Partial<AppState>
 ): { patch: Partial<AppState>; taken: MovedTabSelection[] } {
@@ -95,7 +95,10 @@ function withMovedTabSelections(
 }
 
 /** `state` with each of `taken`'s moved tabs selected, as the frame that took them selects it. */
-function withMovedTabsSelected(state: AppState, taken: readonly MovedTabSelection[]): AppState {
+export function withMovedTabsSelected(
+  state: AppState,
+  taken: readonly MovedTabSelection[]
+): AppState {
   return taken.reduce<AppState>(
     (next, intent) => ({ ...next, ...movedTabSelectionPatch(next, intent) }),
     state
@@ -128,7 +131,7 @@ function createdTabSelectionPatch(state: AppState, intent: CreatedTabSelection):
 }
 
 /** `patch` plus the selection of each created terminal tab it first draws, and those creates. */
-function withCreatedTabSelections(
+export function withCreatedTabSelections(
   before: AppState,
   patch: Partial<AppState>
 ): { patch: Partial<AppState>; taken: CreatedTabSelection[] } {
@@ -151,7 +154,10 @@ function withCreatedTabSelections(
 }
 
 /** `state` with each of `taken`'s newly created tabs selected, as the frame that took them selects it. */
-function withCreatedTabsSelected(state: AppState, taken: readonly CreatedTabSelection[]): AppState {
+export function withCreatedTabsSelected(
+  state: AppState,
+  taken: readonly CreatedTabSelection[]
+): AppState {
   return taken.reduce<AppState>(
     (next, intent) => ({ ...next, ...createdTabSelectionPatch(next, intent) }),
     state

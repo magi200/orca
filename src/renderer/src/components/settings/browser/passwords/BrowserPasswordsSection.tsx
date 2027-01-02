@@ -95,9 +95,6 @@ function BrowserPasswordsProfile({
       neverOrigins: neverOrigins ?? [],
       loadedAt: Date.now()
     })
-    if (entries?.length === 0) {
-      setQuery('')
-    }
   }, [api, browserProfileId])
 
   useEffect(() => {
@@ -140,9 +137,6 @@ function BrowserPasswordsProfile({
     if (!details.ok) {
       if (details.reason === 'auth-failed') {
         authFailed()
-      } else {
-        // The row may be stale: another window can have changed the saved logins.
-        await refresh()
       }
       return
     }
@@ -167,9 +161,6 @@ function BrowserPasswordsProfile({
       )
     } else if (result.reason === 'auth-failed') {
       authFailed()
-    } else {
-      toast.error(t('browser.grabToast.copyFailed', "Couldn't copy"))
-      await refresh()
     }
   }
 
@@ -187,20 +178,15 @@ function BrowserPasswordsProfile({
       confirmLabel: t('settings.browser.passwords.deleteConfirm', 'Delete'),
       confirmVariant: 'destructive'
     })
-    if (!confirmed) {
-      return
+    if (confirmed && (await api.deleteEntry({ browserProfileId, entryId: item.id }))) {
+      await refresh()
     }
-    if (!(await api.deleteEntry({ browserProfileId, entryId: item.id }))) {
-      toast.error(t('settings.browser.passwords.deleteAllFailed', 'Could not delete password data'))
-    }
-    await refresh()
   }
 
   const removeNever = async (origin: string): Promise<void> => {
-    if (!(await api.removeNever({ browserProfileId, origin }))) {
-      toast.error(t('sessionHistory.settings.saveError', 'Could not save. Try again.'))
+    if (await api.removeNever({ browserProfileId, origin })) {
+      await refresh()
     }
-    await refresh()
   }
 
   const deleteAll = async (): Promise<void> => {
@@ -308,7 +294,7 @@ function BrowserPasswordsProfile({
 
       {ready && view.entries.length > 0 ? (
         <div className="space-y-2">
-          {view.entries.length > SEARCH_THRESHOLD || query.length > 0 ? (
+          {view.entries.length > SEARCH_THRESHOLD ? (
             <Input
               value={query}
               onChange={(event) => setQuery(event.target.value)}

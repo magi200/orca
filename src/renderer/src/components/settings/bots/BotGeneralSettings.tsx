@@ -193,21 +193,20 @@ export function BotPermissionSettings({
       hostLabel,
       t
     })
-  // The owner's own setting: a teammate has no page of it.
-  const agentsPageOff = controlsOff || offline || bot.shareViewer !== undefined
-  const agentsLink = agentsPageOff ? (
-    <span className="whitespace-nowrap">
-      {t('settings.chat.permissionsAgentsLink', 'Settings → Agents')}
-    </span>
-  ) : (
-    <button
-      type="button"
-      onClick={openAgents}
-      className="whitespace-nowrap text-foreground underline decoration-ring underline-offset-2 hover:decoration-foreground"
-    >
-      {t('settings.chat.permissionsAgentsLink', 'Settings → Agents')}
-    </button>
-  )
+  const agentsLink =
+    controlsOff || offline ? (
+      <span className="whitespace-nowrap">
+        {t('settings.chat.permissionsAgentsLink', 'Settings → Agents')}
+      </span>
+    ) : (
+      <button
+        type="button"
+        onClick={openAgents}
+        className="whitespace-nowrap text-foreground underline decoration-ring underline-offset-2 hover:decoration-foreground"
+      >
+        {t('settings.chat.permissionsAgentsLink', 'Settings → Agents')}
+      </button>
+    )
 
   type ChoiceSpec = {
     key: string
@@ -334,7 +333,7 @@ export function BotPermissionSettings({
                   label={defaultShort}
                   tooltip={item.tooltip}
                   size="md"
-                  disabled={rowDisabled || agentsPageOff}
+                  disabled={rowDisabled}
                   onClick={openAgents}
                 />
               ) : null}

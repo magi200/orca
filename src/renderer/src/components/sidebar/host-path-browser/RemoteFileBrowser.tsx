@@ -5,7 +5,7 @@ import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
 import { LoaderCircle, Search } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/class-names'
-import { filterEntries, isPathMode, type DirEntry } from './remote-file-browser-entry-actions'
+import { filterEntries, type DirEntry } from './remote-file-browser-entry-actions'
 import { RemoteFileBrowserBreadcrumbs } from './RemoteFileBrowserBreadcrumbs'
 import { RemoteFileBrowserEntryList } from './RemoteFileBrowserEntryList'
 import { initialRemoteFileBrowserHighlight } from './remote-file-browser-highlight'
@@ -75,7 +75,6 @@ export function RemoteFileBrowser({
     preview,
     handleInputChange,
     handleInputPaste,
-    resolvePathInput,
     discardPreview,
     resetPreviewForNavigation,
     cancelPreviewWork,
@@ -265,7 +264,6 @@ export function RemoteFileBrowser({
     listParentPath,
     preview,
     previewMatchesInput,
-    resolvePathInput,
     discardPreview,
     resolvedPath,
     pathFlavor,
@@ -281,11 +279,8 @@ export function RemoteFileBrowser({
   const isPreviewActive = preview !== null
   const showPreviewLoading = isPreviewActive && preview!.loading
 
-  // Disable Select while another path is typed or previewed so visible and selected directories cannot disagree.
-  const selectDisabled =
-    loading ||
-    !resolvedPath ||
-    (filter !== '' && (isPreviewActive || isPathMode(filter, pathFlavor)))
+  // Disable Select while previewing another path so visible and selected directories cannot disagree.
+  const selectDisabled = loading || !resolvedPath || (isPreviewActive && filter !== '')
 
   return (
     <div ref={setBrowserRootRef} className="flex flex-col gap-2 min-w-0 w-full">
@@ -303,7 +298,6 @@ export function RemoteFileBrowser({
           ref={inputRef}
           type="text"
           role="combobox"
-          data-remote-file-browser-filter=""
           aria-expanded
           aria-autocomplete="list"
           aria-label={t('auto.components.sidebar.RemoteFileBrowser.inputLabel', 'Filter or path')}

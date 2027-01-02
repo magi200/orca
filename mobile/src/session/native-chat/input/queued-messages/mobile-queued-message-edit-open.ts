@@ -42,8 +42,7 @@ export function createMobileQueuedEdit(
     published: {
       messages: args.messages,
       submissions: args.submissions ?? [],
-      cards: args.cards,
-      fence: args.fence
+      cards: args.cards
     },
     scopeKey,
     destination: args.composerScopeKey
@@ -54,7 +53,6 @@ export function createMobileQueuedEdit(
     body: message.body,
     text,
     fingerprint,
-    deleteFingerprintCapable: args.deleteFingerprintCapable === true,
     uncertain: false,
     baseKey: mobileQueuedEditValueKey(text, readMobileNativeChatDraftInputs(scopeKey)),
     kept: queuedEditKeptImages(message.body).map((entry, index) => ({

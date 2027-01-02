@@ -86,7 +86,7 @@ const GHOSTTY_IMPORTER: TerminalConfigImporter<GhosttyConfig> = {
   pickerTitle: () => translateMain('native.dialog.importGhosttyConfig', 'Import Ghostty Config'),
   discover: findGhosttyConfigPaths,
   load: async (configPaths) => {
-    const config: GhosttyConfig = Object.create(null)
+    const config: GhosttyConfig = {}
     const readPaths: string[] = []
     let firstError: string | null = null
     for (const configPath of configPaths) {

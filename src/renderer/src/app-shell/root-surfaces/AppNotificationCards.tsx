@@ -8,17 +8,13 @@ import {
 import type { AppState } from '@/store/types'
 import { Suspense, useEffect, useState, type JSX } from 'react'
 import type { TopLevelView } from '#shared/ui-chrome/ui-chrome-types'
-import type { FeatureTipId } from '#shared/feature-education/feature-tips'
 import { lazyWithRetry as lazy } from '@/app-shell/startup/lazy-with-retry'
 import { CodexSharedSettingsNoticeCard } from '../../components/terminal-pane/provider-notices/codex-settings/CodexSharedSettingsNoticeCard'
-import { ClaudeThemeSyncOfferHost } from '../../components/terminal-pane/provider-notices/claude-theme-sync/ClaudeThemeSyncOfferCard'
-import { FeatureTipCornerCards } from './FeatureTipCornerCards'
-import { LanguagePackDiscoveryHost } from '../../components/languages/LanguagePackDiscoveryHost'
 import { AppRailIntroHost } from '../../components/app-rail/intro/AppRailIntroHost'
 import { BotWorkIntroHost } from '../../components/bot-work-intro/BotWorkIntroHost'
 import { SidebarSectionsIntroHost } from '../../components/sidebar/sections-intro/SidebarSectionsIntroHost'
 import { UnifiedSidebarIntroHost } from '../../components/sidebar/unified-intro/UnifiedSidebarIntroHost'
-import { useCornerCardTurn } from '@/lib/notifications/corner-card-turns'
+import { useMediaQuery } from '@/hooks/use-media-query'
 import { NotificationCardStack } from '../../components/notifications/NotificationCardStack'
 import { StarNagCard } from '../../components/star-nag/StarNagCard'
 import { WorkspaceCleanupRunCard } from '../../components/workspace-cleanup/removal/run/WorkspaceCleanupRunCard'
@@ -38,6 +34,11 @@ const AgentCliAutoUpdateCard = lazy(() =>
   }))
 )
 
+const ChatUiHereCornerCard = lazy(() =>
+  import('../../components/feature-tips/ChatUiHereCornerCard').then((module) => ({
+    default: module.ChatUiHereCornerCard
+  }))
+)
 const UpdateCard = lazy(() =>
   import('../../components/maintenance/update-card/UpdateCard').then((module) => ({
     default: module.UpdateCard
@@ -102,19 +103,18 @@ function useAgentCliAutoUpdateCard(onboardingClosed: boolean) {
   return { due, ready, close: () => setAnswered(true) }
 }
 
-/** The bottom-right notification stack and every card that shares it. An optional card joins the line in corner-card-turns.ts. */
+/** The bottom-right notification stack and every card that shares it. */
 export function AppNotificationCards({
   activeView,
   shouldMountUpdateCard,
-  nudgesAllowed,
-  dueFeatureTipIds,
+  chatUiHereCornerCardOpen,
+  onChatUiHereCornerCardClose,
   onboardingClosedAt
 }: {
   activeView: TopLevelView
   shouldMountUpdateCard: boolean
-  /** False until onboarding has settled, and in every window but the main one. */
-  nudgesAllowed: boolean
-  dueFeatureTipIds: readonly FeatureTipId[]
+  chatUiHereCornerCardOpen: boolean
+  onChatUiHereCornerCardClose: () => void
   /** Undefined until onboarding state loads; null while onboarding is still open. */
   onboardingClosedAt: number | null | undefined
 }): JSX.Element {
@@ -132,44 +132,37 @@ export function AppNotificationCards({
     false
   )
 
-  const autoUpdateTurn = useCornerCardTurn('agent-auto-update', autoUpdate.due && autoUpdate.ready)
-  const railIntroOpen = useAppStoreKey('appRailIntroStage', (stage) => stage === 'intro')
-  const railIntro = mainWindow ? (
+  const compact = useMediaQuery('(max-width: 48rem), (max-height: 30rem)')
+  const stackIntro = useAppStoreKey('appRailIntroStage', (stage) => compact && stage === 'intro')
+  const intro = mainWindow ? (
     <OverlayBoundary boundaryId="overlay.app-rail-intro" resetKey={activeView}>
-      <AppRailIntroHost nudgesAllowed={nudgesAllowed && !isPairedWebClientWindow()} />
+      <AppRailIntroHost stacked={stackIntro} />
     </OverlayBoundary>
   ) : null
 
   return (
     <>
-      {/* Its preview bar hangs from the window's top edge, outside the stack. */}
-      {!railIntroOpen ? railIntro : null}
+      {!stackIntro ? intro : null}
       {mainWindow ? (
         <OverlayBoundary boundaryId="overlay.sidebar-sections-intro" resetKey={activeView}>
           <SidebarSectionsIntroHost />
         </OverlayBoundary>
       ) : null}
+      {mainWindow ? (
+        <OverlayBoundary boundaryId="overlay.unified-sidebar-intro" resetKey={activeView}>
+          <UnifiedSidebarIntroHost />
+        </OverlayBoundary>
+      ) : null}
       <NotificationCardStack>
-        {railIntroOpen ? railIntro : null}
-        {mainWindow ? (
-          <OverlayBoundary boundaryId="overlay.unified-sidebar-intro" resetKey={activeView}>
-            <UnifiedSidebarIntroHost />
-          </OverlayBoundary>
+        {stackIntro ? intro : null}
+        {mainWindow && chatUiHereCornerCardOpen ? (
+          <Suspense fallback={null}>
+            <OverlayBoundary boundaryId="overlay.chat-ui-here-corner-card" resetKey={activeView}>
+              <ChatUiHereCornerCard onClose={onChatUiHereCornerCardClose} />
+            </OverlayBoundary>
+          </Suspense>
         ) : null}
-        {mainWindow ? (
-          <>
-            <OverlayBoundary boundaryId="overlay.feature-tip-corner-card" resetKey={activeView}>
-              <FeatureTipCornerCards dueTipIds={dueFeatureTipIds} />
-            </OverlayBoundary>
-            <OverlayBoundary boundaryId="overlay.language-pack-discovery" resetKey={activeView}>
-              <LanguagePackDiscoveryHost nudgesAllowed={nudgesAllowed} />
-            </OverlayBoundary>
-            <OverlayBoundary boundaryId="overlay.claude-theme-sync-offer" resetKey={activeView}>
-              <ClaudeThemeSyncOfferHost nudgesAllowed={nudgesAllowed} />
-            </OverlayBoundary>
-          </>
-        ) : null}
-        {autoUpdateTurn ? (
+        {autoUpdate.due && autoUpdate.ready ? (
           <Suspense fallback={null}>
             <OverlayBoundary boundaryId="overlay.agent-cli-auto-update-card" resetKey={activeView}>
               <AgentCliAutoUpdateCard onClose={autoUpdate.close} />
@@ -212,7 +205,10 @@ export function AppNotificationCards({
         ) : null}
         {mainWindow ? (
           <OverlayBoundary boundaryId="overlay.bot-work-intro" resetKey={activeView}>
-            <BotWorkIntroHost onboarded={typeof onboardingClosedAt === 'number'} />
+            <BotWorkIntroHost
+              onboarded={typeof onboardingClosedAt === 'number'}
+              noticeDue={chatUiHereCornerCardOpen || autoUpdate.due}
+            />
           </OverlayBoundary>
         ) : null}
       </NotificationCardStack>

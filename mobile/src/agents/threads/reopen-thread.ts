@@ -1,5 +1,6 @@
 import * as z from 'zod'
 import { chatPaneKey } from '../../../../src/shared/agent-session/view/chat-pane-address'
+import { formatAgentTypeLabel } from '../../../../src/shared/agent-status/presentation/agent-type-label'
 import {
   aiVaultHistoryAgents,
   isAiVaultAgent,
@@ -210,11 +211,9 @@ async function reopenChat(
     kind: 'failed',
     message: mobileStructuredSessionOpenMessage(
       reason,
-      thread.agent,
+      formatAgentTypeLabel(thread.agent),
       surface,
-      workspaceKind,
-      undefined,
-      client.getHostScope?.()
+      workspaceKind
     )
   }
 }

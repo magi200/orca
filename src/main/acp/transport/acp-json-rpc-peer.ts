@@ -10,11 +10,7 @@ import {
   encodeNdjson
 } from '#shared/json-stream/main-process-ndjson-framer'
 import { countedRelayRecords } from '../../provider-relay/relayed-provider-consumption'
-import {
-  AcpAgentInputClosedError,
-  AcpConnectionClosedError,
-  startAcpRequestDeadline
-} from './acp-errors'
+import { AcpConnectionClosedError, startAcpRequestDeadline } from './acp-errors'
 import { AcpIncomingRequests } from './acp-incoming-requests'
 import { requestTimeout, resolveAcpPeerOptions, type AcpPeerOptions } from './acp-peer-limits'
 
@@ -97,12 +93,12 @@ export class AcpJsonRpcPeer {
     this.outputEnd = new ProviderOutputEnd(
       output,
       (error) => this.endOutput(error),
-      () => new AcpAgentInputClosedError()
+      () => new AcpConnectionClosedError()
     )
     if (this.limits.closeOnInputEnd && (input.destroyed || input.readableEnded)) {
       this.onEnd()
     } else if (output.destroyed || !output.writable) {
-      this.endOutput(new AcpAgentInputClosedError())
+      this.endOutput(new AcpConnectionClosedError())
     }
   }
 

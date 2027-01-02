@@ -97,13 +97,14 @@ export function nativeChatSetupAction(
   kind: string | undefined,
   setup: NativeChatHostSetup | null | undefined,
   t: Translate = translate
-): { label: string; disabled: boolean; onClick: () => void } | undefined {
+): { label: string; primary: true; disabled: boolean; onClick: () => void } | undefined {
   const signIn = setup?.signIn
   if (signIn && !signIn.signedIn && isNativeChatSignInFailureKind(kind, signIn)) {
     return {
       label: signIn.signingIn
         ? t('components.native-chat.claudeSignIn.signingIn', 'Signing in…')
         : t('accounts.claude.signIn', 'Sign in'),
+      primary: true,
       disabled: signIn.signingIn,
       onClick: signIn.signIn
     }
@@ -115,12 +116,13 @@ export function nativeChatSetupAction(
         install.phase === 'install'
           ? t('components.native-chat.install.cliInstall', 'Install')
           : t('components.native-chat.install.cliRecheck', 'Check again'),
+      primary: true,
       disabled: install.busy,
       onClick: install.run
     }
   }
   if (kind === 'agentCommandNotRunnable') {
-    return openAgentSettingsAction(setup?.host, t)
+    return { ...openAgentSettingsAction(setup?.host, t), primary: true }
   }
   return undefined
 }

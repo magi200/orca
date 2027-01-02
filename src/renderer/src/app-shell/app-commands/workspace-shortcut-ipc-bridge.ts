@@ -33,11 +33,7 @@ export function toggleQuickCommandsMenuFromShortcut(): void {
 
 export function openWorkspaceBoardFromShortcut(): void {
   const store = useAppStore.getState()
-  if (
-    store.activeView === 'settings' ||
-    isModalBackdropShown() ||
-    !isWorkspaceBoardAvailable(store.settings)
-  ) {
+  if (store.activeView === 'settings' || !isWorkspaceBoardAvailable(store.settings)) {
     return
   }
   runBuiltInOrReplacement('workspace.openBoard', () => {
@@ -54,11 +50,7 @@ export function toggleAgentDashboardFromWindowShortcut(): void {
 
 export function openTasksFromShortcut(): void {
   const store = useAppStore.getState()
-  if (
-    store.activeView === 'settings' ||
-    isModalBackdropShown() ||
-    !store.repos.some((repo) => isGitRepoKind(repo))
-  ) {
+  if (store.activeView === 'settings' || !store.repos.some((repo) => isGitRepoKind(repo))) {
     return
   }
   runBuiltInOrReplacement('view.tasks', () => store.openTaskPage())

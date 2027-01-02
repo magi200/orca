@@ -6,7 +6,7 @@ import { parseJsonObject } from '#shared/workspace-setup/setup-script-import-par
 import { skillSourceLabel } from '#shared/host-copy/host-copy'
 import { resolveGitCommonDirectory } from '#shared/git/metadata/git-common-directory'
 
-type SkillDiscoveryPathApi = Pick<
+export type SkillDiscoveryPathApi = Pick<
   typeof posix,
   'basename' | 'isAbsolute' | 'join' | 'relative' | 'sep'
 >

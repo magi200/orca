@@ -34,7 +34,7 @@ export async function resolveGitHubReviewPushTarget(
   }
 }
 
-async function resolveGitLabReviewPushTarget(
+export async function resolveGitLabReviewPushTarget(
   target: RuntimeClientTarget,
   repoId: string,
   mrIid: number

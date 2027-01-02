@@ -132,21 +132,9 @@ export function showWindowWithoutStealingFocus(
 // Popups waiting for the user to come back share one pair of app listeners.
 const windowsAwaitingAppActive = new Set<BaseWindow>()
 
-// showInactive() alone leaves an already visible window behind the others on Windows and Linux.
-function revealOnTopWithoutFocus(window: BaseWindow): void {
-  window.showInactive()
-  window.moveTop()
-}
-
 function stopAwaitingAppActive(): void {
   electronApp.off('browser-window-focus', revealWindowsAwaitingAppActive)
   electronApp.off('did-become-active', revealWindowsAwaitingAppActive)
-}
-
-function forgetClosedAwaitingWindow(this: BaseWindow): void {
-  if (windowsAwaitingAppActive.delete(this) && windowsAwaitingAppActive.size === 0) {
-    stopAwaitingAppActive()
-  }
 }
 
 /** The user is back in Orca. Origin-bar popups (plain BaseWindows) call this on focus, since only BrowserWindows raise `browser-window-focus`. */
@@ -157,8 +145,7 @@ export function revealWindowsAwaitingAppActive(): void {
   stopAwaitingAppActive()
   for (const window of windowsAwaitingAppActive) {
     if (!window.isDestroyed()) {
-      window.off('closed', forgetClosedAwaitingWindow)
-      revealOnTopWithoutFocus(window)
+      window.showInactive()
     }
   }
   windowsAwaitingAppActive.clear()
@@ -171,10 +158,7 @@ export function showWhenAppActive(window: BaseWindow, env: PolicyEnv = process.e
   }
   // Any Orca window counts, including origin-bar popups (plain BaseWindows).
   if (BaseWindow.getFocusedWindow()) {
-    revealOnTopWithoutFocus(window)
-    return
-  }
-  if (windowsAwaitingAppActive.has(window)) {
+    window.showInactive()
     return
   }
   if (windowsAwaitingAppActive.size === 0) {
@@ -183,5 +167,9 @@ export function showWhenAppActive(window: BaseWindow, env: PolicyEnv = process.e
     electronApp.on('did-become-active', revealWindowsAwaitingAppActive)
   }
   windowsAwaitingAppActive.add(window)
-  window.once('closed', forgetClosedAwaitingWindow)
+  window.once('closed', () => {
+    if (windowsAwaitingAppActive.delete(window) && windowsAwaitingAppActive.size === 0) {
+      stopAwaitingAppActive()
+    }
+  })
 }

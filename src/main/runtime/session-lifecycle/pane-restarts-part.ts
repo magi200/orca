@@ -16,7 +16,6 @@ import {
   CODEX_WINDOWS_RESTART_KEPT_RUNNING,
   CODEX_WINDOWS_RESTART_UNAVAILABLE
 } from '../../pty/host-env/codex-resume'
-import { currentWindowWriteAttribution } from '../../observability/window-write-attribution'
 import { track } from '../../telemetry/client'
 import { isLocalLivePty } from '../terminal/identity/terminal-pane-account-match'
 import { SPLIT_PANE_START_TIMEOUT_MS } from '../terminal/launch/terminal-split-wait-timeout'
@@ -95,8 +94,6 @@ export class PaneRestartsPart implements PaneRestarts {
       return null
     }
     const { ptyId, incarnationId } = pty
-    // Only a window's restarts pass the picker; paired clients and callers without a window do not.
-    const promptEditorChecked = currentWindowWriteAttribution() ? true : undefined
     const start = () => {
       const { paneKey } = command
       if (
@@ -142,12 +139,7 @@ export class PaneRestartsPart implements PaneRestarts {
           owner.isCurrent() &&
           sharing() &&
           readCodexSession()?.id === providerSession.id
-        const session = {
-          agent: 'codex',
-          providerSession,
-          pinDestination: true,
-          promptEditorChecked
-        } as const
+        const session = { agent: 'codex', providerSession, pinDestination: true } as const
         return this.inPlaceRestarts.restart(inspected, session, undefined, beforeStop)
       })
     }

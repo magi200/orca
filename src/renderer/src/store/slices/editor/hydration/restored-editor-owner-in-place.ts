@@ -5,7 +5,7 @@ import {
   replaceTabBuckets
 } from '../../../record-transitions/keyed-record-transitions'
 
-export type RestoredEditorTabState = Pick<
+type InPlaceTabState = Pick<
   AppState,
   | 'activeFileIdByWorktree'
   | 'activeGroupIdByWorktree'
@@ -18,12 +18,12 @@ export type RestoredEditorTabState = Pick<
 
 /** Reown inside a workspace by ID change only, preserving group/order/focus; cross-workspace moves append as new tabs. */
 export function rekeyRestoredEditorTabsInPlace(
-  s: RestoredEditorTabState,
+  s: InPlaceTabState,
   worktreeId: string,
   fileIdMigrations: ReadonlyMap<string, string>,
   tabIdMigrations: ReadonlyMap<string, string>,
   executionHostId: ExecutionHostId
-): RestoredEditorTabState {
+): InPlaceTabState {
   const tabId = (id: string): string => tabIdMigrations.get(id) ?? id
   const fileId = (id: string): string => fileIdMigrations.get(id) ?? id
   const activeFileId = s.activeFileIdByWorktree[worktreeId]

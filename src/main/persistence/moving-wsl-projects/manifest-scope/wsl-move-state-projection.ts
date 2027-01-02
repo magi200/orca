@@ -260,7 +260,7 @@ function withoutSetupId<T extends { runContext?: object | null }>(row: T): T {
   return { ...row, runContext }
 }
 
-// Normalizing can turn a worktree's old id into its current one; drop those, or they show as a difference.
+// Drop canonical self-aliases; findMissingWslMoveAliases separately verifies UNC alias retention.
 function dropSelfPriorIds(canonical: unknown): void {
   const meta = fieldOf(canonical, 'worktreeMeta')
   if (!isPlainRecord(meta)) {

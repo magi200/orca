@@ -206,12 +206,10 @@ export function CommentLocationLabel({
       title={path}
       onClick={(event) => {
         event.stopPropagation()
-        // LEFT and outdated threads can refer to lines from an earlier revision.
+        // LEFT threads count old-file lines, so there is no line to jump to in the working copy.
         onOpenLocation(
           path,
-          comment.side === 'LEFT' || comment.isOutdated
-            ? undefined
-            : (comment.startLine ?? comment.line)
+          comment.side === 'LEFT' ? undefined : (comment.startLine ?? comment.line)
         )
       }}
     >

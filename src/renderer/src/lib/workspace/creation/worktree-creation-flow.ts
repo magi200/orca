@@ -274,7 +274,6 @@ export function retryBackgroundWorktreeCreation(creationId: string): void {
     environmentCheck: undefined,
     checkoutProgress: undefined,
     worktreeId: undefined,
-    workspaceCreated: undefined,
     chatHandedOffAt: undefined
   })
   store.setActivePendingWorktreeCreation(creationId)

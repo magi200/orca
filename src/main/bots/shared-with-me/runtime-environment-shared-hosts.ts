@@ -7,7 +7,7 @@ import type { SharedBotHosts } from './shared-bot-hosts'
 
 type SharedHosts = Pick<
   SharedBotHosts,
-  'refresh' | 'stop' | 'ready' | 'settled' | 'phones' | 'answerHere' | 'endedAnswer' | 'noteAnswer'
+  'refresh' | 'stop' | 'ready' | 'settled' | 'phones' | 'answerHere' | 'endedAnswer'
 >
 
 let sharedHosts: SharedHosts | null = null
@@ -40,12 +40,7 @@ export async function answerSharedHostFirst(
   const answered = sharedHosts
     ? await sharedHosts.answerHere(selector, method, params, sendOn)
     : null
-  if (answered) {
-    return answered
-  }
-  const response = await send(method, params)
-  sharedHosts?.noteAnswer(selector, method, response)
-  return response
+  return answered ?? send(method, params)
 }
 
 /** A call to a share the owner ended, answered as one; null for every other host. */

@@ -1,5 +1,4 @@
 import type { AutomationUpdateInput } from '#shared/automations/automation-definition'
-import { hasAutomationSchedule } from '#shared/automation-event-triggers'
 import type { WorkspaceRunContext } from '#shared/work-items/task-source-context'
 import type { CommandHandler } from '../dispatch/dispatch'
 import {
@@ -55,9 +54,9 @@ import {
   createBotAutomation,
   editedBotTarget,
   editNeedsBot,
+  getBotAgentSetupEdit,
   getBotTargetEditFlags,
-  getBotTargetFlags,
-  resolveBotAgentSetupEdit
+  getBotTargetFlags
 } from './automation-bot-create'
 import { findBot } from '../bots/bot-client'
 import { writeStdoutLine } from '../output/stdout-line'
@@ -129,7 +128,7 @@ export const AUTOMATION_HANDLERS: Record<string, CommandHandler> = {
     }
     if (bot) {
       const saved = await createBotAutomation(client, flags, bot, schedule, on, once)
-      printSavedAutomation(saved, json, on, bot.bot.paused)
+      printSavedAutomation(saved, json, on)
       return
     }
     const target = await resolveDefaultTarget(flags, cwd, client)
@@ -177,13 +176,13 @@ export const AUTOMATION_HANDLERS: Record<string, CommandHandler> = {
     const schedule = getScheduleFlag(flags, { allowEventOnly: true })
     const on = getEventTriggersFlag(flags)
     const botEdits = getBotTargetEditFlags(flags)
-    const agentEdit = await resolveBotAgentSetupEdit(client, flags)
+    const agentEdit = getBotAgentSetupEdit(flags)
     const sourceContext = getSourceContextFlag(flags)
     const id = getRequiredStringFlag(flags, 'id')
     // Built before the owner read so a contradictory flag still fails without a runtime call.
     const precheckFlags = readPrecheckFlags(flags)
     const updates = {
-      name: getPresentStringFlag(flags, 'name'),
+      name: getOptionalStringFlag(flags, 'name'),
       prompt: getOptionalPromptFlag(flags),
       agentId: getOptionalProviderFlag(flags),
       extraAgentArgs: getExtraAgentArgsFlag(flags),
@@ -202,8 +201,10 @@ export const AUTOMATION_HANDLERS: Record<string, CommandHandler> = {
       ...schedule
     } satisfies AutomationUpdateParams
     await assertAutomationFieldsSupported(client, updates)
-    const before = await resolveAutomationMutationState(client, id)
-    const { owner: expectedOwner, automation: current } = before
+    const { owner: expectedOwner, automation: current } = await resolveAutomationMutationState(
+      client,
+      id
+    )
     const precheck = resolvePrecheck(precheckFlags, current.precheck)
     const once = getOnceFlags(flags, current)
     assertAutomationSetupMode(
@@ -232,16 +233,8 @@ export const AUTOMATION_HANDLERS: Record<string, CommandHandler> = {
       },
       ...callerChat()
     })
-    const saved = result.result.automation
-    const showsNextRun = saved.once !== undefined || hasAutomationSchedule(saved)
-    // The host names a paused bot only for an automation that is on, so ask again after turning it on.
-    const shown =
-      !json && !liveBot && saved.bot && saved.enabled && !current.enabled && showsNextRun
-        ? await resolveAutomationMutationState(client, id).catch(() => before)
-        : before
-    const botPaused = liveBot?.paused ?? shown.pausedBotAutomationIds?.includes(saved.id) ?? false
-    printSavedAutomation(result, json, on, botPaused, current)
-    const pinned = saved.bot?.agentSetup
+    printSavedAutomation(result, json, on, current)
+    const pinned = result.result.automation.bot?.agentSetup
     // Only a setup taken from the bot's current agent is a pin; another agent was asked for.
     if (liveBot && pinned?.agent === liveBot.agent && !json) {
       writeStdoutLine(

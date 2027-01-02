@@ -34,7 +34,6 @@ import type {
 } from '../session/structured/writes/use-structured-agent-session-mutate'
 import { createQueueBatchCardSource } from '../../../../../shared/agent-session/view/structured-agent-session-queue-batch'
 import { clearAllTakes } from '#shared/native-chat/input/queued-messages/queued-message-edit'
-import { getRuntimeTargetHostId } from '@/runtime/rpc/targets/runtime-client-target'
 import { useStructuredAgentSessionQueueBatch } from './use-structured-agent-session-queue-actions'
 
 type QueueController = ReturnType<typeof useStructuredAgentSessionQueuedMessages>
@@ -45,7 +44,6 @@ type OptionalQueueControls =
   | 'mailSteerInterrupts'
   | 'idleQueue'
   | 'sendAll'
-  | 'executionHostId'
 export type StructuredAgentSessionQueuedMessagesController = Omit<
   QueueController,
   OptionalQueueControls | 'held' | 'pause'
@@ -96,11 +94,7 @@ export function useStructuredAgentSessionQueuedMessages(args: {
 }) {
   const { admit, capturePresentation, isWorking, queuePause, steerInterrupts } = args
   const { chatAgent, enabled, mutate, nextWhileMonitoring, sending = NO_SENDS, submissions } = args
-  const {
-    sessionId,
-    sendFingerprintCapable = false,
-    deleteFingerprintCapable = false
-  } = args.editTransport
+  const { sessionId, sendFingerprintCapable = false } = args.editTransport
   const queueSource = useMemo(() => createQueueBatchCardSource(), [])
   const queuedMessages = queueSource(args.queuedMessages)
   const queuePaused = queuePause !== null
@@ -190,19 +184,6 @@ export function useStructuredAgentSessionQueuedMessages(args: {
     },
     [capturePresentation, cardAction, run]
   )
-  const admitRemove = useCallback(
-    (messageId: string) => {
-      const action = cardAction(messageId, capturePresentation())
-      return (expectedBodyFingerprint?: string) =>
-        deleteQueuedMessageCard({
-          ...action,
-          ...(deleteFingerprintCapable && expectedBodyFingerprint
-            ? { expectedBodyFingerprint }
-            : {})
-        })
-    },
-    [capturePresentation, cardAction, deleteFingerprintCapable]
-  )
 
   const editing = useStructuredAgentSessionQueuedEdit({
     transport: args.editTransport,
@@ -211,8 +192,7 @@ export function useStructuredAgentSessionQueuedMessages(args: {
     submissions,
     composerScopeKey: args.composerScopeKey,
     promptOpen: args.hasPendingPrompt,
-    remove,
-    admitRemove
+    remove
   })
   const editingMessageId = editing.editor?.messageId
   const mail = useStructuredAgentSessionWaitingAgentMail({
@@ -353,7 +333,6 @@ export function useStructuredAgentSessionQueuedMessages(args: {
   return {
     ...reordered,
     ...queuedCommandStop(args, mail.cards, run),
-    executionHostId: getRuntimeTargetHostId(args.editTransport.target),
     queueCapable: enabled,
     clearCapable,
     pause: mail.pause,

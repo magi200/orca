@@ -9,20 +9,12 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/compone
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
 import type { Bot } from '#shared/bot-types'
-import type { BotShareLevel } from '#shared/bots/sharing/bot-share-role'
 import { TONE } from '../access/bot-access-confirm'
 import { BotAvatar } from '../avatars/BotAvatar'
-import type { TeamSharePerson } from '#shared/bots/sharing/bot-share-people'
-import { teamSharePersonName } from './bot-team-share-people'
+import { teamSharePersonName, type TeamSharePerson } from './bot-team-share-people'
 import { TeamShareAddField } from './BotTeamShareAddField'
-import { TeamShareEveryoneRow, TeamSharePeopleList } from './BotTeamShareRows'
-import { teamShareWarning } from './team-share-warning'
-import {
-  GiveAccessFacts,
-  GiveAccessTile,
-  giveAccessWords,
-  type GiveAccessAsk
-} from './give-access-confirm'
+import { TeamSharePeopleList } from './BotTeamShareRows'
+import { GiveAccessFacts, GiveAccessTile, giveAccessWords } from './give-access-confirm'
 import type { BotTeamShareList } from './use-bot-team-share-list'
 import type { RemovableTeammate } from './use-remove-teammate-access'
 
@@ -35,6 +27,7 @@ export function BotTeamShareDialog({
   onClose,
   onShared,
   sharing = false,
+  othersListed,
   removal,
   ...list
 }: Omit<BotTeamShareList, 'sharing'> & {
@@ -122,19 +115,6 @@ export function BotTeamShareDialog({
     }
     return shared
   }
-  // Make Admin asks in this box; then the list is back, with their new level.
-  const { onSetLevel } = list
-  const setLevel = onSetLevel
-    ? async (person: TeamSharePerson, level: BotShareLevel): Promise<boolean> => {
-        if (level === 'member') {
-          return onSetLevel(person, level)
-        }
-        pin()
-        const saved = await onSetLevel(person, level)
-        backToForm()
-        return saved
-      }
-    : undefined
   return (
     <Dialog open onOpenChange={(next) => !next && dismiss()}>
       <DialogContent
@@ -170,7 +150,7 @@ export function BotTeamShareDialog({
           {list.giveAsk ? (
             <GiveAccessStep
               agent={bot.name}
-              ask={list.giveAsk}
+              names={list.giveAsk}
               sharing={sharing}
               onBack={() => list.answerGive(false)}
               onGive={() => list.answerGive(true)}
@@ -179,9 +159,10 @@ export function BotTeamShareDialog({
             <ShareForm
               bot={bot}
               hostName={hostName}
+              othersListed={othersListed}
               sharing={sharing}
               inputRef={inputRef}
-              list={{ ...list, onRemove, onShareAgain: shareAgain, onSetLevel: setLevel }}
+              list={{ ...list, onRemove, onShareAgain: shareAgain }}
               onDone={onClose}
               onShare={() => void share()}
             />
@@ -204,6 +185,7 @@ export function BotTeamShareDialog({
 function ShareForm({
   bot,
   hostName,
+  othersListed,
   sharing,
   inputRef,
   list,
@@ -212,9 +194,10 @@ function ShareForm({
 }: {
   bot: Bot
   hostName: string
+  othersListed: boolean
   sharing: boolean
   inputRef: React.RefObject<HTMLInputElement | null>
-  list: Omit<BotTeamShareList, 'sharing' | 'removal'>
+  list: Omit<BotTeamShareList, 'sharing' | 'othersListed' | 'removal'>
   onDone: () => void
   onShare: () => void
 }): React.JSX.Element {
@@ -233,36 +216,21 @@ function ShareForm({
         <TeamShareAddField {...list} inputRef={inputRef} focusedOnOpen />
       </div>
       <div className="scrollbar-sleek min-h-0 max-h-[340px] overflow-y-auto pt-1 pb-2">
-        {list.everyone ? (
-          <ul className="pt-2">
-            <TeamShareEveryoneRow
-              everyone={list.everyone}
-              agent={bot.name}
-              hostName={hostName}
-              levels={list.showsLevels}
-            />
-          </ul>
-        ) : null}
-        {list.people.length > 0 ? (
+        {othersListed ? (
           <h3 className="px-6 pt-4 pb-1 text-xs font-medium text-muted-foreground">
-            {list.beyondTeam
-              ? t('bots.teamShare.fullAccess', 'Full access')
-              : t('bots.teamShare.peopleWithAccess', 'People with access')}
+            {t('bots.teamShare.peopleWithAccess', 'People with access')}
           </h3>
         ) : null}
-        <TeamSharePeopleList {...list} agent={bot.name} />
+        <TeamSharePeopleList {...list} />
       </div>
       <div className="flex items-center gap-2 border-t border-border px-6 py-4">
         <p className="flex min-w-0 flex-1 items-start gap-1.5 text-xs leading-4 text-muted-foreground">
           <ShieldAlert className={cn('mt-px size-3.5 shrink-0', TONE.high.icon)} aria-hidden />
           <span>
-            {teamShareWarning(
-              t,
-              bot.name,
-              hostName,
-              list.everyone,
-              list.showsLevels,
-              list.ownersName
+            {t(
+              'bots.teamShare.accessWarning',
+              'People you share with use {{host}} and your accounts through {{name}}, with the same access you have.',
+              { name: bot.name, host: hostName }
             )}
           </span>
         </p>
@@ -337,19 +305,19 @@ function StepFrame({
 
 function GiveAccessStep({
   agent,
-  ask,
+  names,
   sharing,
   onBack,
   onGive
 }: {
   agent: string
-  ask: GiveAccessAsk
+  names: readonly string[]
   sharing: boolean
   onBack: () => void
   onGive: () => void
 }): React.JSX.Element {
   const t = useTranslate()
-  const { title, subtitle, confirmLabel } = giveAccessWords(t, agent, ask)
+  const { title, subtitle, confirmLabel } = giveAccessWords(t, agent, names)
   return (
     <StepFrame
       tile
@@ -360,7 +328,7 @@ function GiveAccessStep({
       onBack={onBack}
       onConfirm={onGive}
     >
-      <GiveAccessFacts t={t} agent={agent} level={ask.level} owner={ask.owner} />
+      <GiveAccessFacts t={t} agent={agent} />
     </StepFrame>
   )
 }

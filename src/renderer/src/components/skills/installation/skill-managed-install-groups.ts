@@ -1,5 +1,4 @@
 import type { ManagedSkillInstall } from '#shared/skills/installation/skill-install-contract'
-import type { SkillCloudVersion } from '#shared/skills/sharing/skill-cloud-contract'
 
 export type SkillManagedInstallGroup = {
   key: string
@@ -12,15 +11,13 @@ export type SkillManagedInstallGroup = {
 }
 
 function groupKey(install: ManagedSkillInstall): string {
-  // Reinstall sends one provider set for the whole row, so differing sets must not share a row.
-  const providers = install.providers ? [...new Set(install.providers)].sort() : null
-  return JSON.stringify([
+  const identity = [
     install.destinationIdentity,
     install.packageId,
     install.versionId,
-    install.bundleDigest ?? install.name,
-    providers
-  ])
+    install.bundleDigest ?? install.name
+  ]
+  return identity.join(':')
 }
 
 export function groupManagedSkillInstalls(
@@ -48,19 +45,6 @@ export function groupManagedSkillInstalls(
     ...group,
     installs: group.installs.sort((left, right) => left.name.localeCompare(right.name))
   }))
-}
-
-export function groupVersion(
-  packageId: string | undefined,
-  versionId: string,
-  versions: readonly SkillCloudVersion[] | undefined
-): SkillCloudVersion | undefined {
-  if (!packageId || !versionId) {
-    return undefined
-  }
-  return versions?.find(
-    (version) => version.packageId === packageId && version.versionId === versionId
-  )
 }
 
 export function groupInstallState(group: SkillManagedInstallGroup): ManagedSkillInstall['state'] {

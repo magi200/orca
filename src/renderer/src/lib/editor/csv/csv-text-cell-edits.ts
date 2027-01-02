@@ -148,6 +148,7 @@ function preserveCsvDelimiter(
       : null
   }
   let header = ''
+  let protectHeader = changesSample
   let sampled = 0
   let edited = 0
   for (let row = 0; edited < entries.length && sampled < CSV_SNIFF_RECORDS; row += 1) {
@@ -166,6 +167,7 @@ function preserveCsvDelimiter(
     }
     sampled += 1
     header ||= record
+    protectHeader ||= isEdited && hasOtherDelimiter(entry, 'before')
     if (isEdited && (sampled === 1 || wasDetected) && hasOtherDelimiter(entry, 'after')) {
       parts[part] = serializeCsvRecord(
         entry[1],
@@ -184,10 +186,11 @@ function preserveCsvDelimiter(
     }
   }
   const quoted = extra > 0 ? joinIfDetected() : null
-  if (quoted !== null || !wasDetected) {
+  if (quoted !== null || !protectHeader || !wasDetected) {
     return quoted ?? result
   }
 
+  // The cell that tipped the balance can have no punctuation left to quote.
   return protectCsvHeaderDelimiter(document, result, header, detected, bytes)
 }
 

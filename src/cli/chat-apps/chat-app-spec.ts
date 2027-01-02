@@ -30,7 +30,6 @@ type ChatAppSpecRegistration = {
 type CoreVerbShape = {
   readonly flags: readonly string[]
   readonly positional: readonly string[]
-  readonly singleUse?: readonly string[]
   readonly destructive?: true
   readonly aliasVerb?: string
 }
@@ -40,11 +39,7 @@ const CORE_VERB_SHAPES: Readonly<Record<CoreChatVerb, CoreVerbShape>> = {
   check: { flags: ['ref'], positional: ['ref'] },
   read: { flags: ['ref', 'limit', 'before'], positional: ['ref'] },
   post: { flags: ['ref', 'text', 'text-file'], positional: ['ref', 'text'] },
-  attach: {
-    flags: ['ref', 'file', 'text', 'text-file'],
-    positional: ['ref'],
-    singleUse: ['file']
-  },
+  attach: { flags: ['ref', 'file', 'text', 'text-file'], positional: ['ref'] },
   react: { flags: ['ref', 'emoji', 'remove'], positional: ['ref', 'emoji'] },
   edit: { flags: ['ref', 'text', 'text-file'], positional: ['ref', 'text'] },
   delete: { flags: ['ref'], positional: ['ref'], destructive: true, aliasVerb: 'rm' }
@@ -72,7 +67,6 @@ export function buildChatAppCommandSpecs(reg: ChatAppSpecRegistration): CommandS
       usage: config.usage,
       allowedFlags: [...GLOBAL_FLAGS, ...shape.flags, ...(config.extraFlags ?? [])],
       positionalArgs: [...shape.positional],
-      ...(shape.singleUse ? { singleUseFlags: [...shape.singleUse] } : {}),
       notes: [...config.notes]
     })
   }

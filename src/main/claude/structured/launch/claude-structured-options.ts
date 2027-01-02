@@ -247,13 +247,7 @@ export async function setClaudeStructuredOption(
     }
   } catch (error) {
     if (error instanceof ClaudeControlRequestError) {
-      throw new AgentSessionOptionRejectedError(
-        error,
-        'optionRejected',
-        input.key === 'model'
-          ? session.translator?.refusedModel(error.message, input.value)
-          : undefined
-      )
+      throw new AgentSessionOptionRejectedError(error)
     }
     throw error
   } finally {

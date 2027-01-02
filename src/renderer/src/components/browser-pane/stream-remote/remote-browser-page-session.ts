@@ -17,7 +17,7 @@ export type RemoteBrowserRpcCall = typeof callRuntimeRpc
 
 export type RemoteBrowserPageHandle = { environmentId: string; remotePageId: string }
 
-type RemoteBrowserTabInfoAdmission = {
+export type RemoteBrowserTabInfoAdmission = {
   isCurrent: () => boolean
   apply: (tab: BrowserTabInfo, onApplied?: (tab: BrowserTabInfo) => void) => boolean
 }

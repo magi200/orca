@@ -20,7 +20,7 @@ import {
 type PutBackReason = KeptReason | 'deferred' | 'stuckVolumeType'
 
 /** Links each copy back, counting why; one whose place is taken stays for a later launch. */
-function putBack(
+export function putBack(
   accountHome: string,
   copies: { copy: TrashedCopy; reason: PutBackReason }[],
   tally: CopiesTally

@@ -132,10 +132,7 @@ export const BROWSER_CLIENT_HOST_METHODS = [
             ? { fileChannelProtocolVersion: handle.lease.fileChannelProtocolVersion }
             : {})
         })
-        const ledger = params.pageCommandProtocolVersion
-          ? registry.requireCommandResultLedger(handle.lease)
-          : undefined
-        if (ledger) {
+        if (params.pageCommandProtocolVersion) {
           releaseCommandDelivery = registry.attachCommandDelivery(
             {
               authorityEpoch: handle.lease.authorityEpoch,
@@ -146,11 +143,8 @@ export const BROWSER_CLIENT_HOST_METHODS = [
             emit
           )
         }
-        const isClosing = (id: string, generation: number) =>
-          ledger?.hasOutstandingPageClose(id, generation) ?? false
         // Adopt surviving client guests before recovery, which only reconciles records the runtime already knows.
         const adoption = await adoptRuntimeBrowserClientPagesFromInventory({
-          isClosing,
           lease: handle.lease,
           authority: registry,
           pages,
@@ -173,7 +167,6 @@ export const BROWSER_CLIENT_HOST_METHODS = [
           authority: registry,
           pages,
           pagePlacementsAtAttach,
-          isClosing,
           notifyPageList: (page) => runtime.parts.browser.notifyBrowserPageList(page),
           releaseUnrecoverablePage: (page) =>
             releaseRuntimeBrowserClientPageRecord(

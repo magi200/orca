@@ -8,14 +8,7 @@ import {
   isIterationCurrent,
   type ProjectGroup
 } from '#shared/github/projects/project-group-sort'
-import { uiDateTimeFormat } from '@/i18n/ui-intl-formatters'
-import { useIntlLocale, useTranslate } from '@/i18n/use-translate'
-
-const ITERATION_DAY: Intl.DateTimeFormatOptions = {
-  month: 'numeric',
-  day: 'numeric',
-  timeZone: 'UTC'
-}
+import { useTranslate } from '@/i18n/use-translate'
 
 // Why: the label track's 0 minimum keeps a long label from widening the table, while the
 // fixed parts still set the table's minimum width so rows cover them in a narrow pane.
@@ -40,10 +33,9 @@ export default function ProjectGroupHeader({
   bandWidth
 }: Props): React.JSX.Element {
   const t = useTranslate()
-  const intlLocale = useIntlLocale()
   const isCurrent = group.iteration ? isIterationCurrent(group.iteration) : false
   const dateRange = group.iteration
-    ? formatDateRange(group.iteration.startDate, group.iteration.duration, intlLocale)
+    ? formatDateRange(group.iteration.startDate, group.iteration.duration)
     : null
   const inTable = bandWidth == null
   const labelRef = useRef<HTMLSpanElement>(null)
@@ -110,12 +102,12 @@ export default function ProjectGroupHeader({
   )
 }
 
-function formatDateRange(startDate: string, duration: number, intlLocale: string): string {
+function formatDateRange(startDate: string, duration: number): string {
   const start = new Date(`${startDate}T00:00:00Z`)
-  const end = new Date(start.getTime() + (duration - 1) * 86_400_000)
-  if (duration < 1 || Number.isNaN(end.getTime())) {
+  if (Number.isNaN(start.getTime())) {
     return ''
   }
-  const day = uiDateTimeFormat(ITERATION_DAY, intlLocale)
-  return `${day.format(start)} – ${day.format(end)}`
+  const end = new Date(start.getTime() + (duration - 1) * 86_400_000)
+  const fmt = (d: Date): string => `${d.getUTCMonth() + 1}/${d.getUTCDate()}`
+  return `${fmt(start)} – ${fmt(end)}`
 }

@@ -12,7 +12,7 @@ export type MobileDictationEngine =
   | { kind: 'device'; fallback: boolean; stopReading: () => void }
 
 export type MobileDictationRoute =
-  | { kind: 'host'; phoneBusy?: boolean }
+  | { kind: 'host' }
   | { kind: 'device'; fallback: boolean }
   | { kind: 'phone-unavailable'; busy: boolean }
 
@@ -37,8 +37,7 @@ export async function chooseMobileDictationRoute(
     return { kind: 'device', fallback }
   }
   // Busy is never remembered: Automatic uses the computer this once and the next dictation asks again.
-  const busy = status.status === 'busy'
-  return fallback ? { kind: 'host', phoneBusy: busy } : { kind: 'phone-unavailable', busy }
+  return fallback ? { kind: 'host' } : { kind: 'phone-unavailable', busy: status.status === 'busy' }
 }
 
 // Arms the phone's recognizer; null means it refused or failed, and the caller decides between the computer and an error.

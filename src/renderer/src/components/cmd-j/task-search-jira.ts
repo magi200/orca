@@ -11,26 +11,11 @@ import {
 } from '#shared/work-items/task-source-context'
 import { searchJiraIssuesByKeyOrText } from '#shared/jira/jira-issue-input-search'
 import { buildJiraTextMatchJql, isBareJiraIssueNumber } from '#shared/jira/jira-search-input-jql'
-import { isJiraAccessRefused } from '#shared/jira/jira-site-access'
-import type { JiraIssue, JiraSiteSelection } from '#shared/jira/jira-types'
-import { sortByUpdatedAtDescending } from '#shared/collections/updated-at-order'
+import type { JiraIssue } from '#shared/jira/jira-types'
 import { waitForPromiseWithSignal } from '#shared/concurrency/abort-signal-reason'
 import { searchScopedTaskPageJiraIssues } from '../task-page/jira/listing/task-page-jira-scoped-search'
 import { bindTaskPageJiraItemSourceContext } from '../task-page/jira/task-page-jira-item-source-context'
 import { makeCmdJTaskSearchResult, type CmdJTaskSearchResult } from './task-search-results'
-
-/** Fails only when every site fails, as the host does for 'all'. */
-async function readJiraSites<T>(
-  siteIds: readonly (JiraSiteSelection | undefined)[],
-  read: (siteId: JiraSiteSelection | undefined) => Promise<T[]>
-): Promise<T[]> {
-  const results = await Promise.allSettled(siteIds.map(read))
-  const failure = results.find((result) => result.status === 'rejected')
-  if (failure && results.every((result) => result.status === 'rejected')) {
-    throw failure.reason
-  }
-  return results.flatMap((result) => (result.status === 'fulfilled' ? result.value : []))
-}
 
 export async function searchJira(
   source: TaskSourceContext,
@@ -43,30 +28,19 @@ export async function searchJira(
   onPartialResults?: (results: CmdJTaskSearchResult[]) => void
 ): Promise<CmdJTaskSearchResult[]> {
   const status = await jiraStatusForTarget(target, signal)
-  const sites = status.sites ?? []
-  const siteId = status.selectedSiteId ?? status.activeSiteId ?? undefined
-  if (signal.aborted || !status.connected || isJiraAccessRefused(sites, siteId)) {
+  if (signal.aborted || !status.connected) {
     return []
   }
-  // The host reads every saved site for 'all', so name the usable ones once Jira refused a login.
-  const readSiteIds =
-    siteId === 'all' && sites.some((site) => site.accessRefused)
-      ? sites.filter((site) => !site.accessRefused).map((site) => site.id)
-      : [siteId]
-  const search = async (jql: string, searchSiteId?: string): Promise<JiraIssue[]> => {
-    const siteIds = searchSiteId ? [searchSiteId] : readSiteIds
-    const issues = await readJiraSites(siteIds, (id) =>
-      jiraSearchIssuesForTarget(target, jql, limit, id, signal)
-    )
-    return siteIds.length > 1 ? sortByUpdatedAtDescending(issues).slice(0, limit) : issues
-  }
+  const siteId = status.selectedSiteId ?? status.activeSiteId ?? undefined
+  const search = (jql: string, searchSiteId = siteId) =>
+    jiraSearchIssuesForTarget(target, jql, limit, searchSiteId, signal)
   const numberSuffix = isBareJiraIssueNumber(query) ? `-${query.trim()}` : null
   const toResults = (issues: JiraIssue[]): CmdJTaskSearchResult[] =>
     issues.flatMap((issue) => {
       const itemSource =
         bindTaskPageJiraItemSourceContext({
           issue,
-          sites,
+          sites: status.sites ?? [],
           sourceContext: source
         }) ??
         normalizeTaskSourceContext({
@@ -99,7 +73,7 @@ export async function searchJira(
     () => {}
   )
   const projects = await waitForPromiseWithSignal(
-    readJiraSites(readSiteIds, (id) => jiraListProjectsForTarget(target, id)).catch(() => []),
+    jiraListProjectsForTarget(target, siteId).catch(() => []),
     signal
   )
   const { issues } = await searchScopedTaskPageJiraIssues(

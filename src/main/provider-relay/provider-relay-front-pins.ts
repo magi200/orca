@@ -33,7 +33,7 @@ type Pin = {
 }
 
 /** Names one launch attempt: its spawn token when it has one, else its chat (one launch at a time). */
-type ProviderRelayFrontLaunch = { chatKey: string; spawnToken?: string | undefined }
+export type ProviderRelayFrontLaunch = { chatKey: string; spawnToken?: string | undefined }
 
 const keyOf = (launch: ProviderRelayFrontLaunch): string =>
   launch.spawnToken ? `launch:${launch.spawnToken}` : `chat:${launch.chatKey}`

@@ -12,9 +12,8 @@ export function useStructuredAgentSessionMessages(
   submissions: readonly AgentJournalSubmission[]
 ) {
   const project = useMemo(() => createDesktopStructuredAgentSessionMessageProjection(), [])
-  const messages = useMemo(
+  return useMemo(
     () => project(items, optimistic, submissions),
     [items, optimistic, submissions, project]
   )
-  return { messages, project }
 }

@@ -1,16 +1,23 @@
 import { SkillSetupCommand } from './SkillSetupCommand'
 import { SkillSetupRow } from './SkillSetupRow'
-import { SkillSetupCardHeader } from './SkillSetupCardHeader'
-import { useSkillSetupTerminal } from './use-skill-setup-terminal'
 // COMPAT(wsl-bridge): removed when WSL runs as an orcad host.
+import { useCallback, useRef, useState } from 'react'
 import { Loader2, RefreshCw, Terminal } from 'lucide-react'
 import { IntegrationStatusPill } from '../../integrations/presentation/integration-status-pill'
 import { SkillFreshnessStatusPill } from '../freshness/SkillFreshnessStatusPill'
 import { OnboardingInlineCommandTerminal } from '../../onboarding/OnboardingInlineCommandTerminal'
 import { AgentSkillSetupFailureNotice } from './AgentSkillSetupFailureNotice'
+import {
+  createTerminalSnapshot,
+  type SkillTerminalSnapshot
+} from '@/components/skills/setup/skill-terminal-snapshot'
 import type { WslAgentSkillSetupPanelProps } from './wsl-agent-skill-setup-panel-props'
 import { Button } from '../../ui/button'
-import { syncSurfacesAfterAgentSkillRecheck } from './agent-skill-recheck-surface-sync'
+import { useMountedRef } from '@/hooks/useMountedRef'
+import {
+  recheckSurfacesAfterAgentSkillInstall,
+  syncSurfacesAfterAgentSkillRecheck
+} from './agent-skill-recheck-surface-sync'
 import { cn } from '@/lib/class-names'
 import { useTranslate } from '@/i18n/use-translate'
 
@@ -48,30 +55,78 @@ export function WslAgentSkillSetupPanel({
   const t = useTranslate()
   const resolvedInstallLabel =
     installLabel ?? t('auto.components.settings.AgentSkillSetupPanel.installLabel', 'Install')
+  const [terminalOpen, setTerminalOpen] = useState(false)
+  const [terminalSnapshot, setTerminalSnapshot] = useState<SkillTerminalSnapshot | null>(null)
+  const [terminalAttempt, setTerminalAttempt] = useState(0)
+  const [terminalOpening, setTerminalOpening] = useState(false)
+  const [setupAttemptRunning, setSetupAttemptRunning] = useState(false)
+  const [setupCommandFailedCode, setSetupCommandFailedCode] = useState<number | null>(null)
+  const setupAttemptRunningRef = useRef(false)
+  const mountedRef = useMountedRef()
   const activeCommand = installed ? (installedCommand ?? command) : command
-  const {
-    terminalOpen,
-    terminalOpening,
-    terminalSnapshot,
-    terminalAttempt,
-    setupRunning,
-    failedExitCode,
-    openSetupTerminal,
-    handleCommandFinished,
-    handleTerminalExit
-  } = useSkillSetupTerminal({
-    command: activeCommand,
-    shellOverride,
-    runtime,
-    onBeforeOpen: onBeforeOpenTerminal,
-    onRecheck,
-    freshnessSkillName
-  })
   // Pin open terminals to click-time command/runtime because command changes trigger auto-insertion.
   const openTerminalCommand = terminalSnapshot?.copiedCommand ?? activeCommand
 
+  const openSetupTerminal = (): void => {
+    if (terminalOpening || setupAttemptRunning) {
+      return
+    }
+    const nextSnapshot = createTerminalSnapshot(activeCommand, shellOverride, runtime)
+    setTerminalOpening(true)
+    if (setupCommandFailedCode !== null) {
+      setTerminalOpen(false)
+    }
+    void (async () => {
+      let shouldOpenTerminal = false
+      try {
+        await onBeforeOpenTerminal?.()
+        shouldOpenTerminal = true
+      } catch {
+        shouldOpenTerminal = false
+      } finally {
+        if (mountedRef.current) {
+          setTerminalOpening(false)
+          if (shouldOpenTerminal) {
+            setTerminalSnapshot(nextSnapshot)
+            setTerminalAttempt((attempt) => attempt + 1)
+            setTerminalOpen(true)
+            setupAttemptRunningRef.current = true
+            setSetupAttemptRunning(true)
+          }
+        }
+      }
+    })()
+  }
+
+  // Why: PTY exit is the shell's status; OSC 133;D reports the install command.
+  const handleSetupCommandFinished = useCallback(
+    (bestEffortExitCode: number | null): void => {
+      // Nested shells can emit duplicate completion markers in one PTY chunk.
+      if (!setupAttemptRunningRef.current) {
+        return
+      }
+      setupAttemptRunningRef.current = false
+      setSetupAttemptRunning(false)
+      if (bestEffortExitCode !== null) {
+        setSetupCommandFailedCode(bestEffortExitCode === 0 ? null : bestEffortExitCode)
+      }
+      recheckSurfacesAfterAgentSkillInstall(onRecheck, freshnessSkillName)
+    },
+    [freshnessSkillName, onRecheck]
+  )
+
+  const handleTerminalExit = useCallback((): void => {
+    const shouldRecheck = setupAttemptRunningRef.current
+    if (mountedRef.current) {
+      setupAttemptRunningRef.current = false
+      setTerminalOpen(false)
+      setSetupAttemptRunning(false)
+    }
+    void (shouldRecheck && recheckSurfacesAfterAgentSkillInstall(onRecheck, freshnessSkillName))
+  }, [freshnessSkillName, mountedRef, onRecheck])
+
   const statusPill =
-    failedExitCode !== null ? (
+    setupCommandFailedCode !== null ? (
       <IntegrationStatusPill tone="attention">
         {t('auto.components.settings.AgentSkillSetupPanel.setupFailed', 'Setup failed')}
       </IntegrationStatusPill>
@@ -95,7 +150,7 @@ export function WslAgentSkillSetupPanel({
 
   const actionRow = (
     <div className={cn('flex flex-wrap items-center gap-2', isRow ? 'shrink-0' : 'mt-3')}>
-      {(!installed || showInstallWhenInstalled) && failedExitCode === null ? (
+      {(!installed || showInstallWhenInstalled) && setupCommandFailedCode === null ? (
         <Button
           type="button"
           variant={installVariant}
@@ -115,14 +170,14 @@ export function WslAgentSkillSetupPanel({
               : resolvedInstallLabel}
         </Button>
       ) : null}
-      {failedExitCode !== null || !installed || showRecheckWhenInstalled ? (
+      {setupCommandFailedCode !== null || !installed || showRecheckWhenInstalled ? (
         <Button
           type="button"
           variant={checklist ? 'outline' : 'ghost'}
           size="sm"
           className="gap-1.5"
           onClick={() => {
-            if (failedExitCode !== null) {
+            if (setupCommandFailedCode !== null) {
               openSetupTerminal()
               return
             }
@@ -131,11 +186,13 @@ export function WslAgentSkillSetupPanel({
             })
           }}
           disabled={
-            failedExitCode !== null ? installDisabled || terminalOpening || setupRunning : loading
+            setupCommandFailedCode !== null
+              ? installDisabled || terminalOpening || setupAttemptRunning
+              : loading
           }
         >
           <RefreshCw className={cn('size-3.5', (loading || terminalOpening) && 'animate-spin')} />
-          {failedExitCode !== null
+          {setupCommandFailedCode !== null
             ? t('auto.components.settings.AgentSkillSetupPanel.retrySetup', 'Retry')
             : t('auto.components.settings.AgentSkillSetupPanel.c689392435', 'Re-check')}
         </Button>
@@ -174,7 +231,7 @@ export function WslAgentSkillSetupPanel({
             actions={actionRow}
             error={error}
           >
-            <AgentSkillSetupFailureNotice exitCode={failedExitCode} />
+            <AgentSkillSetupFailureNotice exitCode={setupCommandFailedCode} />
             {actionHint}
           </SkillSetupRow>
         ) : (
@@ -185,27 +242,39 @@ export function WslAgentSkillSetupPanel({
                   <p className="text-[12px] text-destructive wrap-anywhere">{error}</p>
                 ) : null}
                 {/* hideHeader drops the title row; keep freshness so guided hubs still surface updates. */}
-                {installed && freshnessSkillName && failedExitCode === null ? (
+                {installed && freshnessSkillName && setupCommandFailedCode === null ? (
                   <div className="mb-2">
                     <SkillFreshnessStatusPill skillName={freshnessSkillName} />
                   </div>
                 ) : null}
               </>
             ) : (
-              <SkillSetupCardHeader
-                leading={leading}
-                icon={icon}
-                title={title}
-                status={statusPill}
-                error={error}
-              />
+              <div className="flex items-center gap-4">
+                {leading}
+                {icon ? (
+                  <div className="flex size-10 shrink-0 items-center justify-center rounded-lg border border-border bg-background text-foreground">
+                    {icon}
+                  </div>
+                ) : null}
+                <div className="min-w-0 flex-1 self-center">
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                    <h3 className="text-[15px] font-semibold leading-tight text-foreground">
+                      {title}
+                    </h3>
+                    {statusPill}
+                  </div>
+                  {error ? (
+                    <p className="mt-1 text-[12px] text-destructive wrap-anywhere">{error}</p>
+                  ) : null}
+                </div>
+              </div>
             )}
             <div className={cn('max-w-none', hideHeader ? null : 'mt-3')}>
               {description != null ? (
                 <p className="text-[13px] leading-snug text-muted-foreground">{description}</p>
               ) : null}
               {actionRow}
-              <AgentSkillSetupFailureNotice exitCode={failedExitCode} />
+              <AgentSkillSetupFailureNotice exitCode={setupCommandFailedCode} />
               {actionHint ? <div className="mt-2">{actionHint}</div> : null}
             </div>
           </>
@@ -242,7 +311,7 @@ export function WslAgentSkillSetupPanel({
             descriptionPaddingClassName="px-4 py-2"
             autoScrollIntoView={false}
             onTerminalExit={handleTerminalExit}
-            onCommandFinished={handleCommandFinished}
+            onCommandFinished={handleSetupCommandFinished}
           />
         </div>
       ) : null}

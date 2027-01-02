@@ -1,11 +1,8 @@
-export const AGENT_SESSION_TURN_RETRY_KINDS = [
-  'rate_limited',
-  'server_error',
-  'connection_error',
-  'temporary_error'
-] as const
-
-export type AgentSessionTurnRetryKind = (typeof AGENT_SESSION_TURN_RETRY_KINDS)[number]
+export type AgentSessionTurnRetryKind =
+  | 'rate_limited'
+  | 'server_error'
+  | 'connection_error'
+  | 'temporary_error'
 
 export type AgentSessionTurnRetryReason =
   | 'stream_idle_timeout'

@@ -1,4 +1,3 @@
-import type { ClaudeWorkMove } from '../../child-work/claude-running-step'
 import { setTimeout as delay } from 'node:timers/promises'
 import type { PermissionMode } from '@anthropic-ai/claude-agent-sdk'
 import { claudeBuildPermissionMode } from '../permissions/claude-plan-approval-mode'
@@ -259,7 +258,7 @@ export async function dispatchClaudeMessage(
   input: Parameters<StructuredAgentSessionAdapter['dispatch']>[0],
   timeoutOrDeps?: number | ClaudeDispatchDeps,
   loggerArg?: StructuredAgentSessionLogger
-): ReturnType<typeof dispatchClaudeTurn> {
+): ReturnType<StructuredAgentSessionAdapter['dispatch']> {
   const deps = typeof timeoutOrDeps === 'object' ? timeoutOrDeps : undefined
   const timeoutMs = typeof timeoutOrDeps === 'number' ? timeoutOrDeps : deps?.requestTimeoutMs
   const logger = loggerArg ?? deps?.logger ?? defaultLogger
@@ -273,9 +272,8 @@ export async function dispatchClaudeMessage(
       let steers =
         session.translator?.openTurnHasInputWork === true &&
         input.body.from?.orchestration?.message !== 'mail-notice'
-      let moveWork: ClaudeWorkMove | undefined
       if (steers) {
-        moveWork = await waitForPromiseWithSignal(
+        await waitForPromiseWithSignal(
           backgroundClaudeWorkForSteer(session, input, logger),
           input.signal
         )
@@ -327,7 +325,7 @@ export async function dispatchClaudeMessage(
       if (messageOptions?.model && ranOptions.model !== messageOptions.model) {
         delete ranOptions.model
       }
-      return { moveWork: steers ? moveWork : undefined, ...(modelCommand ? { modelCommand } : {}) }
+      return { steers, ...(modelCommand ? { modelCommand } : {}) }
     } catch (error) {
       neverThrowingStructuredAgentSessionLogger(logger).warn(
         'applying Claude message choices failed',

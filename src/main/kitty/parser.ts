@@ -20,7 +20,7 @@ export type KittyConfig = {
   unsupportedKeys: string[]
 }
 
-type LoadedKittyConfig = {
+export type LoadedKittyConfig = {
   config: KittyConfig
   readPaths: string[]
   firstError: string | null
@@ -62,7 +62,7 @@ function expandIncludePath(value: string, baseDir: string, home: string): string
 }
 
 // Greedy `*`/`?` matching with one backtrack point stays linear-ish, unlike a translated regex.
-function matchesFileGlob(name: string, pattern: string): boolean {
+export function matchesFileGlob(name: string, pattern: string): boolean {
   let nameIndex = 0
   let patternIndex = 0
   let starIndex = -1

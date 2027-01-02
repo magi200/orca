@@ -13,14 +13,14 @@ export function getMobilePrCreateSuccessWarning(
 ): string | undefined {
   const copy = hostedReviewCopy(provider, translate)
   if (outcome.existing) {
-    return outcome.number && provider !== 'gitlab'
+    return outcome.number
       ? translate(
           'sourceControl.prCreate.existingNumber',
           '{{titleLabel}} #{{number}} is already open.',
           { titleLabel: copy.titleLabel, number: outcome.number }
         )
       : translate('sourceControl.prCreate.existing', '{{titleLabel}} is already open.', {
-          titleLabel: `${copy.titleLabel}${outcome.number ? ` !${outcome.number}` : ''}`
+          titleLabel: copy.titleLabel
         })
   }
   if (outcome.linkError) {

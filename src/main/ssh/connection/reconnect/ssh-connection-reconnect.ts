@@ -108,14 +108,7 @@ export class SshConnectionReconnector {
   }
 
   scheduleReconnect(): void {
-    if (!this.mayRedial()) {
-      // Left 'connected', the dead session would be reused by the wake that lifts the hold.
-      if (!this.host.isDisposed() && isSshHostHeldAsleep(this.host.targetId)) {
-        this.host.setState('disconnected')
-      }
-      return
-    }
-    if (this.reconnectTimer) {
+    if (!this.mayRedial() || this.reconnectTimer) {
       return
     }
     const decision = this.reconnectLadder.next(Date.now())

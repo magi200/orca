@@ -11,8 +11,6 @@ export type SourceControlActionError = {
   kind: SourceControlActionErrorKind
   message: string
   rawError: string
-  /** It may have been done: `message` says so and nothing may tell to repeat it. */
-  outcomeUnknown?: boolean
   syncPushStage?: boolean
   branchName?: string | null
   worktreePath?: string | null

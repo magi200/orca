@@ -1,4 +1,4 @@
-import type { ProcessResult, ProcessSpec } from '@orca/process-host/process-spec'
+import type { runProcess } from '@orca/process-host'
 import type { WorkerThreadChildProcess } from './worker-thread-child-stdin'
 import type {
   WorkerThreadChildSpec,
@@ -7,10 +7,9 @@ import type {
 } from './worker-thread-child-process-protocol'
 
 // Installed only by Windows Electron main. Standalone hosts and the worker execute locally.
-export type WindowsDiscovery = {
+type WindowsDiscovery = {
   abandoned: (error: unknown) => boolean
-  /** `limitFromStart`: `timeoutMs` counts from the start of the process, so a slow launch does not use it up. */
-  runVersion: (spec: ProcessSpec, options?: { limitFromStart: boolean }) => Promise<ProcessResult>
+  runVersion: typeof runProcess
   spawnShell: (spec: WorkerThreadChildSpec) => WorkerThreadChildProcess
   query: (query: DiscoveryQuery, signal?: AbortSignal) => Promise<DiscoveryResult>
 }

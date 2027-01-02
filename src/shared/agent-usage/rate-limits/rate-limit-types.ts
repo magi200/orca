@@ -68,8 +68,6 @@ export type UsageRateLimitFailureKind =
   | 'delegated-refresh-required'
   | 'deferred-by-live-session'
   | 'keychain-unavailable'
-  /** Cursor on a Mac: nobody let Orca read Cursor's Keychain entry yet; a person's refresh asks. */
-  | 'keychain-permission-needed'
   | 'missing-scope'
   /** The account is authenticated but not entitled to the product being polled. */
   | 'no-subscription'
@@ -275,8 +273,6 @@ export type CursorAccountStatus = {
   planType: string | null
   tokenFresh: boolean
   error: string | null
-  /** macOS: a refresh here may ask to read Cursor's Keychain entry; not a failure. Older hosts omit it. */
-  keychainPermissionNeeded?: true
 }
 
 export type CopilotAccountStatus = {

@@ -26,10 +26,7 @@ export type AutomationRunWriter = {
     onAccepted?: OnRunAccepted
   ) => Promise<{ run: AutomationRun; committed: boolean }>
   repeatSkip: DurableWrite<StoreParts['automations']['recordRepeatedAutomationSkip']>
-  foldEvent: (
-    automationId: string,
-    ...args: Parameters<StoreParts['automations']['foldAutomationEvent']>
-  ) => ReturnType<DurableWrite<StoreParts['automations']['foldAutomationEvent']>>
+  foldEvent: DurableWrite<StoreParts['automations']['foldAutomationEvent']>
   advanceNextRun: DurableWrite<StoreParts['automations']['advanceAutomationNextRun']>
 }
 
@@ -145,7 +142,7 @@ export function createAutomationRunWriter(
           event
         )
       ),
-    foldEvent: (automationId, runId, event) =>
-      folded(automationId, store.parts.automations.foldAutomationEvent(runId, event))
+    foldEvent: (automationId, event) =>
+      folded(automationId, store.parts.automations.foldAutomationEvent(automationId, event))
   }
 }

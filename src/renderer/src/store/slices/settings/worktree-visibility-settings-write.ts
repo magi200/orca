@@ -2,7 +2,7 @@ import type { RpcResultByMethod } from '#shared/rpc-contract/rpc-result-by-metho
 import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
 import { getRuntimeTargetHostId } from '@/runtime/rpc/targets/runtime-client-target'
 import { defaultScopeHost } from '@/runtime/hosts/selection/default-creation-host'
-import { emitProviderAccountOrderChanged } from '@/lib/provider-accounts/provider-account-order-window-event'
+import { emitProviderAccountOrderChanged } from '@/lib/provider-account-order-window-event'
 import { structuralValuesEqualInOrder } from '../../../../../shared/collections/structural-value-equality'
 import {
   LOCAL_EXECUTION_HOST_ID,
@@ -12,7 +12,6 @@ import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/h
 import type { WorktreeVisibilityDefaults } from '../../../../../shared/repository/repo-types'
 import type { GlobalSettings } from '../../../../../shared/settings/global-settings-types'
 import type { AppState, AppStoreSet } from '../../types'
-import type { SettingsPublicationFence } from './settings-owner-hydration-publication'
 
 function writeRuntimeWorktreeVisibilityDefaults(
   target: Extract<RuntimeClientTarget, { kind: 'environment' }>,
@@ -87,10 +86,10 @@ export async function persistVisibilityAwareSettings(args: {
   currentSettings: GlobalSettings | null
   supportedRuntimeEnvironmentId: string | null
   sourceDefaultsSupportedRuntimeEnvironmentId?: string | null
-  shouldPublish?: SettingsPublicationFence
+  shouldPublish?: () => boolean
   onAcknowledged?: (settings: GlobalSettings) => void
   set: (updater: (state: AppState) => Partial<AppState>) => void
-}): Promise<boolean> {
+}): Promise<void> {
   const {
     normalizedUpdates,
     currentSettings,
@@ -104,7 +103,6 @@ export async function persistVisibilityAwareSettings(args: {
   const target = defaultScopeHost(currentSettings)
   if ('worktreeVisibilityDefaults' in normalizedUpdates && target.kind === 'environment') {
     const { worktreeVisibilityDefaults, ...localUpdates } = normalizedUpdates
-    const targetHostId = toRuntimeExecutionHostId(target.environmentId)
     const isStillFocused = (settings: GlobalSettings | null): boolean => {
       const current = defaultScopeHost(settings)
       return current.kind === 'environment' && current.environmentId === target.environmentId
@@ -120,27 +118,26 @@ export async function persistVisibilityAwareSettings(args: {
     ) {
       throw new Error('Update this server to configure source defaults.')
     }
-    const writtenLocalSettings =
-      Object.keys(localUpdates).length > 0 ? await writeLocalSettings(localUpdates) : null
-    const localSettings = writtenLocalSettings ?? currentSettings
+    const localSettings =
+      Object.keys(localUpdates).length > 0
+        ? await writeLocalSettings(localUpdates)
+        : currentSettings
     let nextSettings = localSettings
     if (target.environmentId === supportedRuntimeEnvironmentId) {
       let result: RpcResultByMethod['settings.update']
       try {
         result = await writeRuntimeWorktreeVisibilityDefaults(target, worktreeVisibilityDefaults)
       } catch (error) {
-        if (writtenLocalSettings && shouldPublish({ invalidateOwnerHydration: false })) {
+        if (localSettings && shouldPublish()) {
           set((state) => {
             const defaults =
-              state.worktreeVisibilityDefaultsByHost[targetHostId] ??
-              currentSettings?.worktreeVisibilityDefaults
+              state.worktreeVisibilityDefaultsByHost[
+                toRuntimeExecutionHostId(target.environmentId)
+              ] ?? currentSettings?.worktreeVisibilityDefaults
             return {
               settings:
                 isStillFocused(state.settings) && defaults
-                  ? {
-                      ...keepUnchangedSettings(state.settings, writtenLocalSettings, localUpdates),
-                      worktreeVisibilityDefaults: defaults
-                    }
+                  ? { ...localSettings, worktreeVisibilityDefaults: defaults }
                   : state.settings
             }
           })
@@ -155,42 +152,29 @@ export async function persistVisibilityAwareSettings(args: {
     if (nextSettings) {
       onAcknowledged?.(nextSettings)
     }
-    if (!shouldPublish({ ownerHostId: targetHostId })) {
-      return false
+    if (!shouldPublish()) {
+      return
     }
     set((state) => {
-      const baseSettings = writtenLocalSettings
-        ? keepUnchangedSettings(state.settings, writtenLocalSettings, localUpdates)
-        : state.settings
-      const publishedSettings = baseSettings
-        ? {
-            ...baseSettings,
-            worktreeVisibilityDefaults: nextSettings?.worktreeVisibilityDefaults
-          }
-        : nextSettings
       return {
-        settings: isStillFocused(state.settings) ? publishedSettings : state.settings,
+        settings: isStillFocused(state.settings) ? nextSettings : state.settings,
         worktreeVisibilityDefaultsByHost:
           target.environmentId === supportedRuntimeEnvironmentId &&
           nextSettings?.worktreeVisibilityDefaults
             ? {
                 ...state.worktreeVisibilityDefaultsByHost,
-                [targetHostId]: nextSettings.worktreeVisibilityDefaults
+                [toRuntimeExecutionHostId(target.environmentId)]:
+                  nextSettings.worktreeVisibilityDefaults
               }
             : state.worktreeVisibilityDefaultsByHost
       }
     })
-    return true
+    return
   }
   const nextSettings = await writeLocalSettings(normalizedUpdates)
   onAcknowledged?.(nextSettings)
-  const ownerHostId =
-    'worktreeVisibilityDefaults' in normalizedUpdates &&
-    !('activeRuntimeEnvironmentId' in normalizedUpdates)
-      ? LOCAL_EXECUTION_HOST_ID
-      : undefined
-  if (!shouldPublish(ownerHostId ? { ownerHostId } : undefined)) {
-    return false
+  if (!shouldPublish()) {
+    return
   }
   set((state) => ({
     settings: (() => {
@@ -227,5 +211,4 @@ export async function persistVisibilityAwareSettings(args: {
         }
       : {})
   }))
-  return true
 }

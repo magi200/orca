@@ -8,7 +8,11 @@ import {
   trackBunAotStartupDiagnostic,
   type BunAotHealthRole
 } from './bun-aot-runtime-health'
-import { clearUnprovenStart, recordUnprovenStart, setScannerHeldOnNode } from './bun-aot-slow-start'
+import {
+  clearUnprovenScannerStart,
+  recordUnprovenScannerStart,
+  setScannerHeldOnNode
+} from './bun-aot-scanner-slow-start'
 import { errorMessage } from '#shared/errors/error-message'
 
 export const FALLBACK_CIRCUIT_BREAKER_THRESHOLD = 2
@@ -119,7 +123,7 @@ export function bindBunAotCircuitBreakerObservers(options: {
       return
     }
     if (role === 'scanner' && options.breaker.hasUnprovenScannerStart()) {
-      void clearUnprovenStart(options.userDataPath, options.appVersion, 'scanner')
+      void clearUnprovenScannerStart(options.userDataPath, options.appVersion)
     }
     options.breaker.recordSuccess(role)
   })
@@ -133,7 +137,7 @@ export function bindBunAotCircuitBreakerObservers(options: {
     } else if (outcome.scannerSlow) {
       setScannerHeldOnNode(true)
       if (!options.breaker.isScannerProven()) {
-        void recordUnprovenStart(options.userDataPath, options.appVersion, 'scanner')
+        void recordUnprovenScannerStart(options.userDataPath, options.appVersion)
       }
     }
   })

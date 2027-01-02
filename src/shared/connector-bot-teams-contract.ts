@@ -109,13 +109,9 @@ export const ConnectorBotTeamsFileResponse = lazyZodSchema(() =>
 
 export type ConnectorBotTeamsFileResponse = z.infer<typeof ConnectorBotTeamsFileResponse>
 
-/** `current`: whether Teams shows the bot's name of today; null while nobody can say. `filesNeedUpdate`: files
- *  in direct messages wait for the company's admin to upload the app again. */
+/** `current`: whether Teams shows the bot's name of today; null while nobody can say. */
 export const ConnectorBotTeamsNameResponse = lazyZodSchema(() =>
-  z.object({
-    current: z.boolean().nullable(),
-    filesNeedUpdate: z.literal(true).optional().catch(undefined)
-  })
+  z.object({ current: z.boolean().nullable() })
 )
 export type ConnectorBotTeamsNameResponse = z.infer<typeof ConnectorBotTeamsNameResponse>
 

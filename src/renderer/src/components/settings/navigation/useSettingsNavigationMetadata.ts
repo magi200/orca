@@ -43,9 +43,6 @@ import {
   useStructuredAgentSessionHostQueuesMessages
 } from '@/runtime/native-chat/host-capabilities/structured-agent-session-host-capability'
 import { useBots, useBotsEnabled } from '@/lib/bot-catalog'
-import { useBotsToChange } from '@/lib/bots/use-bot-member-limit'
-import { botSettingsKey } from '@/lib/bots/settings/bot-settings-place'
-import { botIdFromSettingsSectionId } from '../bots/bot-settings-section-ids'
 import { useUiLanguageRevision } from '@/i18n/use-ui-language-revision'
 import { usePluginIconThemeStore } from '@/store/plugins/appearance/plugin-icon-themes'
 import { useMcpServersAvailable } from './use-mcp-servers-available'
@@ -70,14 +67,12 @@ import { buildSettingsNavigationMetadata } from './build-settings-navigation-met
 const NO_SETTINGS_NAV_SECTIONS: SettingsNavSection[] = []
 
 /** `pickedHost`: Settings' own host picker, which can show MCP servers on a host the default isn't.
- *  `optInOnlyExperimentRows`, `sidebarAppearanceRow`: the Settings page's per-visit rows; elsewhere the live settings decide.
- *  `openSectionId`: the page Settings shows. */
+ *  `optInOnlyExperimentRows`, `sidebarAppearanceRow`: the Settings page's per-visit rows; elsewhere the live settings decide. */
 export function useSettingsNavigationMetadata(
   pickedHost?: RuntimeClientTarget,
   enabled = true,
   optInOnlyExperimentRows?: OptInOnlyExperimentVisibility,
-  sidebarAppearanceRow?: boolean,
-  openSectionId?: string
+  sidebarAppearanceRow?: boolean
 ): SettingsNavSection[] {
   const t = useTranslate()
   // The locale subscription must also invalidate the memo or labels retain the previous language.
@@ -85,15 +80,7 @@ export function useSettingsNavigationMetadata(
   const projectGroups = useSupportedGroupHookSettings()
   const repos = useUserManagedRepos()
   const botsEnabled = useBotsEnabled()
-  const listedBots = useBots(botsEnabled)
-  const botsToChange = useBotsToChange(listedBots)
-  // A page that is open stays, to say that its bot can't be changed any more.
-  const openBotKey = openSectionId ? botIdFromSettingsSectionId(openSectionId) : null
-  const bots = useMemo(
-    () =>
-      listedBots.filter((bot) => botsToChange.includes(bot) || botSettingsKey(bot) === openBotKey),
-    [botsToChange, listedBots, openBotKey]
-  )
+  const bots = useBots(botsEnabled)
   const projectHostSetupProjection = useProjectHostSetupProjection()
   const settings = useAppStoreKey('settings')
   const optInOnlyExperiments = optInOnlyExperimentRows ?? getOptInOnlyExperimentVisibility(settings)

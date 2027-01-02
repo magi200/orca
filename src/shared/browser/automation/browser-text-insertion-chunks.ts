@@ -18,10 +18,7 @@ export function* iterateBrowserTextInsertionChunks(
 
   let startIndex = 0
   while (startIndex < text.length) {
-    let endIndex = getUtf8ChunkEndIndex(text, startIndex, normalizedMax)
-    if (endIndex > startIndex + 1 && text[endIndex - 1] === '\r' && text[endIndex] === '\n') {
-      endIndex -= 1
-    }
+    const endIndex = getUtf8ChunkEndIndex(text, startIndex, normalizedMax)
     yield text.slice(startIndex, endIndex)
     startIndex = endIndex
   }

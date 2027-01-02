@@ -54,7 +54,6 @@ export class CreatedWorktreeTerminals {
   portsFor(
     args: Pick<TerminalCreateOptions, 'terminalImageViewerSupported' | 'wslUserAct' | 'signal'> & {
       navigation?: RuntimeNavigationTarget
-      onProvisionedTerminal?: (handle: string) => void
     },
     activate: RuntimeLocalWorktreeTerminalPorts['activate'],
     worktree?: Worktree
@@ -69,17 +68,10 @@ export class CreatedWorktreeTerminals {
     return {
       canSpawn: Boolean(this.host.getPtyController()?.spawn),
       provisionInBackground: () => this.provisionsInBackground(args.navigation),
-      createTerminal: async (selector, options) => {
-        const terminal = worktree
-          ? await this.host.createTerminal(
-              selector,
-              { ...options, ...launchContext, signal },
-              worktree
-            )
-          : await this.host.createTerminal(selector, { ...options, ...launchContext, signal })
-        args.onProvisionedTerminal?.(terminal.handle)
-        return terminal
-      },
+      createTerminal: (selector, options) =>
+        worktree
+          ? this.host.createTerminal(selector, { ...options, ...launchContext, signal }, worktree)
+          : this.host.createTerminal(selector, { ...options, ...launchContext, signal }),
       pasteDraft: (handle, draft) => this.host.pasteStartupDraft(handle, draft),
       sendFollowup: (handle, followup, terminal) => {
         void this.host.deliverStartupFollowup(handle, followup, {
@@ -88,17 +80,7 @@ export class CreatedWorktreeTerminals {
         })
       },
       provision: (options) =>
-        this.host.provisionTerminals(
-          {
-            ...options,
-            ...launchContext,
-            signal,
-            ...(args.onProvisionedTerminal
-              ? { onProvisionedTerminal: args.onProvisionedTerminal }
-              : {})
-          },
-          worktree
-        ),
+        this.host.provisionTerminals({ ...options, ...launchContext, signal }, worktree),
       activate
     }
   }

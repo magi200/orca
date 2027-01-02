@@ -1,7 +1,4 @@
-import type {
-  AgentSessionChatPlaces,
-  AgentSessionStatusEvent
-} from '../../../../shared/agent-session/agent-session-wire'
+import type { AgentSessionStatusEvent } from '../../../../shared/agent-session/agent-session-wire'
 import type {
   RemovedStatusSession,
   StructuredAgentSessionStatusSubscriber
@@ -22,11 +19,6 @@ export class StructuredAgentSessionStatusSubscriptions {
     this.emitRemoved(subscriber, [...this.recentlyRemoved.values()])
     return () => this.unsubscribe(subscriber.id)
   }
-
-  placeReaders = (agent?: string): StructuredAgentSessionStatusSubscriber[] =>
-    [...this.subscribers.values()].filter(
-      (reader) => reader.readsPlaces && (!agent || reader.readsAgent?.(agent) !== false)
-    )
 
   remove(sessions: readonly RemovedStatusSession[]): void {
     for (const session of sessions) {
@@ -77,13 +69,9 @@ export class StructuredAgentSessionStatusSubscriptions {
     }
   }
 
-  emit(
-    subscriber: StructuredAgentSessionStatusSubscriber,
-    event: AgentSessionStatusEvent,
-    part?: AgentSessionChatPlaces['part']
-  ): void {
+  emit(subscriber: StructuredAgentSessionStatusSubscriber, event: AgentSessionStatusEvent): void {
     try {
-      subscriber.emit(event, part)
+      subscriber.emit(event)
     } catch {
       this.subscribers.delete(subscriber.id)
     }

@@ -159,9 +159,12 @@ export function installBrowserExtensionStorageRelay(
         continue
       }
       define(area, method, function orcaStorageWrite(...input: unknown[]): unknown {
-        const last = input.at(-1)
+        const args = [...input]
+        const last = args.at(-1)
         const callback = isCallable(last) ? last : undefined
-        const args = callback || last === undefined || last === null ? input.slice(0, -1) : input
+        if (callback) {
+          args.pop()
+        }
         const keys = keysOf(args)
         if (keys === undefined) {
           return native.call(area, ...input)

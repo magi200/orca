@@ -66,10 +66,7 @@ function attachmentError(
   message: string,
   attachment: AgentSessionAttachmentProblem
 ): PiRpcPromptError {
-  return new PiRpcPromptError(
-    message,
-    agentSessionFailureFact('attachmentInvalid', { attachment, neverReachedAgent: true })
-  )
+  return new PiRpcPromptError(message, agentSessionFailureFact('attachmentInvalid', { attachment }))
 }
 
 async function readImage(
@@ -94,7 +91,7 @@ async function readImage(
     }
     throw new PiRpcPromptError(
       'Pi image could not be read',
-      agentSessionFailureFact('attachmentUnreadable', { neverReachedAgent: true })
+      agentSessionFailureFact('attachmentUnreadable')
     )
   }
   if (bytes.byteLength === 0) {

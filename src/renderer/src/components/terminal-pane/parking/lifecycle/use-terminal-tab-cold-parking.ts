@@ -2,7 +2,6 @@
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { useShallow } from '@/store/shallow'
 import type { TerminalTab } from '#shared/workspace-layout/terminal-tab-types'
-import { setsEqual } from '#shared/collections/sets-equal'
 import { useAppStore } from '../../../../store/index'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import {
@@ -21,7 +20,10 @@ import {
 } from '@/store/terminals/parking/terminal-hidden-view-parking'
 import { usePairedRuntimeParkingEnvironmentIds } from '@/store/slices/runtime-status/views/use-runtime-status-view'
 import type { ParkVerdictFlipRecord } from '../verdict/terminal-park-verdict-flip-telemetry'
-import { useTerminalParkVerdictPin } from '../verdict/use-terminal-park-verdict-pin'
+import {
+  haveSameTerminalTabIds,
+  useTerminalParkVerdictPin
+} from '../verdict/use-terminal-park-verdict-pin'
 import { withholdUnparkableTerminalTabs } from '../retention/terminal-cold-park-withheld-tabs'
 import { getTerminalParkingPolicyOverrides } from '../instrumentation/terminal-parking-e2e-overrides'
 import { selectEvictionExemptTerminalTabIds } from '../retention/terminal-eviction-exempt-tabs'
@@ -211,7 +213,7 @@ export function useTerminalTabColdParking(args: {
       captures: ordinaryCapturesRef.current
     })
     // Compare via ref before dispatch: no-op updater dispatches can still hit React’s global nested-update limit inside a commit cascade.
-    if (!setsEqual(coldParkedTerminalTabIdsRef.current, parkedTabIds)) {
+    if (!haveSameTerminalTabIds(coldParkedTerminalTabIdsRef.current, parkedTabIds)) {
       coldParkedTerminalTabIdsRef.current = parkedTabIds
       setColdParkedTerminalTabIds(parkedTabIds)
     }

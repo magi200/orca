@@ -49,10 +49,9 @@ export function useMobileNativeChatPromptCards({
     AGENT_SESSION_PHONE_ATTACHMENTS_RUNTIME_CAPABILITY
   )
   const respond = useNativeChatAcceptedAction(
-    structured?.respondPermission ?? (async () => false),
+    structured?.respondPermission ?? terminal.respondPermission,
     onSendResolved
   )
-  const respondInTerminal = useNativeChatAcceptedAction(terminal.respondPermission, onSendResolved)
   const cancel = useNativeChatAcceptedAction(
     structured?.cancelPrompt ?? (async () => false),
     onSendResolved
@@ -90,7 +89,7 @@ export function useMobileNativeChatPromptCards({
   )
   const presentation = useMobileNativeChatPromptPresentation({
     ...terminal,
-    respondPermission: respondInTerminal
+    respondPermission: respond
   })
   return {
     nativeChatPermission: structured ? structured.permission : presentation.permission,

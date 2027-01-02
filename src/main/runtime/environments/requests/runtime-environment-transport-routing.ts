@@ -37,15 +37,12 @@ import {
   isRuntimeEnvironmentManuallyDisconnected,
   runtimeEnvironmentManualDisconnectReason
 } from '../connectivity/runtime-environment-manual-disconnect'
-import { RpcDispatchObservation } from '#shared/remote-runtime/requests/remote-runtime-dispatch-observation'
 import { traceTrackedRpcCall } from '../../../observability/slow-rpc-trace'
 import { sendDesktopOneShotRequest } from './desktop-staged-reply-policy'
 import { refuseTooOldServer } from './too-old-server-refusal'
 
 const DEFAULT_REMOTE_RUNTIME_TIMEOUT_MS = 15_000
 const ENVIRONMENT_ID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
-
-export type ServerPairing = { revision?: number; incarnation?: string }
 
 export type CallOptions = {
   prepareGuard?: Rpc.RuntimeRequestGuard
@@ -64,11 +61,6 @@ export type CallOptions = {
   onDispatched?: () => void
   /** The user asked for it: it may wake a WSL host Orca stopped idle (#46567). */
   wake?: boolean
-  /** A relayed WSL follow-up already waited for the host to wake. */
-  wakeBudget?: false
-  pairing?: ServerPairing
-  /** Whether a window's own document asked; the core answers a teammate view for nothing else. */
-  fromWindow?: boolean
   /** An explicit act, not an inferred gesture: it may reconnect a host whose server is down. */
   personAsked?: boolean
   directSendQueuedAt?: number
@@ -93,7 +85,7 @@ export async function callRuntimeEnvironment(
 }
 
 /** callRuntimeEnvironment past the share's own answers; for a caller that asked them already. */
-export function callPairedRuntimeEnvironment(
+export async function callPairedRuntimeEnvironment(
   userDataPath: string,
   selector: string,
   method: string,
@@ -103,8 +95,6 @@ export function callPairedRuntimeEnvironment(
   envelope?: Rpc.RuntimeOrchestrationEnvelope,
   options?: CallOptions
 ): Promise<Rpc.RuntimeRpcResponse<unknown>> {
-  const startedAt = performance.now()
-  const obs = new RpcDispatchObservation(method)
   return traceTrackedRpcCall(
     {
       scope: 'remote',
@@ -112,42 +102,23 @@ export function callPairedRuntimeEnvironment(
       // A selector may be the user's environment name; trace only opaque ids.
       ...(ENVIRONMENT_ID_PATTERN.test(selector) ? { environmentId: selector } : {}),
       params,
-      startedAt,
-      signals: [options?.signal],
-      readDetails: (endAt) => readClientCallDetails(obs, startedAt, endAt)
+      signals: [options?.signal]
     },
     () =>
-      obs.observe(() =>
-        callPairedRuntimeEnvironmentInner({
-          obs,
-          userDataPath,
-          selector,
-          method,
-          params,
-          timeoutMs,
-          expectedEnvironmentPairingRevision,
-          envelope,
-          options
-        })
-      )
+      callPairedRuntimeEnvironmentInner({
+        userDataPath,
+        selector,
+        method,
+        params,
+        timeoutMs,
+        expectedEnvironmentPairingRevision,
+        envelope,
+        options
+      })
   )
 }
 
-function readClientCallDetails(obs: RpcDispatchObservation, startedAt: number, endAt: number) {
-  const { queuedAt, dequeuedAt, sentAt, requestId } = obs
-  const queue = queuedAt === undefined ? 0 : (dequeuedAt ?? endAt) - queuedAt
-  return {
-    requestId,
-    attributes: {
-      ...(queuedAt !== undefined && { 'rpc.queue_ms': Math.round(queue) }),
-      'rpc.prep_ms': Math.round((sentAt ?? endAt) - startedAt - queue),
-      ...(sentAt !== undefined && { 'rpc.wire_ms': Math.round(endAt - sentAt) })
-    }
-  }
-}
-
 type PairedRuntimeCall = {
-  obs: RpcDispatchObservation
   userDataPath: string
   selector: string
   method: string
@@ -159,7 +130,6 @@ type PairedRuntimeCall = {
 }
 
 async function callPairedRuntimeEnvironmentInner({
-  obs,
   userDataPath,
   selector,
   method,
@@ -227,9 +197,8 @@ async function callPairedRuntimeEnvironmentInner({
     return await enqueueRuntimeCall(
       environment.id,
       method,
-      obs.wrapQueued(() =>
+      () =>
         resumeAfterIdleStop(async () => {
-          obs.reset()
           if (options?.observeOnly) {
             const current = await resolveEnvironment(userDataPath, environment.id)
             const replacement = runtimeEnvironmentRevisionFailure(
@@ -367,8 +336,7 @@ async function callPairedRuntimeEnvironmentInner({
           )
           markEnvironmentUsedFromResponse(userDataPath, currentEnvironment.id, response)
           return response
-        }, options?.wake === true)
-      ),
+        }, options?.wake === true),
       options?.signal,
       rawParams,
       options?.chatImage

@@ -74,7 +74,7 @@ export function useAgentMenuLaunchFacts(workspace: AgentSessionLaunchRequest['wo
   )
 }
 
-type AgentMenuLaunchFacts = ReturnType<typeof readAgentMenuLaunchFacts>
+export type AgentMenuLaunchFacts = ReturnType<typeof readAgentMenuLaunchFacts>
 
 /** Acquisition keys track reconnects/restarts; saved-draft context keys stay stable on the same paired host. Host keys leave out the workspace. */
 export function agentMenuContextKeys(

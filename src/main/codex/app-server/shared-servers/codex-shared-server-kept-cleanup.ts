@@ -13,12 +13,7 @@ import { CodexSharedServerLease } from './codex-shared-server-lease'
 import type { CodexLeaseRelease } from './codex-shared-lease-host'
 import { keptAccountMatches } from './codex-shared-server-open'
 
-export type KeptChat = {
-  sessionId: string
-  run: CodexPooledRun
-  rootThreadIds: readonly string[]
-  shouldStop?: () => boolean
-}
+export type KeptChat = { sessionId: string; run: CodexPooledRun; rootThreadIds: readonly string[] }
 
 type CleanupHost = {
   kept: CodexKeptServers
@@ -94,7 +89,7 @@ export async function cleanKept(
   const { server } = resolved
   try {
     host.cancelIdleStop(server)
-    if (input.shouldStop?.() === false || !host.kept.matches(server, input.run)) {
+    if (!host.kept.matches(server, input.run)) {
       return false
     }
     return await stopUnopenedKeptCodexChat(server, {
@@ -102,9 +97,7 @@ export async function cleanKept(
       workload: input.run.workload,
       rootThreadIds: input.rootThreadIds,
       current: () =>
-        input.current?.() !== false &&
-        input.shouldStop?.() !== false &&
-        sameCodexRun(input.run, codexPooledRunOf(input.sessionId)),
+        input.current?.() !== false && sameCodexRun(input.run, codexPooledRunOf(input.sessionId)),
       quietOnly: input.quietOnly,
       moving
     })

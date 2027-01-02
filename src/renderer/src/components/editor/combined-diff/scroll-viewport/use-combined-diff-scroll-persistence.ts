@@ -1,5 +1,6 @@
 import { useLayoutEffect } from 'react'
 import type React from 'react'
+import type { VirtualizedScrollAnchor } from '@/lib/list-interaction/virtualized-scrolling/useVirtualizedScrollAnchor'
 import type { ProgrammaticScrollMarks } from '@/lib/list-interaction/virtualized-scrolling/programmatic-scroll-marks'
 import type { DiffSection } from '../../diff/sections/diff-section-types'
 import {
@@ -13,28 +14,32 @@ export function useCombinedDiffScrollPersistence({
   anchors,
   entrySignature,
   hasDirectScrollInput,
+  latestDomScrollAnchorRef,
   memoryLeaseRef,
   programmaticScrollMarks,
-  requestScrollRestore,
+  scrollAnchorRef,
   scrollContainerRef,
   scrollOffsetRef,
   sectionCount,
   sectionHeights,
   sections,
+  setClampRestoreCount,
   updateScrollbar,
   viewStateKey
 }: {
   anchors: CombinedDiffScrollAnchors
   entrySignature: string
   hasDirectScrollInput: () => boolean
+  latestDomScrollAnchorRef: React.RefObject<VirtualizedScrollAnchor>
   memoryLeaseRef: React.RefObject<CombinedDiffViewLease | null>
   programmaticScrollMarks: ProgrammaticScrollMarks
-  requestScrollRestore: () => void
+  scrollAnchorRef: React.RefObject<VirtualizedScrollAnchor>
   scrollContainerRef: React.RefObject<HTMLDivElement | null>
   scrollOffsetRef: React.RefObject<number>
   sectionCount: number
   sectionHeights: Record<number, number>
   sections: DiffSection[]
+  setClampRestoreCount: React.Dispatch<React.SetStateAction<number>>
   updateScrollbar: () => void
   viewStateKey: string
 }): void {
@@ -79,9 +84,28 @@ export function useCombinedDiffScrollPersistence({
       }, 150)
     }
 
-    const cacheScrollPosition = (scrollTop: number): void => {
+    const updateCachedScrollPosition = ({
+      recordDomAnchor,
+      scheduleSettled,
+      scrollTop,
+      writeAnchor
+    }: {
+      recordDomAnchor: boolean
+      scheduleSettled: boolean
+      scrollTop: number
+      writeAnchor: boolean
+    }): void => {
       scrollOffsetRef.current = scrollTop
-      writeScrollAnchor()
+      if (writeAnchor) {
+        if (recordDomAnchor) {
+          persistScrollAnchor()
+        } else {
+          writeScrollAnchor()
+        }
+      }
+      if (scheduleSettled) {
+        scheduleSettledAnchorPersist()
+      }
       updateScrollbar()
       rememberCombinedDiffView(memoryLeaseRef.current, { scrollTop })
     }
@@ -92,23 +116,24 @@ export function useCombinedDiffScrollPersistence({
       const maxScrollTop = Math.max(0, scrollHeight - container.clientHeight)
       const shrank = scrollHeight < lastScrollHeight - 1
       lastScrollHeight = scrollHeight
-      if (
-        programmaticScrollMarks.consume(event, scrollTop, maxScrollTop) ||
-        scrollTop === scrollOffsetRef.current
-      ) {
+      if (programmaticScrollMarks.consume(event, scrollTop, maxScrollTop)) {
         updateScrollbar()
         return
       }
       if (shrank && scrollTop >= maxScrollTop - 1 && scrollOffsetRef.current > maxScrollTop + 1) {
         // A newly unreachable offset clamped to max is browser layout, not user intent; restore the anchor instead of recording it.
-        requestScrollRestore()
+        setClampRestoreCount((count) => count + 1)
         updateScrollbar()
         return
       }
       // Unmarked scrolls are user intent even if main-thread jank delays their events.
       recordVirtualScrollAnchor(scrollTop)
-      cacheScrollPosition(scrollTop)
-      scheduleSettledAnchorPersist()
+      updateCachedScrollPosition({
+        recordDomAnchor: false,
+        scheduleSettled: true,
+        scrollTop,
+        writeAnchor: true
+      })
     }
 
     // Detach during layout so outgoing tabs snapshot before teardown emits a reset-to-top scroll.
@@ -118,21 +143,31 @@ export function useCombinedDiffScrollPersistence({
     container.addEventListener('scroll', handleScroll)
     return () => {
       cancelScheduledAnchorPersist()
-      cacheScrollPosition(scrollOffsetRef.current)
+      if (latestDomScrollAnchorRef.current) {
+        scrollAnchorRef.current = latestDomScrollAnchorRef.current
+      }
+      updateCachedScrollPosition({
+        recordDomAnchor: false,
+        scheduleSettled: false,
+        scrollTop: scrollOffsetRef.current,
+        writeAnchor: true
+      })
       resizeObserver.disconnect()
       container.removeEventListener('scroll', handleScroll)
     }
   }, [
     entrySignature,
     hasDirectScrollInput,
+    latestDomScrollAnchorRef,
     memoryLeaseRef,
     persistScrollAnchor,
     programmaticScrollMarks,
     recordVirtualScrollAnchor,
-    requestScrollRestore,
+    scrollAnchorRef,
     scrollContainerRef,
     scrollOffsetRef,
     sectionCount,
+    setClampRestoreCount,
     updateScrollbar,
     writeScrollAnchor,
     viewStateKey

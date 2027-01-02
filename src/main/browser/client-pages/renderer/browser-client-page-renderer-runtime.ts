@@ -10,7 +10,7 @@ let rendererBridges: BrowserClientPageRendererBridgeRegistry | null = null
 const rendererWaiters = new Set<() => void>()
 const earlyAttachHooks = new WeakMap<WebContents, () => void>()
 
-function attachBrowserClientPageRenderer(
+export function attachBrowserClientPageRenderer(
   renderer: BrowserClientPageRendererEndpoint,
   options?: { primary?: boolean; ifUnattached?: boolean }
 ): void {
@@ -36,7 +36,9 @@ export function whenBrowserClientPageRendererAvailable(listener: () => void): vo
   }
 }
 
-function retireBrowserClientPageRenderer(renderer: BrowserClientPageRendererEndpoint): boolean {
+export function retireBrowserClientPageRenderer(
+  renderer: BrowserClientPageRendererEndpoint
+): boolean {
   return rendererBridges?.retireRenderer(renderer) ?? false
 }
 

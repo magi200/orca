@@ -1,6 +1,6 @@
 import { translate } from '@/i18n/i18n'
 import { botAgentLabel } from '@/components/bots/core/bot-presentation'
-import { getAgentLabel } from '@/lib/agent-catalog/agent-catalog'
+import { getAgentLabel } from './automation-draft-model'
 import type { Automation, AutomationBotTarget } from '#shared/automations/automation-definition'
 
 /** The chat a bot automation runs in when it names one, by the title saved with it. */
@@ -14,16 +14,11 @@ export function runsOnChatAgent(automation: Pick<Automation, 'bot'>): boolean {
 }
 
 /** The agent an automation's runs start on, by name. */
-export function automationAgentLabel(
-  automation: Pick<Automation, 'bot' | 'agentId'>,
-  executionHostId?: string
-): string {
+export function automationAgentLabel(automation: Pick<Automation, 'bot' | 'agentId'>): string {
   if (runsOnChatAgent(automation)) {
     return translate('automations.botTarget.agentInChat', "This chat's agent")
   }
-  return automation.bot
-    ? botAgentLabel(automation.agentId, executionHostId)
-    : getAgentLabel(automation.agentId, executionHostId)
+  return automation.bot ? botAgentLabel(automation.agentId) : getAgentLabel(automation.agentId)
 }
 
 /** The chat a bot automation's runs continue: the one it names, else the bot's Chat. Null for a new

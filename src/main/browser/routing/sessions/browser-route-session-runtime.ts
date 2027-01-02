@@ -2,8 +2,7 @@ import { BrowserClientProfileMetadata } from '#shared/browser/client-hosting/bro
 import { setBrowserSessionRedirectUnspecifiedToLoopback } from '../../sessions/requests/browser-session-request-gate'
 import { installBrowserRoutePartitionPolicies } from './browser-session-route-policies'
 import { validateBrowserRouteProfile } from './browser-route-profile-validation'
-import { isDesktopCoreOwnerBackend } from '#shared/backend/desktop-core-owner-switch'
-import { app, session, webContents } from 'electron'
+import { session, webContents } from 'electron'
 import { setBrowserClientRouteWebContentsProbe } from '../../client-hosts/file-transfers/browser-client-download-routing'
 import type { BrowserRoutePartitionBindingStore } from '../partitions/browser-route-partition-binding-store'
 import { currentBrowserRoutePartitionBindingStore } from '../partitions/browser-route-partition-binding-runtime'
@@ -120,18 +119,3 @@ setBrowserClientRouteWebContentsProbe((webContentsId) => {
     browserRouteSessionRegistry.getPartitionForSession(contents.session) !== null
   )
 })
-
-if (isDesktopCoreOwnerBackend()) {
-  app.on('child-process-gone', (_event, details) => {
-    if (
-      details.serviceName === 'network.mojom.NetworkService' ||
-      details.name === 'Network Service'
-    ) {
-      setImmediate(() => {
-        void browserRouteSessionRegistry.restorePinnedProxies().catch((error) => {
-          console.warn('[browser-route] Failed to restore browser proxy', error)
-        })
-      })
-    }
-  })
-}

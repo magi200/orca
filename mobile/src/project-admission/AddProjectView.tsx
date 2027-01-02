@@ -26,14 +26,9 @@ const PAGE_DEPTH: Record<AddProjectPage, number> = {
   createIn: 2
 }
 
-/** True while an add or create is being sent. */
+/** True while the drawer must not be swiped away: an add or create is being sent. */
 export function addProjectViewBusy<Tag>(flow: AddProjectFlow<Tag>): boolean {
   return flow.folder.adding || flow.createForm.creating
-}
-
-/** True while the drawer must not be swiped away; Back still leaves typed text. */
-export function addProjectViewHeld<Tag>(flow: AddProjectFlow<Tag>): boolean {
-  return addProjectViewBusy(flow) || flow.hasTyped
 }
 
 export function AddProjectView<Tag>({ flow }: { flow: AddProjectFlow<Tag> }) {

@@ -43,8 +43,7 @@ export function botItemCommentWaitText(
   sentAt: number,
   chat: AgentSessionStatusSummary | undefined,
   now: number,
-  t: Translate,
-  locale?: string
+  t: Translate
 ): string | null {
   if (!mail || !chat) {
     return null
@@ -75,5 +74,5 @@ export function botItemCommentWaitText(
       : null
   }
   const stop = usageLimitStopOf(chat, now)
-  return stop ? usageLimitStopText(t, stop, locale) : null
+  return stop ? usageLimitStopText(t, stop) : null
 }

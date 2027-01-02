@@ -141,23 +141,9 @@ export const TaskCreateParams = lazyZodSchema(() =>
   })
 )
 
-const TASK_LIST_STATUSES = [
-  'pending',
-  'ready',
-  'dispatched',
-  'completed',
-  'failed',
-  'blocked'
-] as const
-const TASK_LIST_STATUS_ERROR = `Invalid --status. Expected one of: ${TASK_LIST_STATUSES.join(', ')}.`
-
 export const TaskListParams = lazyZodSchema(() =>
   z.object({
-    status: z
-      .enum(TASK_LIST_STATUSES, {
-        error: TASK_LIST_STATUS_ERROR
-      })
-      .optional(),
+    status: z.enum(['pending', 'ready', 'dispatched', 'completed', 'failed', 'blocked']).optional(),
     ready: OptionalBoolean,
     // Why: server-side truncation keeps --brief cheap over SSH/relay instead of shipping full specs the CLI throws away.
     brief: OptionalBoolean,

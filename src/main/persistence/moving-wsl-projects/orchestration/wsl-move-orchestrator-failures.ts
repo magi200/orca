@@ -4,7 +4,6 @@
  * Failures that paused nothing (the host unreachable or out of date) back off on their own.
  */
 import type {
-  WslMoveOpenTerminals,
   WslMoveOrchestratorRecord,
   WslMoveOrchestratorState
 } from '#shared/wsl-move/wsl-move-orchestrator-types'
@@ -119,23 +118,12 @@ function uncountedWait(
 
 export function failedAttempt(
   record: WslMoveOrchestratorRecord,
-  failure: {
-    reason: string
-    error?: string
-    detail?: string
-    openTerminals?: WslMoveOpenTerminals
-    openTerminalsMore?: number
-    undone?: true
-  },
+  failure: { reason: string; error?: string; detail?: string; undone?: true },
   now: number,
   appVersion: string,
   paused: boolean
 ): WslMoveOrchestratorRecord {
-  const { reason, error, detail, openTerminals, openTerminalsMore } = failure
-  const open = {
-    ...(openTerminals ? { openTerminals } : {}),
-    ...(openTerminalsMore ? { openTerminalsMore } : {})
-  }
+  const { reason, error, detail } = failure
   const attempts = record.attempts + 1
   // Once the attempts are spent, each pause costs a day.
   if (
@@ -170,8 +158,7 @@ export function failedAttempt(
       reason,
       retries: retries + 1,
       ...(error ? { error } : {}),
-      ...(detail ? { detail } : {}),
-      ...open
+      ...(detail ? { detail } : {})
     }
     return withWslMoveOrchestratorState(record, next, now)
   }
@@ -182,7 +169,7 @@ export function failedAttempt(
   if (isSpent && (record.oneMoreTryUsed || !wslMoveOnlyChanged(failure))) {
     return withWslMoveOrchestratorState(
       record,
-      { kind: 'parked', reason: 'attempts-exhausted', ...open },
+      { kind: 'parked', reason: 'attempts-exhausted' },
       now,
       { ...counted, oneMoreTryUsed: true }
     )
@@ -194,13 +181,7 @@ export function failedAttempt(
       : WSL_MOVE_ORCHESTRATOR_BACKOFF_MS[attempts - 1]
   return withWslMoveOrchestratorState(
     record,
-    {
-      kind: 'backoff',
-      nextAttemptAt: now + delay,
-      reason,
-      ...(detail ? { detail } : {}),
-      ...open
-    },
+    { kind: 'backoff', nextAttemptAt: now + delay, reason, ...(detail ? { detail } : {}) },
     now,
     counted
   )

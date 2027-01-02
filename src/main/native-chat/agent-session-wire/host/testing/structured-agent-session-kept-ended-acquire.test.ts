@@ -132,7 +132,7 @@ it('keeps an outgrown kept agent that starts work of its own as a send is about 
   const admittedTo: unknown[] = []
   rig.dispatch.mockImplementation(async (input) => {
     const admission = await input.admitFreshInput!(
-      () => ({ kind: 'write', send: () => Promise.resolve() }),
+      () => ({ kind: 'sent', response: Promise.resolve() }),
       input.signal,
       'steer'
     )

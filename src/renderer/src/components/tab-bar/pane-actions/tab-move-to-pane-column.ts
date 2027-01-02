@@ -85,7 +85,6 @@ export function moveTabToNewPaneColumn(args: {
     return 'owner'
   }
   const moved = state.dropUnifiedTab(args.unifiedTabId, {
-    worktreeId,
     groupId: args.groupId,
     splitDirection: args.direction
   })
@@ -119,7 +118,7 @@ export function moveTabToGroup(
   ) {
     return 'owner'
   }
-  if (!dropUnifiedTab(unifiedTabId, { worktreeId, groupId, ...at })) {
+  if (!dropUnifiedTab(unifiedTabId, { groupId, ...at })) {
     return false
   }
   mirrorWebRuntimeTabMove({

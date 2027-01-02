@@ -68,7 +68,6 @@ vi.mock('electron', () => ({
 }))
 vi.mock('../browser/hub/browser-hub-loader', () => ({
   browserHubNeededFromLocalFiles: async () => false,
-  whenBrowserHubLoaded: vi.fn(),
   configureBrowserHubStartup: (c: HubConfig) => mocks.configureHub(c),
   getLoadedBrowserHub: mocks.loadedHub,
   isBrowserHubLoading: () => false,

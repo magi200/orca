@@ -5,7 +5,6 @@ import { edgeConfig, type Env } from '../env'
 import { metric } from '../metrics'
 import type { ControlSockets } from './control-sockets'
 import type { HostDatabase } from './host-database'
-import type { HostOwnership } from './host-ownership'
 import type { SweepSchedule } from './sweep-schedule'
 
 // Left alone by an erasure of the host held here, not mid-move (HostAdmin.erase), and kept by a repeat
@@ -18,7 +17,6 @@ const ERASED_KEY = 'erased'
 type ErasureNeeds = {
   sockets: Pick<ControlSockets, 'all'>
   database: Pick<HostDatabase, 'store'>
-  ownership: Pick<HostOwnership, 'prune'>
   sweepSchedule: Pick<SweepSchedule, 'save'>
   // Everything that remembers stored values between events.
   memory: readonly { forget(): void }[]
@@ -50,7 +48,7 @@ export class HostErasure {
   // Daily, object backend: the credential store's own expiry cleanup (the cells run it from the
   // director), and a wipe of an object whose host never arrived or left more than the retention ago.
   async sweep(now: number): Promise<'swept' | 'wiped'> {
-    const { sockets, database, ownership, sweepSchedule } = this.needs
+    const { sockets, database, sweepSchedule } = this.needs
     const config = edgeConfig(this.env)
     const assignment = database.store.assignment()
     const left =
@@ -63,7 +61,6 @@ export class HostErasure {
       return 'wiped'
     }
     await new RelayCredentialStore(database.store.database, () => now).cleanup()
-    await ownership.prune(now)
     await sweepSchedule.save(now + config.sweepIntervalMs)
     metric(this.env, 'sweep', 1, 'swept')
     return 'swept'

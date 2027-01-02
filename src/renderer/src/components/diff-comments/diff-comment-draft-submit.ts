@@ -39,9 +39,7 @@ function takeQueuedDraft(
 /** Manages protected per-submission retry queuing when a failed submit is displaced by another draft. */
 export function useFailedDiffCommentSubmitQueue(args: {
   unmountedRef: MutableRefObject<boolean>
-  draftKeyRef: MutableRefObject<string | undefined>
-  keepUnmountedDraft: (draft: CarriedDiffCommentDraft, targetDraftKey: string | undefined) => void
-  restoreUnmountedDraft: () => void
+  keepUnmountedDraft: (draft: CarriedDiffCommentDraft) => void
   draftZoneRef: MutableRefObject<DraftZoneEntry | null>
   pendingDraftRef: MutableRefObject<CarriedDiffCommentDraft | null>
   failedSubmitQueueRef: MutableRefObject<QueuedDiffCommentDraft[]>
@@ -49,16 +47,11 @@ export function useFailedDiffCommentSubmitQueue(args: {
   syncDraftProtection: (node?: Element | null) => void
 }): {
   promoteNextFailedSubmit: () => void
-  restoreFailedSubmit: (
-    pending: CarriedDiffCommentDraft,
-    submittedDraftKey: string | undefined
-  ) => void
+  restoreFailedSubmit: (pending: CarriedDiffCommentDraft) => void
 } {
   const {
     unmountedRef,
-    draftKeyRef,
     keepUnmountedDraft,
-    restoreUnmountedDraft,
     draftZoneRef,
     pendingDraftRef,
     failedSubmitQueueRef,
@@ -72,8 +65,6 @@ export function useFailedDiffCommentSubmitQueue(args: {
     }
     const next = takeQueuedDraft(failedSubmitQueueRef.current)
     if (!next) {
-      restoreUnmountedDraft()
-      syncDraftProtection()
       return
     }
     if (!reopenDraftRef.current(next)) {
@@ -85,7 +76,6 @@ export function useFailedDiffCommentSubmitQueue(args: {
     failedSubmitQueueRef,
     pendingDraftRef,
     reopenDraftRef,
-    restoreUnmountedDraft,
     syncDraftProtection,
     unmountedRef
   ])
@@ -149,12 +139,9 @@ export function useFailedDiffCommentSubmitQueue(args: {
   )
 
   const restoreFailedSubmit = useCallback(
-    (pending: CarriedDiffCommentDraft, submittedDraftKey: string | undefined): void => {
-      if (
-        unmountedRef.current ||
-        (submittedDraftKey !== undefined && submittedDraftKey !== draftKeyRef.current)
-      ) {
-        keepUnmountedDraft(pending, submittedDraftKey)
+    (pending: CarriedDiffCommentDraft): void => {
+      if (unmountedRef.current) {
+        keepUnmountedDraft(pending)
         return
       }
       if (draftZoneRef.current || pendingDraftRef.current) {
@@ -175,7 +162,6 @@ export function useFailedDiffCommentSubmitQueue(args: {
     },
     [
       discardQueuedFailedSubmit,
-      draftKeyRef,
       draftZoneRef,
       failedSubmitQueueRef,
       keepUnmountedDraft,
@@ -254,7 +240,6 @@ function notifyDisplacedFailedDiffCommentSubmit(args: {
 /** Runs an inline diff comment submit while keeping its live draft protected against parking across model swaps. */
 export async function runProtectedDiffCommentSubmit(args: {
   entry: DraftZoneEntry
-  draftKey: string | undefined
   lineNumber: number
   startLine?: number
   body: string
@@ -264,15 +249,11 @@ export async function runProtectedDiffCommentSubmit(args: {
   isCurrentEntry: () => boolean
   disposeDraftZone: (focusEditor?: boolean) => void
   onSubmitSettledSuccess: () => void
-  restoreFailedSubmit: (
-    pending: CarriedDiffCommentDraft,
-    submittedDraftKey: string | undefined
-  ) => void
+  restoreFailedSubmit: (pending: CarriedDiffCommentDraft) => void
   syncDraftProtection: (node?: Element | null) => void
 }): Promise<boolean> {
   const {
     entry,
-    draftKey,
     lineNumber,
     startLine,
     body,
@@ -323,7 +304,7 @@ export async function runProtectedDiffCommentSubmit(args: {
       }
       onSubmitSettledSuccess()
     } else if (!isCurrentEntry()) {
-      restoreFailedSubmit(record.snapshot, draftKey)
+      restoreFailedSubmit(record.snapshot)
     }
     syncDraftProtection()
   }

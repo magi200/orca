@@ -45,16 +45,11 @@ export function applyRootBackground(root: HTMLElement, styleOptions: PaneStyleOp
   if (styleOptions.splitBackground) {
     root.style.setProperty('--orca-pane-surface', styleOptions.splitBackground)
   }
-  // Unset, terminal.css's own default applies.
-  for (const [name, padding] of [
-    ['--pane-padding-x', styleOptions.paddingX],
-    ['--pane-padding-y', styleOptions.paddingY]
-  ] as const) {
-    if (padding === undefined) {
-      root.style.removeProperty(name)
-    } else {
-      root.style.setProperty(name, `${padding}px`)
-    }
+  if (styleOptions.paddingX !== undefined) {
+    root.style.setProperty('--pane-padding-x', `${styleOptions.paddingX}px`)
+  }
+  if (styleOptions.paddingY !== undefined) {
+    root.style.setProperty('--pane-padding-y', `${styleOptions.paddingY}px`)
   }
   // Divider thickness setting; terminal.css sizes every .pane-divider (and its crossing joins) from this.
   if (styleOptions.dividerThicknessPx !== undefined) {

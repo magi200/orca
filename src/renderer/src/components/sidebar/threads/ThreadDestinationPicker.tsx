@@ -35,7 +35,6 @@ import {
   parseRoutableExecutionHostId
 } from '#shared/execution-host/execution-host'
 import { composeWorktreeHostIdentity } from '#shared/worktree/host-qualified-identity'
-import { isActiveSidebarWorkspace } from '#shared/sidebar-list/selection/active-workspace'
 import type { Worktree } from '#shared/worktree/types'
 import type { ActivityThreadSnapshot } from '../../activity/threads/activity-thread-projection'
 import {
@@ -198,14 +197,7 @@ export function ThreadDestinationPicker({ store, busy, isBot, launch }: Props) {
         hostName,
         repo,
         title,
-        current: isActiveSidebarWorkspace(
-          {
-            id: workspace.id,
-            hostId,
-            runtimeOwnerEnvironmentId: workspace.runtimeOwnerEnvironmentId
-          },
-          { worktreeId: current, hostId: currentHost }
-        )
+        current: workspace.id === current && (!currentHost || hostId === currentHost)
       })
     }
     destinations.sort(

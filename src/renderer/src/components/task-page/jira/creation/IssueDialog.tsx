@@ -24,10 +24,7 @@ import {
 } from '@/components/ui/command'
 import { getJiraProjectSelectionKey } from '@/components/task-page/jira/task-page-jira-project-selection'
 import { cn } from '@/lib/class-names'
-import {
-  isJiraMultilineCreateField,
-  isJiraScalarUserCreateField
-} from '@/components/task-page/jira/creation/task-page-jira-create-fields'
+import { isJiraScalarUserCreateField } from '@/components/task-page/jira/creation/task-page-jira-create-fields'
 import { TaskPageJiraIssueAssigneeField } from './IssueAssigneeField'
 import { TaskPageJiraIssueUserField } from './IssueUserField'
 import { JiraIssueCreateField } from './JiraIssueCreateField'
@@ -264,13 +261,7 @@ export function TaskPageJiraIssueDialog({
                 const setFieldValue = (value: string): void =>
                   setNewJiraIssueCustomFieldValues((prev) => ({ ...prev, [field.key]: value }))
                 return (
-                  <div
-                    key={field.key}
-                    className={cn(
-                      'flex min-w-0 flex-col gap-1',
-                      isJiraMultilineCreateField(field) && 'sm:col-span-2'
-                    )}
-                  >
+                  <div key={field.key} className="flex min-w-0 flex-col gap-1">
                     <label
                       id={fieldLabelId}
                       className="text-[11px] font-medium text-muted-foreground"

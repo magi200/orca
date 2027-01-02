@@ -24,7 +24,7 @@ import type { AiVaultSessionOwnerWorkspace } from '#shared/ai-vault/session-disp
 /** The host catalog a resume target is resolved against: the same lists desktop reads from its store. */
 export type MobileAiVaultResumeCatalog = FolderHostCatalog<FolderHostRepo & { id: string }>
 
-type MobileAiVaultSessionResumeTarget =
+export type MobileAiVaultSessionResumeTarget =
   | {
       status: 'ready'
       worktreeId: string

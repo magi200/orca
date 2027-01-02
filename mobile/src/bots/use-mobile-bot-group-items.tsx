@@ -1,13 +1,4 @@
-import {
-  memo,
-  useEffect,
-  useLayoutEffect,
-  useMemo,
-  useReducer,
-  useRef,
-  useState,
-  type RefObject
-} from 'react'
+import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState, type RefObject } from 'react'
 import { AppState } from 'react-native'
 import { useQueryClient } from '@tanstack/react-query'
 import type { BotItemsListRead } from '#shared/bots/items/bot-item-schema'
@@ -23,9 +14,7 @@ import {
   botItemsClosedInTimeOrder,
   filterBotItems,
   groupBotsItems,
-  isBotItemUnseen,
-  NO_BOT_ITEM_READ_MARKS,
-  withBotItemRead
+  isBotItemUnseen
 } from '#shared/bots/bot-item-groups'
 import { mergeBotItemsByUid } from '#shared/bots/items/bot-item-merge'
 import type { BotItem } from '#shared/bots/items/bot-items'
@@ -317,11 +306,10 @@ export function useMobileBotGroupItems({
   // Answered here under the member-prefixed keys the group's rows answer with.
   const asks = useNeedsYouUnanswered(listed, groupAskKey, groupAskWorker, true)
   const waitingAsks = useNeedsYouUnanswered(listed, groupAskKey, groupAskWorker)
-  const [readMarks, noteRead] = useReducer(withBotItemRead, NO_BOT_ITEM_READ_MARKS)
   const isUnseen = (item: BotItem) => {
     const owner = ownerOf.get(item.uid)
     const seen = owner ? readOf(owner)?.read?.seenEventId : undefined
-    return seen !== undefined && isBotItemUnseen(item, seen, readMarks)
+    return seen !== undefined && isBotItemUnseen(item, seen)
   }
   const allRead = group !== null && shownReads.length === shownBots.length
   const failed =
@@ -409,7 +397,6 @@ export function useMobileBotGroupItems({
     waitingAsks,
     askBots,
     isUnseen,
-    noteRead,
     allRead,
     failed,
     fresh,

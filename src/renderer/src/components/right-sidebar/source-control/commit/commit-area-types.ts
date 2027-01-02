@@ -66,7 +66,6 @@ export type RecoveryAgent = {
 
 export type CommitNoticesProps = {
   commitError: string | null
-  commitMayBeDone?: boolean
   commitFailureFix: FailureFix
   pushRecovery: SourceControlPushRecovery | null
   pushFailureFix: FailureFix

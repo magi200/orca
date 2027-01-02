@@ -17,12 +17,13 @@ import {
 } from '../shell-launch/macos/tcc-login-shell'
 import { windowsAttemptEnv } from '../shell-launch/windows/shell-fallback-chain'
 import { formatLocalPtyEnvironmentDiag } from '../working-directory/validation'
-import { createFallbackShellPreparation, UNIX_SHELL_FALLBACKS } from './local-pty-fallback-shell'
 import {
   spawnShellWithFallback,
   type ShellSpawnParams,
   type ShellSpawnResult
 } from './local-pty-executable-spawn'
+
+const UNIX_SHELL_FALLBACKS = ['/bin/zsh', '/bin/bash', '/bin/sh'] as const
 
 type LocalPtySpawn = (
   params: Omit<ShellSpawnParams, 'ptySpawn'> & { signal?: AbortSignal }
@@ -41,7 +42,17 @@ async function spawnWithRustHost(
   rustHost: RustPtyHostClient,
   params: Omit<ShellSpawnParams, 'ptySpawn'> & { signal?: AbortSignal }
 ): Promise<ShellSpawnResult> {
-  const { shellPath, shellArgs, cols, rows, cwd, env, signal } = params
+  const {
+    shellPath,
+    shellArgs,
+    cols,
+    rows,
+    cwd,
+    env,
+    getShellReadyConfig,
+    onBeforeFallbackSpawn,
+    signal
+  } = params
   signal?.throwIfAborted()
   const launchOne = async (
     file: string,
@@ -116,15 +127,31 @@ async function spawnWithRustHost(
   }
 
   if (process.platform !== 'win32') {
-    const prepareFallback = createFallbackShellPreparation(params)
+    let preLaunchEnv = params.preLaunchEnv ?? {}
     for (const fallback of UNIX_SHELL_FALLBACKS.filter((c) => c !== shellPath)) {
       signal?.throwIfAborted()
       if (!(await isExecutableUnixShell(fallback))) {
         continue
       }
       try {
-        const args = prepareFallback(fallback)
-        const wrapped = await wrapShellSpawnForMacosTccAttributionAsync(fallback, args, env)
+        const fallbackReady = getShellReadyConfig?.(fallback)
+        env.SHELL = fallback
+        onBeforeFallbackSpawn?.(env, fallback)
+        for (const [key, value] of Object.entries(preLaunchEnv)) {
+          if (value === undefined) {
+            delete env[key]
+          } else {
+            env[key] = value
+          }
+        }
+        const fallbackEnv = fallbackReady?.env ?? {}
+        preLaunchEnv = Object.fromEntries(Object.keys(fallbackEnv).map((k) => [k, env[k]]))
+        Object.assign(env, fallbackEnv)
+        const wrapped = await wrapShellSpawnForMacosTccAttributionAsync(
+          fallback,
+          fallbackReady?.args ?? ['-l'],
+          env
+        )
         const proc = await launchOne(wrapped.file, wrapped.args, cwd)
         return {
           process: proc,

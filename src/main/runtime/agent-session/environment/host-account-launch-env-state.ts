@@ -81,7 +81,7 @@ export class HostAccountLaunchEnvState {
     }
   }
 
-  /** orcad's store: starts from the last pushed env, kept if no newer push lands within the wait. */
+  /** orcad's store: starts from the last pushed env, so launches before a reconnect keep it. */
   restoreHostLaunchEnv(
     saved: HostAccountLaunchEnv | null,
     persist: (launchEnv: HostAccountLaunchEnv) => void,
@@ -104,13 +104,14 @@ export class HostAccountLaunchEnvState {
         )
         retireAtRestCommandContext()
       }
+      return
     }
     if (options.expectDesktopPush) {
       this.firstHostLaunchEnv.arm()
     }
   }
 
-  /** Before a launch for `agent` this host starts: a WSL host's first account push (once,
+  /** Before a launch for `agent` this host starts: a fresh WSL host's first account push (once,
    *  briefly), then a refresh of the selected Claude folder, as the desktop's launches do. */
   async prepareHostAgentLaunch(agent: string | null | undefined): Promise<void> {
     await this.firstHostLaunchEnv.wait()

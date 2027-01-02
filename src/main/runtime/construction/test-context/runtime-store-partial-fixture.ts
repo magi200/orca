@@ -6,7 +6,7 @@ import { unstubbed } from './store-fake-members'
 
 type RuntimeSettings = ReturnType<RuntimeStore['getSettings']>
 
-type PartialRuntimeStore = Partial<Omit<RuntimeStore, 'getSettings' | 'parts'>> & {
+export type PartialRuntimeStore = Partial<Omit<RuntimeStore, 'getSettings' | 'parts'>> & {
   parts?: SessionStoreFake['parts']
   // Any persisted setting may be stubbed: the store returns all of them, not just the runtime's.
   getSettings?: () => Partial<RuntimeSettings> &

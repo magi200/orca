@@ -7,7 +7,7 @@ import {
   resolveReadyDesktopBunAotRuntimePath
 } from '../../../shared/runtime/desktop-bun-aot-runtime'
 import { buildOrcaInternalChildArgs } from '../../../shared/runtime/orcad-internal-child'
-import { isScannerHeldOnNode } from '../../bun-runtime/bun-aot-slow-start'
+import { isScannerHeldOnNode } from '../../bun-runtime/bun-aot-scanner-slow-start'
 import { registerBunAotHelperProbe } from '../../bun-runtime/bun-aot-helper-session-health'
 import {
   recordBunAotStartupFailure,
@@ -93,13 +93,6 @@ function resolveAiVaultServiceBunRuntimePath(): string | null {
   return isScannerHeldOnNode() ? null : resolveReadyDesktopBunAotRuntimePath()
 }
 
-let latestChildUsesNode = false
-
-/** A child started before Bun was ready would otherwise keep Node for as long as it stays busy. */
-function shouldReplaceAiVaultServiceChild(): boolean {
-  return latestChildUsesNode && resolveAiVaultServiceBunRuntimePath() !== null
-}
-
 /** Windows shows its app-starting cursor whenever fork() launches the GUI Electron executable. */
 export function canWakeAiVaultServiceInBackground(): boolean {
   return (
@@ -113,7 +106,6 @@ export function spawnAiVaultServiceProcess(
   options: { afterOutOfMemory: boolean } = { afterOutOfMemory: false }
 ): ChildProcess {
   const internalRuntimeExec = resolveAiVaultServiceBunRuntimePath()
-  latestChildUsesNode = internalRuntimeExec === null
   const usesDesktopBunAot = !isBunAotExecutable() && internalRuntimeExec !== null
   const healthProbe = startBunAotHelperHealthProbe('scanner', internalRuntimeExec !== null)
   const child = internalRuntimeExec
@@ -194,7 +186,6 @@ function getSharedClient(): AiVaultScannerServiceClient {
   sharedClient ??= new AiVaultScannerServiceClient({
     processFactory: spawnAiVaultServiceProcess,
     canWakeInBackground: canWakeAiVaultServiceInBackground,
-    shouldReplaceChild: shouldReplaceAiVaultServiceChild,
     resolveSessionSearchRoots: localSessionSearchScanRoots,
     init: () => ({
       sessionParseCache: getSessionParseCachePersistenceOptions(),

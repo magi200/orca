@@ -26,7 +26,6 @@ import {
 import { useIntegrationSubordinateRowClass } from '../presentation/integration-card-presentation'
 import { RecheckButton } from '../source-control/cli-source-control-integration-cards'
 import { errorMessage } from '#shared/errors/error-message'
-import { hasUsableJiraAccess } from '#shared/jira/jira-site-access'
 import type { JiraConnectionStatus } from '#shared/jira/jira-types'
 import type { SettingsHostScope } from '@/runtime/hosts/selection/settings-host-scope'
 import {
@@ -126,9 +125,7 @@ function JiraIntegrationCardView({
   }, [hostKey])
 
   const sites = jiraStatus.sites ?? []
-  // Refused sites stay listed so they can be tested or removed.
-  const usable = hasUsableJiraAccess({ connected, sites })
-  const siteCount = sites.filter((site) => !site.accessRefused).length || (connected ? 1 : 0)
+  const siteCount = sites.length || (connected ? 1 : 0)
   const subordinateRowClass = useIntegrationSubordinateRowClass(
     'flex flex-wrap items-center gap-x-3 gap-y-2'
   )
@@ -207,18 +204,10 @@ function JiraIntegrationCardView({
                           {site.siteUrl}
                           {site.email ? ` · ${site.email}` : ''}
                         </p>
-                        {site.accessRefused ? (
-                          <p className="text-xs text-destructive">
-                            {t(
-                              'auto.components.settings.jira.integration.card.statusNotConnected',
-                              'Not connected'
-                            )}
-                          </p>
-                        ) : null}
                       </div>
                       <div className="ml-auto flex max-w-full flex-wrap items-center justify-end gap-3">
                         {' '}
-                        {testResult?.state === 'ok' && !site.accessRefused ? (
+                        {testResult?.state === 'ok' ? (
                           <span className="flex shrink-0 items-center gap-1 text-xs text-status-success">
                             <CheckCircle2 className="size-3.5" />
                             {t(
@@ -318,7 +307,7 @@ function JiraIntegrationCardView({
       icon={<JiraIcon className="size-5" />}
       name="Jira"
       description={
-        usable
+        connected
           ? t(
               siteCount === 1
                 ? 'auto.components.settings.task.tracker.integration.cards.connectedSiteSingular'
@@ -339,9 +328,9 @@ function JiraIntegrationCardView({
                 )
       }
       checking={checking}
-      statusTone={usable ? 'connected' : 'attention'}
+      statusTone={connected ? 'connected' : 'attention'}
       statusLabel={
-        usable
+        connected
           ? t('auto.components.settings.jira.integration.card.statusConnected', 'Connected')
           : unreachableNote
             ? t('components.integrations.statusUnavailable', 'Unavailable')
@@ -355,12 +344,12 @@ function JiraIntegrationCardView({
           <RecheckButton onClick={connection.canRecheck === false ? null : connection.recheck} />
         ) : !checking ? (
           <Button
-            variant={usable ? 'outline' : 'default'}
+            variant={connected ? 'outline' : 'default'}
             size="sm"
             disabled={writeBlockedNote !== null}
             onClick={() => setDialogOpen(true)}
           >
-            {usable
+            {connected
               ? t(
                   'auto.components.settings.task.tracker.integration.cards.60996beda6',
                   'Add Jira site'

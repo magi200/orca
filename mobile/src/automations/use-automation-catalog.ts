@@ -264,21 +264,18 @@ export function useAutomationCatalog(
       ? catalog.error
       : null
   const readError = readFailure ? automationErrorMessage(readFailure, t) : null
-  // Deleted since: its last action leaves nothing to check or try again.
-  const gone =
-    actionWarning !== null &&
-    actedOn !== null &&
-    catalog.data !== undefined &&
-    !rows.some((row) => row.automation.id === actedOn)
-  const warning = gone ? null : actionWarning
   const actionError =
-    warning === null
+    actionWarning === null
       ? null
-      : warning === OUTCOME_UNKNOWN
+      : actionWarning === OUTCOME_UNKNOWN
         ? automationOutcomeUnknownMessage(t)
-        : automationErrorMessage(warning.failure, t)
+        : automationErrorMessage(actionWarning.failure, t)
   const shownFailure =
-    warning === null ? readFailure : warning === OUTCOME_UNKNOWN ? null : warning.failure
+    actionWarning === null
+      ? readFailure
+      : actionWarning === OUTCOME_UNKNOWN
+        ? null
+        : actionWarning.failure
   const error = actionError ?? readError
   const hostOutdated = automationUpdateRefusal(shownFailure) === 'host'
   return {
@@ -286,13 +283,7 @@ export function useAutomationCatalog(
     setRows,
     capabilities: catalog.data?.capabilities ?? NO_CAPABILITIES,
     loaded: catalog.data !== undefined,
-    /** A server's, which may be stopped until something of it is opened. */
-    onServer: server,
     error,
-    /** The error under an open editor, which outlives the automation it edits. */
-    saveError: gone
-      ? t('automations.mobile.automationGone', 'This automation no longer exists')
-      : error,
     /** The error for one automation's page: not the failed action of another. */
     errorFor: (automationId: string) =>
       automationId === actedOn || hostOutdated ? error : readError,

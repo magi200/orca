@@ -36,7 +36,7 @@ const TOUR_SOURCES = {
   'unified-sidebar': 'unified_sidebar_visible'
 } satisfies Record<ContextualTourId, string>
 
-type UseContextualTourOptions = {
+export type UseContextualTourOptions = {
   interactionActive?: boolean
   recordFeatureInteraction?: boolean | undefined
   featureInteractionPersisted?: Promise<void> | undefined
@@ -47,7 +47,7 @@ type UseContextualTourOptions = {
   deferTo?: ContextualTourId | undefined
 }
 
-function createContextualTourInteractionSnapshot(args: {
+export function createContextualTourInteractionSnapshot(args: {
   id: ContextualTourId
   featureInteractions: FeatureInteractionState
   recordFeatureInteraction: (id: ContextualTourId) => Promise<void>
@@ -65,7 +65,7 @@ function createContextualTourInteractionSnapshot(args: {
   }
 }
 
-async function shouldRequestContextualTourAfterInteraction(args: {
+export async function shouldRequestContextualTourAfterInteraction(args: {
   id: ContextualTourId
   persisted: Promise<void>
   isCancelled: () => boolean

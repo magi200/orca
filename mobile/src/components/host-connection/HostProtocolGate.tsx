@@ -12,7 +12,7 @@ import { themedStyleSheet, useThemedStyles } from '../../theme/themed-styles'
 import { useMobileColors } from '../../theme/use-mobile-color-scheme'
 import { useMobileTranslation } from '../../i18n/use-mobile-translation'
 import { HostSettingsChangeEventsContext } from '../../query/settings-query-signal'
-import { HostProtocolCoveredContext, HostStatusGatesContext } from './host-protocol-gates-context'
+import { HostStatusGatesContext } from './host-protocol-gates-context'
 import { ProtocolBlockScreen } from './ProtocolBlockScreen'
 
 type Props = {
@@ -85,7 +85,7 @@ export function HostProtocolGate({
           color={colors.textSecondary}
           accessibilityLabel={t(
             'components.hostProtocolGate.checkingCompatibility',
-            'Checking computer'
+            'Checking host compatibility'
           )}
         />
       </View>
@@ -113,7 +113,7 @@ export function HostProtocolGate({
           importantForAccessibility={covered ? 'no-hide-descendants' : 'auto'}
         >
           <HostSettingsChangeEventsContext.Provider value={settingsEventsSupported}>
-            <HostProtocolCoveredContext value={covered}>{children}</HostProtocolCoveredContext>
+            {children}
           </HostSettingsChangeEventsContext.Provider>
         </View>
         {covered ? (
@@ -129,7 +129,7 @@ export function HostProtocolGate({
               color={colors.textSecondary}
               accessibilityLabel={t(
                 'components.hostProtocolGate.checkingCompatibility',
-                'Checking computer'
+                'Checking host compatibility'
               )}
             />
           </View>

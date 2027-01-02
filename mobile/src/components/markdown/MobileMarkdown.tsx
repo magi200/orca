@@ -26,7 +26,6 @@ import {
   type PendingHeading
 } from './links/use-mobile-markdown-heading-anchors'
 import { useMobileMarkdownWordFade } from './parsing/mobile-markdown-word-fade'
-import type { NativeChatInvocations } from '#shared/native-chat/input/commands/native-chat-invocation-tokens'
 import { MobileMarkdownSlackPeopleContext } from './parsing/mobile-markdown-mentions'
 import {
   MobileMarkdownLinksContext,
@@ -81,8 +80,6 @@ type Props = {
   tone?: MarkdownToneName
   /** The content is a Slack message's drawn form: its mention links draw as mentions. */
   slackMentions?: boolean
-  /** A person's own chat message: the commands and skills it invokes draw as chips. */
-  invocations?: NativeChatInvocations
   /** The scroll view the text is drawn in: in-page links (`#install`) scroll it to their heading. */
   scrollView?: RefObject<ScrollViewInstance | null>
   initialAnchor?: RefObject<PendingHeading | undefined>
@@ -144,7 +141,6 @@ function MobileMarkdownContent({
   emojiShortcodes = false,
   tone: toneName = 'default',
   slackMentions = false,
-  invocations,
   scrollView,
   initialAnchor,
   blockViews
@@ -181,7 +177,6 @@ function MobileMarkdownContent({
       githubRepo: links?.githubRepo,
       slackMentions,
       slackPeople,
-      invocations,
       emojiShortcodes
     },
     documentImages

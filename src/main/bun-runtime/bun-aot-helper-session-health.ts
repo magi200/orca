@@ -46,9 +46,7 @@ export function telemetryRole(
 export const bunAotDaemonKind = (entryPath: string): 'terminal' | 'provider_relay' =>
   resolveOrcaInternalChildName(entryPath) === 'daemon-relay-entry' ? 'provider_relay' : 'terminal'
 
-export type HelperExit = { code: number | null; signal: string | null }
-
-type DaemonJob = BunAotRuntimeHealthPayload['daemon_job']
+export type HelperExit = { code: number | null; signal: NodeJS.Signals | null }
 
 type RunningHelper = {
   helper: BunAotHelper
@@ -164,8 +162,7 @@ function stopMemoryTickIfIdle(): void {
 export function trackHelperExit(
   helper: BunAotHelper,
   startedAtMs: number,
-  exit: HelperExit | null,
-  daemonJob?: DaemonJob
+  exit: HelperExit | null
 ): void {
   const key = bunAotHelperKey(helper)
   const seen = exitCounts.get(key) ?? 0
@@ -177,44 +174,18 @@ export function trackHelperExit(
   ) {
     return
   }
+  const signal = exit?.signal
   const accepted = sink.track({
     ...helper,
     phase: 'exited',
     uptime_bucket: uptimeBucket(startedAtMs),
-    ...exitFields(exit),
-    ...(daemonJob ? { daemon_job: daemonJob } : {})
-  })
-  if (accepted) {
-    exitCounts.set(key, seen + 1)
-  }
-}
-
-function exitFields(
-  exit: Partial<HelperExit> | null
-): Pick<BunAotRuntimeHealthPayload, 'exit_code' | 'exit_signal'> {
-  const signal = exit?.signal
-  return {
     ...(typeof exit?.code === 'number' ? { exit_code: exit.code } : {}),
     ...(signal
       ? { exit_signal: BUN_AOT_HELPER_EXIT_SIGNALS.find((known) => known === signal) ?? 'other' }
       : {})
-  }
-}
-
-/** For a terminal daemon that ended while no app was connected to it. */
-export function trackHelperEndFoundAtStart(
-  helper: BunAotHelper,
-  { job, ...exit }: Partial<HelperExit> & { job: DaemonJob },
-  appVersionMatch: BunAotRuntimeHealthPayload['daemon_app_version_match']
-): void {
-  if (sink?.isEnabled()) {
-    sink.track({
-      ...helper,
-      phase: 'found_ended',
-      daemon_job: job,
-      ...exitFields(exit),
-      daemon_app_version_match: appVersionMatch
-    })
+  })
+  if (accepted) {
+    exitCounts.set(key, seen + 1)
   }
 }
 

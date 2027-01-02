@@ -1,6 +1,5 @@
 import type { Language, Node, Parser, Query, Tree } from '@vscode/tree-sitter-wasm'
 import { getGrammarSpec, type TreeSitterGrammarId } from './language-grammar-registry'
-import { createJavaEnumOwnerReader } from './java-local-definition'
 import { findScope, hasPythonExportConflict } from './lexical-name-scope'
 
 export type SymbolDefinitionSite = {
@@ -14,7 +13,6 @@ export type SymbolDefinitionSite = {
   endColumn: number
   /** The line as parsed, to find it again under unsaved edits. */
   lineContent?: string
-  javaEnumOwner?: string
 }
 
 export const MAX_PARSE_BYTES = 512 * 1024
@@ -206,8 +204,7 @@ export async function withParsedTree<T>(
 export async function findDefinitionsInText(
   grammarId: TreeSitterGrammarId,
   sourceText: string,
-  symbolName: string,
-  javaStaticOwners?: ReadonlySet<string>
+  symbolName: string
 ): Promise<SymbolDefinitionSite[]> {
   if (!symbolName || !sourceText.includes(symbolName)) {
     return []
@@ -215,15 +212,8 @@ export async function findDefinitionsInText(
   return withParsedTree(
     grammarId,
     sourceText,
-    (tree, grammar) => {
-      const captures = collectSymbolCaptures(tree, grammar, symbolName, undefined, javaStaticOwners)
-      if (captures?.javaEnumOwner) {
-        return [
-          { ...nodeToSite(captures.definitionNodes[0]), javaEnumOwner: captures.javaEnumOwner }
-        ]
-      }
-      return captures?.definitionNodes.map(nodeToSite) ?? []
-    },
+    (tree, grammar) =>
+      collectSymbolCaptures(tree, grammar, symbolName)?.definitionNodes.map(nodeToSite) ?? [],
     []
   )
 }
@@ -236,14 +226,8 @@ export function collectSymbolCaptures(
   tree: Tree,
   grammar: LoadedGrammar,
   symbolName: string,
-  cursor?: { grammarId: TreeSitterGrammarId; lineNumber: number },
-  javaStaticOwners?: ReadonlySet<string>
-): {
-  definitionNodes: Node[]
-  importNodes: Node[]
-  localFunctions?: Node[]
-  javaEnumOwner?: string
-} | null {
+  cursor?: { grammarId: TreeSitterGrammarId; lineNumber: number }
+): { definitionNodes: Node[]; importNodes: Node[]; localFunctions?: Node[] } | null {
   const seenDefinitions = new Set<number>()
   const seenImports = new Set<number>()
   const definitionNodes: Node[] = []
@@ -264,17 +248,11 @@ export function collectSymbolCaptures(
   if (timedOut || grammar.query.didExceedMatchLimit()) {
     return null
   }
-  const readOwner = javaStaticOwners && createJavaEnumOwnerReader(tree, javaStaticOwners)
   for (const match of matches) {
     for (const { name, node } of match.captures) {
       if (name === 'import' && !seenImports.has(node.startIndex)) {
         seenImports.add(node.startIndex)
         importNodes.push(node)
-      } else if (readOwner && name === 'outline_name' && node.text === symbolName) {
-        const javaEnumOwner = readOwner(node)
-        if (javaEnumOwner) {
-          return { definitionNodes: [node], importNodes, javaEnumOwner }
-        }
       } else if (
         localFunctions &&
         name === 'outline_name' &&

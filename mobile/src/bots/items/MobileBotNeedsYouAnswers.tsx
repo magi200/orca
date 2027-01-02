@@ -9,7 +9,6 @@ import {
   BOTS_ITEM_COMMENT_REQUEST_ID_RUNTIME_CAPABILITY
 } from '../../../../src/shared/bot-runtime-capabilities'
 import { encodeAgentSessionQuestionAnswers } from '../../../../src/shared/agent-session/requests/prompts/agent-session-question-answer'
-import { nativeChatQuestionOptionLabel } from '#shared/native-chat/input/questions/native-chat-question-option-label'
 import { structuredQuestionAnswers } from '../../../../src/shared/native-chat/input/questions/structured-agent-question-card'
 import { EMPTY_STRUCTURED_AGENT_SESSION } from '../../../../src/shared/agent-session/view/live-read/structured-agent-session-reducer'
 import {
@@ -20,7 +19,7 @@ import {
 import { isCommandToolName } from '../../../../src/shared/native-chat/tools/native-chat-tool-activity'
 import type { ConnectorAccessRequest } from '../../../../src/shared/connector-bot-access-contract'
 import { useOptionalHostProtocolGates } from '../../components/host-connection/host-protocol-gates-context'
-import { ReadFirst } from '../../components/bottom-drawer/ReadFirst'
+import { RisenSheetRows } from '../../components/bottom-drawer/second-tap-guard'
 import { LIST_ROW_PADDING } from '../../components/list/ListGroup'
 import type { Translate } from '../../i18n/mobile-i18n'
 import { useMobileTranslation } from '../../i18n/use-mobile-translation'
@@ -76,8 +75,6 @@ type ChatProps = AskProps & {
   /** Pre-read live request from the enclosing row, so the card's lead and answers share one bound prompt. */
   request?: WaitingChatRequest | null
   summaryShownInRow?: boolean
-  /** On a card of its own over another chat: the whole of what it would run, and large buttons. */
-  large?: boolean
 }
 
 type ChatPick = { label: string; detail?: string; token: string }
@@ -210,14 +207,14 @@ export function ItemAskAnswers({ item, hostName, client, disabled, answer, onOpe
   }))
   return (
     // Keyed, so a question that took this one's place can't be answered by a tap meant for it.
-    <ReadFirst key={ask.askId}>
+    <RisenSheetRows key={ask.askId}>
       <NeedsYouAnswerRows
         choices={choices}
         onOpen={onOpen}
         title={item.title}
         disabled={disabled}
       />
-    </ReadFirst>
+    </RisenSheetRows>
   )
 }
 
@@ -227,7 +224,6 @@ export function ChatAskAnswers({
   sessionId,
   request: providedRequest,
   summaryShownInRow = false,
-  large = false,
   title,
   client,
   disabled,
@@ -313,20 +309,15 @@ export function ChatAskAnswers({
     })
     return (
       // Keyed, or a menu left open, or a tap on its way, would act on the next prompt.
-      <ReadFirst key={promptKey}>
+      <RisenSheetRows key={promptKey}>
         {!summaryShownInRow && resolved.line ? (
           <Text testID="needs-you-chat-prompt-line" style={styles.summary}>
             {resolved.line}
           </Text>
         ) : null}
-        <NeedsYouApprovalContext consent={permission} whole={large} />
-        <NeedsYouDecisionButtons
-          choices={choices}
-          title={title}
-          disabled={disabled}
-          large={large}
-        />
-      </ReadFirst>
+        <NeedsYouApprovalContext consent={permission} />
+        <NeedsYouDecisionButtons choices={choices} title={title} disabled={disabled} />
+      </RisenSheetRows>
     )
   }
   const choices = resolved.picks.map(({ label, detail, token }, index) => ({
@@ -336,51 +327,15 @@ export function ChatAskAnswers({
     ...(detail ? { detail } : {})
   }))
   return (
-    <ReadFirst key={promptKey}>
+    <RisenSheetRows key={promptKey}>
       {!summaryShownInRow && resolved.line ? (
         <Text testID="needs-you-chat-prompt-line" style={styles.summary}>
           {resolved.line}
         </Text>
       ) : null}
-      {large ? (
-        <NeedsYouDecisionButtons
-          choices={
-            choices.length > 0
-              ? questionDecisions(choices, t)
-              : [
-                  {
-                    key: 'open',
-                    label: t('bots.needs.answer', 'Answer…'),
-                    role: 'primary',
-                    onPress: onOpen
-                  }
-                ]
-          }
-          title={title}
-          disabled={disabled}
-          large
-        />
-      ) : (
-        <NeedsYouAnswerRows choices={choices} onOpen={onOpen} title={title} disabled={disabled} />
-      )}
-    </ReadFirst>
+      <NeedsYouAnswerRows choices={choices} onOpen={onOpen} title={title} disabled={disabled} />
+    </RisenSheetRows>
   )
-}
-
-/** A question's options as buttons: only one the agent recommends is filled. */
-function questionDecisions(choices: readonly Choice[], t: Translate): Decision[] {
-  const options = choices.map((choice) => ({
-    choice,
-    ...nativeChatQuestionOptionLabel(choice.label)
-  }))
-  return options.map(({ choice, shown, recommended }) => ({
-    ...choice,
-    label: shown,
-    detail: [recommended && t('chat.ask.recommended', 'Recommended'), choice.detail]
-      .filter(Boolean)
-      .join(' · '),
-    ...(recommended ? { role: 'primary' as const } : {})
-  }))
 }
 
 /** A named command tool's own command asks for itself; a title over it only takes a line. */

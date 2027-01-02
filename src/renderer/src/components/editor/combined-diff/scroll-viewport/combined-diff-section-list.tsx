@@ -124,8 +124,7 @@ export function CombinedDiffSectionList({
       <div
         {...combinedDiffViewportAttributes}
         ref={setScrollContainerRef}
-        tabIndex={-1}
-        className="combined-diff-scroll-container h-full overflow-auto pr-5 outline-none scrollbar-editor"
+        className="combined-diff-scroll-container h-full overflow-auto pr-5 scrollbar-editor"
         onWheel={markDirectScrollInput}
         onTouchMove={markDirectScrollInput}
       >
@@ -146,7 +145,7 @@ export function CombinedDiffSectionList({
                 ref={virtualizer.measureElement}
                 className="absolute left-0 top-0 w-full"
                 // Position with top: transforms create containing blocks that make sticky headers jump.
-                style={{ top: `${virtualItem.start - virtualizer.options.scrollMargin}px` }}
+                style={{ top: `${virtualItem.start}px` }}
               >
                 <DiffSectionItem
                   section={section}
@@ -165,7 +164,7 @@ export function CombinedDiffSectionList({
                   toggleSection={toggleSection}
                   openSection={openSection}
                   openSectionTitle={
-                    isAllMode || isBranchMode || isCommitMode || section.status === 'deleted'
+                    isAllMode || isBranchMode || isCommitMode
                       ? t('auto.components.editor.CombinedDiffViewer.openDiff', 'Open diff')
                       : t(
                           'auto.components.editor.CombinedDiffViewer.openInEditor',
